@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>named_metadata_entry_t(3)</title>
   </head>
@@ -72,7 +44,7 @@
           <p class="Pp">
             uintptr_t <b>key</b>
             <br />
-            <b>bool</b> <b>valid</b>
+            bool <b>valid</b>
             <br />
             <b>named_metadata_t</b> <b>metadata</b>
             <br />
@@ -86,7 +58,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>101</b> of file <b>debug/named.c</b>.
+          Definition at line <b>110</b> of file <b>debug/named.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -100,7 +72,7 @@
             >uintptr_t named_metadata_entry_t::key</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>102</b> of file <b>debug/named.c</b>.
+            Definition at line <b>111</b> of file <b>debug/named.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -108,7 +80,7 @@
             <b>named_metadata_t</b> named_metadata_entry_t::metadata
           </h2>
           <p class="Pp">
-            Definition at line <b>104</b> of file <b>debug/named.c</b>.
+            Definition at line <b>113</b> of file <b>debug/named.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>named_metadata_copy()</b>, and
@@ -116,9 +88,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> named_metadata_entry_t::valid</h2>
+          <h2 class="Ss" id="bool_named_metadata_entry_t::valid">
+            <a class="permalink" href="#bool_named_metadata_entry_t::valid"
+            >bool named_metadata_entry_t::valid</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>103</b> of file <b>debug/named.c</b>.
+            Definition at line <b>112</b> of file <b>debug/named.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>named_metadata_copy()</b>, and
@@ -136,7 +111,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

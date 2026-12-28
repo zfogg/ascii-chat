@@ -220,6 +220,11 @@ int ui_session_select_screen(uint32_t visible_screens) {
 
 bool ui_session_is_covered(const ui_session_t *s) { return s && s->covered; }
 
+bool ui_session_overlay_active(const ui_session_t *s) {
+  return s && (s->loading || s->reconnecting || s->help || s->show_logs ||
+               s->covered);
+}
+
 size_t ui_session_frame_length(const ui_session_t *s) {
   size_t length = s ? frame_buffer_get_length(s->frame) : 0;
   return length ? length - 1 : 0;

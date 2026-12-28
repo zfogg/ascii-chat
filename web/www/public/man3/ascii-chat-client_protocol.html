@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_protocol(3)</title>
   </head>
@@ -69,15 +41,41 @@
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>protocol_adapter.c</b>
+            <br />
+            file <b>protocol_adapter.h</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>client_protocol_start</b>
+            (<b>client_connection_t</b> *connection)
+            <br />
+            bool <b>client_protocol_connection_lost</b> (<b
+            >client_connection_t</b>
+            *connection)
+            <br />
+            <br />
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F4E1; Client-side packet processing and data reception thread
-        </p>
         <p class="Pp">Client Protocol README</p>
       </section>
       <section class="Sh">
@@ -259,6 +257,340 @@
         </div>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Server-directed_video_upload_sizing">
+          <a class="permalink" href="#Server-directed_video_upload_sizing"
+          >Server-directed video upload sizing</a>
+        </h1>
+        <p class="Pp">
+          Clients advertise ACIP_CAP_VIDEO_UPLOAD_TARGET in the terminal
+          capability word. The standalone server combines active viewers'
+          sampling demands and reliably sends VIDEO_UPLOAD_TARGET to clients
+          that advertise support. It can supply a provisional single-view target
+          before receiving the first frame. The 16-byte payload carries width,
+          height, fit, and a nonzero connection-local generation as four
+          big-endian 32-bit words. Fit is zero for grid containment and one for
+          single-source cover. Zero dimensions pause video uploads while still
+          advancing the generation. Clients wait for a nonzero target before
+          uploading any video.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Native and browser clients resize frames before encoding or packing
+          RGB24. If a target is too small for the selected codec, the client
+          sends resized RGB24. Media packets retain their actual dimensions. Raw
+          uploads echo the generation in their timestamp field. Encoded uploads
+          set flag 0x04 and append a big-endian generation after the Annex B
+          access unit.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The server can compose the previous generation until the first valid
+          frame of a newer generation arrives. Encoded transitions start with a
+          keyframe. Late uploads from older generations are dropped, and a
+          stopped stream requires a fresh generation to resume. Local mirror
+          previews and peers that omit the capability use the original media
+          framing.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Ordered_ASCII_render_dimensions">
+          <a class="permalink" href="#Ordered_ASCII_render_dimensions"
+          >Ordered ASCII render dimensions</a>
+        </h1>
+        <p class="Pp">
+          Clients advertise ACIP_CAP_ORDERED_RENDER_DIMENSIONS in the terminal
+          capability word. A supporting server sets flag 0x20 on ASCII_FRAME and
+          sends RENDER_DIMENSIONS immediately before the first flagged frame and
+          before each flagged frame whose dimensions differ from the preceding
+          one. The command carries width and height as two big-endian 32-bit
+          words.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The outbound worker pairs the command with its frame after queue
+          coalescing. It sends both on the same reliable ordered channel without
+          inserting any other packet between them. The receiver validates the
+          dimensions against the next ASCII frame and applies them when it
+          presents that frame. An announcement alone leaves the current display
+          intact. This ordering applies to TCP, WebSocket, and WebRTC. QUIC and
+          peers without the capability use the dimensions in each ASCII frame
+          header. Video upload targets are negotiated independently.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Discovery_upload_codecs">
+          <a class="permalink" href="#Discovery_upload_codecs"
+          >Discovery upload codecs</a>
+        </h1>
+        <p class="Pp">
+          ACIP 2.4 requires a discovery host to announce a nonzero
+          VIDEO_CODEC_CAP_* receive mask in SERVER_STATE after authentication.
+          The mask includes raw RGB support. Discovery CLI auto mode uses HEVC,
+          H.264, then raw RGB, subject to the host's mask and the local encoder.
+          An explicit codec reports a failure when unavailable. Handoff selects
+          again against the new host's mask. Both codecs use their existing ACIP
+          Annex B upload packets. The discovery host decodes each participant's
+          stream before composing ASCII. The shared native client sender aligns
+          compressed uploads to even dimensions and scales tiny HEVC uploads to
+          at least 240 &#x00D7; 180 pixels for browser hardware decoders. It
+          uses black padding when the scale limit would otherwise change the
+          picture's proportions.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Wire video limits are representation-specific. Raw video is bounded to
+          2048 &#x00D7; 1080: an RGBA image occupies at most 8,847,360 bytes.
+          The standard upload path sends RGB24 (6,635,520 pixel bytes plus its
+          header); raw RGBA payloads use four bytes per pixel. H.264 and HEVC
+          accept up to 7680 &#x00D7; 4320 dimensions; individual ACIP payloads
+          are bounded to 16 MiB and 12 MiB respectively, including their video
+          headers. These are safety ceilings, not compression guarantees:
+          content, encoder settings, and keyframes change access-unit sizes. For
+          scale, four 7680 &#x00D7; 4320 FFmpeg testsrc2 frames at 30 fps, CRF
+          23, and the ultrafast preset averaged 1,041,604 bytes with H.264 and
+          510,305 bytes with HEVC. This synthetic sample is not a worst-case
+          size bound. Encrypted ACIP plaintext is capped at 20 MiB including the
+          record header, providing room above the largest supported encoded
+          frame. Visual frames larger than 64 KiB use reliable transport instead
+          of QUIC datagrams. Rendered ASCII payloads are limited to 16 MiB on
+          the wire and 256 MiB after decompression; individual output surfaces
+          may have smaller presentation limits. Non-media packet payloads retain
+          their 5 MiB ceiling.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The standalone server checks decoded dimensions and reserves storage
+          before converting a picture to RGB. Each incoming frame buffer starts
+          at 2 MiB and grows on demand up to an 8K UHD RGBA frame plus its
+          dimensions. Image validation accepts up to 7680 &#x00D7; 4320 pixels.
+          This is an allocation bound, not a guarantee that a frame of that size
+          fits every transport: ACIP packet and outbound queue limits can
+          require a smaller upload.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_client_protocol_connection_lost_(">
+            <a class="permalink" href="#bool_client_protocol_connection_lost_("
+            >bool client_protocol_connection_lost (<b>client_connection_t</b> *
+              connection)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/client/protocol_adapter.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>586</b> of file
+            <b>protocol_adapter.c</b>.
+          </p>
+          <pre>586                                                                       {
+587   return atomic_load_bool(&amp;connection-&gt;data_thread_exited) ||
+588          server_connection_is_lost(connection);
+589 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>client_connection::data_thread_exited</b>, and
+            <b>server_connection_is_lost()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> client_protocol_start (<b
+            >client_connection_t</b> * connection)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/client/protocol_adapter.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>442</b> of file
+            <b>protocol_adapter.c</b>.
+          </p>
+          <pre>442                                                                          {
+443   log_warn(&quot;[FRAME_RECV_INIT] &#x1F7E2; PROTOCOL_START: Starting client protocol &quot;
+444            &quot;initialization&quot;);
+445
+446   // The server can send Opus audio as soon as streaming starts. Initialize the
+447   // decoder before either transport's receive worker can dispatch those
+448   // packets.
+449   asciichat_error_t audio_result = audio_connection_init(connection);
+450   if (audio_result != ASCIICHAT_OK)
+451     return audio_result;
+452   if (client_connection_checkpoint(&quot;audio-pipeline&quot;) != ASCIICHAT_OK)
+453     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+454
+455   acip_client_callbacks_t control = g_acip_client_callbacks;
+456   control.app_ctx = connection;
+457   session_protocol_init(
+458       &amp;connection-&gt;protocol, server_connection_get_transport(connection),
+459       (session_protocol_media_t){.terminal_output = true,
+460                                  .on_frame = client_present_frame,
+461                                  .on_samples = client_play_samples,
+462                                  .decode_opus = client_decode_opus,
+463                                  .on_audio_packet = client_track_audio,
+464                                  .context = connection,
+465                                  .frame_workspace =
+466                                      &amp;connection-&gt;decoded_ascii_workspace},
+467       control);
+468
+469   // Reset display state for new connection
+470   display_reset_for_new_connection(connection);
+471
+472   // Start receiving before the capability/settings exchange. The server may
+473   // reply to the initial settings packet immediately, and that reply must not
+474   // wait for the worker that dispatches it.
+475   atomic_store_bool(&amp;connection-&gt;data_thread_exited, false);
+476   if (thread_pool_spawn(connection-&gt;client_worker_pool,
+477                         data_reception_thread_func, connection, 1,
+478                         &quot;data_reception&quot;) != ASCIICHAT_OK) {
+479     log_error(&quot;[FRAME_RECV_INIT] Failed to start data reception thread&quot;);
+480     LOG_ERRNO_IF_SET(&quot;Data reception thread creation failed&quot;);
+481     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+482   }
+483
+484   if (client_connection_checkpoint(&quot;receive&quot;) != ASCIICHAT_OK)
+485     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+486
+487   // Send CLIENT_CAPABILITIES packet (after crypto is ready for both TCP and WS)
+488   // Server expects this as the first packet after crypto handshake
+489   log_debug(&quot;[FRAME_RECV_INIT] Sending CLIENT_CAPABILITIES (terminal size)&quot;);
+490   asciichat_error_t cap_result = threaded_send_terminal_size_with_auto_detect(
+491       connection, (int)terminal_get_effective_width(GET_OPTION(width), 80),
+492       (int)terminal_get_effective_height(GET_OPTION(height), 24));
+493   if (cap_result != ASCIICHAT_OK) {
+494     log_error(&quot;[FRAME_RECV_INIT] Failed to send terminal size capabilities&quot;);
+495     return client_startup_peer_error(connection, cap_result);
+496   }
+497
+498   // Capabilities establish the viewer geometry, but renderer preferences are
+499   // carried by SETTINGS_SYNC. Send them before STREAM_START so the server
+500   // cannot render the first frames from its zero-initialized (luminance)
+501   // fallback while the asynchronous settings update is still in flight.
+502   options_snapshot_t initial_settings;
+503   if (options_read_snapshot(&amp;initial_settings) != ASCIICHAT_OK)
+504     return client_startup_peer_error(connection, ERROR_CONFIG);
+505   asciichat_error_t settings_result =
+506       acip_settings_send(server_connection_get_transport(connection),
+507                          &amp;initial_settings.values, 1, UINT32_MAX);
+508   if (settings_result != ASCIICHAT_OK) {
+509     log_error(&quot;[FRAME_RECV_INIT] Failed to send initial rendering settings&quot;);
+510     return client_startup_peer_error(connection, settings_result);
+511   }
+512
+513   // Send STREAM_START packet with combined stream types
+514   uint32_t stream_types = STREAM_TYPE_VIDEO; // Always have video
+515   if (GET_OPTION(audio_enabled)) {
+516     stream_types |= STREAM_TYPE_AUDIO; // Add audio if enabled
+517   }
+518   log_debug(&quot;[FRAME_RECV_INIT] Sending STREAM_START: types=0x%x (video%s)&quot;,
+519             stream_types, (stream_types &amp; STREAM_TYPE_AUDIO) ? &quot;+audio&quot; : &quot;&quot;);
+520   asciichat_error_t stream_result =
+521       threaded_send_stream_start_packet(connection, stream_types);
+522   if (stream_result != ASCIICHAT_OK) {
+523     log_error(&quot;[FRAME_RECV_INIT] Failed to send stream start&quot;);
+524     return client_startup_peer_error(connection, stream_result);
+525   }
+526
+527   // Start webcam capture thread
+528   log_debug(&quot;Starting webcam capture thread...&quot;);
+529   if (capture_start_thread(connection) != 0) {
+530     log_error(&quot;Failed to start webcam capture thread&quot;);
+531     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+532   }
+533   log_debug(&quot;Webcam capture thread started successfully&quot;);
+534   if (client_connection_checkpoint(&quot;capture&quot;) != ASCIICHAT_OK)
+535     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+536
+537   // Start local media audio only after the connection succeeds. Starting the
+538   // worker during client initialization would consume file audio while dialing.
+539   audio_context_t *audio_context = connection-&gt;audio_context;
+540   if (audio_context &amp;&amp; audio_context-&gt;initialized) {
+541     session_capture_set_audio_context(connection-&gt;capture_context,
+542                                       audio_context);
+543     audio_context-&gt;capture_media_source =
+544         session_capture_get_media_source(connection-&gt;capture_context);
+545     if (audio_start_duplex(audio_context) != ASCIICHAT_OK) {
+546       log_error(&quot;Failed to start full-duplex audio&quot;);
+547       return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+548     }
+549   }
+550
+551   if (client_connection_checkpoint(&quot;audio-duplex&quot;) != ASCIICHAT_OK)
+552     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+553
+554   // Initialize audio sender thread BEFORE starting audio capture
+555   // This ensures sender is ready when capture thread starts queueing packets
+556   // Must happen after connection succeeds to prevent deadlock if connection
+557   // fails
+558   if (audio_sender_init(connection) != ASCIICHAT_OK)
+559     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+560
+561   // Start audio capture thread if audio is enabled
+562   log_debug(&quot;Starting audio capture thread...&quot;);
+563   if (audio_start_thread(connection) != 0) {
+564     log_error(&quot;Failed to start audio capture thread&quot;);
+565     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+566   }
+567   log_debug(&quot;Audio capture thread started successfully (or skipped if audio &quot;
+568             &quot;disabled)&quot;);
+569
+570   if (client_connection_checkpoint(&quot;audio-capture&quot;) != ASCIICHAT_OK)
+571     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+572
+573   // Start keepalive/ping thread to prevent server timeout
+574   log_debug(&quot;Starting keepalive/ping thread...&quot;);
+575   if (keepalive_start_thread(connection) != 0) {
+576     log_error(&quot;Failed to start keepalive/ping thread&quot;);
+577     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+578   }
+579   log_debug(&quot;Keepalive/ping thread started successfully&quot;);
+580
+581   if (client_connection_checkpoint(&quot;keepalive&quot;) != ASCIICHAT_OK)
+582     return SET_ERRNO(ERROR_THREAD, &quot;Could not start client protocol workers&quot;);
+583   return ASCIICHAT_OK;
+584 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_settings_send()</b>,
+            <b>acip_client_callbacks_t::app_ctx</b>, <b>ASCIICHAT_OK</b>,
+            <b>audio_connection_init()</b>, <b
+            >client_connection::audio_context</b>,
+            <b>audio_sender_init()</b>, <b>audio_start_duplex()</b>,
+            <b>audio_start_thread()</b>, <b
+            >client_connection::capture_context</b>,
+            <b>audio_context_t::capture_media_source</b>, <b
+            >capture_start_thread()</b>,
+            <b>client_connection_checkpoint()</b>,
+            <b>client_connection::client_worker_pool</b>,
+            <b>client_connection::data_thread_exited</b>,
+            <b>client_connection::decoded_ascii_workspace</b>,
+            <b>display_reset_for_new_connection()</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_THREAD</b>, <b>GET_OPTION</b>, <b>height</b>,
+            <b>audio_context_t::initialized</b>, <b
+            >keepalive_start_thread()</b>,
+            <b>log_debug</b>, <b>LOG_ERRNO_IF_SET</b>, <b>log_error</b>,
+            <b>log_warn</b>, <b>options_read_snapshot()</b>,
+            <b>client_connection::protocol</b>,
+            <b>server_connection_get_transport()</b>,
+            <b>session_capture_get_media_source()</b>,
+            <b>session_capture_set_audio_context()</b>, <b
+            >session_protocol_init()</b>,
+            <b>SET_ERRNO</b>, <b>STREAM_TYPE_AUDIO</b>, <b
+            >STREAM_TYPE_VIDEO</b>,
+            <b>terminal_get_effective_height()</b>,
+            <b>terminal_get_effective_width()</b>, <b>thread_pool_spawn()</b>,
+            <b>threaded_send_stream_start_packet()</b>,
+            <b>threaded_send_terminal_size_with_auto_detect()</b>,
+            <b>options_snapshot_t::values</b>, and <b>width</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_connection_start()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -267,7 +599,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

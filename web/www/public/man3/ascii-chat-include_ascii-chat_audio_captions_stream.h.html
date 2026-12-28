@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>stream.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">stream.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">stream.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          stream.h - Rolling 16 kHz speech recognition, owned by a caption
+          worker.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>caption_stream_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CAPTION_SAMPLE_RATE</b> 16000
+            <br />
+            #define <b>CAPTION_FRAME_SAMPLES</b> (<b>CAPTION_SAMPLE_RATE</b> /
+            50)
+            <br />
+            #define <b>CAPTION_WINDOW_SAMPLES</b> (6 * <b
+            >CAPTION_SAMPLE_RATE</b>)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef int(* <b>caption_decode_fn</b>) (void *context, const float
+            *samples, size_t count, <b>uint64_t</b> start_ms, bool first_pass,
+            <b>caption_unit_t</b> units[96])
+            <br />
+            typedef void(* <b>caption_publish_fn</b>) (void *context, const
+            <b>caption_unit_t</b> *units, size_t count)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>caption_stream_reset</b> (<b>caption_stream_t</b> *stream,
+            <b>uint64_t</b> start_ms)
+            <br />
+            void <b>caption_stream_feed</b> (<b>caption_stream_t</b> *stream,
+            const float samples[(16000/50)], bool catch_up, <b
+            >caption_decode_fn</b> decode,
+            <b>caption_publish_fn</b> publish, void *context)
+            <br />
+            void <b>caption_stream_finish</b> (<b>caption_stream_t</b> *stream,
+            <b>caption_decode_fn</b> decode, <b>caption_publish_fn</b> publish,
+            void *context)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_FRAME_SAMPLES___(">
+            <a class="permalink" href="#_define_CAPTION_FRAME_SAMPLES___("
+            >#define CAPTION_FRAME_SAMPLES (<b>CAPTION_SAMPLE_RATE</b> / 50)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>17</b> of file
+            <b>include/ascii-chat/audio/captions/stream.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>caption_feed()</b>, and
+            <b>caption_stream_feed()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_SAMPLE_RATE___16000">
+            <a class="permalink" href="#_define_CAPTION_SAMPLE_RATE___16000"
+            >#define CAPTION_SAMPLE_RATE 16000</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>16</b> of file
+            <b>include/ascii-chat/audio/captions/stream.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_export_start()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_WINDOW_SAMPLES___(6_*_">
+            <a class="permalink" href="#_define_CAPTION_WINDOW_SAMPLES___(6_*_"
+            >#define CAPTION_WINDOW_SAMPLES (6 * <b>CAPTION_SAMPLE_RATE</b>)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>18</b> of file
+            <b>include/ascii-chat/audio/captions/stream.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_stream_feed()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="typedef_int(*_caption_decode_fn)_(void_*context,_const_float_*samples,_size_t_count,_"
+          >
+            <a
+              class="permalink"
+              href="#typedef_int(*_caption_decode_fn)_(void_*context,_const_float_*samples,_size_t_count,_"
+            >typedef int(* caption_decode_fn) (void *context, const float
+              *samples, size_t count,
+              <b>uint64_t</b> start_ms, bool first_pass, <b>caption_unit_t</b>
+              units[96])</a>
+          </h2>
+          <p class="Pp">
+            Decode contiguous mono PCM into chronological units on the source
+            clock.
+          </p>
+          <p class="Pp">
+            Definition at line <b>21</b> of file
+            <b>include/ascii-chat/audio/captions/stream.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="typedef_void(*_caption_publish_fn)_(void_*context,_const_"
+          >
+            <a
+              class="permalink"
+              href="#typedef_void(*_caption_publish_fn)_(void_*context,_const_"
+            >typedef void(* caption_publish_fn) (void *context, const <b
+              >caption_unit_t</b> *units, size_t count)</a>
+          </h2>
+          <p class="Pp">
+            Receive new stable units. The input expires when the callback
+            returns.
+          </p>
+          <p class="Pp">
+            Definition at line <b>26</b> of file
+            <b>include/ascii-chat/audio/captions/stream.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_caption_stream_feed_(">
+            <a class="permalink" href="#void_caption_stream_feed_("
+            >void caption_stream_feed (<b>caption_stream_t</b> * stream, const
+              float samples[(16000/50)], bool catch_up, <b>caption_decode_fn</b>
+              decode,
+              <b>caption_publish_fn</b> publish, void * context)</a>
+          </h2>
+          <p class="Pp">
+            Accept exactly 20 ms of 16 kHz float mono PCM on the worker thread.
+            Set catch_up when newer audio is already queued to defer interim
+            decodes.
+          </p>
+          <p class="Pp">
+            Definition at line <b>70</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CAPTION_FIRST_DECODE_SAMPLES</b>,
+            <b>CAPTION_FRAME_SAMPLES</b>, <b>CAPTION_PAUSE_SAMPLES</b>,
+            <b>CAPTION_PREROLL_SAMPLES</b>, <b>CAPTION_SPEECH_POWER</b>,
+            <b>CAPTION_STEP_SAMPLES</b>, <b>caption_stream_finish()</b>, and
+            <b>CAPTION_WINDOW_SAMPLES</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_feed()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_caption_stream_finish_(">
+            <a class="permalink" href="#void_caption_stream_finish_("
+            >void caption_stream_finish (<b>caption_stream_t</b> * stream,
+              <b>caption_decode_fn</b> decode, <b>caption_publish_fn</b>
+              publish, void * context)</a>
+          </h2>
+          <p class="Pp">
+            Finish the pending phrase on EOF. Repeated calls are safe.
+          </p>
+          <p class="Pp">
+            Definition at line <b>60</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>caption_finish()</b>, and
+            <b>caption_stream_feed()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_caption_stream_reset_(">
+            <a class="permalink" href="#void_caption_stream_reset_("
+            >void caption_stream_reset (<b>caption_stream_t</b> * stream, <b
+              >uint64_t</b>
+              start_ms)</a>
+          </h2>
+          <p class="Pp">
+            Discard pending work and start a new source timeline.
+          </p>
+          <p class="Pp">
+            Definition at line <b>48</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>caption_reset()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

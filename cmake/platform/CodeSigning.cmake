@@ -33,23 +33,15 @@ endif()
 # Defaults to ON in Release mode, OFF otherwise
 if(NOT DEFINED CACHE{ASCIICHAT_CODESIGNING})
   if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    set(ASCIICHAT_CODESIGNING ON
-        CACHE
-          BOOL
-          "Enable code signing for macOS executables (default ON in Release)")
+    set(ASCIICHAT_CODESIGNING ON CACHE BOOL "Enable code signing for macOS executables (default ON in Release)")
   else()
-    set(ASCIICHAT_CODESIGNING OFF
-        CACHE
-          BOOL
-          "Enable code signing for macOS executables (default ON in Release)")
+    set(ASCIICHAT_CODESIGNING OFF CACHE BOOL "Enable code signing for macOS executables (default ON in Release)")
   endif()
 endif()
 
 # Early exit if code signing is disabled
 if(NOT ASCIICHAT_CODESIGNING)
-  message(
-    STATUS
-      "Code signing disabled (ASCIICHAT_CODESIGNING=${ASCIICHAT_CODESIGNING})")
+  message(STATUS "Code signing disabled (ASCIICHAT_CODESIGNING=${ASCIICHAT_CODESIGNING})")
   function(codesign_target target_name)
     # No-op when code signing is disabled
   endfunction()
@@ -67,20 +59,13 @@ endif()
 # environment value
 # This allows users to set the identity via environment variable without
 # explicitly passing -D
-if(DEFINED ENV{CODESIGNING_IDENTITY}
-   AND NOT DEFINED CACHE{CODESIGNING_IDENTITY})
+if(DEFINED ENV{CODESIGNING_IDENTITY} AND NOT DEFINED CACHE{CODESIGNING_IDENTITY})
   set(CODESIGNING_IDENTITY "$ENV{CODESIGNING_IDENTITY}"
-      CACHE
-        STRING
-        "Code signing identity for macOS executables (e.g., 'Developer ID Application: Your Name')"
-  )
+      CACHE STRING "Code signing identity for macOS executables (e.g., 'Developer ID Application: Your Name')")
 elseif(NOT DEFINED CACHE{CODESIGNING_IDENTITY})
   # No environment variable and no cache - create empty cache entry
   set(CODESIGNING_IDENTITY ""
-      CACHE
-        STRING
-        "Code signing identity for macOS executables (e.g., 'Developer ID Application: Your Name')"
-  )
+      CACHE STRING "Code signing identity for macOS executables (e.g., 'Developer ID Application: Your Name')")
 endif()
 # If cache already exists, it will be used as-is (user can override with
 # -DCODESIGNING_IDENTITY=...)
@@ -91,22 +76,16 @@ set(CODESIGNING_ENABLED FALSE)
 if(CODESIGNING_IDENTITY)
   # Verify the identity exists in the keychain
   execute_process(
-    COMMAND security find-identity -v -p codesigning
-    OUTPUT_VARIABLE
-      CODESIGNING_IDENTITIES ERROR_QUIET OUTPUT_STRIP_TRAILING_WHITESPACE)
+    COMMAND security find-identity -v -p codesigning OUTPUT_VARIABLE CODESIGNING_IDENTITIES ERROR_QUIET
+                                                                     OUTPUT_STRIP_TRAILING_WHITESPACE)
 
   if(CODESIGNING_IDENTITIES MATCHES "${CODESIGNING_IDENTITY}")
     set(CODESIGNING_ENABLED TRUE)
-    message(
-      STATUS
-        "Code signing enabled with identity: ${BoldGreen}${CODESIGNING_IDENTITY}${ColorReset}"
-    )
+    message(STATUS "Code signing enabled with identity: ${BoldGreen}${CODESIGNING_IDENTITY}${ColorReset}")
   else()
     message(
-      WARNING
-        "Code signing identity '${CODESIGNING_IDENTITY}' not found in keychain. "
-        "Code signing disabled. Available identities:\n${CODESIGNING_IDENTITIES}"
-    )
+      WARNING "Code signing identity '${CODESIGNING_IDENTITY}' not found in keychain. "
+              "Code signing disabled. Available identities:\n${CODESIGNING_IDENTITIES}")
   endif()
 else()
   message(STATUS "Code signing disabled (no CODESIGNING_IDENTITY set)")
@@ -142,8 +121,7 @@ function(codesign_target target_name)
     if(EXISTS "${CODESIGN_ENTITLEMENTS}")
       list(APPEND CODESIGN_CMD --entitlements "${CODESIGN_ENTITLEMENTS}")
     elseif(EXISTS "${CMAKE_SOURCE_DIR}/${CODESIGN_ENTITLEMENTS}")
-      list(APPEND CODESIGN_CMD --entitlements
-           "${CMAKE_SOURCE_DIR}/${CODESIGN_ENTITLEMENTS}")
+      list(APPEND CODESIGN_CMD --entitlements "${CMAKE_SOURCE_DIR}/${CODESIGN_ENTITLEMENTS}")
     else()
       message(WARNING "Entitlements file not found: ${CODESIGN_ENTITLEMENTS}")
     endif()

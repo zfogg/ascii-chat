@@ -22,8 +22,7 @@ file(READ "${INPUT_FILE}" _db_content)
 # Replace all "directory" fields with the source directory
 # This regex matches: "directory": "..something.."
 # And replaces it with: "directory": "..SOURCE_DIR.."
-string(REGEX REPLACE "\"directory\": \"[^\"]*\""
-       "\"directory\": \"${SOURCE_DIR}\"" _db_content "${_db_content}")
+string(REGEX REPLACE "\"directory\": \"[^\"]*\"" "\"directory\": \"${SOURCE_DIR}\"" _db_content "${_db_content}")
 
 # Write the fixed content back
 file(WRITE "${INPUT_FILE}" "${_db_content}")

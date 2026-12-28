@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>digital_rain.h(3)</title>
   </head>
@@ -58,10 +30,7 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">
-          digital_rain.h - Matrix-style digital rain effect for ASCII frames.
-        </p>
-        <p class="Pp"></p>
+        <p class="Pp">digital_rain.h</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -75,7 +44,13 @@
           <p class="Pp">
             struct <b>digital_rain_column_t</b>
             <br />
-            Digital rain column state. struct <b>digital_rain</b>
+            digital rain column keeps the values that move through the
+            subsystem:
+            <b>time_offset</b><b>, </b><b>speed_multiplier</b><b>,
+            </b><b>phase_offset</b><b>. Some members are pointers into caller-
+              or subsystem-owned memory, so lifetime follows the API that
+              populated them rather than the struct copy itself.
+            </b> struct <b>digital_rain</b>
             <br />
             Digital rain effect context.
             <br />
@@ -92,8 +67,8 @@
             Default fall speed for raindrops. #define
             <b>DIGITAL_RAIN_DEFAULT_RAINDROP_LENGTH</b> 12.0f
             <br />
-            Default raindrop length. #define
-            <b>DIGITAL_RAIN_DEFAULT_BRIGHTNESS_DECAY</b>
+            Default raindrop length. #define <b
+            >DIGITAL_RAIN_DEFAULT_BRIGHTNESS_DECAY</b>
             0.1f
             <br />
             Default brightness decay factor. #define
@@ -134,51 +109,53 @@
             <b>digital_rain_t</b> * <b>digital_rain_init</b> (int num_columns,
             int num_rows)
             <br />
-            Initialize digital rain effect context. void
-            <b>digital_rain_destroy</b> (<b>digital_rain_t</b>
-            *rain)
+            Initialize digital rain effect context. bool <b
+            >digital_rain_resize</b>
+            (<b>digital_rain_t</b> *rain, int num_columns, int num_rows)
             <br />
-            Destroy digital rain effect context. char *
-            <b>digital_rain_apply</b> (<b>digital_rain_t</b>
-            *rain, const char *frame, float delta_time)
+            Resize digital rain grid while preserving simulation continuity.
+            void
+            <b>digital_rain_update_subject</b> (<b>digital_rain_t</b> *rain,
+            const
+            <b>rgb_pixel_t</b> *rgb, int src_w, int src_h, const
+            <b>face_follow_rect_t</b> *faces, size_t num_faces, bool flip_x,
+            bool flip_y)
             <br />
-            Apply digital rain effect to ASCII frame. void
-            <b>digital_rain_reset</b> (<b>digital_rain_t</b>
-            *rain)
+            Update optional webcam subject, edge, and face masks for rain
+            rendering. void
+            <b>digital_rain_destroy</b> (<b>digital_rain_t</b> *rain)
             <br />
-            Reset digital rain effect state. void
-            <b>digital_rain_set_fall_speed</b> (<b>digital_rain_t</b>
-            *rain, float speed)
+            Destroy digital rain effect context. char * <b
+            >digital_rain_apply</b>
+            (<b>digital_rain_t</b> *rain, const char *frame, float delta_time)
             <br />
-            Set digital rain fall speed. void
-            <b>digital_rain_set_raindrop_length</b> (<b>digital_rain_t</b>
-            *rain, float length)
+            Apply digital rain effect to ASCII frame. void <b
+            >digital_rain_reset</b>
+            (<b>digital_rain_t</b> *rain)
             <br />
-            Set digital rain raindrop length. void
-            <b>digital_rain_set_color</b> (<b>digital_rain_t</b> *rain,
-            <b>uint8_t</b> r, <b>uint8_t</b> g, <b>uint8_t</b> b)
+            Reset digital rain effect state. void <b
+            >digital_rain_set_fall_speed</b>
+            (<b>digital_rain_t</b> *rain, float speed)
             <br />
-            Set digital rain color. void
-            <b>digital_rain_set_color_from_filter</b> (<b>digital_rain_t</b>
-            *rain, <b>color_filter_t</b> filter)
+            Set digital rain fall speed. void <b
+            >digital_rain_set_raindrop_length</b>
+            (<b>digital_rain_t</b> *rain, float length)
             <br />
-            Set digital rain color from color filter. int
-            <b>digital_rain_glyph_group</b> (<b>uint32_t</b>
-            codepoint)
+            Set digital rain raindrop length. void <b>digital_rain_set_color</b>
+            (<b>digital_rain_t</b> *rain, <b>uint8_t</b> r, <b>uint8_t</b> g,
+            <b>uint8_t</b> b)
+            <br />
+            Set digital rain color. void <b
+            >digital_rain_set_color_from_filter</b>
+            (<b>digital_rain_t</b> *rain, color_filter_t filter)
+            <br />
+            Set digital rain color from color filter. int <b
+            >digital_rain_glyph_group</b>
+            (<b>uint32_t</b> codepoint)
             <br />
             <br />
           </p>
         </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">Matrix-style digital rain effect for ASCII frames.</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>digital_rain.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -189,7 +166,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

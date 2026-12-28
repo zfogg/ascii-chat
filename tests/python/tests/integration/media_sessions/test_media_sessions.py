@@ -536,7 +536,7 @@ class MediaSessions(unittest.TestCase):
         for authentication in (
             [],
             ["--password", "loopback-test-secret"],
-            ["--encrypt", "false"],
+            ["--encrypt=false"],
         ):
             with self.subTest(authentication=authentication):
                 port, websocket_port = free_port(), free_port()

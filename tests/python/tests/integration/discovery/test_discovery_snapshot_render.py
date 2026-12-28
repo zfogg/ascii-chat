@@ -1,6 +1,7 @@
 """Discovery session snapshot rendering."""
 
 import base64
+
 import pytest
 from ascii_chat_tests.patterns import require_match
 from ascii_chat_tests.process import Service, free_port
@@ -10,7 +11,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.native, pytest.mark.network]
 
 
 def test_discovery_snapshot_renders_in_terminal(ensure_can_render, binary, tmp_path):
-    acds_port, host_port = free_port(), free_port()
+    acds_port, acds_ws_port, host_port = free_port(), free_port(), free_port()
     identity = tmp_path / "acds-key"
     identity.write_bytes(
         bytes.fromhex(
@@ -36,6 +37,8 @@ def test_discovery_snapshot_renders_in_terminal(ensure_can_render, binary, tmp_p
             str(identity),
             "--port",
             str(acds_port),
+            "--websocket-port",
+            str(acds_ws_port),
             "--database-password",
             "FixtureOnly!7ChaCha",
             "--database",
@@ -54,8 +57,6 @@ def test_discovery_snapshot_renders_in_terminal(ensure_can_render, binary, tmp_p
             "127.0.0.1",
             "--discovery-service-port",
             str(acds_port),
-            "--webrtc-skip-stun",
-            "--webrtc-disable-turn",
         ]
         host = Service(
             binary,
@@ -70,12 +71,8 @@ def test_discovery_snapshot_renders_in_terminal(ensure_can_render, binary, tmp_p
             r"Session created: ([a-z]+-[a-z]+-[a-z]+)", host.text()
         )[1]
         ensure_can_render(None, "standard", "0", session, *common)
+        host.wait_for("Client removed:", timeout=10)
     finally:
-        try:
-            if host:
-                try:
-                    host.wait_for("Client removed:", timeout=10)
-                finally:
-                    host.stop()
-        finally:
-            acds.stop()
+        if host:
+            host.stop()
+        acds.stop()

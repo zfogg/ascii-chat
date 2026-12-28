@@ -32,7 +32,7 @@ Windows uses `--preset windows-release`, triplet `x64-windows-static` or `arm64-
 
 The Windows preset's default output is `build/windows-release`; CI explicitly overrides it with `-B build_release`. Match every later build, cache, package, and audit path to the effective configured directory. A local `-B` override can hide a CI preset/directory mismatch, so inspect the workflow's actual command too.
 
-Let the CMake vcpkg toolchain install the manifest into that build directory. The dependency action bootstraps vcpkg; a separate `vcpkg install` at the checkout root creates a second install tree and bypasses the restored build-directory dependency cache.
+Let the CMake vcpkg toolchain install the manifest into `.deps-cache/vcpkg` (`VCPKG_INSTALLED_DIR`). The dependency action bootstraps vcpkg and manages the explicit-epoch `.vcpkg` and `.deps-cache` caches (configured in `.github/cache-versions.env`); a separate `vcpkg install` at the checkout root creates a second install tree and bypasses the restored dependency cache.
 
 Keep dependency `.patch` files LF even with Windows `core.autocrlf=true` (`.gitattributes` enforces this). A corrupt CRLF BearSSL patch was once silently accepted as already applied, causing Clang's GNU/MSVC intrinsic header conflict. Patch success must be proved by application or a reverse check; cached marker files alone are insufficient. `tests/cmake/patching.cmake` exercises this contract without compiling dependencies.
 

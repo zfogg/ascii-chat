@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_frame_packet_t(3)</title>
   </head>
@@ -59,7 +31,15 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          ascii_frame_packet_t - ASCII frame packet structure (Packet Type 2).
+          ascii_frame_packet_t - The wire metadata for one rendered ASCII frame.
+          <b>width</b><b> and </b><b>height</b><b>
+            describe the terminal grid,
+          </b><b>original_size</b><b> and </b><b>compressed_size</b><b>
+            bound the encoded text, and
+          </b><b>checksum</b><b>
+            detects corruption; flags carry frame-specific options. The variable
+            text follows this fixed prefix and is owned by the packet storage
+            until decoding completes.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -85,8 +65,8 @@
             Size of original uncompressed ASCII data in bytes. <b>uint32_t</b>
             <b>compressed_size</b>
             <br />
-            Size of compressed data (0 = not compressed). <b>uint32_t</b>
-            <b>checksum</b>
+            Size of compressed data (0 = not compressed). <b>uint32_t</b> <b
+            >checksum</b>
             <br />
             CRC32 checksum of original ASCII data. <b>uint32_t</b> <b>flags</b>
             <br />
@@ -100,7 +80,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">ASCII frame packet structure (Packet Type 2).</p>
+        <p class="Pp">ASCII frame packet structure (Packet Type 2)</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Contains complete ASCII art frame with metadata for terminal
           rendering. Used for both client-&gt;server (camera input) and
@@ -117,7 +98,7 @@
             Format: char data[original_size] or compressed_data[compressed_size]
           </p>
         </div>
-        <p class="Pp">Definition at line <b>859</b> of file <b>packet.h</b>.</p>
+        <p class="Pp">Definition at line <b>751</b> of file <b>packet.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -126,65 +107,42 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> ascii_frame_packet_t::checksum</h2>
-          <p class="Pp">CRC32 checksum of original ASCII data.</p>
           <p class="Pp">
-            Definition at line <b>869</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_ascii_frame_contract()</b>.
+            Definition at line <b>761</b> of file <b>packet.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint32_t</b> ascii_frame_packet_t::compressed_size
           </h2>
-          <p class="Pp">Size of compressed data (0 = not compressed).</p>
           <p class="Pp">
-            Definition at line <b>867</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_ascii_frame_contract()</b>.
+            Definition at line <b>759</b> of file <b>packet.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> ascii_frame_packet_t::flags</h2>
           <p class="Pp">
-            Frame flags bitmask (HAS_COLOR, IS_COMPRESSED, etc.).
-          </p>
-          <p class="Pp">
-            Definition at line <b>871</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_ascii_frame_contract()</b>.
+            Definition at line <b>763</b> of file <b>packet.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> ascii_frame_packet_t::height</h2>
-          <p class="Pp">Terminal height in characters.</p>
           <p class="Pp">
-            Definition at line <b>863</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_ascii_frame_contract()</b>.
+            Definition at line <b>755</b> of file <b>packet.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint32_t</b> ascii_frame_packet_t::original_size
           </h2>
-          <p class="Pp">Size of original uncompressed ASCII data in bytes.</p>
           <p class="Pp">
-            Definition at line <b>865</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_ascii_frame_contract()</b>.
+            Definition at line <b>757</b> of file <b>packet.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> ascii_frame_packet_t::width</h2>
-          <p class="Pp">Terminal width in characters.</p>
           <p class="Pp">
-            Definition at line <b>861</b> of file <b>packet.h</b>.
+            Definition at line <b>753</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_send_ascii_frame_contract()</b>.
@@ -201,7 +159,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

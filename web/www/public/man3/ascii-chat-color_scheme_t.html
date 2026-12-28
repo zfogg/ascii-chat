@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>color_scheme_t(3)</title>
   </head>
@@ -80,13 +52,13 @@
             <br />
             <b>rgb_pixel_t</b> <b>log_colors_dark</b> [8]
             <br />
-            <b>bool</b> <b>has_light_variant</b>
+            bool <b>has_light_variant</b>
             <br />
             <b>rgb_pixel_t</b> <b>log_colors_light</b> [8]
             <br />
-            <b>bool</b> <b>is_builtin</b>
+            bool <b>is_builtin</b>
             <br />
-            char <b>source_file</b> [4096]
+            char <b>source_file</b> [PLATFORM_MAX_PATH_LENGTH]
             <br />
             <br />
           </p>
@@ -97,13 +69,12 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Color scheme definition.</p>
         <p class="Pp">
           Defines a color scheme with RGB colors for logging levels. Supports
           both dark and light mode variants.
         </p>
         <p class="Pp">
-          Definition at line <b>73</b> of file <b>colorscheme.h</b>.
+          Definition at line <b>87</b> of file <b>colorscheme.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -118,7 +89,7 @@
           </h2>
           <p class="Pp">Scheme description</p>
           <p class="Pp">
-            Definition at line <b>75</b> of file <b>colorscheme.h</b>.
+            Definition at line <b>90</b> of file <b>colorscheme.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>colorscheme_export_scheme()</b>, and
@@ -126,23 +97,29 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> color_scheme_t::has_light_variant</h2>
+          <h2 class="Ss" id="bool_color_scheme_t::has_light_variant">
+            <a class="permalink" href="#bool_color_scheme_t::has_light_variant"
+            >bool color_scheme_t::has_light_variant</a>
+          </h2>
           <p class="Pp">Whether light variant is defined</p>
           <p class="Pp">
-            Definition at line <b>81</b> of file <b>colorscheme.h</b>.
+            Definition at line <b>98</b> of file <b>colorscheme.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>colorscheme_compile_scheme()</b>,
-            <b>colorscheme_current_palette()</b>,
-            <b>colorscheme_export_scheme()</b>, and
-            <b>colorscheme_load_from_file()</b>.
+            <b>colorscheme_current_palette()</b>, <b
+            >colorscheme_export_scheme()</b>, and <b
+            >colorscheme_load_from_file()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> color_scheme_t::is_builtin</h2>
+          <h2 class="Ss" id="bool_color_scheme_t::is_builtin">
+            <a class="permalink" href="#bool_color_scheme_t::is_builtin"
+            >bool color_scheme_t::is_builtin</a>
+          </h2>
           <p class="Pp">Whether scheme is built-in</p>
           <p class="Pp">
-            Definition at line <b>85</b> of file <b>colorscheme.h</b>.
+            Definition at line <b>102</b> of file <b>colorscheme.h</b>.
           </p>
           <p class="Pp">Referenced by <b>colorscheme_load_from_file()</b>.</p>
         </section>
@@ -152,13 +129,13 @@
           </h2>
           <p class="Pp">DEV, DEBUG, WARN, INFO, ERROR, FATAL, GREY, RESET</p>
           <p class="Pp">
-            Definition at line <b>78</b> of file <b>colorscheme.h</b>.
+            Definition at line <b>94</b> of file <b>colorscheme.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>colorscheme_compile_scheme()</b>,
-            <b>colorscheme_current_palette()</b>,
-            <b>colorscheme_export_scheme()</b>, and
-            <b>colorscheme_load_from_file()</b>.
+            <b>colorscheme_current_palette()</b>, <b
+            >colorscheme_export_scheme()</b>, and <b
+            >colorscheme_load_from_file()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -167,13 +144,13 @@
           </h2>
           <p class="Pp">Light variant colors</p>
           <p class="Pp">
-            Definition at line <b>82</b> of file <b>colorscheme.h</b>.
+            Definition at line <b>99</b> of file <b>colorscheme.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>colorscheme_compile_scheme()</b>,
-            <b>colorscheme_current_palette()</b>,
-            <b>colorscheme_export_scheme()</b>, and
-            <b>colorscheme_load_from_file()</b>.
+            <b>colorscheme_current_palette()</b>, <b
+            >colorscheme_export_scheme()</b>, and <b
+            >colorscheme_load_from_file()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -185,7 +162,7 @@
             Scheme name (e.g., &quot;pastel&quot;, &quot;nord&quot;)
           </p>
           <p class="Pp">
-            Definition at line <b>74</b> of file <b>colorscheme.h</b>.
+            Definition at line <b>88</b> of file <b>colorscheme.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>colorscheme_export_scheme()</b>,
@@ -194,13 +171,18 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_color_scheme_t::source_file_4096_">
-            <a class="permalink" href="#char_color_scheme_t::source_file_4096_"
-            >char color_scheme_t::source_file[4096]</a>
+          <h2
+            class="Ss"
+            id="char_color_scheme_t::source_file_PLATFORM_MAX_PATH_LENGTH_"
+          >
+            <a
+              class="permalink"
+              href="#char_color_scheme_t::source_file_PLATFORM_MAX_PATH_LENGTH_"
+            >char color_scheme_t::source_file[PLATFORM_MAX_PATH_LENGTH]</a>
           </h2>
           <p class="Pp">Source file path if loaded from file</p>
           <p class="Pp">
-            Definition at line <b>86</b> of file <b>colorscheme.h</b>.
+            Definition at line <b>103</b> of file <b>colorscheme.h</b>.
           </p>
           <p class="Pp">Referenced by <b>colorscheme_load_from_file()</b>.</p>
           <p class="Pp"></p>
@@ -215,7 +197,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

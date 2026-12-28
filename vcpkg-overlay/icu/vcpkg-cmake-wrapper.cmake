@@ -1,7 +1,6 @@
 set(z_vcpkg_icu_fixup "")
 set(z_vcpkg_icu_config_mode_args "${ARGS}")
-list(FILTER z_vcpkg_icu_config_mode_args INCLUDE REGEX
-     "^(CONFIGS?|HINTS|NAMES|NO_MODULE|PATH_SUFFIXES|PATHS)\$")
+list(FILTER z_vcpkg_icu_config_mode_args INCLUDE REGEX "^(CONFIGS?|HINTS|NAMES|NO_MODULE|PATH_SUFFIXES|PATHS)\$")
 if(z_vcpkg_icu_config_mode_args STREQUAL "")
   cmake_policy(PUSH)
   cmake_policy(SET CMP0057 NEW)
@@ -49,99 +48,78 @@ if(z_vcpkg_icu_config_mode_args STREQUAL "")
     find_library(
       ICU_DATA_LIBRARY_RELEASE
       NAMES icudata icudt NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
       REQUIRED)
     find_library(
       ICU_DATA_LIBRARY_DEBUG
       NAMES icudatad icudtd icudata icudt NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib"
-        NO_DEFAULT_PATH)
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH)
   endif()
   if("dt" IN_LIST ARGS)
     find_library(
       ICU_DT_LIBRARY_RELEASE
       NAMES icudata icudt NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
       REQUIRED)
     find_library(
       ICU_DT_LIBRARY_DEBUG
       NAMES icudatad icudtd icudata icudt NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib"
-        NO_DEFAULT_PATH)
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH)
   endif()
   if("i18n" IN_LIST ARGS)
     find_library(
       ICU_I18N_LIBRARY_RELEASE
       NAMES icui18n icuin NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
       REQUIRED)
     find_library(
       ICU_I18N_LIBRARY_DEBUG
       NAMES icui18nd icuind icui18n icuin NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib"
-        NO_DEFAULT_PATH)
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH)
   endif()
   if("in" IN_LIST ARGS)
     find_library(
       ICU_IN_LIBRARY_RELEASE
       NAMES icui18n icuin NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
       REQUIRED)
     find_library(
       ICU_IN_LIBRARY_DEBUG
       NAMES icui18nd icuind icui18n icuin NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib"
-        NO_DEFAULT_PATH)
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH)
   endif()
   if("io" IN_LIST ARGS)
     find_library(
       ICU_IO_LIBRARY_RELEASE
       NAMES icuio NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
       REQUIRED)
     find_library(
       ICU_IO_LIBRARY_DEBUG
       NAMES icuiod icuio NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib"
-        NO_DEFAULT_PATH)
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH)
   endif()
   if("tu" IN_LIST ARGS)
     # optional, subject to icu[tools].
     find_library(
       ICU_TU_LIBRARY_RELEASE
       NAMES icutu NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH)
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH)
     find_library(
       ICU_TU_LIBRARY_DEBUG
       NAMES icutud icutu NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib"
-        NO_DEFAULT_PATH)
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH)
   endif()
   if("uc" IN_LIST ARGS)
     find_library(
       ICU_UC_LIBRARY_RELEASE
       NAMES icuuc NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib" NO_DEFAULT_PATH
       REQUIRED)
     find_library(
       ICU_UC_LIBRARY_DEBUG
       NAMES icuucd icuuc NAMES_PER_DIR
-      PATHS
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib"
-        NO_DEFAULT_PATH)
+      PATHS "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/lib" NO_DEFAULT_PATH)
   endif()
   cmake_policy(POP)
 endif()
@@ -154,35 +132,23 @@ if(ICU_FOUND AND NOT z_vcpkg_icu_fixup STREQUAL "")
   if("uc->c++" IN_LIST z_vcpkg_icu_fixup)
     list(REMOVE_ITEM z_vcpkg_icu_fixup "uc->c++")
     if(ICU_INCLUDE_DIR)
-      set_target_properties(
-        ICU::uc
-        PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${ICU_INCLUDE_DIR}")
+      set_target_properties(ICU::uc PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${ICU_INCLUDE_DIR}")
     endif()
     if(EXISTS "${ICU_UC_LIBRARY}")
       set_target_properties(
-        ICU::uc
-        PROPERTIES
-          IMPORTED_LINK_INTERFACE_LANGUAGES "CXX" IMPORTED_LOCATION
-          "${ICU_UC_LIBRARY}")
+        ICU::uc PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES "CXX" IMPORTED_LOCATION "${ICU_UC_LIBRARY}")
     endif()
     if(EXISTS "${ICU_UC_LIBRARY_RELEASE}")
-      set_property(
-        TARGET ICU::uc
-        APPEND
-        PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
+      set_property(TARGET ICU::uc APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
       set_target_properties(
-        ICU::uc
-        PROPERTIES
-          IMPORTED_LINK_INTERFACE_LANGUAGES_RELEASE "CXX"
-          IMPORTED_LOCATION_RELEASE "${ICU_UC_LIBRARY_RELEASE}")
+        ICU::uc PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES_RELEASE "CXX" IMPORTED_LOCATION_RELEASE
+                           "${ICU_UC_LIBRARY_RELEASE}")
     endif()
     if(EXISTS "${ICU_UC_LIBRARY_DEBUG}")
       set_property(TARGET ICU::uc APPEND PROPERTY IMPORTED_CONFIGURATIONS DEBUG)
       set_target_properties(
-        ICU::uc
-        PROPERTIES
-          IMPORTED_LINK_INTERFACE_LANGUAGES_DEBUG "CXX" IMPORTED_LOCATION_DEBUG
-          "${ICU_UC_LIBRARY_DEBUG}")
+        ICU::uc PROPERTIES IMPORTED_LINK_INTERFACE_LANGUAGES_DEBUG "CXX" IMPORTED_LOCATION_DEBUG
+                           "${ICU_UC_LIBRARY_DEBUG}")
     endif()
   endif()
   if("i18n->uc" IN_LIST z_vcpkg_icu_fixup)

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>module_audio(3)</title>
   </head>
@@ -75,9 +47,34 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>Audio</b>
+            Audio APIs
             <br />
-            &#x1F50A; Audio system for real-time audio capture and playback
+            Capture, playback, audio codecs, and signal processing.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>agreement.c</b>
+            <br />
+            file <b>stream.c</b>
+            <br />
+            file <b>whisper.c</b>
+            <br />
+            file <b>agreement.h</b>
+            <br />
+            Agreement between consecutive live speech recognition hypotheses.
+            file
+            <b>stream.h</b>
+            <br />
+            Rolling 16 kHz speech recognition, owned by a caption worker. file
+            <b>whisper.h</b>
+            <br />
+            Whisper model loading and timestamped text for the caption worker.
             <br />
           </p>
         </section>
@@ -88,12 +85,917 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          &#x1F50A; Audio capture, playback, and multi-client mixing
+          Audio system with PortAudio integration and multi-client audio mixing
+          with ducking. Audio channels
         </p>
         <p class="Pp">
-          Audio system with PortAudio integration and multi-client audio mixing
-          with ducking. Mixer README
+          Migrated from docs/audio-channels.md into the rendered Doxygen topic
+          set.
         </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Audio_channels">
+          <a class="permalink" href="#Audio_channels">Audio channels</a>
+        </h1>
+        <p class="Pp">
+          All call encoders and decoders use stereo Opus. Speech uses centered
+          input at 32 kbit/s; stereo microphones and media use 128 kbit/s.
+          Internal PCM is interleaved stereo at 48 kHz, independent of device
+          layouts and rates. PCM counts include both channels; codec frame
+          durations are measured per channel.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Microphones">
+            <a class="permalink" href="#Microphones">Microphones</a>
+          </h2>
+          <p class="Pp">
+            Use --list-microphones to choose a device. A multichannel device can
+            still be used for mono speech. The device opener tries supported
+            layouts and routes the selected input before resampling, echo
+            cancellation, and microphone enhancement.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre># Stereo microphone, or the first pair on an audio interface
+ascii-chat client --microphone-index 2 --microphone-channels 2
+# A single microphone connected to input 3 (indices start at zero)
+ascii-chat client --microphone-index 2 --microphone-channel 2
+# Interface inputs 3 and 4 as a stereo pair
+ascii-chat client --microphone-index 2 --microphone-channel 2 --microphone-channels 2
+# Explicitly average all available inputs to centered mono
+ascii-chat client --microphone-index 2 --microphone-channel -1</pre>
+          <p class="Pp">
+            The same options apply to mirror and discovery modes and have
+            corresponding ASCII_CHAT_MICROPHONE_CHANNEL and
+            ASCII_CHAT_MICROPHONE_CHANNELS environment variables. The default
+            selects input zero as mono speech. A microphone array's physical
+            channels are not automatically treated as a stereo pair. Prefer its
+            processed speech endpoint when available. Invalid selected pairs
+            fail before opening a stream.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The browser device dialog offers <b>Mono speech</b>, <b>Stereo
+              pair</b>, and a first input number starting at one. Browser
+            support for exposing individual interface inputs varies. A
+            browser-provided single channel stays centered. Browser AEC runs on
+            microphone capture; shared C/WASM enhancement processes the
+            microphone before stereo screen/media audio is mixed in.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Playback_and_media">
+            <a class="permalink" href="#Playback_and_media"
+            >Playback and media</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              Mono microphones are centered in both playback channels. Stereo
+              sources retain their left/right separation through resampling,
+              mix-minus, encoding, and recording.
+            </li>
+            <li>
+              Mono-only speaker devices receive a downmix. Multichannel outputs
+              use the first stereo pair and silence the other outputs.
+            </li>
+            <li>
+              Clients advertise stereo support with <b>AUDIO_CAP_STEREO</b><b>.
+                Call encoders and decoders default to two channels, and servers
+                always send stereo output. There is no legacy-peer mono
+                fallback.</b>
+            </li>
+            <li>
+              Speech filters maintain independent channel state. Stereo gain
+              control, compression, and gating use a shared detector to preserve
+              channel balance.
+            </li>
+            <li>
+              Recordings retain stereo. Waveform/FFT displays downmix only their
+              analysis copy.
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Hardware-free_validation">
+            <a class="permalink" href="#Hardware-free_validation"
+            >Hardware-free validation</a>
+          </h2>
+          <p class="Pp">
+            tests/unit/audio/stereo_test.c uses generated signals to check
+            routing, resampling across callback boundaries, stereo codec
+            defaults and explicit mono downmixing, stereo dynamics, jitter frame
+            alignment, mix-minus, AEC buffer sizing, and recording timestamps.
+            tests/contracts/audio/device_test.c simulates the PortAudio boundary
+            while running the production callbacks and worker, including
+            stereo-only microphones, mono speakers, and four-channel interface
+            routing. Browser worklet tests generate independent microphone and
+            media inputs.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            tests/python/tests/integration/stereo/test_audio_channels.py
+            generates different tones in each channel and checks a real
+            client/server call, including the received stereo WAV. Pass
+            --artifacts-dir DIRECTORY to retain its logs and audio. The Chromium
+            proof at web/web/tests/wasm/stereo-audio.mjs runs the real worklet,
+            worker, C/WASM DSP, and Opus codec with generated microphone and
+            media tracks. Run it against a local Vite server after rebuilding
+            the WASM artifacts.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            tests/audio/probe_aec3_echo.py LIBRARY --stereo checks independent
+            playback channels, delayed synthetic echoes, and near-end speech
+            while echo is present. The default invocation retains the mono
+            regression.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            These checks do not require a stereo microphone. Physical driver
+            behavior and speaker-to-microphone acoustics still need hardware
+            validation.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">Audio reliability and validation</h2>
+          <p class="Pp">
+            Migrated from docs/audio-reliability.md into the rendered Doxygen
+            topic set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">Audio reliability and validation</h1>
+        <p class="Pp">
+          Opus is the wire codec at 48 kHz with 20 ms packets. Native and
+          browser paths use stereo codecs for centered speech and stereo media;
+          see
+          <b>audio channels</b> for device routing, stereo negotiation, and
+          hardware-free regression coverage.
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Behavior">
+            <a class="permalink" href="#Behavior">Behavior</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>
+              Microphones use the speech Opus application at 32 kbit/s. Media
+              and generated test audio use the audio application at 128 kbit/s.
+              Native encoders share checked bitrate/VBR/DTX configuration; DTX
+              is off by default. Both explicit client and discovery paths select
+              this profile using the opened media source: video-only media with
+              automatic microphone fallback stays in speech mode.
+            </li>
+            <li>
+              Decoded playback is no longer noise-gated. Quiet media is
+              preserved; microphone capture processing, including the default
+              spectral stage, remains separate.
+            </li>
+            <li>
+              Playback starts with 60 ms buffered audio. Actual underruns raise
+              the refill target by 20 ms, bounded at 160 ms; stable playback
+              lowers it toward the initial target. Short tails fade out and
+              refilled playback fades in.
+            </li>
+            <li>
+              Bounded sample interpolation compensates for independent device
+              clocks, up to 1000 ppm. Capture queues remain sample-exact.
+            </li>
+            <li>
+              Invalid Opus frames can use decoder concealment instead of
+              abandoning the rest of their batch. This is not recovery of
+              missing transport packets.
+            </li>
+            <li>
+              Configuration fields now say milliseconds where milliseconds are
+              actually used. The echo-filter hint remains reserved; AEC3
+              controls its own filter configuration.
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Reproducible_compiled-library_checks">
+            <a class="permalink" href="#Reproducible_compiled-library_checks"
+            >Reproducible compiled-library checks</a>
+          </h2>
+          <p class="Pp">
+            Install NumPy for the Python interpreter, build the native shared
+            library, then run:
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen python tests/audio/probe_opus_profiles.py PATH_TO_SHARED_LIBRARY
+uv run --frozen python tests/audio/probe_playout_recovery.py PATH_TO_SHARED_LIBRARY
+uv run --frozen python tests/audio/probe_spectral_integration.py PATH_TO_SHARED_LIBRARY
+uv run --frozen python tests/audio/probe_aec3_echo.py PATH_TO_SHARED_LIBRARY</pre>
+          <p class="Pp">
+            The library is build/bin/asciichat.dll on Windows,
+            build/lib/libasciichat.dylib on macOS, and build/lib/libasciichat.so
+            on Linux. ASan builds loaded into Python require the matching
+            sanitizer runtime preloaded.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The checks cover ten accelerated minutes at each of -200/+200 ppm,
+            bursty 10&#x2013;40 ms delivery, actual underrun/refill, restart,
+            unchanged capture queues, independent mixed recipient streams, the
+            production capture pipeline, quiet playback compared
+            sample-for-sample with an independent Opus decoder, decoder
+            concealment, and AEC3 echo-only/double-talk signals.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Earlier_mono_baseline_measurements">
+            <a class="permalink" href="#Earlier_mono_baseline_measurements"
+            >Earlier mono baseline measurements</a>
+          </h2>
+          <p class="Pp">
+            Native builds and compiled audio checks passed on Windows, Intel
+            macOS, and Linux. The clock-skew queues stayed within
+            2399&#x2013;3361 samples without underruns. The deterministic
+            acoustic model measured approximately 16.7 dB and 22.8 dB echo
+            reduction for 40 ms and 100 ms echoes; near-end correlation was
+            0.976 and 0.937. These synthetic results are not physical-room
+            certification.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            A five-minute Windows &#x2194; Intel Mac call used generated test
+            audio on both ends and an SSH-forwarded TCP connection. Both clients
+            exited 0 and the server stayed running. Received PCM contained
+            293.84 seconds on Windows and 293.26 seconds on macOS at 48 kHz,
+            with finite nonzero samples. Startup and shutdown account for part
+            of the difference from wall time; these recordings do not prove
+            gap-free speaker output. Recordings are local test artifacts and are
+            not committed.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            A headless Chromium browser connected over WebSocket to the updated
+            native server alongside a native TCP client. With generated input
+            enabled, a 15-second measurement sent 725 browser Opus frames and
+            played 739 received frames (709,440 samples), with zero reported
+            playback underruns and no page errors. The browser screenshot showed
+            a connected client with active capture/playback levels. Canonical
+            client/mirror WASM artifacts were rebuilt from this source and their
+            manifest was regenerated and verified before the check.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Boundaries">
+            <a class="permalink" href="#Boundaries">Boundaries</a>
+          </h2>
+          <p class="Pp">
+            The packet format still has no sequence/timestamp contract for
+            unreliable audio; FEC and a lossy transport require a separate
+            protocol change. Physical Bluetooth, device unplug/replug,
+            speaker-to-microphone AEC, and overnight soak coverage are not
+            established by the synthetic tests or the five-minute call. The SSH
+            Mac test intentionally bypasses microphone permission restrictions
+            with generated audio.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">FFTW spectral audio processing</h2>
+          <p class="Pp">
+            Migrated from docs/audio-spectral.md into the rendered Doxygen topic
+            set.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">FFTW spectral audio processing</h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Shared_microphone_processing">
+            <a class="permalink" href="#Shared_microphone_processing"
+            >Shared microphone processing</a>
+          </h2>
+          <p class="Pp">
+            Native and browser clients use <b>audio_processor_t</b><b>
+              (</b><b>audio/processor.h</b><b>) for the same PCM enhancement:
+              spectral denoising, gain control, high/low-pass filters, optional
+              noise gating, compression and soft clipping. Configuration is
+              explicit; the processor does not read CLI options, capture
+              devices, encode Opus or send packets. Each instance has one
+              processing owner. Processing accepts arbitrary block sizes and
+              in-place buffers, with no allocations or locks in the hot path.
+              Gain metering follows the sample clock so changing callback sizes
+              does not change the result. Spectral AGC/compression replace their
+              traditional equivalents. The embedded BSD-licensed RNNoise model
+              is also available for 48 kHz capture. It runs after native AEC3 on
+              complete 480-sample mono frames; stereo capture derives one
+              suppression envelope and applies it to both channels. The model is
+              compiled into the audio library, so the realtime path never loads
+              a model file or performs filesystem/network work. Other sample
+              rates retain the existing spectral path. Client-like modes expose
+              this independently as
+            </b>--reduce-noise<b>
+              (enabled by default) or
+            </b>--reduce-noise=false<b>; </b>ASCII_CHAT_REDUCE_NOISE<b>
+              is the matching environment variable. Test audio continues to
+              bypass microphone enhancement.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The native client first runs AEC3 using its actual speaker playback
+            reference, then calls the shared processor. Browser microphone
+            capture requests native getUserMedia echo cancellation, with browser
+            noise suppression and gain control disabled to avoid applying those
+            effects twice. An AudioWorklet transfers bounded, reusable 20 ms PCM
+            buffers directly to a dedicated worker running the shared C
+            processor and Opus encoder. Audio processing does not run on the UI
+            thread. The worker uses its own WASM instance and codec state,
+            independent of playback. Synthetic test audio bypasses microphone
+            enhancement.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The native server separately performs participant mixing, crowd
+            scaling, compression and clipping. Server spectral processing
+            remains opt-in. A server mix does not replace microphone enhancement
+            or local echo cancellation.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Browser AEC must be assessed with real speakers and microphones,
+            including simultaneous speech and output-device changes, because
+            received audio is rendered through Web Audio rather than an incoming
+            WebRTC audio track. Requested constraints and getSettings() alone do
+            not measure echo removal. A WASM AEC3 backend should only replace
+            browser AEC if acoustic testing shows a need; running both
+            cancellers on the same microphone is not the intended configuration.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            tests/audio/probe_processor.py verifies the compiled PCM processor's
+            callback size invariance, reset, in-place processing and media
+            bypass, and can emit raw float32 native/WASM comparison fixtures
+            with an optional output directory.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Microphone spectral noise reduction is enabled by default. Media
+            files and --test-audio bypass microphone processing. When microphone
+            and media are mixed, media samples are added after the microphone
+            processor. Other spectral effects remain opt-in.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>ascii-chat client localhost --audio=true
+ascii-chat client localhost --spectral-audio=false</pre>
+          <p class="Pp">
+            Server mixing does not apply spectral processing by default. In
+            server mode, --audio-spectral-mixer=true explicitly enables
+            processing of the entire mixed output, including any media/test
+            sources. Discovery hosts do not support this option. This is
+            separate from --spectral-audio, which controls microphone capture
+            only. Enabling both adds both processors' latency. Existing server
+            configurations that used --audio-spectral=true for mix processing
+            must switch to the new mixer flag. The microphone flag is now
+            --spectral-audio (ASCII_CHAT_SPECTRAL_AUDIO in the environment).
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Option Effect --audio-fft-size 512/1024/2048 Frequency resolution
+            versus delay; default 1024 --audio-spectral-gate=false Disable
+            adaptive per-bin gating --audio-multiband Four-band compression at
+            250, 2000, and 8000 Hz --audio-adaptive-eq Slowly balance band
+            energy, bounded to +/-3 dB --audio-spectral-agc Spectral RMS gain
+            control, bounded to 0.25&#x2013;4x --audio-pitch-correct
+            Experimental monophonic correction to the nearest semitone (capture
+            only)
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The normal ASCII_CHAT_... environment variables and registry
+            configuration apply. The terminal FFT visualization is enabled with
+            --fft. It uses the shared FFTW backend and defaults to a dB range of
+            -62:-6, which is intended to keep ordinary speech/music visible
+            while still showing quieter background audio. Use --fft-scale
+            linear, --fft-scale log, or a custom dB range such as --fft-scale
+            -72:-3; custom ranges must be between -120 and 0 dB and span at
+            least 12 dB. The FFT size is validated before audio startup. Effects
+            are selected when creating a pipeline; these are startup settings,
+            not live controls.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Processing_contract">
+            <a class="permalink" href="#Processing_contract"
+            >Processing contract</a>
+          </h2>
+          <p class="Pp">
+            The mono processor uses double-precision FFTW transforms, a periodic
+            Hann window, 75% overlap, and weighted overlap-add. It accepts
+            arbitrary block sizes and in-place buffers. It returns exactly the
+            input sample count with exactly one FFT-size of latency:
+            10.67/21.33/42.67 ms at 48 kHz. Feed that many trailing zeros to
+            flush a finite recording. With all effects disabled, it reconstructs
+            the delayed input. Turning off --spectral-audio bypasses the
+            processor entirely, without added delay.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Plans and buffers are created before capture starts.
+            Planning/destruction is serialized because FFTW's planner is shared;
+            processing uses no allocations or locks. Each processor has one
+            owner thread. Each mixer recipient has its own history, and removing
+            a recipient resets that history. Mixer access remains serialized to
+            protect mutable DSP state.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            For stereo capture and stereo server mixes, spectral AGC, multiband
+            compression, and spectral gating are disabled to avoid independent
+            gains shifting the stereo image. Stereo capture instead retains its
+            shared broadband dynamics; stereo mixer output retains the existing
+            mixer dynamics. The spectral EQ remains available.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The gate learns a startup noise estimate over approximately 250 ms,
+            then adapts asymmetrically with attack/release smoothing and a
+            default maximum reduction of 18 dB. A quiet startup helps
+            calibration. It cannot reliably separate stationary speech or music
+            from noise in every situation. EQ is bounded spectral balancing, not
+            calibrated room-response inversion. Pitch correction is a simple
+            phase vocoder for monophonic input; it can color speech and should
+            remain off for normal calls or polyphonic music. Pitch detection
+            requires at least two periods within the FFT window (larger windows
+            cover lower voices).
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Existing WebRTC AEC3 remains before spectral capture processing.
+            Enabling spectral AGC or compression disables the corresponding
+            broadband capture stage to avoid stacking it. Server spectral
+            effects follow its existing mixer chain.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The public API is in
+            <b>include/ascii-chat/audio/spectral.h</b><b>.
+            </b><b>spectral_config_t</b><b>
+              exposes crossover frequencies, thresholds, compression ratios, and
+              reduction depth.
+            </b><b>spectral_spectrum()</b><b>
+              exposes normalized input amplitudes for monitoring from the owner
+              thread.
+            </b><b>spectral_pitch_hz()</b><b>
+              returns the latest detected pitch when pitch correction is
+              enabled. Reset clears overlap, calibration, and effect state.</b>
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Build_and_tests">
+            <a class="permalink" href="#Build_and_tests">Build and tests</a>
+          </h2>
+          <p class="Pp">
+            FFTW3 is a required native dependency. Installers and vcpkg
+            manifests include it; CMake links it unconditionally. Musl/iOS
+            source builds use the pinned FFTW 3.3.10 archive rather than a host
+            library. FFTW is GPL-2.0-or-later; its license is included in
+            docs/third-party/FFTW-COPYING.txt and installed with the runtime.
+            The dependency's license applies in addition to this repository's
+            source license.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>cmake --preset default -B build
+cmake --build build
+uv sync --extra audio
+uv run --frozen python tests/audio/probe_spectral.py build/bin/asciichat.dll
+uv run --frozen python tests/audio/probe_spectral_integration.py build/bin/asciichat.dll</pre>
+          <p class="Pp">
+            Pass the shared library path for your platform. The tests call the
+            compiled C/C++ implementation through ctypes; Python is not a
+            substitute DSP implementation. They cover reconstruction, latency,
+            chunk partitioning, in-place processing, frequency accuracy, gating,
+            compression, EQ bounds, pitch correction, gain control, non-finite
+            input, reset, empty-mixer locking, recipient isolation, and the
+            existing AEC3/capture chain. Benchmarks include Python call overhead
+            and report wall time, not whole-application CPU utilization. Catch2
+            is not supported on Windows.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            For physical recording, list device indices with uv run --extra
+            <b>audio</b> python -m sounddevice<b>, obtain the attributed speech
+              fixture described in the evidence README, then run:</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen python tests/audio/record_spectral.py --library build/bin/asciichat.dll --source speech-source.wav --input-device 34 --output-device 27
+uv run --frozen python tests/audio/analyze_spectral.py --library build/bin/asciichat.dll --source speech-source.wav</pre>
+          <p class="Pp">
+            The recorder plays 12 seconds of speech between silent intervals and
+            saves raw microphone and processed WAVs. Choose device indices for
+            your machine. The analysis adds a seeded noise test with a known
+            clean reference, aligns the processor delay, and renders the
+            same-scale spectrogram comparison.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            See <b>measured results and recordings</b>. Windows native build and
+            focused tests were run; musl/iOS and other host builds were not
+            exercised. The initial CLIENT_CAPABILITIES mismatch was fixed:
+            pending handshake packets already contain payload-only data and must
+            not have another header stripped. The native two-client TCP test now
+            checks capability lengths, clean client exits, nonzero remote audio,
+            and exclusion of the sender's own audio. It plays human speech
+            through physical speakers into the microphone with spectral capture
+            and server mixing enabled. Explicit --<b>audio</b>=true<b>
+              avoids toggling the default on state off. To reproduce on a
+              machine with the selected audio devices:</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen python tests/manual/probe_network_audio.py --binary build/bin/ascii-chat.exe --output build/network-audio --speech build/audio-evidence/speaker-speech.wav
+uv run --frozen python tests/manual/probe_network_audio.py --binary build/bin/ascii-chat.exe --output build/network-encrypted --speech build/audio-evidence/speaker-speech.wav --encrypted
+uv run --frozen python tests/audio/analyze_network_audio.py --input build/network-audio --output build/network-report</pre>
+          <p class="Pp">
+            The encrypted loopback test disables host identity verification only
+            in its child processes so it does not modify the user's known_hosts.
+            This checks encrypted transport, not server identity authentication.
+            Network measurements and recordings are linked in the evidence
+            README.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Repeating_diagnostic_audio">
+            <a class="permalink" href="#Repeating_diagnostic_audio"
+            >Repeating diagnostic audio</a>
+          </h2>
+          <p class="Pp">
+            --test-audio enables audio, replaces microphone/file audio with a
+            generated 20-second loop, and monitors that loop through the
+            selected speakers. It works in client, discovery, and mirror modes;
+            no microphone permission or media file is needed. --speakers-volume
+            controls the local monitor and received audio.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>ascii-chat client HOST --test-audio --speakers-volume 0.5
+ascii-chat mirror --test-pattern 0 --test-audio --speakers-volume 0.5</pre>
+          <p class="Pp">
+            The loop contains a soft major arpeggio (0&#x2013;4 s), a three-tone
+            chord (4&#x2013;8 s), a 150 Hz&#x2013;3 kHz logarithmic sweep
+            (8&#x2013;12 s), quiet broadband noise bursts (12&#x2013;16 s),
+            amplitude-modulated harmonics (16&#x2013;18 s), and silence
+            (18&#x2013;20 s). Soft envelopes avoid abrupt edges; the source peak
+            is below 0.18 full scale. The local monitor mixes with received
+            audio without adding frames to its queue.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The synthetic source bypasses microphone capture/AEC processing,
+            like media input. It tests encoding, transport, server mixing,
+            decoding, and speaker output; it does not verify the microphone or
+            its noise processing. The local monitor is generated separately and
+            is not proof that a peer received anything. Network verification
+            must inspect the peer's received recording.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>uv run --frozen python tests/audio/probe_audio_pattern.py build/bin/asciichat.dll --wav test-audio.wav</pre>
+          <p class="Pp">
+            This checks sample bounds, each section's energy, sweep frequency,
+            silence, repeatability, and arbitrary buffer boundaries at both 44.1
+            and 48 kHz.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Audio_System">
+            <a class="permalink" href="#Audio_System">Audio System</a>
+          </h2>
+          <p class="Pp">
+            The audio system owns device setup and realtime callbacks. Session
+            code selects capture/playback policy and connects the audio context
+            to the client pipeline; the network layer carries batches
+            separately.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Devices">
+          <a class="permalink" href="#Devices">Devices</a>
+        </h1>
+        <p class="Pp">
+          Device enumeration and selection are explicit. The default device is
+          used when no index is supplied. Missing microphones are allowed when
+          playback or a non-device media source does not need capture.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Realtime_path">
+          <a class="permalink" href="#Realtime_path">Realtime path</a>
+        </h1>
+        <p class="Pp">
+          Audio callbacks must remain bounded and allocation-free. They exchange
+          samples with ring buffers/pipelines; encoding, logging, network I/O,
+          and UI updates happen outside the callback. Underruns produce silence
+          and are observable in diagnostics rather than blocking the device
+          thread.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Platforms">
+          <a class="permalink" href="#Platforms">Platforms</a>
+        </h1>
+        <p class="Pp">
+          PortAudio-backed native builds use the host's available backend.
+          Browser and iOS paths use their platform audio bridges. Do not
+          document a backend as guaranteed merely because it is available on one
+          development machine.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          topic_client_audio
+          <p class="Pp"></p>
+          <p class="Pp">topic_mixer</p>
+          <p class="Pp"></p>
+          <p class="Pp">topic_tui</p>
+        </div>
+        <section class="Ss">
+          <h2 class="Ss" id="Live_captions">
+            <a class="permalink" href="#Live_captions">Live captions</a>
+          </h2>
+          <p class="Pp">
+            ascii-chat can display on-device speech captions for calls, mirror
+            sessions, and media playback. Native recordings can export timed
+            subtitles.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Native_captions">
+          <a class="permalink" href="#Native_captions">Native captions</a>
+        </h1>
+        <p class="Pp">
+          The CLI builds a pinned whisper.cpp engine by default. Packagers can
+          pass -Dwhisper_DIR=... to use an installed whisper.cpp 1.9.6 or later
+          CMake package. Use --captions to start with the overlay visible, or
+          press t in the session. On first use, the worker downloads and
+          verifies the quantized multilingual tiny model, then caches it for
+          reuse. Supply a local ggml model with --caption-model for offline use
+          or a different model. Set ASCII_CHAT_CAPTION_CACHE_DIR to select a
+          model cache. Use --caption-language to override automatic language
+          recognition. Whisper diagnostics use the ordinary log level and
+          destinations, including --log-file. The logger applies the same
+          terminal output rules as for other diagnostics during rendering and
+          interactive screens.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre>ascii-chat mirror --file speech.mp4 --caption-model model.bin --captions --no-audio-playback
+ascii-chat client localhost --caption-model model.bin --captions --no-audio-playback</pre>
+        <p class="Pp">
+          Muting the speakers leaves decoded PCM available for recognition.
+          Captions receive remote audio in calls and the selected local audio in
+          mirror. The terminal draws white captions on a black box two rows high
+          and up to 64 columns wide, centered one row above the bottom with at
+          least one column of space on each side. A single caption line starts
+          on the upper row. The box covers the ASCII art. The FPS counter and
+          interactive screens draw above it. With captions enabled, terminals
+          smaller than 24 columns by 10 rows show the resize prompt.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Audio_input_and_display">
+          <a class="permalink" href="#Audio_input_and_display"
+          >Audio input and display</a>
+        </h1>
+        <p class="Pp">
+          Run inference on the listener's device. Direct client and discovery
+          participant adapters already receive decoded remote audio. A discovery
+          host can feed its local viewer the remote audio before forwarding
+          per-recipient mixes. Tap PCM before speaker output, so captions can
+          run with muted speakers. Receiving audio for captions must not turn on
+          the microphone. A dedicated server requires no model or protocol
+          change for this path.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          One-on-one calls already provide a remote-only mix. Group mixes lose
+          speaker identity and overlapping speech can reduce recognition
+          accuracy. Named captions would require access to individual streams
+          before mixing and, if shared across the network, an opt-in ACIP
+          capability.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Copy PCM to a bounded queue and resample it to 16 kHz mono float on
+          the inference worker. The worker never waits on terminal, capture, or
+          playback threads. Use t to toggle captions and list it in the ? help
+          screen. Keep the binding inactive while typing into prompts. Reserve
+          caption rows in the terminal presenter and repaint on caption changes
+          even when video is idle. Sanitize control characters and wrap by
+          display width.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Partial_results">
+          <a class="permalink" href="#Partial_results">Partial results</a>
+        </h1>
+        <p class="Pp">
+          The worker schedules its first decode 800 ms after speech starts and
+          subsequent passes every 450 ms of audio while speech continues. Each
+          pass can use up to six seconds of rolling context. The time until
+          words appear also depends on inference speed and when successive
+          passes agree.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Use greedy decoding at zero temperature and disable temperature
+          fallback during live passes. New samples can still change an earlier
+          interpretation. Align each hypothesis using the text and timing of up
+          to three previously committed words. Require more matching words when
+          their timing shifts farther. Append the longest complete prefix
+          confirmed by two successive passes with fresh audio. In automatic
+          language mode, reuse the language once two decoding passes agree.
+          Detect again after a speech pause. Use script-appropriate text
+          boundaries where spaces do not delimit words. Keep published words
+          stable. A short pause or EOF triggers a final pass to settle the
+          pending tail. Voice activity detection avoids decoding silence and
+          provides pause boundaries.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Keep one inference in flight and coalesce redundant work. Reset
+          pending state across audio gaps or when a source changes. Bound how
+          far behind live captions may fall. Start by targeting a readable first
+          phrase in 1&#x2013;1.5 seconds on reference hardware.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          See LocalAgreement-2 and the whisper.cpp streaming example.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Models_and_packaging">
+          <a class="permalink" href="#Models_and_packaging"
+          >Models and packaging</a>
+        </h1>
+        <p class="Pp">
+          Build the required whisper.cpp engine into the CLI. Load pretrained
+          ggml weights as a separate file. Offer an on-demand verified download,
+          reuse a per-user cache, and accept a local file for offline
+          installations. Live captions default to the multilingual tiny-q5_1
+          model to keep inference fast. Sidecar export defaults to multilingual
+          base-q5_1. Both accept a local model through --caption-model. Whisper
+          can detect the language from speech, and --caption-language supplies
+          an explicit choice. Captions show the original spoken language.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Media_and_mirror">
+          <a class="permalink" href="#Media_and_mirror">Media and mirror</a>
+        </h1>
+        <p class="Pp">
+          yt-dlp resolves playable streams and FFmpeg decodes them. Tap the
+          media worker's existing PCM before it is mixed with the microphone,
+          played, or sent over Opus. This covers separate audio URLs, local
+          files, and direct streams without reopening the input. Native mirror
+          prefers an embedded text subtitle track when a video supplies one, or
+          an authored WebVTT or SubRip track reported by yt-dlp. With automatic
+          language selection, mirror prefers the default full embedded subtitle
+          track and lets yt-dlp choose its default authored language for
+          external tracks. An explicit language uses only a matching track and
+          falls back to speech recognition when that language is missing. The
+          overlay follows the presented frame and stays blank between cues.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Mirror uses local audio. Follow the existing auto, mic, media, and
+          both capture policies. Start the audio path on demand for captions,
+          including webcam-only mirror. When both inputs are selected, keep mic
+          and media identifiable before mixing. Track playback generations so a
+          seek, loop, or committed source change cannot publish outdated
+          results. Carry media PTS with decoded blocks and suspend media caption
+          advancement on pause.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Recording_and_FFmpeg">
+          <a class="permalink" href="#Recording_and_FFmpeg"
+          >Recording and FFmpeg</a>
+        </h1>
+        <p class="Pp">
+          With --render-file, --captions paints captions into the video frames.
+          To export only subtitle text, use --captions-file. It writes the SRT
+          next to the video by default. Pass --captions-file PATH to choose a
+          destination, which is required with --render-file=- or pipe:. Use both
+          flags to paint captions and save the same recognized words as timed
+          SRT cues. Named MP4, MOV, WebM, and AVI recordings are supported.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The recorder transcribes the selected mic, media, and remote audio
+          from the same PCM mix it sends to the encoder. Cue times follow the
+          recording clock. The SRT is opened exclusively before recording. The
+          recorder syncs each completed cue and flushes the remaining speech on
+          normal shutdown. A sudden crash preserves completed cues.
+          Untranscribed audio in the current inference window may be lost.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The final pass uses the word timestamps and the bundled terminal font
+          to paint captions as the speech unfolds. The first sentence starts on
+          the upper row. New sentences and wrapped words take the next row. Once
+          both rows are occupied, the lower row moves up to make room. Captioned
+          stdout output uses a temporary recording and begins when the session
+          has ended. SRT-only export leaves the video path streaming.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          FFmpeg's optional whisper filter can produce SRT from a completed
+          recording and is a baseline for batch quality. It requires an FFmpeg
+          build with whisper.cpp enabled and a separate model file. It processes
+          queued chunks or speech segments and runs inference inline in its
+          graph. Reducing its queue trades away context, and the filter does not
+          publish stabilized overlapping hypotheses. Use direct whisper.cpp
+          calls for the live path and share model management between live and
+          exported captions. Keep FFmpeg for media decoding, resampling, and
+          encoding or muxing.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Browser_and_WebAssembly">
+          <a class="permalink" href="#Browser_and_WebAssembly"
+          >Browser and WebAssembly</a>
+        </h1>
+        <p class="Pp">
+          The mirror and client WASM modules both include whisper.cpp. When
+          speech captions are enabled, a Web Worker creates an instance of the
+          current mode's module to keep inference off the UI thread. On first
+          use it fetches the multilingual tiny-q5_1 weights from a pinned
+          Hugging Face revision, verifies their size and SHA-256 digest, and
+          caches the verified bytes in browser storage. Choose Browser language
+          to use the browser locale or Detect language to transcribe the
+          language heard in the audio.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The worker copies the bytes to temporary WASM linear memory and
+          initializes Whisper with its buffer API. Release staging memory once
+          initialization finishes. Keep the model context and reusable PCM
+          workspace in the worker. Measure peak init memory as well as
+          per-update inference time.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Feed calls after browser Opus decoding and before speaker gain. Feed
+          mirror from the browser media audio tap. Browser mirror uses matching
+          text tracks exposed by the browser or extracted as WebVTT by its
+          existing FFmpeg worker. When a matching track is ready, the page
+          follows its timed cues without starting the inference worker or
+          loading the model. The caption worker requires a cross-origin-isolated
+          browser context to use shared memory. It uses up to three inference
+          threads, based on the number of logical CPU cores reported by the
+          browser.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The browser puts captions in an on-screen overlay. Enable Captions in
+          Settings. Client and Discovery caption incoming call audio even with
+          local speakers muted. Mirror can caption the selected microphone, an
+          uploaded video, or a screen share that includes audio. Timed sidecar
+          export is available through the native CLI. Native yt-dlp extraction
+          uses a separate input adapter from the browser's media pipeline.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Validation">
+          <a class="permalink" href="#Validation">Validation</a>
+        </h1>
+        <p class="Pp">
+          Measure speech-to-first-caption and word-end-to-display latency while
+          a real call runs. Track p50 and p95, word or character error rate,
+          duplicate or dropped words, time spent decoding, memory, and audio
+          underruns. Exercise continuous speech, pauses, accents, overlapping
+          speakers, packet loss, rapid reconnects, and audio-only sessions.
+          Verify that the committed prefix survives later hypotheses, including
+          changes in casing and punctuation. Compare tiny and base models on
+          Windows, macOS, Linux, and mobile and desktop browsers before setting
+          platform defaults.
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Mixer_README">
+            <a class="permalink" href="#Mixer_README">Mixer README</a>
+          </h2>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Overview">
@@ -195,8 +1097,7 @@
         </ul>
         <p class="Pp"><b>Audio Flow</b>:</p>
         <p class="Pp"></p>
-        <pre>
-Client 1 Audio &#x2192; Input Buffer 1 &#x2500;&#x2500;&#x2510;
+        <pre>Client 1 Audio &#x2192; Input Buffer 1 &#x2500;&#x2500;&#x2510;
 Client 2 Audio &#x2192; Input Buffer 2 &#x2500;&#x2500;&#x2524;
 Client 3 Audio &#x2192; Input Buffer 3 &#x2500;&#x2500;&#x253C;&#x2192; Mixer &#x2192; Mixed Output &#x2192; All Clients
 ...                               &#x2500;&#x2518;
@@ -243,8 +1144,7 @@ log_info(&quot;Client %u added to mixer at index %d&quot;, client_id, result);
 </pre>
           <p class="Pp"><b>Remove Audio Source</b>:</p>
           <p class="Pp"></p>
-          <pre>
-mixer_remove_source(mixer, client_id);
+          <pre>mixer_remove_source(mixer, client_id);
 log_info(&quot;Client %u removed from mixer&quot;, client_id);
 </pre>
         </section>
@@ -289,8 +1189,7 @@ send_audio_to_client(client_id, output_for_client, samples);
           </h2>
           <p class="Pp"><b>Destroy Mixer</b>:</p>
           <p class="Pp"></p>
-          <pre>
-mixer_destroy(mixer);  // Pass pointer, not address-of
+          <pre>mixer_destroy(mixer);  // Pass pointer, not address-of
 </pre>
         </section>
       </section>
@@ -308,8 +1207,8 @@ mixer_destroy(mixer);  // Pass pointer, not address-of
         <p class="Pp"><b>How It Works</b>:</p>
         <ul class="Bl-bullet">
           <li>
-            <b>Leader Detection</b>: The loudest source(s) above threshold_dB
-            are identified
+            <b>Leader Detection</b>: The loudest <b>source(s)</b> above
+            threshold_dB are identified
           </li>
           <li>
             <b>Margin Tracking</b>: Sources within leader_margin_dB of the
@@ -444,8 +1343,7 @@ void* audio_mix_thread(void *arg) {
         </ul>
         <p class="Pp"><b>Buffer Configuration</b>:</p>
         <p class="Pp"></p>
-        <pre>
-mixer.buffer_size = 8192;  // Samples per client buffer
+        <pre>mixer.buffer_size = 8192;  // Samples per client buffer
 mixer.min_frames = 256;    // Minimum frames for mixing
 </pre>
         <p class="Pp"><b>Overflow Handling</b>:</p>
@@ -553,7 +1451,7 @@ mixer_destroy(&amp;mixer);
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

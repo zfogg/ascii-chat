@@ -22,6 +22,7 @@ export class CameraCadence {
   private nextReport = 0;
   private candidate = 0;
   private confirmations = 0;
+  private published: number | null = null;
   sample(timestamp: number, arrival: number): number | null {
     if (!Number.isFinite(timestamp) || !Number.isFinite(arrival)) return null;
     const previous = this.timestamps.at(-1);
@@ -58,14 +59,28 @@ export class CameraCadence {
     // USB cameras can alternate between short and long frame intervals. The
     // median describes one interval, while elapsed media time measures FPS.
     const elapsed = timestamp - this.timestamps[0]!;
-    const rate = normalizeCameraFps(
-      ((this.timestamps.length - 1) * 1000) / elapsed,
-    );
+    const rawRate = ((this.timestamps.length - 1) * 1000) / elapsed;
+    const rate = normalizeCameraFps(rawRate);
+    // Avoid +/-1 FPS oscillation from minor USB clock jitter around rounding
+    // boundaries once a cadence is established.
+    if (
+      this.published !== null
+      && Math.abs(rate - this.published) === 1
+      && Math.abs(rawRate - this.published) <= 0.75
+    ) {
+      this.candidate = this.published;
+      this.confirmations = 0;
+      return this.published;
+    }
     if (rate !== this.candidate) {
       this.candidate = rate;
       this.confirmations = 0;
     }
-    return ++this.confirmations >= 3 ? rate : null;
+    if (++this.confirmations >= 3) {
+      this.published = rate;
+      return rate;
+    }
+    return null;
   }
 }
 

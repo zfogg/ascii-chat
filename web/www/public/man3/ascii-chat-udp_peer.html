@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>udp_peer(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">udp_peer(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">udp_peer(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          udp_peer - acip quic udp endpoint is intentionally a small, concrete
+          record. Fields such as socket, local, local_length, server_tls give
+          callers the identity and current value they need. It is normally
+          borrowed from, or owned by, the surrounding subsystem&#x2014;not
+          independently managed.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>udp_peer</b> * <b>next</b>
+            <br />
+            <b>quic_connection_t</b> * <b>connection</b>
+            <br />
+            ngtcp2_path_storage <b>pending_path</b>
+            <br />
+            <b>uint8_t</b> <b>pending</b> [1452]
+            <br />
+            size_t <b>pending_length</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          The useful part of udp peer is in <b>next</b><b>,
+          </b><b>connection</b><b>, </b><b>pending_path</b><b>,
+          </b><b>pending_length</b><b>: together they describe what is pending,
+            who owns it, and how much data is valid. Keep the object with its
+            parent operation and use the parent cleanup path.</b>
+        </p>
+        <p class="Pp">Definition at line <b>37</b> of file <b>udp.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>quic_connection_t</b>* udp_peer::connection</h2>
+          <p class="Pp">Definition at line <b>39</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>quic_udp_connect()</b>,
+            <b>quic_udp_contains()</b>, <b>quic_udp_endpoint_destroy()</b>,
+            <b>quic_udp_migrate()</b>, <b>quic_udp_pump()</b>, <b
+            >quic_udp_remove()</b>, and <b>quic_udp_wait_parameters()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="struct_">
+            <a class="permalink" href="#struct_"
+            >struct
+              <b>udp_peer</b>* udp_peer::next</a>
+          </h2>
+          <p class="Pp">Definition at line <b>38</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>quic_udp_contains()</b>, <b>quic_udp_pump()</b>,
+            <b>quic_udp_remove()</b>, and <b>quic_udp_wait_parameters()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> udp_peer::pending[1452]</h2>
+          <p class="Pp">Definition at line <b>41</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">Referenced by <b>quic_udp_pump()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_udp_peer::pending_length">
+            <a class="permalink" href="#size_t_udp_peer::pending_length"
+            >size_t udp_peer::pending_length</a>
+          </h2>
+          <p class="Pp">Definition at line <b>42</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>quic_udp_migrate()</b>, <b>quic_udp_pump()</b>, and
+            <b>quic_udp_wait_parameters()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="ngtcp2_path_storage_udp_peer::pending_path">
+            <a
+              class="permalink"
+              href="#ngtcp2_path_storage_udp_peer::pending_path"
+            >ngtcp2_path_storage udp_peer::pending_path</a>
+          </h2>
+          <p class="Pp">Definition at line <b>40</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">Referenced by <b>quic_udp_pump()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

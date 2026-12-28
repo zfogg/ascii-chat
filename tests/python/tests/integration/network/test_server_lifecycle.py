@@ -1,6 +1,5 @@
 """Loopback server startup, discovery policy, media clients, and cleanup."""
 
-import base64
 import contextlib
 import json
 import re
@@ -9,7 +8,12 @@ import time
 import urllib.request
 
 import pytest
-from ascii_chat_tests.process import check_client, free_port, server_options
+from ascii_chat_tests.process import (
+    check_client,
+    free_port,
+    server_options,
+    write_acds_test_key,
+)
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
 
@@ -76,17 +80,7 @@ def test_discovery_unavailable(binary, tmp_path, service_factory, password, expe
 
 @contextlib.contextmanager
 def local_discovery_service(tmp_path, service_factory):
-    # Public Ed25519 test vector, used only by this local fixture.
-    identity = tmp_path / "acds-test-key"
-    identity.write_bytes(
-        bytes.fromhex(
-            "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
-            "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
-        )
-    )
-    public_key = tmp_path / "acds-test-key.pub"
-    blob = b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20" + identity.read_bytes()[-32:]
-    public_key.write_bytes(b"ssh-ed25519 " + base64.b64encode(blob) + b"\n")
+    identity, acds_public_key = write_acds_test_key(tmp_path)
     acds_port, acds_ws = free_port(), free_port()
     with service_factory(
         "acds",
@@ -106,7 +100,7 @@ def local_discovery_service(tmp_path, service_factory):
         ],
     ) as acds:
         acds.wait_for("Server accepting connections")
-        yield acds, acds_port, public_key
+        yield acds, acds_port, acds_public_key
 
 
 @pytest.mark.parametrize("public", [False, True])
@@ -114,12 +108,12 @@ def test_discovery_privacy_and_host_join(binary, tmp_path, service_factory, publ
     with local_discovery_service(tmp_path, service_factory) as (
         acds,
         acds_port,
-        public_key,
+        acds_public_key,
     ):
         discovery = [
             "--discovery",
             "--discovery-service-key",
-            str(public_key),
+            str(acds_public_key),
             "--discovery-service",
             "127.0.0.1",
             "--discovery-service-port",
@@ -175,11 +169,11 @@ def test_implicit_discovery_call_handshakes_before_media(tmp_path, service_facto
     with local_discovery_service(tmp_path, service_factory) as (
         _,
         acds_port,
-        public_key,
+        acds_public_key,
     ):
         options = [
             "--discovery-service-key",
-            str(public_key),
+            str(acds_public_key),
             "--discovery-service",
             "127.0.0.1",
             "--discovery-service-port",

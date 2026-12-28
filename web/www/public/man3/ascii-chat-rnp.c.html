@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>rnp.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">rnp.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">rnp.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">rnp.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>openpgp_unlock_attempt_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum { <b>OPENPGP_PASSPHRASE_ATTEMPTS</b> = 3 }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>openpgp_gnupg_home</b> (char *path,
+            size_t capacity)
+            <br />
+            bool <b>openpgp_password</b> (rnp_ffi_t ffi, void *context,
+            rnp_key_handle_t key, const char *purpose, char *output, size_t
+            capacity)
+            <br />
+            <b>asciichat_error_t</b> <b>openpgp_import</b> (rnp_ffi_t ffi, const
+            void *data, size_t size, <b>uint32_t</b> flags)
+            <br />
+            bool <b>openpgp_signing_key</b> (rnp_key_handle_t key)
+            <br />
+            <b>asciichat_error_t</b> <b>openpgp_lookup_key</b> (rnp_ffi_t ffi,
+            const char *id, rnp_key_handle_t *key_out)
+            <br />
+            <b>asciichat_error_t</b> <b>openpgp_find_key</b> (rnp_ffi_t ffi,
+            const char *id, bool secret, rnp_key_handle_t *key_out)
+            <br />
+            <b>asciichat_error_t</b> <b>openpgp_local_store</b> (bool secret,
+            rnp_ffi_t *ffi_out)
+            <br />
+            <b>asciichat_error_t</b> <b>openpgp_local_key</b> (const char *id,
+            bool secret, rnp_ffi_t *ffi_out, rnp_key_handle_t *key_out)
+            <br />
+            <b>asciichat_error_t</b> <b>openpgp_public_bytes</b>
+            (rnp_key_handle_t key,
+            <b>uint8_t</b> public_key[<b>ED25519_PUBLIC_KEY_SIZE</b>])
+            <br />
+            RNP_API rnp_result_t <b>rnp_asciichat_ed25519_seed</b>
+            (rnp_key_handle_t key,
+            <b>uint8_t</b> *seed, size_t size)
+            <br />
+            <b>asciichat_error_t</b> <b>openpgp_secret_bytes</b> (rnp_ffi_t ffi,
+            rnp_key_handle_t key, <b>uint8_t</b>
+            public_key[<b>ED25519_PUBLIC_KEY_SIZE</b>], <b>uint8_t</b>
+            seed[<b>ED25519_SEED_SIZE</b>])
+            <br />
+            <b>asciichat_error_t</b> <b>openpgp_import_secret</b> (const void
+            *data, size_t size, <b>uint8_t</b> public_key[<b
+            >ED25519_PUBLIC_KEY_SIZE</b>],
+            <b>uint8_t</b> seed[<b>ED25519_SEED_SIZE</b>])
+            <br />
+            <b>asciichat_error_t</b> <b>openpgp_import_public</b> (const void
+            *data, size_t size, <b>uint8_t</b> public_key[<b
+            >ED25519_PUBLIC_KEY_SIZE</b>])
+            <br />
+            void <b>openpgp_ffi_destroy</b> (rnp_ffi_t ffi)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="anonymous_enum">
+            <a class="permalink" href="#anonymous_enum">anonymous enum</a>
+          </h2>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="OPENPGP_PASSPHRASE_ATTEMPTS">
+              <a class="permalink" href="#OPENPGP_PASSPHRASE_ATTEMPTS"><b><i
+                  >OPENPGP_PASSPHRASE_ATTEMPTS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">Definition at line <b>416</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_openpgp_ffi_destroy_(rnp_ffi_t_ffi)">
+            <a
+              class="permalink"
+              href="#void_openpgp_ffi_destroy_(rnp_ffi_t_ffi)"
+            >void openpgp_ffi_destroy (rnp_ffi_t ffi)</a>
+          </h2>
+          <p class="Pp">
+            Destroy an RNP FFI handle and preserve the OpenSSL 3/4 default
+            provider (RNP unloads the process-global &quot;default&quot;
+            provider on destroy).
+          </p>
+          <p class="Pp">Definition at line <b>573</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>check_gpg_key_expiry()</b>,
+            <b>extract_gpg_key_comment()</b>, <b
+            >gpg_find_agent_key_in_armored()</b>,
+            <b>gpg_get_public_key()</b>, <b>gpg_sign_with_key()</b>,
+            <b>gpg_verify_signature_with_binary()</b>, <b
+            >openpgp_local_key()</b>,
+            <b>openpgp_local_store()</b>, and <b
+            >parse_gpg_keys_from_response()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_find_key (rnp_ffi_t ffi, const char
+            * id, bool secret, rnp_key_handle_t * key_out)
+          </h2>
+          <p class="Pp">Definition at line <b>225</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CRYPTO_KEY</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>openpgp_lookup_key()</b>,
+            <b>openpgp_signing_key()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>gpg_find_agent_key_in_armored()</b>,
+            <b>gpg_verify_signature_with_binary()</b>, <b
+            >openpgp_local_key()</b>, and
+            <b>parse_gpg_keys_from_response()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_gnupg_home (char * path, size_t
+            capacity)
+          </h2>
+          <p class="Pp">Definition at line <b>45</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_BUFFER</b>,
+            <b>ERROR_CONFIG</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>platform_get_home_dir()</b>, <b>SAFE_GETENV</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>gpg_agent_connect()</b>, and
+            <b>openpgp_local_store()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_import (rnp_ffi_t ffi, const void *
+            data, size_t size, <b>uint32_t</b> flags)
+          </h2>
+          <p class="Pp">Definition at line <b>132</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CRYPTO_KEY</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>OPENPGP_KEY_INPUT_LIMIT</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>gpg_find_agent_key_in_armored()</b>, and
+            <b>parse_gpg_keys_from_response()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_import_public (const void * data,
+            size_t size, <b>uint8_t</b> public_key[ED25519_PUBLIC_KEY_SIZE])
+          </h2>
+          <p class="Pp">Definition at line <b>568</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ED25519_PUBLIC_KEY_SIZE</b>.</p>
+          <p class="Pp">Referenced by <b>parse_gpg_key_binary()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_import_secret (const void * data,
+            size_t size, <b>uint8_t</b> public_key[ED25519_PUBLIC_KEY_SIZE],
+            <b>uint8_t</b> seed[ED25519_SEED_SIZE])
+          </h2>
+          <p class="Pp">
+            Import an armored or binary software key into a temporary in-memory
+            store. Clear the returned seed buffer with sodium_memzero() when
+            finished.
+          </p>
+          <p class="Pp">Definition at line <b>559</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ED25519_SEED_SIZE</b>, <b>ERROR_INVALID_PARAM</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_local_key (const char * id, bool
+            secret, rnp_ffi_t * ffi_out, rnp_key_handle_t * key_out)
+          </h2>
+          <p class="Pp">
+            Open the local store and resolve a signing key. The caller owns both
+            handles.
+          </p>
+          <p class="Pp">Definition at line <b>360</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>openpgp_ffi_destroy()</b>, <b>openpgp_find_key()</b>,
+            <b>openpgp_local_store()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>gpg_get_public_key()</b>, and
+            <b>gpg_sign_with_key()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_local_store (bool secret, rnp_ffi_t
+            * ffi_out)
+          </h2>
+          <p class="Pp">
+            Open an RNP context for the current GnuPG home. The caller destroys
+            it.
+          </p>
+          <p class="Pp">Definition at line <b>313</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_BUFFER</b>,
+            <b>ERROR_CRYPTO_INIT</b>, <b>ERROR_CRYPTO_KEY</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>openpgp_ffi_destroy()</b>,
+            <b>openpgp_gnupg_home()</b>, <b>openpgp_password()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>gpg_find_agent_key_in_armored()</b>,
+            <b>gpg_verify_signature_with_binary()</b>, and
+            <b>openpgp_local_key()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_lookup_key (rnp_ffi_t ffi, const
+            char * id, rnp_key_handle_t * key_out)
+          </h2>
+          <p class="Pp">Definition at line <b>183</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CRYPTO_KEY</b>,
+            <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>openpgp_find_key()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_openpgp_password_(rnp_ffi_t_ffi,_void_*_context,_rnp_key_handle_t_key,_const_char_*_purpose,_char_*_output,_size_t_capacity)"
+          >
+            <a
+              class="permalink"
+              href="#bool_openpgp_password_(rnp_ffi_t_ffi,_void_*_context,_rnp_key_handle_t_key,_const_char_*_purpose,_char_*_output,_size_t_capacity)"
+            >bool openpgp_password (rnp_ffi_t ffi, void * context,
+              rnp_key_handle_t key, const char * purpose, char * output, size_t
+              capacity)</a>
+          </h2>
+          <p class="Pp">Definition at line <b>88</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>log_as</b>, <b>LOG_DEBUG</b>, <b>platform_is_interactive()</b>,
+            <b>SAFE_GETENV</b>, <b>secret_resolve_value()</b>, and <b
+            >SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>openpgp_local_store()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_public_bytes (rnp_key_handle_t key,
+            <b>uint8_t</b> public_key[ED25519_PUBLIC_KEY_SIZE])
+          </h2>
+          <p class="Pp">Definition at line <b>382</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ERROR_CRYPTO_KEY</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>openpgp_parse_packet_header()</b>,
+            <b>openpgp_parse_public_key_packet()</b>, <b
+            >OPENPGP_TAG_PUBLIC_KEY</b>,
+            <b>openpgp_public_key_t::pubkey</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>gpg_find_agent_key_in_armored()</b>,
+            <b>gpg_get_public_key()</b>, and <b>openpgp_secret_bytes()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> openpgp_secret_bytes (rnp_ffi_t ffi,
+            rnp_key_handle_t key, <b>uint8_t</b>
+            public_key[ED25519_PUBLIC_KEY_SIZE],
+            <b>uint8_t</b> seed[ED25519_SEED_SIZE])
+          </h2>
+          <p class="Pp">
+            Unlock a software key and copy its Ed25519 public bytes and secret
+            seed. Clear the seed buffer with sodium_memzero() when finished.
+          </p>
+          <p class="Pp">Definition at line <b>475</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ED25519_PRIVATE_KEY_SIZE</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ED25519_SEED_SIZE</b>,
+            <b>ERROR_CRYPTO_KEY</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>openpgp_public_bytes()</b>, <b>rnp_asciichat_ed25519_seed()</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_openpgp_signing_key_(rnp_key_handle_t_key)">
+            <a
+              class="permalink"
+              href="#bool_openpgp_signing_key_(rnp_key_handle_t_key)"
+            >bool openpgp_signing_key (rnp_key_handle_t key)</a>
+          </h2>
+          <p class="Pp">Definition at line <b>149</b> of file <b>rnp.c</b>.</p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>valid</b>.</p>
+          <p class="Pp">
+            Referenced by <b>gpg_find_agent_key_in_armored()</b>,
+            <b>gpg_verify_signature_with_binary()</b>, and
+            <b>openpgp_find_key()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="RNP_API_rnp_result_t_rnp_asciichat_ed25519_seed_(rnp_key_handle_t_key,_"
+          >
+            <a
+              class="permalink"
+              href="#RNP_API_rnp_result_t_rnp_asciichat_ed25519_seed_(rnp_key_handle_t_key,_"
+            >RNP_API rnp_result_t rnp_asciichat_ed25519_seed (rnp_key_handle_t
+              key, <b>uint8_t</b>
+              * seed, size_t size) [extern]</a>
+          </h2>
+          <p class="Pp">Referenced by <b>openpgp_secret_bytes()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -37,8 +37,7 @@ set(CRYPTO_SRCS
 
 if(NOT TARGET libsodium-bcrypt-pbkdf)
   list(
-    APPEND CRYPTO_SRCS
-    ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
+    APPEND CRYPTO_SRCS ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
     ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/blowfish.c
     ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/sodium_bcrypt_pbkdf.c)
 endif()
@@ -51,8 +50,7 @@ set_source_files_properties(
   DIRECTORY ${CMAKE_SOURCE_DIR})
 
 set_source_files_properties(
-  ${CMAKE_SOURCE_DIR}/lib/crypto/sha1.c
-  ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
+  ${CMAKE_SOURCE_DIR}/lib/crypto/sha1.c ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/bcrypt_pbkdf.c
   ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/openbsd-compat/blowfish.c
   ${LIBSODIUM_BCRYPT_PBKDF_SOURCE_DIR}/src/sodium_bcrypt_pbkdf.c
   PROPERTIES SKIP_LINTING ON

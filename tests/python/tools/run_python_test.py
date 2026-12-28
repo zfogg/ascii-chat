@@ -53,6 +53,10 @@ def main():
         parser.error("a Python test command is required")
 
     environment = dict(os.environ)
+    if sys.platform == "darwin":
+        asan_runtime = environment.get("ASCIICHAT_ASAN_RUNTIME_LIBRARY")
+        if asan_runtime and Path(asan_runtime).is_file():
+            environment.setdefault("DYLD_INSERT_LIBRARIES", asan_runtime)
     append_lsan_suppression(environment)
     before = {}
     if args.coverage_build:

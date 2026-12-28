@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>webcam_frame_clock_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">webcam_frame_clock_t</p>
+        <p class="Pp">
+          webcam_frame_clock_t - The useful part of webcam frame clock is in
+          <b>sample</b><b>, </b><b>previous</b><b>, </b><b>wall</b><b>,
+          </b><b>initialized</b><b>: together they describe what is pending, who
+            owns it, and how much data is valid. Keep the object with its parent
+            operation and use the parent cleanup path.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -79,7 +58,7 @@
             <br />
             <b>uint64_t</b> <b>wall</b>
             <br />
-            <b>bool</b> <b>initialized</b>
+            bool <b>initialized</b>
             <br />
             <br />
           </p>
@@ -94,7 +73,7 @@
           Map a live device's 100 ns sample clock to monotonic arrival times.
         </p>
         <p class="Pp">
-          Definition at line <b>7</b> of file <b>frame_clock.h</b>.
+          Definition at line <b>27</b> of file <b>frame_clock.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -103,9 +82,12 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> webcam_frame_clock_t::initialized</h2>
+          <h2 class="Ss" id="bool_webcam_frame_clock_t::initialized">
+            <a class="permalink" href="#bool_webcam_frame_clock_t::initialized"
+            >bool webcam_frame_clock_t::initialized</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>10</b> of file <b>frame_clock.h</b>.
+            Definition at line <b>30</b> of file <b>frame_clock.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -114,7 +96,7 @@
             >int64_t webcam_frame_clock_t::previous</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>8</b> of file <b>frame_clock.h</b>.
+            Definition at line <b>28</b> of file <b>frame_clock.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -123,13 +105,13 @@
             >int64_t webcam_frame_clock_t::sample</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>8</b> of file <b>frame_clock.h</b>.
+            Definition at line <b>28</b> of file <b>frame_clock.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> webcam_frame_clock_t::wall</h2>
           <p class="Pp">
-            Definition at line <b>9</b> of file <b>frame_clock.h</b>.
+            Definition at line <b>29</b> of file <b>frame_clock.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -143,7 +125,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

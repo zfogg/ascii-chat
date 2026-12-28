@@ -26,6 +26,7 @@
 #include <ascii-chat/media/render/renderer.h>
 #include <ascii-chat/uthash.h>
 #include <ascii-chat/util/random.h>
+#include <ascii-chat/util/utf8.h>
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/ascii/common.h>
 #include <ascii-chat/video/ascii/zalgo.h>
@@ -103,37 +104,47 @@ struct terminal_renderer_s {
   FT_Library ft_lib;
   FT_Face ft_face;
   FT_Face zalgo_face;
+  FT_Face fallback_face;
   int zalgo_level;
   uint64_t zalgo_frame_index;
   glyph_cache_entry_t *zalgo_cache;
+  glyph_cache_entry_t *fallback_cache;
   int cell_w, cell_h, baseline;
   uint8_t *framebuffer;
   int width_px, height_px, pitch;
   term_renderer_theme_t theme;
   bool is_matrix_font;
+  bool plain_text;
   glyph_cache_entry_t *glyph_cache; // Per-renderer glyph cache (per-font)
+  glyph_cache_entry_t *ascii_glyphs[128];
+  glyph_cache_entry_t *matrix_glyphs[32];
   FT_Bitmap bitmap_view;
 };
 
-/**
- * Lookup or create glyph cache entry.
- * If glyph is already cached in the renderer's font-specific cache, returns
- * cached bitmap. Otherwise, loads and renders glyph, caches it, returns
- * rendered bitmap.
- */
-static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face,
-                                  uint32_t codepoint) {
+static glyph_cache_entry_t *glyph_cache_get_entry(terminal_renderer_t *r,
+                                                  FT_Face face,
+                                                  uint32_t codepoint,
+                                                  bool use_fast_table) {
+  if (use_fast_table) {
+    if (codepoint < 128 && r->ascii_glyphs[codepoint])
+      return r->ascii_glyphs[codepoint];
+    if (codepoint >= 0xE900 && codepoint < 0xE920 &&
+        r->matrix_glyphs[codepoint - 0xE900])
+      return r->matrix_glyphs[codepoint - 0xE900];
+  }
+
   glyph_cache_entry_t *entry = NULL;
 
   // Lookup in renderer's per-font cache
   HASH_FIND_INT(r->glyph_cache, &codepoint, entry);
   if (entry) {
-    // Return cached bitmap
-    r->bitmap_view = (FT_Bitmap){.width = entry->width,
-                                 .rows = entry->rows,
-                                 .pitch = entry->pitch,
-                                 .buffer = entry->bitmap_buf};
-    return &r->bitmap_view;
+    if (use_fast_table) {
+      if (codepoint < 128)
+        r->ascii_glyphs[codepoint] = entry;
+      else if (codepoint >= 0xE900 && codepoint < 0xE920)
+        r->matrix_glyphs[codepoint - 0xE900] = entry;
+    }
+    return entry;
   }
 
   // Not in cache — load and render glyph
@@ -239,8 +250,54 @@ static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face,
 
   // Add to renderer's per-font hash table
   HASH_ADD_INT(r->glyph_cache, codepoint, entry);
+  if (use_fast_table) {
+    if (codepoint < 128)
+      r->ascii_glyphs[codepoint] = entry;
+    else if (codepoint >= 0xE900 && codepoint < 0xE920)
+      r->matrix_glyphs[codepoint - 0xE900] = entry;
+  }
 
-  // Return the cached bitmap
+  return entry;
+}
+
+static glyph_cache_entry_t *lookup_matrix_fallback_glyph(terminal_renderer_t *r,
+                                                         uint32_t codepoint) {
+  if (!r->is_matrix_font || !g_font_default_size)
+    return NULL;
+  if (!r->fallback_face) {
+    if (FT_New_Memory_Face(r->ft_lib, g_font_default,
+                           (FT_Long)g_font_default_size, 0,
+                           &r->fallback_face) != 0) {
+      r->fallback_face = NULL;
+      return NULL;
+    }
+    FT_UInt px_size = (FT_UInt)(r->cell_h > 4 ? r->cell_h - 2 : r->cell_h);
+    if (FT_Set_Pixel_Sizes(r->fallback_face, 0, px_size) != 0) {
+      FT_Done_Face(r->fallback_face);
+      r->fallback_face = NULL;
+      return NULL;
+    }
+  }
+  glyph_cache_entry_t *base_cache = r->glyph_cache;
+  r->glyph_cache = r->fallback_cache;
+  glyph_cache_entry_t *entry =
+      glyph_cache_get_entry(r, r->fallback_face, codepoint, false);
+  r->fallback_cache = r->glyph_cache;
+  r->glyph_cache = base_cache;
+  return entry;
+}
+
+/**
+ * Lookup or create glyph cache entry.
+ * If glyph is already cached in the renderer's font-specific cache, returns
+ * cached bitmap. Otherwise, loads and renders glyph, caches it, returns
+ * rendered bitmap.
+ */
+static FT_Bitmap *glyph_cache_get(terminal_renderer_t *r, FT_Face face,
+                                  uint32_t codepoint) {
+  glyph_cache_entry_t *entry = glyph_cache_get_entry(r, face, codepoint, false);
+  if (!entry)
+    return NULL;
   r->bitmap_view = (FT_Bitmap){.width = entry->width,
                                .rows = entry->rows,
                                .pitch = entry->pitch,
@@ -273,16 +330,18 @@ static uint32_t matrix_char_map(uint32_t ascii_char) {
 
   // Map printable ASCII (32-126) to matrix glyphs
   if (ascii_char >= 32 && ascii_char <= 126) {
-    // Cycle through available glyphs
-    // Coverage order measured from the bundled Matrix-Resurrected font at 10px.
-    // Adjacent alternatives preserve image shading when the rain mutates
-    // symbols.
-    static const uint8_t glyphs[6][4] = {{15, 18, 19, 15}, {20, 1, 26, 25},
-                                         {23, 0, 3, 13},   {12, 16, 24, 17},
-                                         {9, 4, 22, 21},   {2, 11, 14, 5}};
+    // Coverage order measured from the bundled Matrix-Resurrected font at 10px,
+    // spanning all 27 PUA glyphs with 6 overlapping choices per density band so
+    // uniform regions show varied Matrix symbols instead of repeating 4 glyphs.
+    static const uint8_t glyphs[6][6] = {
+        {15, 18, 19, 20, 1, 26}, {20, 1, 26, 25, 23, 0}, {23, 0, 3, 13, 6, 7},
+        {12, 16, 24, 17, 8, 10}, {9, 4, 22, 21, 12, 16}, {2, 11, 14, 5, 9, 4},
+    };
     int group = digital_rain_glyph_group(ascii_char);
-    if (group >= 0)
-      return matrix_start + glyphs[group][ascii_char % 4];
+    if (group >= 0) {
+      uint32_t slot = (ascii_char * 5u + (ascii_char >> 2)) % 6u;
+      return matrix_start + glyphs[group][slot];
+    }
     return matrix_start + (ascii_char - 32) % matrix_count;
   }
 
@@ -293,46 +352,90 @@ static uint32_t matrix_char_map(uint32_t ascii_char) {
 /**
  * Alpha-composite a FreeType bitmap glyph at pixel (px,py) with fg/bg colors.
  */
-static void blit_glyph(terminal_renderer_t *r, FT_Bitmap *bm, int px, int py,
-                       uint8_t fr, uint8_t fg, uint8_t fb, uint8_t br,
-                       uint8_t bg, uint8_t bb) {
+static void blit_glyph(terminal_renderer_t *r, const glyph_cache_entry_t *entry,
+                       int px, int py, uint8_t fr, uint8_t fg, uint8_t fb,
+                       uint8_t br, uint8_t bg, uint8_t bb) {
   // Clip once, outside the pixel loop, so WASM can vectorize alpha blending.
   int first_col = px < 0 ? -px : 0;
-  int last_col = (int)bm->width;
+  int last_col = entry->width;
   if (px + last_col > r->width_px)
     last_col = r->width_px - px;
   int first_row = py < 0 ? -py : 0;
-  int last_row = (int)bm->rows;
+  int last_row = entry->rows;
   if (py + last_row > r->height_px)
     last_row = r->height_px - py;
   if (first_col >= last_col || first_row >= last_row)
     return;
+
+  const int width = last_col - first_col;
+  const bool bloom = r->is_matrix_font && fr > 64 && fg > 64 && fb > 64 &&
+                     (fr > 200 || fg > 200 || fb > 200);
+  const bool black_bg = (br | bg | bb) == 0;
+
+  if (!bloom && black_bg) {
+    for (int row = first_row; row < last_row; row++) {
+      const uint8_t *alpha = entry->bitmap_buf + row * entry->pitch + first_col;
+      uint8_t *line =
+          r->framebuffer + (py + row) * r->pitch + (px + first_col) * 4;
+      for (int col = 0; col < width; col++) {
+        unsigned a = alpha[col];
+        if (!a)
+          continue;
+        uint8_t *dst = line + col * 4;
+        dst[0] = (uint8_t)((fr * a) / 255);
+        dst[1] = (uint8_t)((fg * a) / 255);
+        dst[2] = (uint8_t)((fb * a) / 255);
+        dst[3] = 255;
+      }
+    }
+    return;
+  }
+
+  if (!bloom) {
+    for (int row = first_row; row < last_row; row++) {
+      const uint8_t *alpha = entry->bitmap_buf + row * entry->pitch + first_col;
+      uint8_t *line =
+          r->framebuffer + (py + row) * r->pitch + (px + first_col) * 4;
+      for (int col = 0; col < width; col++) {
+        unsigned a = alpha[col];
+        if (!a)
+          continue;
+        unsigned inv = 255u - a;
+        uint8_t *dst = line + col * 4;
+        dst[0] = (uint8_t)((fr * a + br * inv) / 255);
+        dst[1] = (uint8_t)((fg * a + bg * inv) / 255);
+        dst[2] = (uint8_t)((fb * a + bb * inv) / 255);
+        dst[3] = 255;
+      }
+    }
+    return;
+  }
+
   for (int row = first_row; row < last_row; row++) {
-    const uint8_t *alpha = bm->buffer + row * bm->pitch + first_col;
+    const uint8_t *alpha = entry->bitmap_buf + row * entry->pitch + first_col;
     uint8_t *line =
         r->framebuffer + (py + row) * r->pitch + (px + first_col) * 4;
-    for (int col = 0; col < last_col - first_col; col++) {
+    for (int col = 0; col < width; col++) {
       unsigned a = alpha[col];
-      if (r->is_matrix_font && fr > 64 && fg > 64 && fb > 64 &&
-          (fr > 200 || fg > 200 || fb > 200)) {
-        // A small local bloom softens pale rain heads without blurring the
-        // body.
-        int x = first_col + col;
-        unsigned glow = 0;
-        if (x > 0)
-          glow += bm->buffer[row * bm->pitch + x - 1];
-        if (x + 1 < (int)bm->width)
-          glow += bm->buffer[row * bm->pitch + x + 1];
-        if (row > 0)
-          glow += bm->buffer[(row - 1) * bm->pitch + x];
-        if (row + 1 < (int)bm->rows)
-          glow += bm->buffer[(row + 1) * bm->pitch + x];
-        a += (255 - a) * glow / (255 * 24);
-      }
+      // A small local bloom softens pale rain heads without blurring the body.
+      int x = first_col + col;
+      unsigned glow = 0;
+      if (x > 0)
+        glow += entry->bitmap_buf[row * entry->pitch + x - 1];
+      if (x + 1 < entry->width)
+        glow += entry->bitmap_buf[row * entry->pitch + x + 1];
+      if (row > 0)
+        glow += entry->bitmap_buf[(row - 1) * entry->pitch + x];
+      if (row + 1 < entry->rows)
+        glow += entry->bitmap_buf[(row + 1) * entry->pitch + x];
+      a += (255u - a) * glow / (255u * 24u);
+      if (!a)
+        continue;
+      unsigned inv = 255u - a;
       uint8_t *dst = line + col * 4;
-      dst[0] = (uint8_t)((fr * a + br * (255 - a)) / 255);
-      dst[1] = (uint8_t)((fg * a + bg * (255 - a)) / 255);
-      dst[2] = (uint8_t)((fb * a + bb * (255 - a)) / 255);
+      dst[0] = (uint8_t)((fr * a + br * inv) / 255);
+      dst[1] = (uint8_t)((fg * a + bg * inv) / 255);
+      dst[2] = (uint8_t)((fb * a + bb * inv) / 255);
       dst[3] = 255;
     }
   }
@@ -673,6 +776,14 @@ asciichat_error_t term_renderer_set_zalgo(terminal_renderer_t *r, int level) {
   return ASCIICHAT_OK;
 }
 
+void term_renderer_set_plain_text(terminal_renderer_t *r, bool plain_text) {
+  if (!r || r->plain_text == plain_text)
+    return;
+  r->plain_text = plain_text;
+  for (size_t i = 0; i < CELL_CACHE_SIZE; i++)
+    r->cells[i].valid = false;
+}
+
 /** Paint marks after all cell backgrounds, so neighboring rows cannot erase
  * them. */
 static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y,
@@ -749,6 +860,390 @@ static void render_zalgo(terminal_renderer_t *r, int offset_x, int offset_y,
   r->glyph_cache = base_cache;
 }
 
+static void clear_framebuffer_rgba(terminal_renderer_t *r, uint8_t bg_r,
+                                   uint8_t bg_g, uint8_t bg_b) {
+  const uint8_t px_bytes[4] = {bg_r, bg_g, bg_b, 255};
+  uint32_t bg_pixel;
+  memcpy(&bg_pixel, px_bytes, sizeof(bg_pixel));
+  size_t pixel_count = (size_t)r->width_px * (size_t)r->height_px;
+  if (r->pitch == r->width_px * 4) {
+    uint32_t *dst = (uint32_t *)r->framebuffer;
+    for (size_t i = 0; i < pixel_count; i++)
+      dst[i] = bg_pixel;
+  } else {
+    for (int y = 0; y < r->height_px; y++) {
+      uint32_t *line =
+          (uint32_t *)(r->framebuffer + (size_t)y * (size_t)r->pitch);
+      for (int x = 0; x < r->width_px; x++)
+        line[x] = bg_pixel;
+    }
+  }
+}
+
+static asciichat_error_t render_cell_direct(terminal_renderer_t *r, int px,
+                                            int py, uint32_t codepoint,
+                                            uint8_t fr, uint8_t fg, uint8_t fb,
+                                            uint8_t br, uint8_t bg, uint8_t bb,
+                                            bool default_bg) {
+  bool block =
+      codepoint == 0x2580 || codepoint == 0x2584 || codepoint == 0x2588;
+  if (block || !default_bg) {
+    const uint8_t fg_bytes[4] = {fr, fg, fb, 255};
+    const uint8_t bg_bytes[4] = {br, bg, bb, 255};
+    uint32_t fg_px, bg_px;
+    memcpy(&fg_px, fg_bytes, sizeof(fg_px));
+    memcpy(&bg_px, bg_bytes, sizeof(bg_px));
+    int x0 = px < 0 ? 0 : px;
+    int x1 = px + r->cell_w > r->width_px ? r->width_px : px + r->cell_w;
+    if (x0 < x1) {
+      for (int dy = 0; dy < r->cell_h; dy++) {
+        int y = py + dy;
+        if (y < 0 || y >= r->height_px)
+          continue;
+        bool block_fg =
+            block &&
+            (codepoint == 0x2588 ||
+             (codepoint == 0x2580 ? dy < r->cell_h / 2 : dy >= r->cell_h / 2));
+        uint32_t fill = block_fg ? fg_px : bg_px;
+        uint32_t *line =
+            (uint32_t *)(r->framebuffer + (size_t)y * (size_t)r->pitch) + x0;
+        int span = x1 - x0;
+        for (int dx = 0; dx < span; dx++)
+          line[dx] = fill;
+      }
+    }
+    if (block)
+      return ASCIICHAT_OK;
+  }
+
+  if (!codepoint || codepoint == ' ')
+    return ASCIICHAT_OK;
+
+  // Pure-black (or background-colored) ASCII cells on the default background
+  // blend identically to the cleared framebuffer; skip blitting to save work.
+  if (default_bg && codepoint < 128 && fr == br && fg == bg && fb == bb)
+    return ASCIICHAT_OK;
+
+  glyph_cache_entry_t *cache_entry = NULL;
+  if (r->is_matrix_font && r->plain_text) {
+    cache_entry = lookup_matrix_fallback_glyph(r, codepoint);
+  }
+  if (!cache_entry) {
+    uint32_t char_to_render =
+        r->is_matrix_font ? matrix_char_map(codepoint) : codepoint;
+    cache_entry = glyph_cache_get_entry(r, r->ft_face, char_to_render, true);
+    if (!cache_entry && r->is_matrix_font) {
+      cache_entry = lookup_matrix_fallback_glyph(r, codepoint);
+    }
+  }
+  if (cache_entry && cache_entry->width > 0 && cache_entry->rows > 0) {
+    blit_glyph(r, cache_entry, px + cache_entry->bitmap_left,
+               py + r->baseline - cache_entry->bitmap_top, fr, fg, fb, br, bg,
+               bb);
+    return ASCIICHAT_OK;
+  }
+
+  if (codepoint >= 0x2800 && codepoint <= 0x28ff) {
+    static const unsigned dot_bits[4][2] = {{0, 3}, {1, 4}, {2, 5}, {6, 7}};
+    unsigned pattern = codepoint - 0x2800;
+    int dot_w = r->cell_w / 4 > 0 ? r->cell_w / 4 : 1;
+    int dot_h = r->cell_h / 8 > 0 ? r->cell_h / 8 : 1;
+    for (int dot_row = 0; dot_row < 4; dot_row++) {
+      for (int dot_col = 0; dot_col < 2; dot_col++) {
+        if (!(pattern & (1U << dot_bits[dot_row][dot_col])))
+          continue;
+        int left = px + (2 * dot_col + 1) * r->cell_w / 4 - dot_w / 2;
+        int top = py + (2 * dot_row + 1) * r->cell_h / 8 - dot_h / 2;
+        for (int dy = 0; dy < dot_h; dy++) {
+          for (int dx = 0; dx < dot_w; dx++) {
+            int x = left + dx, y = top + dy;
+            if (x < px || x >= px + r->cell_w || y < py ||
+                y >= py + r->cell_h || x < 0 || x >= r->width_px || y < 0 ||
+                y >= r->height_px)
+              continue;
+            uint8_t *pixel = r->framebuffer + y * r->pitch + x * 4;
+            pixel[0] = fr;
+            pixel[1] = fg;
+            pixel[2] = fb;
+            pixel[3] = 255;
+          }
+        }
+      }
+    }
+    return ASCIICHAT_OK;
+  }
+
+  // Missing Unicode glyph (e.g. emoji like ⏱ U+23F1 in log overlays): skip
+  // variation selectors/joiners and fall back to '?' (via fallback/primary
+  // font) instead of aborting the entire frame with ERROR_NOT_SUPPORTED.
+  if (codepoint == 0xFE0E || codepoint == 0xFE0F || codepoint == 0x200D)
+    return ASCIICHAT_OK;
+  glyph_cache_entry_t *replacement =
+      r->is_matrix_font ? lookup_matrix_fallback_glyph(r, '?')
+                        : glyph_cache_get_entry(r, r->ft_face, '?', true);
+  if (replacement && replacement->width > 0 && replacement->rows > 0) {
+    blit_glyph(r, replacement, px + replacement->bitmap_left,
+               py + r->baseline - replacement->bitmap_top, fr, fg, fb, br, bg,
+               bb);
+  }
+  return ASCIICHAT_OK;
+}
+
+/**
+ * Single-pass direct renderer for standard truecolor/monochrome ANSI frames
+ * (SGR 0/38;2/48;2, CSI H home, CSI b REP, CR/LF, and single-width glyphs).
+ * Returns true if the entire frame was rendered directly (with *status set);
+ * returns false to fall back to libvterm for complex terminal sequences.
+ */
+static bool try_render_fast_ansi(terminal_renderer_t *r, const char *frame,
+                                 size_t len, uint8_t def_fg_r, uint8_t def_fg_g,
+                                 uint8_t def_fg_b, uint8_t def_bg_r,
+                                 uint8_t def_bg_g, uint8_t def_bg_b,
+                                 asciichat_error_t *status) {
+  // Fast pre-scan: verify the frame uses only the simple ANSI subset before
+  // painting into the framebuffer so a fallback never leaves partial pixels.
+  bool drew_cell = false;
+  for (size_t i = 0; i < len;) {
+    unsigned char c = (unsigned char)frame[i];
+    if (c == '\033') {
+      if (i + 2 >= len || frame[i + 1] != '[')
+        return false;
+      size_t j = i + 2;
+      bool private_mode = false;
+      if (j < len && frame[j] == '?') {
+        private_mode = true;
+        j++;
+      }
+      uint32_t params[16] = {0};
+      size_t count = 1;
+      bool has_digits = false;
+      while (j < len &&
+             ((frame[j] >= '0' && frame[j] <= '9') || frame[j] == ';')) {
+        if (frame[j] == ';') {
+          if (++count > 16)
+            return false;
+        } else {
+          has_digits = true;
+          uint32_t digit = (uint32_t)(frame[j] - '0');
+          if (params[count - 1] > (16384u - digit) / 10u)
+            return false;
+          params[count - 1] = params[count - 1] * 10u + digit;
+        }
+        j++;
+      }
+      if (j >= len)
+        return false;
+      char cmd = frame[j++];
+      if (private_mode) {
+        if ((cmd == 'h' || cmd == 'l') && count == 1 &&
+            (params[0] == 7 || params[0] == 25 || params[0] == 2026)) {
+          i = j;
+          continue;
+        }
+        return false;
+      }
+      if (cmd == 'J') {
+        if (drew_cell || count != 1 || params[0] != 2)
+          return false;
+      } else if (cmd == 'r') {
+        if (has_digits)
+          return false;
+      } else if (cmd == 'G') {
+        if (count != 1 || (has_digits && params[0] > (uint32_t)r->cols))
+          return false;
+      } else if (cmd == 'H') {
+        if (drew_cell || count > 2 || params[0] > 1 || params[count - 1] > 1)
+          return false;
+      } else if (cmd == 'b') {
+        if (count != 1)
+          return false;
+      } else if (cmd == 'm') {
+        if (!has_digits && count == 1) {
+          // \033[m reset
+        } else {
+          for (size_t k = 0; k < count; k++) {
+            uint32_t v = params[k];
+            if (v == 0)
+              continue;
+            if ((v == 38 || v == 48) && k + 4 < count && params[k + 1] == 2 &&
+                params[k + 2] <= 255 && params[k + 3] <= 255 &&
+                params[k + 4] <= 255) {
+              k += 4;
+              continue;
+            }
+            return false;
+          }
+        }
+      } else {
+        return false;
+      }
+      i = j;
+      continue;
+    }
+    if (c == '\r' || c == '\n') {
+      i++;
+      continue;
+    }
+    if (c < 0x20 || c == 0x7f)
+      return false;
+    drew_cell = true;
+    if (c >= 0x80) {
+      uint32_t cp = 0;
+      int bytes = utf8_decode((const uint8_t *)frame + i, &cp);
+      if (bytes <= 0 || i + (size_t)bytes > len)
+        return false;
+      // Only handle known 1-cell Unicode ranges directly (blocks, Braille,
+      // Matrix PUA); delegate wide/combining Unicode to libvterm.
+      if (!((cp >= 0x2580 && cp <= 0x259f) || (cp >= 0x2800 && cp <= 0x28ff) ||
+            (cp >= 0xE900 && cp <= 0xE91A)))
+        return false;
+      i += (size_t)bytes;
+      continue;
+    }
+    i++;
+  }
+
+  int grid_width_px = r->cols * r->cell_w;
+  int grid_height_px = r->rows * r->cell_h;
+  int offset_x = (r->width_px - grid_width_px) / 2;
+  int offset_y = (r->height_px - grid_height_px) / 2;
+
+  uint8_t fr = def_fg_r, fg = def_fg_g, fb = def_fg_b;
+  uint8_t br = def_bg_r, bg = def_bg_g, bb = def_bg_b;
+  bool default_bg = true;
+  int row = 0, col = 0;
+  uint32_t last_cp = 0;
+  bool has_last = false;
+
+  for (size_t i = 0; i < len;) {
+    unsigned char c = (unsigned char)frame[i];
+    if (c == '\033') {
+      i += 2; // Skip ESC[
+      bool private_mode = false;
+      if (i < len && frame[i] == '?') {
+        private_mode = true;
+        i++;
+      }
+      uint32_t params[16] = {0};
+      size_t count = 1;
+      bool has_digits = false;
+      while (i < len &&
+             ((frame[i] >= '0' && frame[i] <= '9') || frame[i] == ';')) {
+        if (frame[i] == ';') {
+          count++;
+        } else {
+          has_digits = true;
+          params[count - 1] =
+              params[count - 1] * 10u + (uint32_t)(frame[i] - '0');
+        }
+        i++;
+      }
+      char cmd = frame[i++];
+      if (private_mode || cmd == 'J' || cmd == 'r') {
+        continue;
+      }
+      if (cmd == 'G') {
+        col = (has_digits && params[0] > 0) ? (int)(params[0] - 1u) : 0;
+        if (col >= r->cols)
+          col = r->cols - 1;
+        has_last = false;
+      } else if (cmd == 'H') {
+        row = 0;
+        col = 0;
+        has_last = false;
+      } else if (cmd == 'm') {
+        if (!has_digits && count == 1) {
+          fr = def_fg_r;
+          fg = def_fg_g;
+          fb = def_fg_b;
+          br = def_bg_r;
+          bg = def_bg_g;
+          bb = def_bg_b;
+          default_bg = true;
+        } else {
+          for (size_t k = 0; k < count; k++) {
+            uint32_t v = params[k];
+            if (v == 0) {
+              fr = def_fg_r;
+              fg = def_fg_g;
+              fb = def_fg_b;
+              br = def_bg_r;
+              bg = def_bg_g;
+              bb = def_bg_b;
+              default_bg = true;
+            } else if (v == 38) {
+              fr = (uint8_t)params[k + 2];
+              fg = (uint8_t)params[k + 3];
+              fb = (uint8_t)params[k + 4];
+              k += 4;
+            } else if (v == 48) {
+              br = (uint8_t)params[k + 2];
+              bg = (uint8_t)params[k + 3];
+              bb = (uint8_t)params[k + 4];
+              default_bg = (br == def_bg_r && bg == def_bg_g && bb == def_bg_b);
+              k += 4;
+            }
+          }
+        }
+      } else if (cmd == 'b' && has_last) {
+        uint32_t repeats = params[0] ? params[0] : 1u;
+        int py = offset_y + row * r->cell_h;
+        for (uint32_t rep = 0; rep < repeats; rep++) {
+          if (row < r->rows && col < r->cols) {
+            asciichat_error_t err =
+                render_cell_direct(r, offset_x + col * r->cell_w, py, last_cp,
+                                   fr, fg, fb, br, bg, bb, default_bg);
+            if (err != ASCIICHAT_OK) {
+              *status = err;
+              return true;
+            }
+          }
+          if (col < r->cols - 1)
+            col++;
+        }
+      }
+      continue;
+    }
+    if (c == '\r') {
+      col = 0;
+      has_last = false;
+      i++;
+      continue;
+    }
+    if (c == '\n') {
+      if (row < r->rows - 1) {
+        row++;
+        col = 0;
+      }
+      has_last = false;
+      i++;
+      continue;
+    }
+
+    uint32_t cp = c;
+    int bytes = 1;
+    if (c >= 0x80)
+      bytes = utf8_decode((const uint8_t *)frame + i, &cp);
+    if (row < r->rows && col < r->cols) {
+      asciichat_error_t err = render_cell_direct(
+          r, offset_x + col * r->cell_w, offset_y + row * r->cell_h, cp, fr, fg,
+          fb, br, bg, bb, default_bg);
+      if (err != ASCIICHAT_OK) {
+        *status = err;
+        return true;
+      }
+    }
+    last_cp = cp;
+    has_last = true;
+    if (col < r->cols - 1)
+      col++;
+    i += (size_t)bytes;
+  }
+
+  *status = ASCIICHAT_OK;
+  return true;
+}
+
 asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
                                      const char *ansi_frame, size_t len) {
   if (!r || (!ansi_frame && len > 0)) {
@@ -769,8 +1264,15 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
                                         &def_fg_b);
   terminal_get_default_background_color(r->theme, &def_bg_r, &def_bg_g,
                                         &def_bg_b);
-  uint8_t def_bg = def_bg_r;
-  memset(r->framebuffer, def_bg, (size_t)r->pitch * r->height_px);
+  clear_framebuffer_rgba(r, def_bg_r, def_bg_g, def_bg_b);
+
+  if (r->zalgo_level == 0) {
+    asciichat_error_t fast_status = ASCIICHAT_OK;
+    if (try_render_fast_ansi(r, frame, frame_len, def_fg_r, def_fg_g, def_fg_b,
+                             def_bg_r, def_bg_g, def_bg_b, &fast_status)) {
+      return fast_status;
+    }
+  }
 
   // Reset scrolling region and cursor position to prevent vertical shifts
   static const char reset_sequence[] = "\033[2J\033[H\033[r\033[?7l";
@@ -936,33 +1438,35 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
       } else if (cell.chars[0] && cell.chars[0] != ' ') {
         occupied_cell_count++;
         // For matrix font, map ASCII characters to Private Use Area glyphs
-        // (U+E900-U+E91A)
-        uint32_t char_to_render =
-            r->is_matrix_font ? matrix_char_map(cell.chars[0]) : cell.chars[0];
-
-        // Use per-renderer glyph cache to avoid rasterizing every glyph every
-        // frame
-        FT_Bitmap *cached_bitmap =
-            glyph_cache_get(r, r->ft_face, char_to_render);
-        if (cached_bitmap && cached_bitmap->width > 0 &&
-            cached_bitmap->rows > 0) {
-          // Find cache entry to get positioning offsets
-          glyph_cache_entry_t *cache_entry = NULL;
-          HASH_FIND_INT(r->glyph_cache, &char_to_render, cache_entry);
-          if (cache_entry) {
-            // Overhanging glyphs must retain the normal cross-cell drawing
-            // order.
-            contained =
-                contained && cache_entry->bitmap_left >= 0 &&
-                cache_entry->bitmap_left + cache_entry->width <= r->cell_w &&
-                r->baseline - cache_entry->bitmap_top >= 0 &&
-                r->baseline - cache_entry->bitmap_top + cache_entry->rows <=
-                    r->cell_h;
-            blit_glyph(r, cached_bitmap, px + cache_entry->bitmap_left,
-                       py + r->baseline - cache_entry->bitmap_top, fr, fg, fb,
-                       br, bg, bb);
-            glyph_rendered_count++;
+        // (U+E900-U+E91A) unless plain-text overlay mode is active or the
+        // Matrix font lacks a Unicode glyph (e.g. box drawing in log/help).
+        glyph_cache_entry_t *cache_entry = NULL;
+        if (r->is_matrix_font && r->plain_text) {
+          cache_entry = lookup_matrix_fallback_glyph(r, cell.chars[0]);
+        }
+        if (!cache_entry) {
+          uint32_t char_to_render = r->is_matrix_font
+                                        ? matrix_char_map(cell.chars[0])
+                                        : cell.chars[0];
+          cache_entry =
+              glyph_cache_get_entry(r, r->ft_face, char_to_render, true);
+          if (!cache_entry && r->is_matrix_font) {
+            cache_entry = lookup_matrix_fallback_glyph(r, cell.chars[0]);
           }
+        }
+        if (cache_entry && cache_entry->width > 0 && cache_entry->rows > 0) {
+          // Overhanging glyphs must retain the normal cross-cell drawing
+          // order.
+          contained =
+              contained && cache_entry->bitmap_left >= 0 &&
+              cache_entry->bitmap_left + cache_entry->width <= r->cell_w &&
+              r->baseline - cache_entry->bitmap_top >= 0 &&
+              r->baseline - cache_entry->bitmap_top + cache_entry->rows <=
+                  r->cell_h;
+          blit_glyph(r, cache_entry, px + cache_entry->bitmap_left,
+                     py + r->baseline - cache_entry->bitmap_top, fr, fg, fb, br,
+                     bg, bb);
+          glyph_rendered_count++;
         } else if (cell.chars[0] >= 0x2800 && cell.chars[0] <= 0x28ff) {
           // The bundled font lacks Braille. Draw its eight-dot pattern in the
           // cell when the selected font cannot supply the requested glyph.
@@ -994,10 +1498,18 @@ asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
             }
           }
           glyph_rendered_count++;
-        } else {
-          return SET_ERRNO(ERROR_NOT_SUPPORTED,
-                           "Font cannot render Unicode character U+%04X",
-                           cell.chars[0]);
+        } else if (cell.chars[0] != 0xFE0E && cell.chars[0] != 0xFE0F &&
+                   cell.chars[0] != 0x200D) {
+          glyph_cache_entry_t *replacement =
+              r->is_matrix_font
+                  ? lookup_matrix_fallback_glyph(r, '?')
+                  : glyph_cache_get_entry(r, r->ft_face, '?', true);
+          if (replacement && replacement->width > 0 && replacement->rows > 0) {
+            blit_glyph(r, replacement, px + replacement->bitmap_left,
+                       py + r->baseline - replacement->bitmap_top, fr, fg, fb,
+                       br, bg, bb);
+            glyph_rendered_count++;
+          }
         }
       }
       if (contained) {
@@ -1058,6 +1570,9 @@ void term_renderer_destroy(terminal_renderer_t *r) {
   if (r->zalgo_face)
     FT_Done_Face(r->zalgo_face);
   glyph_cache_destroy(&r->zalgo_cache);
+  if (r->fallback_face)
+    FT_Done_Face(r->fallback_face);
+  glyph_cache_destroy(&r->fallback_cache);
   FT_Done_Face(r->ft_face);
   FT_Done_FreeType(r->ft_lib);
   SAFE_FREE(r->framebuffer);

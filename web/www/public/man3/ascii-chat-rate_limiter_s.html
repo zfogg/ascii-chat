@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>rate_limiter_s(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">rate_limiter_s - Rate limiter structure.</p>
+        <p class="Pp">
+          rate_limiter_s - Private dispatch object joining a rate-limit backend
+          to its operations table.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -85,9 +60,20 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Rate limiter structure.</p>
         <p class="Pp">
-          Definition at line <b>66</b> of file <b>rate_limit.c</b>.
+          Private dispatch object joining a rate-limit backend to its operations
+          table.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          <b>ops</b><b>
+            selects the backend implementation and
+          </b><b>backend_data</b><b>
+            points to its private state. The public API owns this wrapper and
+            calls the backend's destroy callback before freeing it.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>105</b> of file <b>rate_limit.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -100,32 +86,33 @@
             <a class="permalink" href="#void*_rate_limiter_s::backend_data"
             >void* rate_limiter_s::backend_data</a>
           </h2>
-          <p class="Pp">Backend-specific data.</p>
           <p class="Pp">
-            Definition at line <b>68</b> of file <b>rate_limit.c</b>.
+            Definition at line <b>107</b> of file <b>rate_limit.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>rate_limiter_check()</b>,
-            <b>rate_limiter_create_memory()</b>,
-            <b>rate_limiter_create_sqlite()</b>, <b>rate_limiter_destroy()</b>,
-            <b>rate_limiter_prune()</b>, <b>rate_limiter_record()</b>, and
-            <b>rate_limiter_set_sqlite_db()</b>.
+            <b>rate_limiter_create_memory()</b>, <b
+            >rate_limiter_create_sqlite()</b>,
+            <b>rate_limiter_destroy()</b>, <b>rate_limiter_prune()</b>,
+            <b>rate_limiter_record()</b>, and <b
+            >rate_limiter_set_sqlite_db()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-            >const <b>rate_limiter_backend_ops_t</b>* rate_limiter_s::ops</a>
+            >const
+              <b>rate_limiter_backend_ops_t</b>* rate_limiter_s::ops</a>
           </h2>
-          <p class="Pp">Backend operations.</p>
           <p class="Pp">
-            Definition at line <b>67</b> of file <b>rate_limit.c</b>.
+            Definition at line <b>106</b> of file <b>rate_limit.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>rate_limiter_check()</b>,
-            <b>rate_limiter_create_memory()</b>,
-            <b>rate_limiter_create_sqlite()</b>, <b>rate_limiter_destroy()</b>,
-            <b>rate_limiter_prune()</b>, and <b>rate_limiter_record()</b>.
+            <b>rate_limiter_create_memory()</b>, <b
+            >rate_limiter_create_sqlite()</b>,
+            <b>rate_limiter_destroy()</b>, <b>rate_limiter_prune()</b>, and
+            <b>rate_limiter_record()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -139,7 +126,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

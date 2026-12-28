@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ssh_agent.h(3)</title>
   </head>
@@ -72,9 +44,13 @@
           <p class="Pp">
             <br />
             <br />
-            <b>bool</b> <b>ssh_agent_is_available</b> (void)
+            bool <b>ssh_agent_is_available</b> (void)
             <br />
-            Check if ssh-agent is running and available.
+            Check if ssh-agent is running and available. bool
+            <b>ssh_agent_ensure_running</b> (void)
+            <br />
+            Ensure ssh-agent is running and reachable, starting it on demand if
+            needed.
             <br />
             <br />
           </p>
@@ -82,21 +58,23 @@
           <p class="Pp">
             <br />
             <br />
-            <b>asciichat_error_t</b> <b>ssh_agent_add_key</b> (const
-            <b>private_key_t</b>
+            <b>asciichat_error_t</b> <b>ssh_agent_add_key</b> (const <b
+            >private_key_t</b>
             *private_key, const char *key_path)
             <br />
-            Add a private key to ssh-agent. <b>bool</b>
-            <b>ssh_agent_has_key</b> (const <b>public_key_t</b> *public_key)
+            Add a private key to ssh-agent. bool <b>ssh_agent_has_key</b> (const
+            <b>public_key_t</b> *public_key)
             <br />
-            Check if a public key is already in ssh-agent.
-            <b>asciichat_error_t</b> <b>ssh_agent_get_key</b> (const
-            <b>public_key_t</b> *public_key, <b>private_key_t</b> *key_out)
+            Check if a public key is already in ssh-agent. <b
+            >asciichat_error_t</b>
+            <b>ssh_agent_get_key</b> (const <b>public_key_t</b> *public_key,
+            <b>private_key_t</b> *key_out)
             <br />
             Retrieve a private key from ssh-agent by matching public key.
-            <b>asciichat_error_t</b> <b>ssh_agent_sign</b> (const
-            <b>public_key_t</b> *public_key, const <b>uint8_t</b> *message,
-            size_t message_len, <b>uint8_t</b> signature[64])
+            <b>asciichat_error_t</b> <b>ssh_agent_sign</b> (const <b
+            >public_key_t</b>
+            *public_key, const <b>uint8_t</b> *message, size_t message_len,
+            <b>uint8_t</b> signature[<b>ED25519_SIGNATURE_SIZE</b>])
             <br />
             Sign data using SSH agent with the specified public key.
             <br />
@@ -113,7 +91,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

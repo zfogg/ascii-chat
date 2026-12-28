@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ui_status_t(3)</title>
   </head>
@@ -76,30 +48,28 @@
           <p class="Pp">
             char <b>session_string</b> [64]
             <br />
-            Memorable session string (e.g.,
-            <i>happy-sunset-ocean&quot;).</i> char <b>ipv4_address</b> [256]
+            (e.g., <i>happy-sunset-ocean&quot;)</i> char <b>ipv4_address</b>
+            [256]
             <br />
-            Formatted IPv4 bind address with port. char
-            <b>ipv6_address</b> [256]
+            char <b>ipv6_address</b> [256]
             <br />
-            Formatted IPv6 bind address with port. <b>uint16_t</b> <b>port</b>
+            <b>uint16_t</b> <b>port</b>
             <br />
             TCP listen port. size_t <b>connected_count</b>
             <br />
-            Number of connected clients/servers. <b>bool</b> <b>ipv4_bound</b>
+            Number of connected clients/servers. bool <b>ipv4_bound</b>
             <br />
-            Whether IPv4 socket is bound. <b>bool</b> <b>ipv6_bound</b>
+            Whether IPv4 socket is bound. bool <b>ipv6_bound</b>
             <br />
-            Whether IPv6 socket is bound. <b>bool</b>
-            <b>session_is_mdns_only</b>
+            Whether IPv6 socket is bound. bool <b>session_is_mdns_only</b>
             <br />
             Whether session is mDNS-only or ACDS. time_t <b>start_time</b>
             <br />
-            Server start time (for uptime calculation). const char *
-            <b>detail</b>
+            Server start time (for uptime calculation). const char * <b
+            >detail</b>
             <br />
-            Optional client controls in the address row. const char *
-            <b>mode_name</b>
+            Optional client controls in the address row. const char * <b
+            >mode_name</b>
             <br />
             Mode name (e.g., <i>Server&quot;,</i>Discovery Service<i>).</i>
             <br />
@@ -111,9 +81,10 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Status information for server/discovery service modes.</p>
+        <p class="Pp">Status information for server/discovery service modes</p>
+        <p class="Pp"></p>
         <p class="Pp">Contains all data needed to display the status screen.</p>
-        <p class="Pp">Definition at line <b>37</b> of file <b>status.h</b>.</p>
+        <p class="Pp">Definition at line <b>49</b> of file <b>status.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -125,12 +96,11 @@
             <a class="permalink" href="#size_t_ui_status_t::connected_count"
             >size_t ui_status_t::connected_count</a>
           </h2>
-          <p class="Pp">Number of connected clients/servers.</p>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>status.h</b>.
+            Definition at line <b>60</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>mcp_http_run()</b>, <b>ui_status_gather()</b>, and
+            Referenced by <b>ui_status_gather()</b>, and
             <b>ui_status_render_header()</b>.
           </p>
         </section>
@@ -139,34 +109,39 @@
             <a class="permalink" href="#const_char*_ui_status_t::detail"
             >const char* ui_status_t::detail</a>
           </h2>
-          <p class="Pp">Optional client controls in the address row.</p>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>status.h</b>.
+            Definition at line <b>65</b> of file <b>status.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>ui_status_render_header()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>ui_status_display()</b>,
+            <b>ui_status_display_interactive()</b>, and
+            <b>ui_status_render_header()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_ui_status_t::ipv4_address_256_">
             <a class="permalink" href="#char_ui_status_t::ipv4_address_256_"
             >char ui_status_t::ipv4_address[256]</a>
           </h2>
-          <p class="Pp">Formatted IPv4 bind address with port.</p>
+          <p class="Pp">Formatted IPv4 bind address with port</p>
           <p class="Pp">
-            Definition at line <b>39</b> of file <b>status.h</b>.
+            Definition at line <b>53</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>mcp_http_run()</b>, <b>ui_status_gather()</b>, and
+            Referenced by <b>ui_status_gather()</b>, and
             <b>ui_status_render_header()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_status_t::ipv4_bound</h2>
-          <p class="Pp">Whether IPv4 socket is bound.</p>
+          <h2 class="Ss" id="bool_ui_status_t::ipv4_bound">
+            <a class="permalink" href="#bool_ui_status_t::ipv4_bound"
+            >bool ui_status_t::ipv4_bound</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>status.h</b>.
+            Definition at line <b>61</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>mcp_http_run()</b>, <b>ui_status_gather()</b>, and
+            Referenced by <b>ui_status_gather()</b>, and
             <b>ui_status_render_header()</b>.
           </p>
         </section>
@@ -175,23 +150,25 @@
             <a class="permalink" href="#char_ui_status_t::ipv6_address_256_"
             >char ui_status_t::ipv6_address[256]</a>
           </h2>
-          <p class="Pp">Formatted IPv6 bind address with port.</p>
+          <p class="Pp">Formatted IPv6 bind address with port</p>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>status.h</b>.
+            Definition at line <b>56</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>mcp_http_run()</b>, <b>ui_status_gather()</b>, and
+            Referenced by <b>ui_status_gather()</b>, and
             <b>ui_status_render_header()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_status_t::ipv6_bound</h2>
-          <p class="Pp">Whether IPv6 socket is bound.</p>
+          <h2 class="Ss" id="bool_ui_status_t::ipv6_bound">
+            <a class="permalink" href="#bool_ui_status_t::ipv6_bound"
+            >bool ui_status_t::ipv6_bound</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>44</b> of file <b>status.h</b>.
+            Definition at line <b>62</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>mcp_http_run()</b>, <b>ui_status_gather()</b>, and
+            Referenced by <b>ui_status_gather()</b>, and
             <b>ui_status_render_header()</b>.
           </p>
         </section>
@@ -201,10 +178,7 @@
             >const char* ui_status_t::mode_name</a>
           </h2>
           <p class="Pp">
-            Mode name (e.g., &quot;Server&quot;, &quot;Discovery Service&quot;).
-          </p>
-          <p class="Pp">
-            Definition at line <b>48</b> of file <b>status.h</b>.
+            Definition at line <b>66</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_status_gather()</b>, and
@@ -213,17 +187,18 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> ui_status_t::port</h2>
-          <p class="Pp">TCP listen port.</p>
           <p class="Pp">
-            Definition at line <b>41</b> of file <b>status.h</b>.
+            Definition at line <b>59</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_status_gather()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_status_t::session_is_mdns_only</h2>
-          <p class="Pp">Whether session is mDNS-only or ACDS.</p>
+          <h2 class="Ss" id="bool_ui_status_t::session_is_mdns_only">
+            <a class="permalink" href="#bool_ui_status_t::session_is_mdns_only"
+            >bool ui_status_t::session_is_mdns_only</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>45</b> of file <b>status.h</b>.
+            Definition at line <b>63</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_status_gather()</b>.</p>
         </section>
@@ -232,11 +207,9 @@
             <a class="permalink" href="#char_ui_status_t::session_string_64_"
             >char ui_status_t::session_string[64]</a>
           </h2>
+          <p class="Pp">Memorable session string</p>
           <p class="Pp">
-            Memorable session string (e.g., &quot;happy-sunset-ocean&quot;).
-          </p>
-          <p class="Pp">
-            Definition at line <b>38</b> of file <b>status.h</b>.
+            Definition at line <b>50</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_status_gather()</b>, and
@@ -248,9 +221,8 @@
             <a class="permalink" href="#time_t_ui_status_t::start_time"
             >time_t ui_status_t::start_time</a>
           </h2>
-          <p class="Pp">Server start time (for uptime calculation).</p>
           <p class="Pp">
-            Definition at line <b>46</b> of file <b>status.h</b>.
+            Definition at line <b>64</b> of file <b>status.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_status_gather()</b>, and
@@ -268,7 +240,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

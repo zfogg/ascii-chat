@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>fps_counter_s(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">fps_counter_s - FPS counter state.</p>
+        <p class="Pp">
+          fps_counter_s - Per-renderer timing state for the on-screen FPS
+          overlay.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -71,15 +46,19 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>visible</b>
+            bool <b>visible</b>
+            <br />
+            bool <b>dark_background</b>
+            <br />
+            unsigned int <b>effective_fps</b>
             <br />
             int <b>last_fps</b>
             <br />
-            <b>bool</b> <b>measuring</b>
+            bool <b>measuring</b>
             <br />
-            <b>bool</b> <b>written</b>
+            bool <b>written</b>
             <br />
-            <b>bool</b> <b>failed</b>
+            bool <b>failed</b>
             <br />
             <b>uint64_t</b> <b>current_frame_id</b>
             <br />
@@ -111,13 +90,20 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">FPS counter state.</p>
         <p class="Pp">
-          Maintains a circular buffer of frame timestamps for rolling-window FPS
-          calculation.
+          Per-renderer timing state for the on-screen FPS overlay
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Tracks visibility, the frame currently being measured, write
+          completion and failure state, plus monotonic timestamps used to
+          calculate the rolling FPS value and periodically report render timing.
+          The timestamp ring and this state belong to one renderer thread and
+          are hidden behind
+          <b>fps_counter_t</b>.
         </p>
         <p class="Pp">
-          Definition at line <b>24</b> of file <b>fps_counter.c</b>.
+          Definition at line <b>34</b> of file <b>fps_counter.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -128,7 +114,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> fps_counter_s::completed_frame_id</h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>42</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_frame_begin_id()</b>, and
@@ -141,10 +127,7 @@
             >int fps_counter_s::count</a>
           </h2>
           <p class="Pp">
-            Number of valid entries in buffer (0 to FPS_WINDOW_SIZE).
-          </p>
-          <p class="Pp">
-            Definition at line <b>38</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>50</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_create()</b>,
@@ -155,18 +138,50 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> fps_counter_s::current_frame_id</h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>42</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_frame_begin()</b>,
-            <b>fps_counter_frame_begin_id()</b>, and
-            <b>fps_counter_frame_end()</b>.
+            <b>fps_counter_frame_begin_id()</b>, and <b
+            >fps_counter_frame_end()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> fps_counter_s::failed</h2>
+          <h2 class="Ss" id="bool_fps_counter_s::dark_background">
+            <a class="permalink" href="#bool_fps_counter_s::dark_background"
+            >bool fps_counter_s::dark_background</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>36</b> of file <b>fps_counter.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>fps_counter_create()</b>, and
+            <b>fps_counter_format()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_int_fps_counter_s::effective_fps">
+            <a
+              class="permalink"
+              href="#unsigned_int_fps_counter_s::effective_fps"
+            >unsigned int fps_counter_s::effective_fps</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>fps_counter.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>fps_counter_create()</b>,
+            <b>fps_counter_format()</b>, and <b
+            >fps_counter_set_effective_fps()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_fps_counter_s::failed">
+            <a class="permalink" href="#bool_fps_counter_s::failed"
+            >bool fps_counter_s::failed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>41</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_frame_begin()</b>,
@@ -175,9 +190,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> fps_counter_s::frame_times[30]</h2>
-          <p class="Pp">Circular buffer of timestamps (ns).</p>
           <p class="Pp">
-            Definition at line <b>36</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>48</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_create()</b>,
@@ -188,7 +202,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> fps_counter_s::frame_write_ns</h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>44</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_frame_begin()</b>,
@@ -200,9 +214,8 @@
             <a class="permalink" href="#int_fps_counter_s::head"
             >int fps_counter_s::head</a>
           </h2>
-          <p class="Pp">Current write position (0 to FPS_WINDOW_SIZE-1).</p>
           <p class="Pp">
-            Definition at line <b>37</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>49</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_create()</b>,
@@ -216,69 +229,77 @@
             >int fps_counter_s::last_fps</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>38</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_create()</b>,
-            <b>fps_counter_render()</b>, and <b>fps_counter_set_visible()</b>.
+            <b>fps_counter_format()</b>, <b>fps_counter_set_effective_fps()</b>,
+            and
+            <b>fps_counter_set_visible()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> fps_counter_s::measuring</h2>
+          <h2 class="Ss" id="bool_fps_counter_s::measuring">
+            <a class="permalink" href="#bool_fps_counter_s::measuring"
+            >bool fps_counter_s::measuring</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>39</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_frame_begin()</b>,
             <b>fps_counter_frame_begin_id()</b>, <b>fps_counter_frame_end()</b>,
-            <b>fps_counter_write_begin()</b>, and
-            <b>fps_counter_write_end()</b>.
+            <b>fps_counter_write_begin()</b>, and <b
+            >fps_counter_write_end()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> fps_counter_s::report_frames</h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>47</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>fps_counter_frame_end()</b>, and
-            <b>fps_counter_render()</b>.
+            Referenced by <b>fps_counter_format()</b>, and
+            <b>fps_counter_frame_end()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> fps_counter_s::report_start</h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>45</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_create()</b>, and
-            <b>fps_counter_render()</b>.
+            <b>fps_counter_format()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> fps_counter_s::report_writes</h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>46</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>fps_counter_frame_end()</b>, and
-            <b>fps_counter_render()</b>.
+            Referenced by <b>fps_counter_format()</b>, and
+            <b>fps_counter_frame_end()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> fps_counter_s::visible</h2>
+          <h2 class="Ss" id="bool_fps_counter_s::visible">
+            <a class="permalink" href="#bool_fps_counter_s::visible"
+            >bool fps_counter_s::visible</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>35</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>fps_counter_render()</b>, and
+            Referenced by <b>fps_counter_format()</b>, and
             <b>fps_counter_set_visible()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> fps_counter_s::write_start</h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>43</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_write_begin()</b>, and
@@ -286,9 +307,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> fps_counter_s::written</h2>
+          <h2 class="Ss" id="bool_fps_counter_s::written">
+            <a class="permalink" href="#bool_fps_counter_s::written"
+            >bool fps_counter_s::written</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>fps_counter.c</b>.
+            Definition at line <b>40</b> of file <b>fps_counter.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>fps_counter_frame_begin()</b>,
@@ -306,7 +330,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

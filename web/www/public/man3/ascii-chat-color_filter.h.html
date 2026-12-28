@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>color_filter.h(3)</title>
   </head>
@@ -72,7 +44,13 @@
           <p class="Pp">
             struct <b>color_filter_def_t</b>
             <br />
-            Color filter metadata structure.
+            For color filter def, this is the live record that ties <b
+            >name</b><b>,
+            </b><b>cli_name</b><b>, </b><b>r</b><b>, </b><b>g</b><b>
+              together. The owning code creates it, updates it while work is
+              active, and releases its handles and pointed-to storage before
+              freeing the record.
+            </b>
             <br />
           </p>
         </section>
@@ -82,25 +60,27 @@
           </h2>
           <br />
           <p class="Pp">
-            const <b>color_filter_def_t</b> *
-            <b>color_filter_get_metadata</b> (<b>color_filter_t</b>
-            filter)
+            const <b>color_filter_def_t</b> * <b>color_filter_get_metadata</b>
+            (color_filter_t filter)
             <br />
-            Get color filter metadata by enum value. <b>color_filter_t</b>
+            Get color filter metadata by enum value. color_filter_t
             <b>color_filter_from_cli_name</b> (const char *cli_name)
             <br />
             Convert color filter CLI name to enum value. void
-            <b>color_filter_calculate_rainbow</b> (float time,
-            <b>uint8_t</b> *r, <b>uint8_t</b> *g, <b>uint8_t</b> *b)
+            <b>color_filter_calculate_rainbow</b> (float time, <b>uint8_t</b>
+            *r,
+            <b>uint8_t</b> *g, <b>uint8_t</b> *b)
             <br />
             Calculate rainbow color from time (3.5s cycle). char *
             <b>rainbow_replace_ansi_colors</b> (const char *ansi_string, float
             time_seconds)
             <br />
-            Replace all RGB ANSI codes with rainbow color. int
-            <b>apply_color_filter</b> (<b>uint8_t</b> *pixels,
-            <b>uint32_t</b> width, <b>uint32_t</b> height,
-            <b>uint32_t</b> stride, <b>color_filter_t</b> filter, float time)
+            Replace all RGB ANSI codes with rainbow color. int <b
+            >apply_color_filter</b>
+            (<b>uint8_t</b> *pixels, <b>uint32_t</b> <b>width</b>, <b
+            >uint32_t</b>
+            <b>height</b>, <b>uint32_t</b> stride, color_filter_t filter, float
+            time)
             <br />
             Apply color filter to entire image in-place.
             <br />
@@ -116,7 +96,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

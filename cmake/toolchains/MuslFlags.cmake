@@ -18,16 +18,7 @@ endif()
 function(_asciichat_musl_is_gcc out_var)
   set(_is_gcc FALSE)
   if(
-    CMAKE_C_COMPILER_ID
-    STREQUAL
-    "GNU"
-    OR
-    CMAKE_CXX_COMPILER_ID
-    STREQUAL
-    "GNU"
-    OR
-    CMAKE_C_COMPILER
-    MATCHES
+    CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER MATCHES
     "(^|/)(musl-gcc|gcc|g(cc)?-[0-9]+)$")
     set(_is_gcc TRUE)
   endif()
@@ -54,8 +45,7 @@ endfunction()
 # post-project() (from cmake/platform/Musl.cmake). Delegates to
 # cmake/compilers/Linker.cmake when available.
 function(asciichat_musl_select_linker)
-  set(_linker_module
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../compilers/Linker.cmake")
+  set(_linker_module "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../compilers/Linker.cmake")
   if(EXISTS "${_linker_module}")
     include("${_linker_module}")
     if(COMMAND asciichat_select_linker)
@@ -84,8 +74,7 @@ function(asciichat_musl_select_linker)
   if(
     CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND
     ((CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$" AND MUSL_TARGET MATCHES "^(x86_64|amd64)-")
-     OR (CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$" AND MUSL_TARGET MATCHES "^(aarch64|arm64)-"))
-  )
+     OR (CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$" AND MUSL_TARGET MATCHES "^(aarch64|arm64)-")))
     set(_same_arch TRUE)
   endif()
 
@@ -139,9 +128,7 @@ function(asciichat_musl_select_linker)
       set(_probe _probe-NOTFOUND)
       find_program(_probe NAMES ld.wild wild NO_CMAKE_FIND_ROOT_PATH)
       if(_probe)
-        execute_process(
-          COMMAND "${_probe}" --version
-          RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
+        execute_process(COMMAND "${_probe}" --version RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
         if(_rc EQUAL 0)
           set(_chosen_type "WILD")
           set(_chosen_name "wild")
@@ -163,9 +150,7 @@ function(asciichat_musl_select_linker)
       set(_probe _probe-NOTFOUND)
       find_program(_probe NAMES ld.mold NO_CMAKE_FIND_ROOT_PATH)
       if(_probe)
-        execute_process(
-          COMMAND "${_probe}" --version
-          RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
+        execute_process(COMMAND "${_probe}" --version RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
         if(_rc EQUAL 0)
           set(_chosen_type "MOLD")
           set(_chosen_name "mold")
@@ -185,19 +170,10 @@ function(asciichat_musl_select_linker)
       endif()
       find_program(
         _probe
-        NAMES
-          ld.lld
-          lld
-          ld.lld-23
-          ld.lld-22
-          ld.lld-21
-          ld.lld-20
-          ld.lld-19
+        NAMES ld.lld lld ld.lld-23 ld.lld-22 ld.lld-21 ld.lld-20 ld.lld-19
         HINTS ${_hints} NO_CMAKE_FIND_ROOT_PATH)
       if(_probe)
-        execute_process(
-          COMMAND "${_probe}" --version
-          RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
+        execute_process(COMMAND "${_probe}" --version RESULT_VARIABLE _rc OUTPUT_QUIET ERROR_QUIET)
         if(_rc EQUAL 0)
           set(_chosen_type "LLD")
           set(_chosen_name "lld")
@@ -249,24 +225,17 @@ function(asciichat_musl_select_linker)
       foreach(_lang C CXX)
         set(CMAKE_${_lang}_USING_LINKER_WILD "${_chosen_flag}"
             CACHE INTERNAL "Custom WILD linker flag for CMake < 4.4" FORCE)
-        set(CMAKE_${_lang}_USING_LINKER_MODE "FLAG"
-            CACHE INTERNAL "Custom WILD linker mode for CMake < 4.4" FORCE)
+        set(CMAKE_${_lang}_USING_LINKER_MODE "FLAG" CACHE INTERNAL "Custom WILD linker mode for CMake < 4.4" FORCE)
       endforeach()
     endif()
-    set(CMAKE_LINKER_TYPE "${_chosen_type}"
-        CACHE STRING "musl linker type" FORCE)
+    set(CMAKE_LINKER_TYPE "${_chosen_type}" CACHE STRING "musl linker type" FORCE)
   endif()
 
-  set(ASCIICHAT_LINKER_TYPE "${_chosen_type}"
-      CACHE INTERNAL "Resolved linker type" FORCE)
-  set(ASCIICHAT_LINKER_NAME "${_chosen_name}"
-      CACHE INTERNAL "Resolved linker short name" FORCE)
-  set(ASCIICHAT_LINKER_EXECUTABLE "${_chosen_path}"
-      CACHE INTERNAL "Resolved linker executable" FORCE)
-  set(ASCIICHAT_LINKER_FLAG "${_chosen_flag}"
-      CACHE INTERNAL "Resolved linker driver flag" FORCE)
-  set(ASCIICHAT_MUSL_LINKER_FLAG "${_chosen_flag}"
-      CACHE INTERNAL "Selected musl linker driver flag" FORCE)
+  set(ASCIICHAT_LINKER_TYPE "${_chosen_type}" CACHE INTERNAL "Resolved linker type" FORCE)
+  set(ASCIICHAT_LINKER_NAME "${_chosen_name}" CACHE INTERNAL "Resolved linker short name" FORCE)
+  set(ASCIICHAT_LINKER_EXECUTABLE "${_chosen_path}" CACHE INTERNAL "Resolved linker executable" FORCE)
+  set(ASCIICHAT_LINKER_FLAG "${_chosen_flag}" CACHE INTERNAL "Resolved linker driver flag" FORCE)
+  set(ASCIICHAT_MUSL_LINKER_FLAG "${_chosen_flag}" CACHE INTERNAL "Selected musl linker driver flag" FORCE)
 endfunction()
 
 # Synthesize canonical C and C++ compile flags for musl builds.
@@ -307,36 +276,26 @@ function(asciichat_musl_compile_flags c_flags cxx_flags)
     set(_cxx "--target=${MUSL_TARGET} ")
   endif()
 
-  string(
-    APPEND _c "-fno-lto -ftls-model=global-dynamic -fPIC -U_FORTIFY_SOURCE")
-  string(APPEND _cxx
-         "-fno-lto -ftls-model=global-dynamic -fPIC -U_FORTIFY_SOURCE")
+  string(APPEND _c "-fno-lto -ftls-model=global-dynamic -fPIC -U_FORTIFY_SOURCE")
+  string(APPEND _cxx "-fno-lto -ftls-model=global-dynamic -fPIC -U_FORTIFY_SOURCE")
 
   if(_asciichat_gcc_toolchain)
-    string(
-      APPEND _c " -nostdinc -isystem \"${MUSL_INCLUDE_DIR}\""
-      " -isystem \"${MUSL_GCC_BUILTIN_INCLUDE_DIR}\""
-      " -isystem \"${MUSL_GCC_FIXED_INCLUDE_DIR}\"")
-    string(
-      APPEND _cxx " -nostdinc -nostdinc++"
-      " -isystem \"${MUSL_GCC_BUILTIN_INCLUDE_DIR}\""
-      " -isystem \"${MUSL_GCC_FIXED_INCLUDE_DIR}\"")
+    string(APPEND _c " -nostdinc -isystem \"${MUSL_INCLUDE_DIR}\"" " -isystem \"${MUSL_GCC_BUILTIN_INCLUDE_DIR}\""
+           " -isystem \"${MUSL_GCC_FIXED_INCLUDE_DIR}\"")
+    string(APPEND _cxx " -nostdinc -nostdinc++" " -isystem \"${MUSL_GCC_BUILTIN_INCLUDE_DIR}\""
+           " -isystem \"${MUSL_GCC_FIXED_INCLUDE_DIR}\"")
     if(MUSL_LIBSTDCPP_INCLUDE_DIR AND MUSL_LIBSTDCPP_TARGET_INCLUDE_DIR)
       string(
-        APPEND _cxx
-        " -isystem \"${MUSL_LIBSTDCPP_INCLUDE_DIR}\" -isystem \"${MUSL_LIBSTDCPP_TARGET_INCLUDE_DIR}\""
-      )
+        APPEND _cxx " -isystem \"${MUSL_LIBSTDCPP_INCLUDE_DIR}\" -isystem \"${MUSL_LIBSTDCPP_TARGET_INCLUDE_DIR}\"")
     endif()
     string(APPEND _cxx " -isystem \"${MUSL_INCLUDE_DIR}\"")
   else()
     if(NOT ASCIICHAT_CLANG_RESOURCE_DIR)
       execute_process(
-        COMMAND "${CMAKE_C_COMPILER}" -print-resource-dir
-        OUTPUT_VARIABLE
-          _asciichat_clang_resource_dir OUTPUT_STRIP_TRAILING_WHITESPACE)
+        COMMAND "${CMAKE_C_COMPILER}" -print-resource-dir OUTPUT_VARIABLE _asciichat_clang_resource_dir
+                                                                          OUTPUT_STRIP_TRAILING_WHITESPACE)
       if(NOT _asciichat_clang_resource_dir)
-        message(
-          FATAL_ERROR "Unable to determine Clang resource include directory")
+        message(FATAL_ERROR "Unable to determine Clang resource include directory")
       endif()
       set(ASCIICHAT_CLANG_RESOURCE_DIR "${_asciichat_clang_resource_dir}"
           CACHE INTERNAL "Clang builtin resource directory" FORCE)
@@ -345,9 +304,7 @@ function(asciichat_musl_compile_flags c_flags cxx_flags)
     endif()
 
     string(
-      APPEND _c
-      " -nostdinc -isystem \"${_asciichat_clang_resource_dir}/include\" -isystem \"${MUSL_INCLUDE_DIR}\""
-    )
+      APPEND _c " -nostdinc -isystem \"${_asciichat_clang_resource_dir}/include\" -isystem \"${MUSL_INCLUDE_DIR}\"")
 
     # Keep host glibc headers out of C++ builds. When Alpine libc++ headers are
     # staged, place them before Clang's resource headers and musl's C headers so
@@ -369,14 +326,8 @@ function(asciichat_musl_compile_flags c_flags cxx_flags)
 
     # Clang diagnoses precedence and duplicate-platform-macro patterns in
     # external musl headers; keep these diagnostics out of project output.
-    string(
-      APPEND _c
-      " -Wno-bitwise-op-parentheses -Wno-shift-op-parentheses -Wno-macro-redefined"
-    )
-    string(
-      APPEND _cxx
-      " -Wno-bitwise-op-parentheses -Wno-shift-op-parentheses -Wno-macro-redefined"
-    )
+    string(APPEND _c " -Wno-bitwise-op-parentheses -Wno-shift-op-parentheses -Wno-macro-redefined")
+    string(APPEND _cxx " -Wno-bitwise-op-parentheses -Wno-shift-op-parentheses -Wno-macro-redefined")
   endif()
 
   if(_asciichat_kernel_headers_dir)
@@ -399,10 +350,8 @@ endfunction()
 
 # Synthesize canonical musl link flags (CRT startup + nostdlib + linker flag)
 # and standard library closures for C and C++.
-function(asciichat_musl_link_flags exe_flags shared_flags c_std_libs
-         cxx_std_libs)
-  cmake_parse_arguments(
-    PARSE_ARGV 4 _ml "STATIC_LINK;INCLUDE_LINKER_FLAG" "" "")
+function(asciichat_musl_link_flags exe_flags shared_flags c_std_libs cxx_std_libs)
+  cmake_parse_arguments(PARSE_ARGV 4 _ml "STATIC_LINK;INCLUDE_LINKER_FLAG" "" "")
   _asciichat_musl_is_gcc(_is_gcc)
 
   set(_ld_prefix "")
@@ -418,12 +367,34 @@ function(asciichat_musl_link_flags exe_flags shared_flags c_std_libs
     set(_crt_start "\"${MUSL_LIBDIR}/rcrt1.o\"")
   endif()
 
+  set(_aarch64_order_flags "")
+  if(
+    MUSL_TARGET MATCHES "^aarch64" AND
+    (ASCIICHAT_LINKER_TYPE
+     STREQUAL
+     "LLD"
+     OR
+     ASCIICHAT_LINKER_NAME
+     STREQUAL
+     "lld"
+     OR
+     CMAKE_LINKER_TYPE
+     STREQUAL
+     "LLD"
+     OR
+     _ld_prefix
+     MATCHES
+     "lld"))
+    get_filename_component(
+      _aarch64_order_file "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/aarch64-musl-symbol-order.order" ABSOLUTE)
+    set(_aarch64_order_flags " -Wl,--symbol-ordering-file=\"${_aarch64_order_file}\" -Wl,--no-warn-symbol-ordering")
+  endif()
+
   if(_is_gcc)
     set(_exe
-        "${_ld_prefix}${_pie_flag} -nostdlib -L\"${MUSL_GCC_RUNTIME_DIR}\" -L\"${MUSL_LIBDIR}\" ${_crt_start} \"${MUSL_LIBDIR}/crti.o\""
+        "${_ld_prefix}${_pie_flag}${_aarch64_order_flags} -nostdlib -L\"${MUSL_GCC_RUNTIME_DIR}\" -L\"${MUSL_LIBDIR}\" ${_crt_start} \"${MUSL_LIBDIR}/crti.o\""
     )
-    set(_shared
-        "${_ld_prefix}-nostdlib -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\"")
+    set(_shared "${_ld_prefix}${_aarch64_order_flags} -nostdlib -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\"")
     if(MUSL_LIBGCC_PATH)
       set(_c_libs "\"${MUSL_LIBGCC_PATH}\" -lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
     else()
@@ -442,14 +413,12 @@ function(asciichat_musl_link_flags exe_flags shared_flags c_std_libs
     string(APPEND _cxx_libs "${_c_libs}")
   else()
     set(_exe
-        "${_ld_prefix}${_pie_flag} -nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" ${_crt_start} \"${MUSL_LIBDIR}/crti.o\""
+        "${_ld_prefix}${_pie_flag}${_aarch64_order_flags} -nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" ${_crt_start} \"${MUSL_LIBDIR}/crti.o\""
     )
     set(_shared
-        "${_ld_prefix}-nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\""
-    )
+        "${_ld_prefix}${_aarch64_order_flags} -nostdlib -nostdlib++ -L\"${MUSL_LIBDIR}\" \"${MUSL_LIBDIR}/crti.o\"")
     if(MUSL_COMPILER_RT_PATH)
-      set(_c_libs
-          "\"${MUSL_COMPILER_RT_PATH}\" -lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
+      set(_c_libs "\"${MUSL_COMPILER_RT_PATH}\" -lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
     else()
       set(_c_libs "-lc -lm \"${MUSL_LIBDIR}/crtn.o\"")
     endif()
@@ -482,27 +451,13 @@ endfunction()
 # include without side effects in minimal test fixtures).
 function(asciichat_musl_cmake_args out_var)
   cmake_parse_arguments(PARSE_ARGV 1 _mca "AS_DEFINE_ARGS" "" "")
-  set(_vars
-      CMAKE_LINKER_TYPE CMAKE_C_USING_LINKER_WILD CMAKE_CXX_USING_LINKER_WILD
-      CMAKE_C_USING_LINKER_MODE CMAKE_CXX_USING_LINKER_MODE)
+  set(_vars CMAKE_LINKER_TYPE CMAKE_C_USING_LINKER_WILD CMAKE_CXX_USING_LINKER_WILD CMAKE_C_USING_LINKER_MODE
+      CMAKE_CXX_USING_LINKER_MODE)
   if(USE_MUSL)
     list(
-      APPEND
-      _vars
-      USE_MUSL
-      DEPENDENCY_CACHE_SRC_DIR
-      DEPENDENCY_CACHE_BUILD_DIR
-      ASCIICHAT_MUSL_SYSROOT
-      ASCIICHAT_MUSL_STAGED_SYSROOT
-      CMAKE_SYSTEM_PROCESSOR
-      MUSL_TARGET
-      MUSL_INCLUDE_DIR
-      MUSL_LIBDIR
-      KERNEL_HEADERS_DIR
-      ALPINE_LIBCXX_INCLUDE_DIR
-      ASCIICHAT_LINKER_TYPE
-      ASCIICHAT_LINKER_FLAG
-      ASCIICHAT_LINKER_EXECUTABLE)
+      APPEND _vars USE_MUSL DEPENDENCY_CACHE_SRC_DIR DEPENDENCY_CACHE_BUILD_DIR ASCIICHAT_MUSL_SYSROOT
+      ASCIICHAT_MUSL_STAGED_SYSROOT CMAKE_SYSTEM_PROCESSOR MUSL_TARGET MUSL_INCLUDE_DIR MUSL_LIBDIR KERNEL_HEADERS_DIR
+      ALPINE_LIBCXX_INCLUDE_DIR ASCIICHAT_LINKER_TYPE ASCIICHAT_LINKER_FLAG ASCIICHAT_LINKER_EXECUTABLE)
   endif()
   list(REMOVE_DUPLICATES _vars)
 

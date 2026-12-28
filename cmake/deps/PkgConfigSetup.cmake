@@ -11,12 +11,9 @@
 # pkgconf
 if(WIN32)
   find_program(
-    PKG_CONFIG_PROGRAM pkg-config pkgconf
-    HINTS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/pkgconf")
+    PKG_CONFIG_PROGRAM pkg-config pkgconf HINTS "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/tools/pkgconf")
   if(NOT PKG_CONFIG_PROGRAM)
-    message(
-      STATUS
-        "pkg-config not found on Windows (vcpkg handles dependencies directly)")
+    message(STATUS "pkg-config not found on Windows (vcpkg handles dependencies directly)")
     return()
   endif()
 else()

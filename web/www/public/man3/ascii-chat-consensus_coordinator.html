@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>consensus_coordinator(3)</title>
   </head>
@@ -59,7 +31,10 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          consensus_coordinator - Internal coordinator structure.
+          consensus_coordinator - Coordinates consensus work for a session: it
+          tracks the participant topology, election state, callbacks, and
+          messages waiting to be processed. The session owns the coordinator and
+          tears down its queues and synchronization objects with it.
         </p>
         <p class="Pp"></p>
       </section>
@@ -97,7 +72,7 @@
             <br />
             <b>uint8_t</b> <b>stored_backup_id</b> [<b>SESSION_ID_SIZE</b>]
             <br />
-            <b>bool</b> <b>has_stored_result</b>
+            bool <b>has_stored_result</b>
             <br />
             <br />
           </p>
@@ -108,9 +83,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Internal coordinator structure.</p>
         <p class="Pp">
-          Definition at line <b>27</b> of file <b>coordinator.c</b>.
+          Coordinates consensus work for a session: it tracks the participant
+          topology, election state, callbacks, and messages waiting to be
+          processed. The session owns the coordinator and tears down its queues
+          and synchronization objects with it.
+        </p>
+        <p class="Pp">
+          Definition at line <b>43</b> of file <b>coordinator.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -120,13 +100,15 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint64_t</b> consensus_coordinator::collection_deadline_ns
+            <b>uint64_t</b>
+            consensus_coordinator::collection_deadline_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>39</b> of file <b>coordinator.c</b>.
+            Definition at line <b>55</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>consensus_coordinator_on_collection_start()</b>.
+            Referenced by
+            <b>consensus_coordinator_on_collection_start()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -137,7 +119,7 @@
             >void* consensus_coordinator::election_context</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>coordinator.c</b>.
+            Definition at line <b>48</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">Referenced by <b>consensus_coordinator_create()</b>.</p>
         </section>
@@ -147,16 +129,19 @@
             consensus_coordinator::election_func
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>coordinator.c</b>.
+            Definition at line <b>47</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">Referenced by <b>consensus_coordinator_create()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> consensus_coordinator::has_stored_result
+          <h2 class="Ss" id="bool_consensus_coordinator::has_stored_result">
+            <a
+              class="permalink"
+              href="#bool_consensus_coordinator::has_stored_result"
+            >bool consensus_coordinator::has_stored_result</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>44</b> of file <b>coordinator.c</b>.
+            Definition at line <b>60</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_coordinator_create()</b>,
@@ -169,7 +154,7 @@
             <b>uint64_t</b> consensus_coordinator::last_round_start_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>37</b> of file <b>coordinator.c</b>.
+            Definition at line <b>53</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_coordinator_create()</b>, and
@@ -184,10 +169,11 @@
             >void* consensus_coordinator::metrics_context</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>coordinator.c</b>.
+            Definition at line <b>50</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>consensus_coordinator_set_metrics_provider()</b>.
+            Referenced by
+            <b>consensus_coordinator_set_metrics_provider()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -196,18 +182,20 @@
             consensus_coordinator::metrics_provider
           </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>coordinator.c</b>.
+            Definition at line <b>49</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>consensus_coordinator_set_metrics_provider()</b>.
+            Referenced by
+            <b>consensus_coordinator_set_metrics_provider()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> consensus_coordinator::my_id[<b>SESSION_ID_SIZE</b>]
+            <b>uint8_t</b>
+            consensus_coordinator::my_id[<b>SESSION_ID_SIZE</b>]
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>coordinator.c</b>.
+            Definition at line <b>44</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_coordinator_create()</b>, and
@@ -219,7 +207,7 @@
             <b>uint32_t</b> consensus_coordinator::next_round_id
           </h2>
           <p class="Pp">
-            Definition at line <b>38</b> of file <b>coordinator.c</b>.
+            Definition at line <b>54</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_coordinator_create()</b>, and
@@ -231,7 +219,7 @@
             <b>consensus_state_t</b>* consensus_coordinator::state
           </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>coordinator.c</b>.
+            Definition at line <b>46</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_coordinator_create()</b>,
@@ -252,7 +240,7 @@
             consensus_coordinator::stored_backup_id[<b>SESSION_ID_SIZE</b>]
           </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>coordinator.c</b>.
+            Definition at line <b>59</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_coordinator_get_current_host()</b>, and
@@ -265,7 +253,7 @@
             consensus_coordinator::stored_host_id[<b>SESSION_ID_SIZE</b>]
           </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>coordinator.c</b>.
+            Definition at line <b>58</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_coordinator_get_current_host()</b>, and
@@ -275,11 +263,11 @@
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-            >const <b>consensus_topology_t</b>*
-              consensus_coordinator::topology</a>
+            >const
+              <b>consensus_topology_t</b>* consensus_coordinator::topology</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>coordinator.c</b>.
+            Definition at line <b>45</b> of file <b>coordinator.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>consensus_coordinator_create()</b>,
@@ -298,7 +286,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

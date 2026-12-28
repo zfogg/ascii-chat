@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>mutex.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">mutex.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">mutex.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          mutex.h - Per-thread mutex lock stack for deadlock detection.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>mutex_stack_entry_t</b>
+            <br />
+            struct <b>mutex_wait_snapshot_t</b>
+            <br />
+            For mutex wait snapshot, this is the live record that ties
+            <b>mutex_key</b><b>, </b><b>thread_key</b><b>, </b><b>since_ns</b><b
+            >,
+            </b><b>cycle</b><b>
+              together. The owning code creates it, updates it while work is
+              active, and releases its handles and pointed-to storage before
+              freeing the record.
+            </b>
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>DEBUG_MUTEX_SPAN_NAME_BUFFER_SIZE</b> 224
+            <br />
+            #define <b>DEBUG_MUTEX_ERROR_MESSAGE_BUFFER_SIZE</b> 1024
+            <br />
+            #define <b>DEBUG_MUTEX_TRACE_ID_SIZE</b> 16
+            <br />
+            #define <b>DEBUG_MUTEX_SPAN_ID_SIZE</b> 8
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>mutex_stack_state_t</b> {
+            <b>MUTEX_STACK_STATE_PENDING</b>, <b>MUTEX_STACK_STATE_LOCKED</b> }
+            <br />
+            mutex stack entry is intentionally a small, concrete record. Fields
+            such as mutex_key, mutex_name, state, timestamp_ns give callers the
+            identity and current value they need. It is normally borrowed from,
+            or owned by, the surrounding subsystem&#x2014;not independently
+            managed. Lock state in the stack
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>mutex_stack_push_pending</b> (uintptr_t mutex_key, const
+            char *mutex_name)
+            <br />
+            Push a mutex onto the current thread's lock stack (PENDING state).
+            void
+            <b>mutex_stack_push_locked</b> (uintptr_t mutex_key, const char
+            *mutex_name)
+            <br />
+            void <b>mutex_stack_mark_locked</b> (uintptr_t mutex_key)
+            <br />
+            Mark the top of the current thread's lock stack as LOCKED
+            (transitions PENDING -&gt; LOCKED). void <b>mutex_stack_pop</b>
+            (uintptr_t mutex_key)
+            <br />
+            Pop the top mutex from the current thread's lock stack (unlock). int
+            <b>mutex_stack_get_current</b> (<b>mutex_stack_entry_t</b>
+            *out_entries, int max_entries)
+            <br />
+            Get the current thread's lock stack. int <b
+            >mutex_stack_get_all_threads</b>
+            (<b>mutex_stack_entry_t</b> ***out_stacks, int **out_stack_counts,
+            int *out_thread_count)
+            <br />
+            Get all threads' lock stacks for deadlock analysis. void
+            <b>mutex_stack_free_all_threads</b> (<b>mutex_stack_entry_t</b>
+            **stacks, int *stack_counts, int thread_count)
+            <br />
+            Free memory allocated by <b>mutex_stack_get_all_threads()</b>. void
+            <b>mutex_stack_detect_deadlocks</b> (void)
+            <br />
+            Detect circular wait deadlocks using DFS-based cycle detection. bool
+            <b>mutex_stack_try_snapshot</b> (<b>mutex_wait_snapshot_t</b>
+            *waits, size_t capacity, size_t *count, bool *limited)
+            <br />
+            int <b>mutex_stack_init</b> (void)
+            <br />
+            Initialize mutex stack system. void <b>mutex_stack_cleanup</b>
+            (void)
+            <br />
+            Cleanup mutex stack system. void <b
+            >mutex_stack_cleanup_current_thread</b>
+            (void)
+            <br />
+            Cleanup TLS stack for current thread Explicitly frees the
+            thread-local mutex stack. Used to prevent leaks when TLS destructors
+            might not run reliably (e.g., before TLS key deletion).
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Maintains a stack of mutexes per thread, tracking both locked and
+          pending locks. Used to detect circular wait deadlock patterns by
+          comparing stacks across threads.
+        </p>
+        <p class="Pp">Definition in file <b>mutex.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

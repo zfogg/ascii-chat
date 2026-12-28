@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>capture.c(3)</title>
   </head>
@@ -76,7 +48,7 @@
           <p class="Pp">
             #define <b>CLIENT_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE</b> 32
             <br />
-            #define <b>CAPTURE_TARGET_FPS</b> 144
+            #define <b>CAPTURE_TARGET_FPS</b> 6
             <br />
             <br />
           </p>
@@ -89,22 +61,19 @@
           <p class="Pp">
             int <b>capture_init</b> ()
             <br />
-            Initialize capture subsystem. int <b>capture_start_thread</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Initialize capture subsystem. int <b>capture_start_thread</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Start capture thread. void <b>capture_stop_thread</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Start capture thread. void <b>capture_stop_thread</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Stop capture thread. <b>bool</b> <b>capture_thread_exited</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Stop capture thread. bool <b>capture_thread_exited</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             Check if capture thread has exited. void <b>capture_cleanup</b> ()
             <br />
-            Cleanup capture subsystem. void *
-            <b>capture_get_media_source</b> (void)
+            Cleanup capture subsystem. void * <b>capture_get_media_source</b>
+            (void)
             <br />
             <b>session_capture_ctx_t</b> * <b>capture_get_context</b> (void)
             <br />
@@ -117,10 +86,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F4F9; Client webcam capture: dedicated capture thread with frame
-          rate limiting and network transmission
-        </p>
         <p class="Pp">
           The capture system follows a producer-consumer pattern:
         </p>
@@ -353,17 +318,6 @@
           >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="_define_CAPTURE_TARGET_FPS___144">
-            <a class="permalink" href="#_define_CAPTURE_TARGET_FPS___144"
-            >#define CAPTURE_TARGET_FPS 144</a>
-          </h2>
-          <p class="Pp">Fallback capture FPS when no target was configured</p>
-          <p class="Pp">
-            Definition at line <b>142</b> of file <b>client/capture.c</b>.
-          </p>
-          <p class="Pp">Referenced by <b>capture_init()</b>.</p>
-        </section>
-        <section class="Ss">
           <h2
             class="Ss"
             id="_define_CLIENT_CAPTURE_WEBCAM_INDEX_BUFFER_SIZE___32"
@@ -380,48 +334,6 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>session_capture_ctx_t</b> * capture_get_context (void )
-          </h2>
-          <p class="Pp">
-            Definition at line <b>558</b> of file <b>client/capture.c</b>.
-          </p>
-          <pre>
-558                                                  {
-559   return g_capture_capture_ctx;
-560 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">References <b>capture_get_context()</b>.</p>
-          <p class="Pp">Referenced by <b>capture_get_context()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_*_capture_get_media_source_(void_)">
-            <a class="permalink" href="#void_*_capture_get_media_source_(void_)"
-            >void * capture_get_media_source (void )</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>554</b> of file <b>client/capture.c</b>.
-          </p>
-          <pre>
-554                                      {
-555   return session_capture_get_media_source(g_capture_capture_ctx);
-556 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>capture_get_media_source()</b>, and
-            <b>session_capture_get_media_source()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>capture_get_media_source()</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -430,7 +342,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

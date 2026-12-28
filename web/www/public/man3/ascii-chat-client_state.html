@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>client_state(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">client_state(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">client_state(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">client_state</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>crypto_handshake_context_t</b> <b>crypto_handshake_ctx</b>
+            <br />
+            bool <b>initialized</b>
+            <br />
+            bool <b>handshake_complete</b>
+            <br />
+            <b>uint8_t</b> <b>crypto_mode</b>
+            <br />
+            bool <b>version_received</b>
+            <br />
+            char <b>crypto_password</b> [256]
+            <br />
+            <b>uint8_t</b> <b>client_identity_key</b>
+            [crypto_sign_SECRETKEYBYTES]
+            <br />
+            <b>uint8_t</b> <b>expected_server_identity_key</b>
+            [crypto_sign_PUBLICKEYBYTES]
+            <br />
+            bool <b>has_client_identity_key</b>
+            <br />
+            bool <b>has_expected_server_identity_key</b>
+            <br />
+            <b>acip_render_settings_t</b> <b>remote_render_settings</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>73</b> of file
+          <b>lib/network/browser/client.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b>
+            client_state::client_identity_key[crypto_sign_SECRETKEYBYTES]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>80</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_cleanup()</b>, and
+            <b>browser_client_configure_crypto_options()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>crypto_handshake_context_t</b>
+            client_state::crypto_handshake_ctx
+          </h2>
+          <p class="Pp">
+            Definition at line <b>74</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_acds_handshake_begin()</b>,
+            <b>browser_client_acds_handshake_receive()</b>,
+            <b>browser_client_cleanup()</b>, <b
+            >browser_client_decrypt_packet()</b>,
+            <b>browser_client_encrypt_packet()</b>,
+            <b>browser_client_generate_keypair()</b>,
+            <b>browser_client_handshake_begin()</b>,
+            <b>browser_client_public_key_bytes()</b>, and
+            <b>browser_client_set_server_address()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> client_state::crypto_mode</h2>
+          <p class="Pp">
+            Definition at line <b>77</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_handshake_begin()</b>,
+            <b>browser_client_handshake_receive()</b>, <b
+            >browser_client_init()</b>, and
+            <b>browser_client_resolve_crypto_policy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_client_state::crypto_password_256_">
+            <a class="permalink" href="#char_client_state::crypto_password_256_"
+            >char client_state::crypto_password[256]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>79</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_cleanup()</b>,
+            <b>browser_client_configure_crypto_options()</b>, and
+            <b>browser_client_resolve_crypto_policy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b>
+            client_state::expected_server_identity_key[crypto_sign_PUBLICKEYBYTES]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>81</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_cleanup()</b>,
+            <b>browser_client_configure_crypto_options()</b>, and
+            <b>browser_client_handshake_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_client_state::handshake_complete">
+            <a class="permalink" href="#bool_client_state::handshake_complete"
+            >bool client_state::handshake_complete</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>76</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_acds_handshake_begin()</b>,
+            <b>browser_client_acds_handshake_receive()</b>,
+            <b>browser_client_cleanup()</b>, <b
+            >browser_client_decrypt_packet()</b>,
+            <b>browser_client_encrypt_packet()</b>,
+            <b>browser_client_generate_keypair()</b>,
+            <b>browser_client_handshake_begin()</b>,
+            <b>browser_client_handshake_receive()</b>, <b
+            >browser_client_ready()</b>, and <b
+            >browser_client_reset_handshake()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_client_state::has_client_identity_key">
+            <a
+              class="permalink"
+              href="#bool_client_state::has_client_identity_key"
+            >bool client_state::has_client_identity_key</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>82</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_cleanup()</b>,
+            <b>browser_client_configure_crypto_options()</b>, and
+            <b>browser_client_resolve_crypto_policy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_client_state::has_expected_server_identity_key"
+          >
+            <a
+              class="permalink"
+              href="#bool_client_state::has_expected_server_identity_key"
+            >bool client_state::has_expected_server_identity_key</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>83</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_cleanup()</b>,
+            <b>browser_client_configure_crypto_options()</b>,
+            <b>browser_client_handshake_receive()</b>, and
+            <b>browser_client_resolve_crypto_policy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_client_state::initialized">
+            <a class="permalink" href="#bool_client_state::initialized"
+            >bool client_state::initialized</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>75</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_cleanup()</b>,
+            <b>browser_client_configure_crypto_options()</b>,
+            <b>browser_client_generate_keypair()</b>, <b
+            >browser_client_init()</b>, and
+            <b>browser_client_set_server_address()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>acip_render_settings_t</b>
+            client_state::remote_render_settings
+          </h2>
+          <p class="Pp">
+            Definition at line <b>84</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_settings_receive()</b>,
+            <b>browser_client_settings_values()</b>, and
+            <b>browser_client_validate_frame()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_client_state::version_received">
+            <a class="permalink" href="#bool_client_state::version_received"
+            >bool client_state::version_received</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>78</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_handshake_begin()</b>,
+            <b>browser_client_handshake_receive()</b>, and
+            <b>browser_client_reset_handshake()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

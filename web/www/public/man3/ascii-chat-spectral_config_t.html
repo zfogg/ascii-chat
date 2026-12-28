@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>spectral_config_t(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">spectral_config_t</p>
+        <p class="Pp">
+          spectral_config_t - For spectral config, this is the live record that
+          ties <b>sample_rate</b><b>, </b><b>fft_size</b><b>,
+          </b><b>noise_gate</b><b>, </b><b>compressor</b><b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -75,15 +55,15 @@
             <br />
             int <b>fft_size</b>
             <br />
-            <b>bool</b> <b>noise_gate</b>
+            bool <b>noise_gate</b>
             <br />
-            <b>bool</b> <b>compressor</b>
+            bool <b>compressor</b>
             <br />
-            <b>bool</b> <b>adaptive_eq</b>
+            bool <b>adaptive_eq</b>
             <br />
-            <b>bool</b> <b>pitch_correct</b>
+            bool <b>pitch_correct</b>
             <br />
-            <b>bool</b> <b>auto_gain</b>
+            bool <b>auto_gain</b>
             <br />
             float <b>reduction_db</b>
             <br />
@@ -103,7 +83,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>16</b> of file <b>spectral.h</b>.
+          Definition at line <b>33</b> of file <b>spectral.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -112,9 +92,12 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> spectral_config_t::adaptive_eq</h2>
+          <h2 class="Ss" id="bool_spectral_config_t::adaptive_eq">
+            <a class="permalink" href="#bool_spectral_config_t::adaptive_eq"
+            >bool spectral_config_t::adaptive_eq</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>21</b> of file <b>spectral.h</b>.
+            Definition at line <b>38</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_config_for_source()</b>, and
@@ -122,9 +105,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> spectral_config_t::auto_gain</h2>
+          <h2 class="Ss" id="bool_spectral_config_t::auto_gain">
+            <a class="permalink" href="#bool_spectral_config_t::auto_gain"
+            >bool spectral_config_t::auto_gain</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>23</b> of file <b>spectral.h</b>.
+            Definition at line <b>41</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>,
@@ -134,9 +120,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> spectral_config_t::compressor</h2>
+          <h2 class="Ss" id="bool_spectral_config_t::compressor">
+            <a class="permalink" href="#bool_spectral_config_t::compressor"
+            >bool spectral_config_t::compressor</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>20</b> of file <b>spectral.h</b>.
+            Definition at line <b>37</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>,
@@ -151,7 +140,7 @@
             >float spectral_config_t::crossovers[4 - 1]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file <b>spectral.h</b>.
+            Definition at line <b>43</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">Referenced by <b>spectral_create()</b>.</p>
         </section>
@@ -164,7 +153,7 @@
             512, 1024, or 2048; latency is exactly fft_size samples.
           </p>
           <p class="Pp">
-            Definition at line <b>18</b> of file <b>spectral.h</b>.
+            Definition at line <b>35</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_config_for_source()</b>,
@@ -173,9 +162,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> spectral_config_t::noise_gate</h2>
+          <h2 class="Ss" id="bool_spectral_config_t::noise_gate">
+            <a class="permalink" href="#bool_spectral_config_t::noise_gate"
+            >bool spectral_config_t::noise_gate</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>19</b> of file <b>spectral.h</b>.
+            Definition at line <b>36</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>,
@@ -184,15 +176,19 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> spectral_config_t::pitch_correct</h2>
+          <h2 class="Ss" id="bool_spectral_config_t::pitch_correct">
+            <a class="permalink" href="#bool_spectral_config_t::pitch_correct"
+            >bool spectral_config_t::pitch_correct</a>
+          </h2>
           <p class="Pp">
             Optional monophonic correction to nearest equal-tempered semitone.
           </p>
           <p class="Pp">
-            Definition at line <b>22</b> of file <b>spectral.h</b>.
+            Definition at line <b>39</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>.
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -201,7 +197,7 @@
             >float spectral_config_t::ratios[4]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>spectral.h</b>.
+            Definition at line <b>45</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">Referenced by <b>spectral_create()</b>.</p>
         </section>
@@ -211,7 +207,7 @@
             >float spectral_config_t::reduction_db</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>24</b> of file <b>spectral.h</b>.
+            Definition at line <b>42</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">Referenced by <b>spectral_create()</b>.</p>
         </section>
@@ -221,7 +217,7 @@
             >int spectral_config_t::sample_rate</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>17</b> of file <b>spectral.h</b>.
+            Definition at line <b>34</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>audio_processor_create()</b>,
@@ -236,7 +232,7 @@
             >float spectral_config_t::thresholds_db[4]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>spectral.h</b>.
+            Definition at line <b>44</b> of file <b>spectral.h</b>.
           </p>
           <p class="Pp">Referenced by <b>spectral_create()</b>.</p>
           <p class="Pp"></p>
@@ -251,7 +247,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

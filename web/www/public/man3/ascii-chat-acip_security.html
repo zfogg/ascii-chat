@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acip_security(3)</title>
   </head>
@@ -58,7 +30,17 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">acip_security</p>
+        <p class="Pp">
+          acip_security - acip security is intentionally a small, concrete
+          record. Fields such as <b>handshake</b><b>, </b><b>mode</b><b>,
+          </b><b>forbid_encryption</b><b>, </b><b>require_encryption</b><b>
+            give callers the identity and current value they need. It is
+            normally borrowed from, or owned by, the surrounding
+            subsystem&#x2014;not independently managed. Callers serialize
+            receive/start and keep the transport alive until cleanup. Media must
+            wait for ready, including authentication-only connections.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -77,15 +59,15 @@
             <br />
             <b>uint8_t</b> <b>mode</b>
             <br />
-            <b>bool</b> <b>forbid_encryption</b>
+            bool <b>forbid_encryption</b>
             <br />
-            <b>bool</b> <b>require_encryption</b>
+            bool <b>require_encryption</b>
             <br />
-            <b>bool</b> <b>version_received</b>
+            bool <b>version_received</b>
             <br />
-            <b>bool</b> <b>parameters_received</b>
+            bool <b>parameters_received</b>
             <br />
-            <b>bool</b> <b>ready</b>
+            bool <b>ready</b>
             <br />
             <br />
           </p>
@@ -98,12 +80,10 @@
         </h1>
         <p class="Pp">
           Per-peer, event-driven negotiation. The caller owns and configures
-          handshake. Callers serialize receive/start and keep the transport
-          alive until cleanup. Media must wait for ready, including
-          authentication-only connections.
+          handshake.
         </p>
         <p class="Pp">
-          Definition at line <b>10</b> of file <b>security.h</b>.
+          Definition at line <b>32</b> of file <b>security.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -112,13 +92,16 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acip_security::forbid_encryption</h2>
+          <h2 class="Ss" id="bool_acip_security::forbid_encryption">
+            <a class="permalink" href="#bool_acip_security::forbid_encryption"
+            >bool acip_security::forbid_encryption</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>13</b> of file <b>security.h</b>.
+            Definition at line <b>35</b> of file <b>security.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
-            <b>acip_security_receive()</b>, and <b>peer_crypto_create()</b>.
+            <b>acip_security_receive()</b>, and <b>browser_session_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -126,64 +109,81 @@
             <b>crypto_handshake_context_t</b> acip_security::handshake
           </h2>
           <p class="Pp">
-            Definition at line <b>11</b> of file <b>security.h</b>.
+            Definition at line <b>33</b> of file <b>security.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_cleanup()</b>,
             <b>acip_security_init_options()</b>, <b>acip_security_receive()</b>,
-            <b>acip_security_start()</b>,
-            <b>acip_webrtc_transport_create_secure()</b>,
-            <b>network_connection_handshake()</b>,
-            <b>network_connection_prepare_security()</b>,
-            <b>peer_crypto_create()</b>, and <b>peer_crypto_receive()</b>.
+            <b>acip_security_start()</b>, <b
+            >acip_webrtc_transport_create_secure()</b>,
+            <b>browser_session_create()</b>, <b>browser_session_receive()</b>,
+            <b>network_connection_handshake()</b>, and
+            <b>network_connection_prepare_security()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> acip_security::mode</h2>
           <p class="Pp">
-            Definition at line <b>12</b> of file <b>security.h</b>.
+            Definition at line <b>34</b> of file <b>security.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
             <b>acip_security_receive()</b>, <b>acip_security_start()</b>,
-            <b>network_connection_crypto_mode()</b>,
-            <b>peer_crypto_create()</b>, and <b>peer_crypto_receive()</b>.
+            <b>browser_session_create()</b>, <b
+            >browser_session_quic_begin()</b>,
+            <b>browser_session_receive()</b>, <b>browser_session_tick()</b>, and
+            <b>network_connection_crypto_mode()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acip_security::parameters_received</h2>
+          <h2 class="Ss" id="bool_acip_security::parameters_received">
+            <a class="permalink" href="#bool_acip_security::parameters_received"
+            >bool acip_security::parameters_received</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>16</b> of file <b>security.h</b>.
+            Definition at line <b>38</b> of file <b>security.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_security_receive()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acip_security::ready</h2>
+          <h2 class="Ss" id="bool_acip_security::ready">
+            <a class="permalink" href="#bool_acip_security::ready"
+            >bool acip_security::ready</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>17</b> of file <b>security.h</b>.
+            Definition at line <b>39</b> of file <b>security.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_receive()</b>,
-            <b>peer_crypto_ready()</b>, <b>peer_crypto_receive()</b>, and
-            <b>peer_crypto_send()</b>.
+            <b>browser_session_ready()</b>, <b>browser_session_receive()</b>,
+            <b>browser_session_send()</b>, and <b>browser_session_tick()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acip_security::require_encryption</h2>
+          <h2 class="Ss" id="bool_acip_security::require_encryption">
+            <a class="permalink" href="#bool_acip_security::require_encryption"
+            >bool acip_security::require_encryption</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>14</b> of file <b>security.h</b>.
+            Definition at line <b>36</b> of file <b>security.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
-            <b>acip_security_receive()</b>, and <b>peer_crypto_create()</b>.
+            <b>acip_security_receive()</b>, and <b>browser_session_create()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acip_security::version_received</h2>
+          <h2 class="Ss" id="bool_acip_security::version_received">
+            <a class="permalink" href="#bool_acip_security::version_received"
+            >bool acip_security::version_received</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file <b>security.h</b>.
+            Definition at line <b>37</b> of file <b>security.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>acip_security_receive()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_security_receive()</b>, and
+            <b>browser_session_quic_begin()</b>.
+          </p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -196,7 +196,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

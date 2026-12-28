@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>crc32.c(3)</title>
   </head>
@@ -74,7 +46,7 @@
           </h2>
           <br />
           <p class="Pp">
-            typedef <b>uint32_t</b>(*) <b>crc32_fn</b>(<b>uint32_t</b>, const
+            typedef <b>uint32_t</b>(* <b>crc32_fn</b>) (<b>uint32_t</b>, const
             void *, size_t)
             <br />
             <br />
@@ -90,11 +62,13 @@
             previous, const void *data, size_t len)
             <br />
             Compute CRC32 checksum with hardware acceleration (if available).
-            <b>bool</b> <b>crc32_hw_is_available</b> (void)
+            bool
+            <b>crc32_hw_is_available</b> (void)
             <br />
-            Check if hardware CRC32 acceleration is available at runtime.
-            <b>uint32_t</b> <b>asciichat_crc32_sw_update</b> (<b>uint32_t</b>
-            previous, const void *data, size_t len)
+            Check if hardware CRC32 acceleration is available at runtime. <b
+            >uint32_t</b>
+            <b>asciichat_crc32_sw_update</b> (<b>uint32_t</b> previous, const
+            void *data, size_t len)
             <br />
             <b>uint32_t</b> <b>asciichat_crc32_hw</b> (const void *data, size_t
             len)
@@ -108,32 +82,6 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">
-          CRC32-C with cached CPU dispatch and a portable table fallback.
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>crc32.c</b>.</p>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Typedef_Documentation">
-          <a class="permalink" href="#Typedef_Documentation"
-          >Typedef Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="typedef_">
-            <a class="permalink" href="#typedef_"
-            >typedef <b>uint32_t</b>(*) crc32_fn(<b>uint32_t</b>, const void *,
-              size_t)</a>
-          </h2>
-          <p class="Pp">Definition at line <b>63</b> of file <b>crc32.c</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -142,7 +90,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

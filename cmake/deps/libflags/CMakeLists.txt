@@ -7,30 +7,23 @@ add_library(libplatform::libplatform ALIAS libplatform)
 if(LIBFLAGS_PLATFORM_STATIC)
   target_compile_definitions(libplatform INTERFACE PLATFORM_STATIC)
 endif()
-if(EXISTS
-   "${LIBFLAGS_LIBPLATFORM_SOURCE_DIR}/include/libplatform/abi_config.h.in")
+if(EXISTS "${LIBFLAGS_LIBPLATFORM_SOURCE_DIR}/include/libplatform/abi_config.h.in")
   set(_libflags_effective_c_flags "${CMAKE_C_FLAGS}")
   if(CMAKE_BUILD_TYPE)
     string(TOUPPER "${CMAKE_BUILD_TYPE}" _libflags_build_type_upper)
     if(DEFINED CMAKE_C_FLAGS_${_libflags_build_type_upper})
-      string(APPEND _libflags_effective_c_flags
-             " ${CMAKE_C_FLAGS_${_libflags_build_type_upper}}")
+      string(APPEND _libflags_effective_c_flags " ${CMAKE_C_FLAGS_${_libflags_build_type_upper}}")
     endif()
   endif()
-  if(NDEBUG
-     OR _libflags_effective_c_flags MATCHES "(^|[ \t])[-/]DNDEBUG([= \t]|$)")
+  if(NDEBUG OR _libflags_effective_c_flags MATCHES "(^|[ \t])[-/]DNDEBUG([= \t]|$)")
     set(LIBPLATFORM_DEBUG_SYNC 0)
   else()
     set(LIBPLATFORM_DEBUG_SYNC 1)
   endif()
   configure_file(
     "${LIBFLAGS_LIBPLATFORM_SOURCE_DIR}/include/libplatform/abi_config.h.in"
-    "${CMAKE_BINARY_DIR}/generated/include/libplatform/abi_config.h"
-    @ONLY)
-  target_include_directories(
-    libplatform
-    BEFORE
-    INTERFACE "${CMAKE_BINARY_DIR}/generated/include")
+    "${CMAKE_BINARY_DIR}/generated/include/libplatform/abi_config.h" @ONLY)
+  target_include_directories(libplatform BEFORE INTERFACE "${CMAKE_BINARY_DIR}/generated/include")
   unset(_libflags_effective_c_flags)
   unset(_libflags_build_type_upper)
   unset(LIBPLATFORM_DEBUG_SYNC)
@@ -39,12 +32,8 @@ if(ASCIICHAT_CACHED_LIBRARY_SHARED)
   # libflags is not sanitizer-instrumented in the parent build. Keep its TOML
   # implementation in this child graph rather than linking the application's
   # instrumented archive into an otherwise uninstrumented DLL.
-  add_library(
-    libflags-tomlc17
-    STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
-  set_target_properties(
-    libflags-tomlc17
-    PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  add_library(libflags-tomlc17 STATIC "${LIBFLAGS_TOMLC17_SOURCE_DIR}/src/tomlc17.c")
+  set_target_properties(libflags-tomlc17 PROPERTIES POSITION_INDEPENDENT_CODE ON)
   if(WIN32)
     target_compile_definitions(libflags-tomlc17 PRIVATE _CRT_SECURE_NO_WARNINGS)
   endif()
@@ -52,13 +41,9 @@ else()
   add_library(libflags-tomlc17 INTERFACE)
 endif()
 add_library(cyaml_static INTERFACE)
-target_include_directories(
-  cyaml_static
-  INTERFACE "${LIBFLAGS_CYAML_SOURCE_DIR}/src")
+target_include_directories(cyaml_static INTERFACE "${LIBFLAGS_CYAML_SOURCE_DIR}/src")
 add_library(utf8proc INTERFACE)
-target_include_directories(
-  utf8proc
-  INTERFACE "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}")
+target_include_directories(utf8proc INTERFACE "${LIBPLATFORM_UTF8PROC_SOURCE_DIR}")
 add_library(pcre2 INTERFACE)
 add_library(yyjson INTERFACE)
 if(ASCIICHAT_CACHED_LIBRARY_SHARED)
@@ -91,16 +76,11 @@ if(EMSCRIPTEN)
   target_compile_options(libflags PRIVATE -pthread)
 endif()
 set_target_properties(
-  libflags
-  PROPERTIES
-    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib" RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/bin" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
-)
+  libflags PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib" RUNTIME_OUTPUT_DIRECTORY
+                      "${CMAKE_BINARY_DIR}/bin" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 foreach(_config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    libflags
-    PROPERTIES
-      "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin"
-      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
+    libflags PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                        "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin"
+                        "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
 endforeach()

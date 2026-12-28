@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_session_lookup_result_t(3)</title>
   </head>
@@ -74,7 +46,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>found</b>
+            bool <b>found</b>
             <br />
             Session exists. <b>uint8_t</b> <b>session_id</b> [16]
             <br />
@@ -86,19 +58,16 @@
             <br />
             Maximum participants. <b>uint8_t</b> <b>current_participants</b>
             <br />
-            Current participant count. <b>bool</b> <b>has_password</b>
+            Current participant count. bool <b>has_password</b>
             <br />
             Password required to join. <b>uint64_t</b> <b>created_at</b>
             <br />
             Creation timestamp (Unix ms). <b>uint64_t</b> <b>expires_at</b>
             <br />
-            Expiration timestamp (Unix ms). <b>bool</b>
-            <b>require_server_verify</b>
+            Expiration timestamp (Unix ms). bool <b>require_server_verify</b>
             <br />
-            ACDS policy: server must verify client identity. <b>bool</b>
-            <b>require_client_verify</b>
+            bool <b>require_client_verify</b>
             <br />
-            ACDS policy: client must verify server identity.
             <br />
           </p>
         </section>
@@ -108,14 +77,13 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Session lookup result.</p>
         <p class="Pp">
           NOTE: Does NOT include server connection information (IP/port). Server
           address is only revealed after successful authentication via
           <b>acds_session_join()</b>.
         </p>
         <p class="Pp">
-          Definition at line <b>218</b> of file <b>acds_client.h</b>.
+          Definition at line <b>282</b> of file <b>acds_client.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -127,9 +95,8 @@
           <h2 class="Ss">
             <b>uint8_t</b> acds_session_lookup_result_t::capabilities
           </h2>
-          <p class="Pp">Session capabilities.</p>
           <p class="Pp">
-            Definition at line <b>222</b> of file <b>acds_client.h</b>.
+            Definition at line <b>286</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_session_lookup()</b>.</p>
         </section>
@@ -137,19 +104,18 @@
           <h2 class="Ss">
             <b>uint64_t</b> acds_session_lookup_result_t::created_at
           </h2>
-          <p class="Pp">Creation timestamp (Unix ms).</p>
           <p class="Pp">
-            Definition at line <b>226</b> of file <b>acds_client.h</b>.
+            Definition at line <b>290</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_session_lookup()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> acds_session_lookup_result_t::current_participants
+            <b>uint8_t</b>
+            acds_session_lookup_result_t::current_participants
           </h2>
-          <p class="Pp">Current participant count.</p>
           <p class="Pp">
-            Definition at line <b>224</b> of file <b>acds_client.h</b>.
+            Definition at line <b>288</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_session_lookup()</b>.</p>
         </section>
@@ -157,17 +123,20 @@
           <h2 class="Ss">
             <b>uint64_t</b> acds_session_lookup_result_t::expires_at
           </h2>
-          <p class="Pp">Expiration timestamp (Unix ms).</p>
           <p class="Pp">
-            Definition at line <b>227</b> of file <b>acds_client.h</b>.
+            Definition at line <b>291</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_session_lookup()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acds_session_lookup_result_t::found</h2>
-          <p class="Pp">Session exists.</p>
+          <h2 class="Ss" id="bool_acds_session_lookup_result_t::found">
+            <a
+              class="permalink"
+              href="#bool_acds_session_lookup_result_t::found"
+            >bool acds_session_lookup_result_t::found</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>219</b> of file <b>acds_client.h</b>.
+            Definition at line <b>283</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_session_lookup()</b>, and
@@ -175,12 +144,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> acds_session_lookup_result_t::has_password
+          <h2 class="Ss" id="bool_acds_session_lookup_result_t::has_password">
+            <a
+              class="permalink"
+              href="#bool_acds_session_lookup_result_t::has_password"
+            >bool acds_session_lookup_result_t::has_password</a>
           </h2>
-          <p class="Pp">Password required to join.</p>
           <p class="Pp">
-            Definition at line <b>225</b> of file <b>acds_client.h</b>.
+            Definition at line <b>289</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_session_lookup()</b>.</p>
         </section>
@@ -188,9 +159,8 @@
           <h2 class="Ss">
             <b>uint8_t</b> acds_session_lookup_result_t::host_pubkey[32]
           </h2>
-          <p class="Pp">Host's Ed25519 public key.</p>
           <p class="Pp">
-            Definition at line <b>221</b> of file <b>acds_client.h</b>.
+            Definition at line <b>285</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_session_lookup()</b>, and
@@ -199,31 +169,43 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> acds_session_lookup_result_t::max_participants
+            <b>uint8_t</b>
+            acds_session_lookup_result_t::max_participants
           </h2>
-          <p class="Pp">Maximum participants.</p>
           <p class="Pp">
-            Definition at line <b>223</b> of file <b>acds_client.h</b>.
+            Definition at line <b>287</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_session_lookup()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> acds_session_lookup_result_t::require_client_verify
+          <h2
+            class="Ss"
+            id="bool_acds_session_lookup_result_t::require_client_verify"
+          >
+            <a
+              class="permalink"
+              href="#bool_acds_session_lookup_result_t::require_client_verify"
+            >bool acds_session_lookup_result_t::require_client_verify</a>
           </h2>
-          <p class="Pp">ACDS policy: client must verify server identity.</p>
+          <p class="Pp">ACDS policy: client must verify server identity</p>
           <p class="Pp">
-            Definition at line <b>229</b> of file <b>acds_client.h</b>.
+            Definition at line <b>294</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_session_lookup()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> acds_session_lookup_result_t::require_server_verify
+          <h2
+            class="Ss"
+            id="bool_acds_session_lookup_result_t::require_server_verify"
+          >
+            <a
+              class="permalink"
+              href="#bool_acds_session_lookup_result_t::require_server_verify"
+            >bool acds_session_lookup_result_t::require_server_verify</a>
           </h2>
-          <p class="Pp">ACDS policy: server must verify client identity.</p>
+          <p class="Pp">ACDS policy: server must verify client identity</p>
           <p class="Pp">
-            Definition at line <b>228</b> of file <b>acds_client.h</b>.
+            Definition at line <b>292</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_session_lookup()</b>.</p>
         </section>
@@ -231,9 +213,8 @@
           <h2 class="Ss">
             <b>uint8_t</b> acds_session_lookup_result_t::session_id[16]
           </h2>
-          <p class="Pp">Session UUID (if found).</p>
           <p class="Pp">
-            Definition at line <b>220</b> of file <b>acds_client.h</b>.
+            Definition at line <b>284</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_session_lookup()</b>.</p>
           <p class="Pp"></p>
@@ -248,7 +229,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

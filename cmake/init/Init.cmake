@@ -46,10 +46,7 @@ if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin")
     OUTPUT_VARIABLE CPU_CORES OUTPUT_STRIP_TRAILING_WHITESPACE
     RESULT_VARIABLE _cpu_cmd_status)
   if(NOT _cpu_cmd_status EQUAL 0)
-    message(
-      WARNING
-        "Failed to query CPU core count via sysctl; falling back to ${_ASCII_CPU_FALLBACK}"
-    )
+    message(WARNING "Failed to query CPU core count via sysctl; falling back to ${_ASCII_CPU_FALLBACK}")
     set(CPU_CORES "")
   endif()
 elseif(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
@@ -58,16 +55,12 @@ elseif(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
     OUTPUT_VARIABLE CPU_CORES OUTPUT_STRIP_TRAILING_WHITESPACE
     RESULT_VARIABLE _cpu_cmd_status)
   if(NOT _cpu_cmd_status EQUAL 0)
-    message(
-      WARNING
-        "Failed to query CPU core count via nproc; falling back to ${_ASCII_CPU_FALLBACK}"
-    )
+    message(WARNING "Failed to query CPU core count via nproc; falling back to ${_ASCII_CPU_FALLBACK}")
     set(CPU_CORES "")
   endif()
 elseif(WIN32)
   # Windows: Use environment variable or wmic
-  if(DEFINED ENV{NUMBER_OF_PROCESSORS}
-     AND NOT "$ENV{NUMBER_OF_PROCESSORS}" STREQUAL "")
+  if(DEFINED ENV{NUMBER_OF_PROCESSORS} AND NOT "$ENV{NUMBER_OF_PROCESSORS}" STREQUAL "")
     set(CPU_CORES $ENV{NUMBER_OF_PROCESSORS})
   else()
     execute_process(
@@ -80,10 +73,7 @@ elseif(WIN32)
         set(CPU_CORES ${CMAKE_MATCH_1})
       endif()
     else()
-      message(
-        WARNING
-          "Failed to query CPU core count via wmic; falling back to ${_ASCII_CPU_FALLBACK}"
-      )
+      message(WARNING "Failed to query CPU core count via wmic; falling back to ${_ASCII_CPU_FALLBACK}")
     endif()
   endif()
 endif()
@@ -91,16 +81,12 @@ endif()
 if(CPU_CORES STREQUAL "" OR NOT CPU_CORES MATCHES "^[0-9]+$")
   if(NOT CPU_CORES STREQUAL "")
     message(
-      WARNING
-        "CPU core detection returned unexpected value '${CPU_CORES}'; falling back to ${_ASCII_CPU_FALLBACK}"
-    )
+      WARNING "CPU core detection returned unexpected value '${CPU_CORES}'; falling back to ${_ASCII_CPU_FALLBACK}")
   endif()
   set(CPU_CORES ${_ASCII_CPU_FALLBACK})
 elseif(CPU_CORES LESS 1)
   message(
-    WARNING
-      "CPU core detection returned non-positive value '${CPU_CORES}'; falling back to ${_ASCII_CPU_FALLBACK}"
-  )
+    WARNING "CPU core detection returned non-positive value '${CPU_CORES}'; falling back to ${_ASCII_CPU_FALLBACK}")
   set(CPU_CORES ${_ASCII_CPU_FALLBACK})
 endif()
 
@@ -108,32 +94,13 @@ endif()
 # A Ninja pool also applies to subsequent build invocations; configure-time
 # environment changes alone do not persist into a new terminal process.
 if(
-  CMAKE_HOST_SYSTEM_NAME
-  STREQUAL
-  "Windows"
-  AND
-  CMAKE_GENERATOR
-  MATCHES
-  "^Ninja"
-  AND
-  NOT
-  DEFINED
-  CMAKE_JOB_POOL_COMPILE
-  AND
-  NOT
-  DEFINED
-  ENV{CMAKE_BUILD_PARALLEL_LEVEL})
-  cmake_host_system_information(
-    RESULT _ascii_physical_cores
-    QUERY NUMBER_OF_PHYSICAL_CORES)
+  CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows" AND CMAKE_GENERATOR MATCHES "^Ninja" AND NOT DEFINED CMAKE_JOB_POOL_COMPILE
+  AND NOT DEFINED ENV{CMAKE_BUILD_PARALLEL_LEVEL})
+  cmake_host_system_information(RESULT _ascii_physical_cores QUERY NUMBER_OF_PHYSICAL_CORES)
   if(_ascii_physical_cores MATCHES "^[1-9][0-9]*$")
-    set_property(
-      GLOBAL
-      APPEND
-      PROPERTY JOB_POOLS asciichat_compile=${_ascii_physical_cores})
+    set_property(GLOBAL APPEND PROPERTY JOB_POOLS asciichat_compile=${_ascii_physical_cores})
     set(CMAKE_JOB_POOL_COMPILE asciichat_compile)
-    message(
-      STATUS "Ninja compile jobs: ${_ascii_physical_cores} (physical cores)")
+    message(STATUS "Ninja compile jobs: ${_ascii_physical_cores} (physical cores)")
   endif()
 endif()
 
@@ -145,9 +112,7 @@ if(CPU_CORES GREATER 0)
   message(STATUS "Parallel build jobs: ${BoldCyan}${CPU_CORES}${ColorReset}")
 else()
   message(
-    FATAL_ERROR
-      "Failed to detect CPU core count; please set CPU_CORES to the number of cores for parallel builds"
-  )
+    FATAL_ERROR "Failed to detect CPU core count; please set CPU_CORES to the number of cores for parallel builds")
 endif()
 
 # CMP0135: ExternalProject step targets fully imported
@@ -237,10 +202,8 @@ if(ASCIICHAT_NINJA_EXECUTABLE AND NOT DEFINED ENV{CMAKE_GENERATOR})
     set(CMAKE_GENERATOR "Ninja" CACHE STRING "Build system generator" FORCE)
     # Set CMAKE_MAKE_PROGRAM to the correct Ninja executable to prevent
     # auto-detection issues
-    set(CMAKE_MAKE_PROGRAM "${ASCIICHAT_NINJA_EXECUTABLE}"
-        CACHE FILEPATH "Ninja executable" FORCE)
-    message(
-      STATUS "Using ${BoldGreen}Ninja${ColorReset} generator for faster builds")
+    set(CMAKE_MAKE_PROGRAM "${ASCIICHAT_NINJA_EXECUTABLE}" CACHE FILEPATH "Ninja executable" FORCE)
+    message(STATUS "Using ${BoldGreen}Ninja${ColorReset} generator for faster builds")
   endif()
 endif()
 
@@ -255,38 +218,26 @@ if(WIN32 AND USE_VCPKG)
       CACHE PATH "Persistent vcpkg installed dependency tree" FORCE)
 endif()
 
-option(ASCIICHAT_VCPKG_REFRESH
-       "Install or update vcpkg dependencies during configuration" OFF)
+option(ASCIICHAT_VCPKG_REFRESH "Install or update vcpkg dependencies during configuration" OFF)
 
 # vcpkg chooses and installs its triplet during project(), so select the static
 # release triplet before loading the toolchain rather than in dependency setup.
 if(
-  CMAKE_HOST_WIN32
-  AND
-  (NOT CMAKE_SYSTEM_NAME OR CMAKE_SYSTEM_NAME STREQUAL "Windows")
-  AND
-  CMAKE_BUILD_TYPE
-  STREQUAL
-  "Release"
-  AND
-  NOT
-  BUILD_SHARED_LIBS)
+  CMAKE_HOST_WIN32 AND (NOT CMAKE_SYSTEM_NAME OR CMAKE_SYSTEM_NAME STREQUAL "Windows") AND CMAKE_BUILD_TYPE STREQUAL
+  "Release" AND NOT BUILD_SHARED_LIBS)
   if(NOT DEFINED VCPKG_TARGET_TRIPLET AND NOT DEFINED ENV{VCPKG_TARGET_TRIPLET})
     if(CMAKE_GENERATOR_PLATFORM MATCHES "^(ARM64|arm64)$"
        OR CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(ARM64|arm64|aarch64)$")
       set(_asciichat_vcpkg_arch arm64)
-    elseif(CMAKE_GENERATOR_PLATFORM MATCHES "^(ARM|arm)$"
-           OR CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(ARM|arm)$")
+    elseif(CMAKE_GENERATOR_PLATFORM MATCHES "^(ARM|arm)$" OR CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(ARM|arm)$")
       set(_asciichat_vcpkg_arch arm)
     else()
       set(_asciichat_vcpkg_arch x64)
     endif()
-    set(VCPKG_TARGET_TRIPLET "${_asciichat_vcpkg_arch}-windows-static"
-        CACHE STRING "vcpkg target triplet")
+    set(VCPKG_TARGET_TRIPLET "${_asciichat_vcpkg_arch}-windows-static" CACHE STRING "vcpkg target triplet")
   endif()
   if(DEFINED ENV{VCPKG_TARGET_TRIPLET} AND NOT DEFINED VCPKG_TARGET_TRIPLET)
-    set(VCPKG_TARGET_TRIPLET "$ENV{VCPKG_TARGET_TRIPLET}"
-        CACHE STRING "vcpkg target triplet")
+    set(VCPKG_TARGET_TRIPLET "$ENV{VCPKG_TARGET_TRIPLET}" CACHE STRING "vcpkg target triplet")
   endif()
   if(NOT VCPKG_TARGET_TRIPLET MATCHES "-static$")
     message(
@@ -303,19 +254,13 @@ if(WIN32 AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
     # Disable vcpkg's applocal.ps1 DLL copying BEFORE loading toolchain
     # (slow PowerShell startup adds ~1-2s per link)
     # We handle DLL copying ourselves using cmd /c in PostBuild.cmake
-    set(VCPKG_APPLOCAL_DEPS OFF
-        CACHE BOOL "Disable vcpkg automatic DLL copying" FORCE)
+    set(VCPKG_APPLOCAL_DEPS OFF CACHE BOOL "Disable vcpkg automatic DLL copying" FORCE)
 
-    set(CMAKE_TOOLCHAIN_FILE "${CMAKE_SOURCE_DIR}/cmake/toolchains/Vcpkg.cmake"
-        CACHE STRING "")
+    set(CMAKE_TOOLCHAIN_FILE "${CMAKE_SOURCE_DIR}/cmake/toolchains/Vcpkg.cmake" CACHE STRING "")
     message(
-      STATUS
-        "Using ${BoldGreen}vcpkg${ColorReset} toolchain from environment: ${BoldBlue}$ENV{VCPKG_ROOT}${ColorReset}"
+      STATUS "Using ${BoldGreen}vcpkg${ColorReset} toolchain from environment: ${BoldBlue}$ENV{VCPKG_ROOT}${ColorReset}"
     )
-    message(
-      STATUS
-        "Disabled vcpkg applocal.ps1 - using ${BoldCyan}cmd /c xcopy${ColorReset} for DLL copying"
-    )
+    message(STATUS "Disabled vcpkg applocal.ps1 - using ${BoldCyan}cmd /c xcopy${ColorReset} for DLL copying")
   endif()
 endif()
 
@@ -323,8 +268,7 @@ endif()
 if(APPLE AND CMAKE_GENERATOR MATCHES "Unix Makefiles")
   # Use centralized ASCIICHAT_GMAKE_EXECUTABLE from FindPrograms.cmake
   if(ASCIICHAT_GMAKE_EXECUTABLE)
-    set(CMAKE_MAKE_PROGRAM "${ASCIICHAT_GMAKE_EXECUTABLE}"
-        CACHE FILEPATH "Make program" FORCE)
+    set(CMAKE_MAKE_PROGRAM "${ASCIICHAT_GMAKE_EXECUTABLE}" CACHE FILEPATH "Make program" FORCE)
     message(STATUS "Using gmake: ${ASCIICHAT_GMAKE_EXECUTABLE}")
   endif()
 endif()

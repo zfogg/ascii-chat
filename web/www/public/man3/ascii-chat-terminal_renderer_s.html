@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>terminal_renderer_s(3)</title>
   </head>
@@ -86,9 +58,15 @@
             <br />
             FT_Face <b>zalgo_face</b>
             <br />
+            FT_Face <b>fallback_face</b>
+            <br />
             int <b>zalgo_level</b>
             <br />
+            <b>uint64_t</b> <b>zalgo_frame_index</b>
+            <br />
             <b>glyph_cache_entry_t</b> * <b>zalgo_cache</b>
+            <br />
+            <b>glyph_cache_entry_t</b> * <b>fallback_cache</b>
             <br />
             int <b>cell_w</b>
             <br />
@@ -106,9 +84,17 @@
             <br />
             <b>term_renderer_theme_t</b> <b>theme</b>
             <br />
-            <b>bool</b> <b>is_matrix_font</b>
+            bool <b>is_matrix_font</b>
+            <br />
+            bool <b>plain_text</b>
             <br />
             <b>glyph_cache_entry_t</b> * <b>glyph_cache</b>
+            <br />
+            <b>glyph_cache_entry_t</b> * <b>ascii_glyphs</b> [128]
+            <br />
+            <b>glyph_cache_entry_t</b> * <b>matrix_glyphs</b> [32]
+            <br />
+            FT_Bitmap <b>bitmap_view</b>
             <br />
             <br />
           </p>
@@ -120,7 +106,8 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>81</b> of file <b>media/render/terminal.c</b>.
+          Definition at line <b>99</b> of file
+          <b>lib/media/render/terminal.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -129,16 +116,38 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss">
+            <b>glyph_cache_entry_t</b>* terminal_renderer_s::ascii_glyphs[128]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>119</b> of file
+            <b>lib/media/render/terminal.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="int_terminal_renderer_s::baseline">
             <a class="permalink" href="#int_terminal_renderer_s::baseline"
             >int terminal_renderer_s::baseline</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>91</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>112</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>, and
             <b>term_renderer_feed()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="FT_Bitmap_terminal_renderer_s::bitmap_view">
+            <a
+              class="permalink"
+              href="#FT_Bitmap_terminal_renderer_s::bitmap_view"
+            >FT_Bitmap terminal_renderer_s::bitmap_view</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>121</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -147,7 +156,8 @@
             >int terminal_renderer_s::cell_h</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>91</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>112</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>, and
@@ -160,7 +170,8 @@
             >int terminal_renderer_s::cell_w</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>91</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>112</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
@@ -172,11 +183,13 @@
             <b>rendered_cell_t</b> terminal_renderer_s::cells[512]
           </h2>
           <p class="Pp">
-            Definition at line <b>82</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>100</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>term_renderer_destroy()</b>, and
-            <b>term_renderer_feed()</b>.
+            Referenced by <b>term_renderer_destroy()</b>,
+            <b>term_renderer_feed()</b>, and <b
+            >term_renderer_set_plain_text()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -185,7 +198,8 @@
             >int terminal_renderer_s::cols</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>85</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>103</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
@@ -193,9 +207,33 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss">
+            <b>glyph_cache_entry_t</b>* terminal_renderer_s::fallback_cache
+          </h2>
+          <p class="Pp">
+            Definition at line <b>111</b> of file
+            <b>lib/media/render/terminal.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>term_renderer_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="FT_Face_terminal_renderer_s::fallback_face">
+            <a
+              class="permalink"
+              href="#FT_Face_terminal_renderer_s::fallback_face"
+            >FT_Face terminal_renderer_s::fallback_face</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>107</b> of file
+            <b>lib/media/render/terminal.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>term_renderer_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b>* terminal_renderer_s::framebuffer</h2>
           <p class="Pp">
-            Definition at line <b>92</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>113</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
@@ -209,7 +247,8 @@
             >FT_Face terminal_renderer_s::ft_face</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>87</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>105</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
@@ -222,12 +261,13 @@
             >FT_Library terminal_renderer_s::ft_lib</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>86</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>104</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
-            <b>term_renderer_destroy()</b>, and
-            <b>term_renderer_set_zalgo()</b>.
+            <b>term_renderer_destroy()</b>, and <b
+            >term_renderer_set_zalgo()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -235,11 +275,12 @@
             <b>glyph_cache_entry_t</b>* terminal_renderer_s::glyph_cache
           </h2>
           <p class="Pp">
-            Definition at line <b>96</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>118</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>term_renderer_create()</b>,
-            <b>term_renderer_destroy()</b>, and <b>term_renderer_feed()</b>.
+            Referenced by <b>term_renderer_create()</b>, and
+            <b>term_renderer_destroy()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -248,7 +289,8 @@
             >int terminal_renderer_s::height_px</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>93</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>114</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
@@ -256,13 +298,28 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> terminal_renderer_s::is_matrix_font</h2>
+          <h2 class="Ss" id="bool_terminal_renderer_s::is_matrix_font">
+            <a
+              class="permalink"
+              href="#bool_terminal_renderer_s::is_matrix_font"
+            >bool terminal_renderer_s::is_matrix_font</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>95</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>116</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>, and
             <b>term_renderer_feed()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>glyph_cache_entry_t</b>* terminal_renderer_s::matrix_glyphs[32]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>120</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -271,11 +328,26 @@
             >int terminal_renderer_s::pitch</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>93</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>114</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
             <b>term_renderer_feed()</b>, and <b>term_renderer_pitch()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_terminal_renderer_s::plain_text">
+            <a class="permalink" href="#bool_terminal_renderer_s::plain_text"
+            >bool terminal_renderer_s::plain_text</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>117</b> of file
+            <b>lib/media/render/terminal.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>term_renderer_feed()</b>, and
+            <b>term_renderer_set_plain_text()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -284,7 +356,8 @@
             >int terminal_renderer_s::rows</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>85</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>103</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
@@ -296,7 +369,8 @@
             <b>term_renderer_theme_t</b> terminal_renderer_s::theme
           </h2>
           <p class="Pp">
-            Definition at line <b>94</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>115</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>, and
@@ -309,7 +383,8 @@
             >VTerm* terminal_renderer_s::vt</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>83</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>101</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
@@ -322,7 +397,8 @@
             >VTermScreen* terminal_renderer_s::vts</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>84</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>102</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>, and
@@ -335,7 +411,8 @@
             >int terminal_renderer_s::width_px</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>93</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>114</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_create()</b>,
@@ -347,7 +424,8 @@
             <b>glyph_cache_entry_t</b>* terminal_renderer_s::zalgo_cache
           </h2>
           <p class="Pp">
-            Definition at line <b>90</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>110</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">Referenced by <b>term_renderer_destroy()</b>.</p>
         </section>
@@ -357,11 +435,21 @@
             >FT_Face terminal_renderer_s::zalgo_face</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>88</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>106</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_destroy()</b>, and
             <b>term_renderer_set_zalgo()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint64_t</b> terminal_renderer_s::zalgo_frame_index
+          </h2>
+          <p class="Pp">
+            Definition at line <b>109</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -370,9 +458,13 @@
             >int terminal_renderer_s::zalgo_level</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>89</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>108</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>term_renderer_set_zalgo()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>term_renderer_feed()</b>, and
+            <b>term_renderer_set_zalgo()</b>.
+          </p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -385,7 +477,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

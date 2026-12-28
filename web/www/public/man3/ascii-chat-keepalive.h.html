@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>keepalive.h(3)</title>
   </head>
@@ -77,13 +49,11 @@
             int <b>keepalive_start_thread</b> (<b>client_connection_t</b>
             *connection)
             <br />
-            Start keepalive/ping thread. void <b>keepalive_stop_thread</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Start keepalive/ping thread. void <b>keepalive_stop_thread</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Stop keepalive/ping thread. <b>bool</b>
-            <b>keepalive_thread_exited</b> (<b>client_connection_t</b>
-            *connection)
+            Stop keepalive/ping thread. bool <b>keepalive_thread_exited</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             Check if keepalive thread has exited.
             <br />
@@ -95,9 +65,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          ascii-chat Client Connection Keepalive Management Interface
-        </p>
         <p class="Pp">
           Defines the interface for connection keepalive thread management and
           ping/pong coordination in the ascii-chat client.
@@ -118,7 +85,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>ui_reconnect_view_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">ui_reconnect_view_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">ui_reconnect_view_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">ui_reconnect_view_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;include/ascii-chat/tui/reconnect.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            const char * <b>target</b>
+            <br />
+            const char * <b>transport</b>
+            <br />
+            const char * <b>encryption</b>
+            <br />
+            const char * <b>handshake</b>
+            <br />
+            const char * <b>protocol</b>
+            <br />
+            const char * <b>last_error</b>
+            <br />
+            <b>uint32_t</b> <b>attempt</b>
+            <br />
+            <b>uint32_t</b> <b>attempts</b>
+            <br />
+            <b>uint32_t</b> <b>retry_seconds</b>
+            <br />
+            bool <b>can_cancel</b>
+            <br />
+            The host can cancel from this view. bool <b>can_retry</b>
+            <br />
+            The host can immediately start the next attempt. bool <b
+            >connected_before</b>
+            <br />
+            bool <b>use_colors</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Host-provided connection facts for the reconnect view. The values are
+          deliberately descriptive rather than another connection-state enum:
+          native and browser callers can pass their existing transport and
+          handshake state.
+        </p>
+        <p class="Pp">
+          Definition at line <b>32</b> of file <b>reconnect.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> ui_reconnect_view_t::attempt</h2>
+          <p class="Pp">
+            Definition at line <b>39</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>, and
+            <b>ui_reconnect_render()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> ui_reconnect_view_t::attempts</h2>
+          <p class="Pp">
+            Definition at line <b>40</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>, and
+            <b>ui_reconnect_render()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_ui_reconnect_view_t::can_cancel">
+            <a class="permalink" href="#bool_ui_reconnect_view_t::can_cancel"
+            >bool ui_reconnect_view_t::can_cancel</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>, and
+            <b>ui_reconnect_render()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_ui_reconnect_view_t::can_retry">
+            <a class="permalink" href="#bool_ui_reconnect_view_t::can_retry"
+            >bool ui_reconnect_view_t::can_retry</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>,
+            <b>ui_reconnect_render()</b>, and <b>ui_session_input()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_ui_reconnect_view_t::connected_before">
+            <a
+              class="permalink"
+              href="#bool_ui_reconnect_view_t::connected_before"
+            >bool ui_reconnect_view_t::connected_before</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>44</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_reconnect_controller_set()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_ui_reconnect_view_t::encryption">
+            <a
+              class="permalink"
+              href="#const_char*_ui_reconnect_view_t::encryption"
+            >const char* ui_reconnect_view_t::encryption</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>35</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>,
+            <b>ui_reconnect_render()</b>, and <b>ui_session_reconnecting()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_ui_reconnect_view_t::handshake">
+            <a
+              class="permalink"
+              href="#const_char*_ui_reconnect_view_t::handshake"
+            >const char* ui_reconnect_view_t::handshake</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>36</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>,
+            <b>ui_reconnect_render()</b>, and <b>ui_session_reconnecting()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_ui_reconnect_view_t::last_error">
+            <a
+              class="permalink"
+              href="#const_char*_ui_reconnect_view_t::last_error"
+            >const char* ui_reconnect_view_t::last_error</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>38</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>,
+            <b>ui_reconnect_render()</b>, and <b>ui_session_reconnecting()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_ui_reconnect_view_t::protocol">
+            <a
+              class="permalink"
+              href="#const_char*_ui_reconnect_view_t::protocol"
+            >const char* ui_reconnect_view_t::protocol</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>,
+            <b>ui_reconnect_render()</b>, and <b>ui_session_reconnecting()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> ui_reconnect_view_t::retry_seconds</h2>
+          <p class="Pp">
+            Definition at line <b>41</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>, and
+            <b>ui_reconnect_render()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_ui_reconnect_view_t::target">
+            <a class="permalink" href="#const_char*_ui_reconnect_view_t::target"
+            >const char* ui_reconnect_view_t::target</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>33</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>,
+            <b>ui_reconnect_render()</b>, and <b>ui_session_reconnecting()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_ui_reconnect_view_t::transport">
+            <a
+              class="permalink"
+              href="#const_char*_ui_reconnect_view_t::transport"
+            >const char* ui_reconnect_view_t::transport</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>34</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>,
+            <b>ui_reconnect_render()</b>, and <b>ui_session_reconnecting()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_ui_reconnect_view_t::use_colors">
+            <a class="permalink" href="#bool_ui_reconnect_view_t::use_colors"
+            >bool ui_reconnect_view_t::use_colors</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>reconnect.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_reconnect_controller_set()</b>, and
+            <b>ui_reconnect_render()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

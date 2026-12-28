@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>gpg_homedir(3)</title>
   </head>
@@ -59,7 +31,10 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          gpg_homedir - Internal structure for temporary GPG homedir.
+          gpg_homedir - Describes a temporary GnuPG home directory used to
+          isolate key parsing from the user's real keyring. It holds the created
+          path and cleanup bookkeeping; callers release it through the matching
+          helper so the directory and files are removed.
         </p>
         <p class="Pp"></p>
       </section>
@@ -73,7 +48,7 @@
           </h2>
           <br />
           <p class="Pp">
-            char <b>path</b> [4096]
+            char <b>path</b> [PLATFORM_MAX_PATH_LENGTH]
             <br />
             <br />
           </p>
@@ -84,8 +59,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Internal structure for temporary GPG homedir.</p>
-        <p class="Pp">Definition at line <b>18</b> of file <b>homedir.c</b>.</p>
+        <p class="Pp">Definition at line <b>26</b> of file <b>homedir.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -93,12 +67,18 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="char_gpg_homedir::path_4096_">
-            <a class="permalink" href="#char_gpg_homedir::path_4096_"
-            >char gpg_homedir::path[4096]</a>
+          <h2 class="Ss" id="char_gpg_homedir::path_PLATFORM_MAX_PATH_LENGTH_">
+            <a
+              class="permalink"
+              href="#char_gpg_homedir::path_PLATFORM_MAX_PATH_LENGTH_"
+            >char gpg_homedir::path[PLATFORM_MAX_PATH_LENGTH]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>19</b> of file <b>homedir.c</b>.
+            Definition at line <b>27</b> of file <b>homedir.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>gpg_homedir_destroy()</b>, and
+            <b>gpg_homedir_path()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -112,7 +92,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

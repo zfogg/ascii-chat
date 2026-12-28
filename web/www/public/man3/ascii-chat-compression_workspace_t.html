@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>compression_workspace_t(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">compression_workspace_t</p>
+        <p class="Pp">
+          compression_workspace_t - Owns the temporary storage used by
+          compression workspace. The data pointers and size or cursor fields
+          describe the live portion of the allocation; callers must use the
+          type's cleanup path when the buffer or queue is no longer needed.
+          Output is borrowed until the next call or destruction; never queue it
+          without copying. The caller serializes access to the workspace.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -88,12 +68,10 @@
         </h1>
         <p class="Pp">
           Zero-initialized worker-owned zstd context and reusable output
-          storage. Output is borrowed until the next call or destruction; never
-          queue it without copying. The caller serializes access to the
-          workspace.
+          storage.
         </p>
         <p class="Pp">
-          Definition at line <b>155</b> of file <b>compression.h</b>.
+          Definition at line <b>179</b> of file <b>compression.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -107,7 +85,7 @@
             >void* compression_workspace_t::codec</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>156</b> of file <b>compression.h</b>.
+            Definition at line <b>180</b> of file <b>compression.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>compress_workspace()</b>, and
@@ -119,12 +97,12 @@
             <b>buffer_workspace_t</b> compression_workspace_t::output
           </h2>
           <p class="Pp">
-            Definition at line <b>157</b> of file <b>compression.h</b>.
+            Definition at line <b>181</b> of file <b>compression.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_send_ascii_frame_contract()</b>,
-            <b>compress_workspace()</b>, and
-            <b>compression_workspace_destroy()</b>.
+            <b>compress_workspace()</b>, and <b
+            >compression_workspace_destroy()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -138,7 +116,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

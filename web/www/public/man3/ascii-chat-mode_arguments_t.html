@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>mode_arguments_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">mode_arguments_t</p>
+        <p class="Pp">
+          mode_arguments_t - The useful part of binary actions is in
+          show_version, create_config, create_manpage, <b>has_action</b><b>:
+            together they describe what is pending, who owns it, and how much
+            data is valid. Keep the object with its parent operation and use the
+            parent cleanup path.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -86,7 +65,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>906</b> of file <b>lib/options/options.c</b>.
+          Definition at line <b>933</b> of file <b>options.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -100,7 +79,7 @@
             >char** mode_arguments_t::allocated</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>909</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>936</b> of file <b>options.c</b>.
           </p>
           <p class="Pp">Referenced by <b>options_init()</b>.</p>
         </section>
@@ -110,7 +89,7 @@
             >int mode_arguments_t::argc</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>907</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>934</b> of file <b>options.c</b>.
           </p>
           <p class="Pp">Referenced by <b>options_init()</b>.</p>
         </section>
@@ -120,7 +99,7 @@
             >char** mode_arguments_t::argv</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>908</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>935</b> of file <b>options.c</b>.
           </p>
           <p class="Pp">Referenced by <b>options_init()</b>.</p>
           <p class="Pp"></p>
@@ -135,7 +114,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

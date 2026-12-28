@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>binary_level_opts_t(3)</title>
   </head>
@@ -78,25 +50,25 @@
             <br />
             unsigned short int <b>verbose_level</b>
             <br />
-            <b>bool</b> <b>quiet</b>
+            bool <b>quiet</b>
             <br />
             char <b>log_file</b> [<b>OPTIONS_BUFF_SIZE</b>]
             <br />
-            <b>bool</b> <b>help</b>
+            bool <b>help</b>
             <br />
-            <b>bool</b> <b>version</b>
+            bool <b>version</b>
             <br />
             char <b>config_file</b> [<b>OPTIONS_BUFF_SIZE</b>]
             <br />
-            <b>asciichat_mode_t</b> <b>detected_mode</b>
+            asciichat_mode_t <b>detected_mode</b>
             <br />
             int <b>color</b>
             <br />
-            <b>bool</b> <b>json</b>
+            bool <b>json</b>
             <br />
-            <b>bool</b> <b>log_format_console_only</b>
+            bool <b>log_format_console_only</b>
             <br />
-            <b>bool</b> <b>no_check_update</b>
+            bool <b>no_check_update</b>
             <br />
             char <b>otel_log_level</b> [<b>OPTIONS_BUFF_SIZE</b>]
             <br />
@@ -126,9 +98,6 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Create a new <b>options_t</b> struct with all defaults set.
-        </p>
-        <p class="Pp">
           Initializes an <b>options_t</b> struct with all fields set to their
           default values from OPT_*_DEFAULT defines. This ensures consistent
           default initialization across the codebase.
@@ -139,11 +108,10 @@
         <p class="Pp">
           Binary-level options are parsed first (STAGE 1) and should never be
           reset by subsequent stages. This helper extracts them so they can be
-          preserved across
-          <b>options_t_new()</b> calls.
+          preserved across <b>options_t_new()</b> calls.
         </p>
         <p class="Pp">
-          Definition at line <b>460</b> of file <b>lib/options/options.c</b>.
+          Definition at line <b>611</b> of file <b>options.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -157,7 +125,7 @@
             >int binary_level_opts_t::color</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>469</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>620</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -166,27 +134,39 @@
             >char binary_level_opts_t::config_file[<b>OPTIONS_BUFF_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>467</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>618</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_mode_t</b> binary_level_opts_t::detected_mode
+          <h2
+            class="Ss"
+            id="asciichat_mode_t_binary_level_opts_t::detected_mode"
+          >
+            <a
+              class="permalink"
+              href="#asciichat_mode_t_binary_level_opts_t::detected_mode"
+            >asciichat_mode_t binary_level_opts_t::detected_mode</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>468</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>619</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_level_opts_t::help</h2>
+          <h2 class="Ss" id="bool_binary_level_opts_t::help">
+            <a class="permalink" href="#bool_binary_level_opts_t::help"
+            >bool binary_level_opts_t::help</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>465</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>616</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_level_opts_t::json</h2>
+          <h2 class="Ss" id="bool_binary_level_opts_t::json">
+            <a class="permalink" href="#bool_binary_level_opts_t::json"
+            >bool binary_level_opts_t::json</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>470</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>622</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -195,27 +175,35 @@
             >char binary_level_opts_t::log_file[<b>OPTIONS_BUFF_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>464</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>615</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> binary_level_opts_t::log_format_console_only
+          <h2 class="Ss" id="bool_binary_level_opts_t::log_format_console_only">
+            <a
+              class="permalink"
+              href="#bool_binary_level_opts_t::log_format_console_only"
+            >bool binary_level_opts_t::log_format_console_only</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>471</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>623</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>log_level_t</b> binary_level_opts_t::log_level</h2>
           <p class="Pp">
-            Definition at line <b>461</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>612</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_level_opts_t::no_check_update</h2>
+          <h2 class="Ss" id="bool_binary_level_opts_t::no_check_update">
+            <a
+              class="permalink"
+              href="#bool_binary_level_opts_t::no_check_update"
+            >bool binary_level_opts_t::no_check_update</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>472</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>625</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -225,7 +213,7 @@
               >OPTIONS_BUFF_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>475</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>628</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -237,7 +225,7 @@
               >OPTIONS_BUFF_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>476</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>629</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -249,7 +237,7 @@
               >OPTIONS_BUFF_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>474</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>627</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -261,7 +249,7 @@
               >OPTIONS_BUFF_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>473</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>626</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -272,7 +260,7 @@
             >int binary_level_opts_t::otel_metrics_interval</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>479</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>632</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -283,7 +271,7 @@
             >int binary_level_opts_t::otel_queue_capacity</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>481</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>634</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -297,7 +285,7 @@
             >int binary_level_opts_t::otel_realtime_max_per_second</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>478</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>631</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -311,7 +299,7 @@
             >double binary_level_opts_t::otel_realtime_sample_rate</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>477</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>630</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -320,13 +308,16 @@
             >int binary_level_opts_t::otel_timeout</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>480</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>633</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_level_opts_t::quiet</h2>
+          <h2 class="Ss" id="bool_binary_level_opts_t::quiet">
+            <a class="permalink" href="#bool_binary_level_opts_t::quiet"
+            >bool binary_level_opts_t::quiet</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>463</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>614</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -340,13 +331,16 @@
             >unsigned short int binary_level_opts_t::verbose_level</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>462</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>613</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_level_opts_t::version</h2>
+          <h2 class="Ss" id="bool_binary_level_opts_t::version">
+            <a class="permalink" href="#bool_binary_level_opts_t::version"
+            >bool binary_level_opts_t::version</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>466</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>617</b> of file <b>options.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -360,7 +354,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

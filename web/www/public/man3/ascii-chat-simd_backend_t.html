@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>simd_backend_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">simd_backend_t</p>
+        <p class="Pp">
+          simd_backend_t - simd backend keeps the values that move through the
+          subsystem: <b>name</b><b>, </b><b>required_features</b><b>,
+          </b><b>luminance</b><b>. Some members are pointers into caller- or
+            subsystem-owned memory, so lifetime follows the API that populated
+            them rather than the struct copy itself.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -88,7 +67,9 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>9</b> of file <b>dispatch.h</b>.</p>
+        <p class="Pp">
+          Definition at line <b>31</b> of file <b>dispatch.h</b>.
+        </p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -98,7 +79,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>simd_luminance_fn</b> simd_backend_t::luminance</h2>
           <p class="Pp">
-            Definition at line <b>12</b> of file <b>dispatch.h</b>.
+            Definition at line <b>34</b> of file <b>dispatch.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -107,13 +88,13 @@
             >const char* simd_backend_t::name</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>10</b> of file <b>dispatch.h</b>.
+            Definition at line <b>32</b> of file <b>dispatch.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> simd_backend_t::required_features</h2>
           <p class="Pp">
-            Definition at line <b>11</b> of file <b>dispatch.h</b>.
+            Definition at line <b>33</b> of file <b>dispatch.h</b>.
           </p>
           <p class="Pp">Referenced by <b>simd_cells_backend()</b>.</p>
           <p class="Pp"></p>
@@ -128,7 +109,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

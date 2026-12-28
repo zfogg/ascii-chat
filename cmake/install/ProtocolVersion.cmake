@@ -2,12 +2,8 @@ include("${CMAKE_CURRENT_LIST_DIR}/QueryVersion.cmake")
 
 macro(protocol_version_detect)
   set(ASCIICHAT_PROTOCOL_VERSION_TAG "${ASCIICHAT_GIT_PROTOCOL_TAG}")
-  if(NOT ASCIICHAT_PROTOCOL_VERSION_TAG MATCHES
-     "^proto/v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
-    message(
-      FATAL_ERROR
-        "Invalid ACIP tag '${ASCIICHAT_PROTOCOL_VERSION_TAG}'; expected proto/vX.Y.Z"
-    )
+  if(NOT ASCIICHAT_PROTOCOL_VERSION_TAG MATCHES "^proto/v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+    message(FATAL_ERROR "Invalid ACIP tag '${ASCIICHAT_PROTOCOL_VERSION_TAG}'; expected proto/vX.Y.Z")
   endif()
   set(ASCIICHAT_PROTOCOL_VERSION_MAJOR "${CMAKE_MATCH_1}")
   set(ASCIICHAT_PROTOCOL_VERSION_MINOR "${CMAKE_MATCH_2}")
@@ -30,8 +26,7 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
     if(selected VERSION_LESS current)
       message(
         FATAL_ERROR
-          "Reachable ${tag} predates recorded ${recorded}. Fetch the release tag before updating the protocol record."
-      )
+          "Reachable ${tag} predates recorded ${recorded}. Fetch the release tag before updating the protocol record.")
     endif()
   endif()
   file(CONFIGURE OUTPUT "${record}" CONTENT "${tag}\n" @ONLY)

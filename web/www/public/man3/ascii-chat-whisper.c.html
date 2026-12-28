@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>whisper.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">whisper.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">whisper.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">whisper.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CAPTION_SEGMENT_BYTES</b> 4096
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct whisper_context * <b>caption_whisper_load_file</b> (const
+            char *path)
+            <br />
+            struct whisper_context * <b>caption_whisper_load_buffer</b> (void
+            *bytes, size_t size)
+            <br />
+            void <b>caption_whisper_free</b> (struct whisper_context *<b
+            >model</b>)
+            <br />
+            int <b>caption_whisper_decode</b> (struct whisper_context *<b
+            >model</b>, const float *samples, size_t count, <b>uint64_t</b>
+            start_ms, const char *<b>language</b>, int threads, <b
+            >caption_unit_t</b> units[96])
+            <br />
+            int <b>caption_whisper_decode_live</b> (struct whisper_context *<b
+            >model</b>, const float *samples, size_t count, <b>uint64_t</b>
+            start_ms, const char *<b>language</b>, <b
+            >caption_language_state_t</b> *detection, bool first_pass, int
+            threads, bool(*abort)(void *), void *abort_context,
+            <b>caption_unit_t</b> units[96])
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_SEGMENT_BYTES___4096">
+            <a class="permalink" href="#_define_CAPTION_SEGMENT_BYTES___4096"
+            >#define CAPTION_SEGMENT_BYTES 4096</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>16</b> of file <b>whisper.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_caption_whisper_decode_(struct_whisper_context_*_model,_const_float_*_samples,_size_t_count,_"
+          >
+            <a
+              class="permalink"
+              href="#int_caption_whisper_decode_(struct_whisper_context_*_model,_const_float_*_samples,_size_t_count,_"
+            >int caption_whisper_decode (struct whisper_context * model, const
+              float * samples, size_t count, <b>uint64_t</b> start_ms, const
+              char * language, int threads,
+              <b>caption_unit_t</b> units[96])</a>
+          </h2>
+          <p class="Pp">
+            Decode mono float PCM. Returns the number of units or -1 on failure.
+          </p>
+          <p class="Pp">
+            Definition at line <b>235</b> of file <b>whisper.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CAPTION_MAX_UNITS</b>, <b>language</b>, and
+            <b>model</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_caption_whisper_decode_live_(struct_whisper_context_*_model,_const_float_*_samples,_size_t_count,_"
+          >
+            <a
+              class="permalink"
+              href="#int_caption_whisper_decode_live_(struct_whisper_context_*_model,_const_float_*_samples,_size_t_count,_"
+            >int caption_whisper_decode_live (struct whisper_context * model,
+              const float * samples, size_t count, <b>uint64_t</b> start_ms,
+              const char * language,
+              <b>caption_language_state_t</b> * detection, bool first_pass, int
+              threads, bool(* abort )(void *), void * abort_context, <b
+              >caption_unit_t</b>
+              units[96])</a>
+          </h2>
+          <p class="Pp">
+            Decode a short live window, with an optional session cancellation
+            callback.
+          </p>
+          <p class="Pp">
+            Definition at line <b>243</b> of file <b>whisper.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CAPTION_MAX_UNITS</b>, <b>language</b>, and
+            <b>model</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_caption_whisper_free_(struct_whisper_context_*_model)"
+          >
+            <a
+              class="permalink"
+              href="#void_caption_whisper_free_(struct_whisper_context_*_model)"
+            >void caption_whisper_free (struct whisper_context * model)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>72</b> of file <b>whisper.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>model</b>.</p>
+          <p class="Pp">
+            Referenced by <b>caption_close()</b>, and
+            <b>caption_export_close()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="struct_whisper_context_*_caption_whisper_load_buffer_(void_*_bytes,_size_t_size)"
+          >
+            <a
+              class="permalink"
+              href="#struct_whisper_context_*_caption_whisper_load_buffer_(void_*_bytes,_size_t_size)"
+            >struct whisper_context * caption_whisper_load_buffer (void * bytes,
+              size_t size)</a>
+          </h2>
+          <p class="Pp">
+            Load a model from temporary bytes. The caller retains the buffer.
+          </p>
+          <p class="Pp">
+            Definition at line <b>66</b> of file <b>whisper.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>caption_begin()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="struct_whisper_context_*_caption_whisper_load_file_(const_char_*_path)"
+          >
+            <a
+              class="permalink"
+              href="#struct_whisper_context_*_caption_whisper_load_file_(const_char_*_path)"
+            >struct whisper_context * caption_whisper_load_file (const char *
+              path)</a>
+          </h2>
+          <p class="Pp">Load a model stored as a separate ggml file.</p>
+          <p class="Pp">
+            Definition at line <b>60</b> of file <b>whisper.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>caption_export_start()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

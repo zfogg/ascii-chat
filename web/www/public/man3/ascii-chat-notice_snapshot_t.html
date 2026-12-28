@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>notice_snapshot_t(3)</title>
   </head>
@@ -72,9 +44,9 @@
           <p class="Pp">
             <b>ui_notice_severity_t</b> <b>severity</b>
             <br />
-            <b>bool</b> <b>unicode</b>
+            bool <b>unicode</b>
             <br />
-            <b>bool</b> <b>color</b>
+            bool <b>color</b>
             <br />
             <b>uint64_t</b> <b>started</b>
             <br />
@@ -94,7 +66,7 @@
             <br />
             int <b>rendered_rows</b>
             <br />
-            char <b>text</b> []
+            char <b>text</b> [1]
             <br />
             <br />
           </p>
@@ -105,7 +77,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>173</b> of file <b>notice.c</b>.</p>
+        <p class="Pp">Definition at line <b>197</b> of file <b>notice.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -113,14 +85,17 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> notice_snapshot_t::color</h2>
+          <h2 class="Ss" id="bool_notice_snapshot_t::color">
+            <a class="permalink" href="#bool_notice_snapshot_t::color"
+            >bool notice_snapshot_t::color</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>176</b> of file <b>notice.c</b>.
+            Definition at line <b>200</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_flush_snapshot()</b>,
-            <b>ui_notice_present()</b>, and
-            <b>ui_notice_present_first_use()</b>.
+            <b>ui_notice_present()</b>, and <b
+            >ui_notice_present_first_use()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -129,13 +104,14 @@
             >size_t notice_snapshot_t::marker_offset</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>178</b> of file <b>notice.c</b>.
+            Definition at line <b>202</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_first_use_complete()</b>,
-            <b>ui_notice_first_use_key()</b>,
-            <b>ui_notice_frame_presented()</b>, <b>ui_notice_present()</b>, and
-            <b>ui_notice_present_first_use()</b>.
+            <b>ui_notice_first_use_key()</b>, <b
+            >ui_notice_frame_presented()</b>,
+            <b>ui_notice_present()</b>, and <b
+            >ui_notice_present_first_use()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -144,12 +120,12 @@
             >atomic_int notice_snapshot_t::page</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>180</b> of file <b>notice.c</b>.
+            Definition at line <b>204</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_first_use_key()</b>,
-            <b>ui_notice_present()</b>, and
-            <b>ui_notice_present_first_use()</b>.
+            <b>ui_notice_present()</b>, and <b
+            >ui_notice_present_first_use()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -158,12 +134,12 @@
             >atomic_int notice_snapshot_t::pages</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>181</b> of file <b>notice.c</b>.
+            Definition at line <b>205</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_first_use_key()</b>,
-            <b>ui_notice_present()</b>, and
-            <b>ui_notice_present_first_use()</b>.
+            <b>ui_notice_present()</b>, and <b
+            >ui_notice_present_first_use()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -174,7 +150,7 @@
             >atomic_int notice_snapshot_t::presented_page</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>182</b> of file <b>notice.c</b>.
+            Definition at line <b>206</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_first_use_key()</b>,
@@ -188,7 +164,7 @@
             >int notice_snapshot_t::rendered_cols</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>184</b> of file <b>notice.c</b>.
+            Definition at line <b>208</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_present()</b>, and
@@ -201,12 +177,12 @@
             >int notice_snapshot_t::rendered_page</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>183</b> of file <b>notice.c</b>.
+            Definition at line <b>207</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_frame_presented()</b>,
-            <b>ui_notice_present()</b>, and
-            <b>ui_notice_present_first_use()</b>.
+            <b>ui_notice_present()</b>, and <b
+            >ui_notice_present_first_use()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -215,7 +191,7 @@
             >int notice_snapshot_t::rendered_rows</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>185</b> of file <b>notice.c</b>.
+            Definition at line <b>209</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_present()</b>, and
@@ -227,18 +203,19 @@
             <b>ui_notice_severity_t</b> notice_snapshot_t::severity
           </h2>
           <p class="Pp">
-            Definition at line <b>174</b> of file <b>notice.c</b>.
+            Definition at line <b>198</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_flush_snapshot()</b>,
             <b>ui_notice_present()</b>, <b>ui_notice_present_first_use()</b>,
-            and <b>ui_notice_title()</b>.
+            and
+            <b>ui_notice_title()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> notice_snapshot_t::started</h2>
           <p class="Pp">
-            Definition at line <b>177</b> of file <b>notice.c</b>.
+            Definition at line <b>201</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_present()</b>, and
@@ -246,12 +223,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_notice_snapshot_t::text__">
-            <a class="permalink" href="#char_notice_snapshot_t::text__"
-            >char notice_snapshot_t::text[]</a>
+          <h2 class="Ss" id="char_notice_snapshot_t::text_1_">
+            <a class="permalink" href="#char_notice_snapshot_t::text_1_"
+            >char notice_snapshot_t::text[1]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>186</b> of file <b>notice.c</b>.
+            Definition at line <b>210</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_first_use_complete()</b>,
@@ -265,7 +242,7 @@
             >size_t notice_snapshot_t::title_offset</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>179</b> of file <b>notice.c</b>.
+            Definition at line <b>203</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_present()</b>, and
@@ -273,14 +250,17 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> notice_snapshot_t::unicode</h2>
+          <h2 class="Ss" id="bool_notice_snapshot_t::unicode">
+            <a class="permalink" href="#bool_notice_snapshot_t::unicode"
+            >bool notice_snapshot_t::unicode</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>175</b> of file <b>notice.c</b>.
+            Definition at line <b>199</b> of file <b>notice.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_notice_flush_snapshot()</b>,
-            <b>ui_notice_present()</b>, and
-            <b>ui_notice_present_first_use()</b>.
+            <b>ui_notice_present()</b>, and <b
+            >ui_notice_present_first_use()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -294,7 +274,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

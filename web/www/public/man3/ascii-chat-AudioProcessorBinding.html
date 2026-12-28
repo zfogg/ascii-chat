@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>AudioProcessorBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">AudioProcessorBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">AudioProcessorBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">AudioProcessorBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>AudioProcessorBinding</b> (int sample_rate, bool bypass, unsigned
+            frame_samples)
+            <br />
+            <b>AudioProcessorBinding</b> (int sample_rate, bool bypass, unsigned
+            frame_samples, int channels)
+            <br />
+            <b>~AudioProcessorBinding</b> ()
+            <br />
+            <b>AudioProcessorBinding</b> (const <b>AudioProcessorBinding</b>
+            &amp;)=delete
+            <br />
+            <b>AudioProcessorBinding</b> &amp; <b>operator=</b> (const
+            <b>AudioProcessorBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            int <b>process</b> (AudioSamples input, AudioSamples output)
+            <br />
+            int <b>processBatch</b> (emscripten::val inputs, emscripten::val
+            outputs)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>53</b> of file <b>audio.cpp</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="AudioProcessorBinding::AudioProcessorBinding_(int_sample_rate,_bool_bypass,_unsigned_frame_samples)"
+          >
+            <a
+              class="permalink"
+              href="#AudioProcessorBinding::AudioProcessorBinding_(int_sample_rate,_bool_bypass,_unsigned_frame_samples)"
+            >AudioProcessorBinding::AudioProcessorBinding (int sample_rate, bool
+              bypass, unsigned frame_samples) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>55</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>56       : AudioProcessorBinding(sample_rate, bypass, frame_samples, 2) {}</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>AudioProcessorBinding()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>AudioProcessorBinding()</b>,
+            <b>AudioProcessorBinding()</b>, and <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="AudioProcessorBinding::AudioProcessorBinding_(int_sample_rate,_bool_bypass,_unsigned_frame_samples,_int_channels)"
+          >
+            <a
+              class="permalink"
+              href="#AudioProcessorBinding::AudioProcessorBinding_(int_sample_rate,_bool_bypass,_unsigned_frame_samples,_int_channels)"
+            >AudioProcessorBinding::AudioProcessorBinding (int sample_rate, bool
+              bypass, unsigned frame_samples, int channels) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>57</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>59       : processor_(
+60             create_processor(sample_rate, bypass, frame_samples, channels)),
+61         scratch_(processor_ ? frame_samples : 0) {}</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="AudioProcessorBinding::_AudioProcessorBinding_()">
+            <a
+              class="permalink"
+              href="#AudioProcessorBinding::_AudioProcessorBinding_()"
+            >AudioProcessorBinding::~AudioProcessorBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>62</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>62 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="AudioProcessorBinding::AudioProcessorBinding_(const_"
+          >
+            <a
+              class="permalink"
+              href="#AudioProcessorBinding::AudioProcessorBinding_(const_"
+            >AudioProcessorBinding::AudioProcessorBinding (const <b
+              >AudioProcessorBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>AudioProcessorBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_AudioProcessorBinding::close_()">
+            <a class="permalink" href="#void_AudioProcessorBinding::close_()"
+            >void AudioProcessorBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>69</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>69                {
+70     if (!processor_)
+71       return;
+72     audio_processor_destroy(processor_);
+73     processor_ = nullptr;
+74     scratch_.clear();
+75   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>audio_processor_destroy()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~AudioProcessorBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_AudioProcessorBinding::error_()_const">
+            <a
+              class="permalink"
+              href="#int_AudioProcessorBinding::error_()_const"
+            >int AudioProcessorBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>68</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>68 { return processor_ ? 0 : ERROR_INIT; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ERROR_INIT</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>AudioProcessorBinding</b> &amp; AudioProcessorBinding::operator=
+            (const <b>AudioProcessorBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>AudioProcessorBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_AudioProcessorBinding::process_(AudioSamples_input,_AudioSamples_output)"
+          >
+            <a
+              class="permalink"
+              href="#int_AudioProcessorBinding::process_(AudioSamples_input,_AudioSamples_output)"
+            >int AudioProcessorBinding::process (AudioSamples input,
+              AudioSamples output) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>76</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>76                                                        {
+77     const size_t count = input[&quot;length&quot;].as&lt;size_t&gt;();
+78     if (!processor_)
+79       return SET_ERRNO(ERROR_INVALID_STATE,
+80                        &quot;Audio processor is not initialized&quot;);
+81     if (count == 0 || count &gt; scratch_.size() ||
+82         output[&quot;length&quot;].as&lt;size_t&gt;() != count)
+83       return SET_ERRNO(ERROR_INVALID_PARAM,
+84                        &quot;Invalid audio processor buffer size: %zu&quot;, count);
+85     emscripten::val view =
+86         emscripten::val(emscripten::typed_memory_view(count, scratch_.data()));
+87     view.call&lt;void&gt;(&quot;set&quot;, input);
+88     int result = audio_processor_process(processor_, scratch_.data(),
+89                                          scratch_.data(), count);
+90     if (result == 0) {
+91       // Processing may grow memory, so do not retain the previous JS view.
+92       emscripten::val result_view = emscripten::val(
+93           emscripten::typed_memory_view(count, scratch_.data()));
+94       output.call&lt;void&gt;(&quot;set&quot;, result_view);
+95     }
+96     return result;
+97   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>audio_processor_process()</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>processBatch()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_AudioProcessorBinding::processBatch_(emscripten::val_inputs,_emscripten::val_outputs)"
+          >
+            <a
+              class="permalink"
+              href="#int_AudioProcessorBinding::processBatch_(emscripten::val_inputs,_emscripten::val_outputs)"
+            >int AudioProcessorBinding::processBatch (emscripten::val inputs,
+              emscripten::val outputs) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>98</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>98                                                                 {
+99     if (!processor_)
+100       return SET_ERRNO(ERROR_INVALID_STATE,
+101                        &quot;Audio processor is not initialized&quot;);
+102     const unsigned count = inputs[&quot;length&quot;].as&lt;unsigned&gt;();
+103     if (count &gt; 128 || outputs[&quot;length&quot;].as&lt;unsigned&gt;() != count)
+104       return SET_ERRNO(ERROR_INVALID_PARAM,
+105                        &quot;Invalid audio processor batch size: %u&quot;, count);
+106     for (unsigned index = 0; index &lt; count; ++index) {
+107       const int result =
+108           process(AudioSamples(inputs[index]), AudioSamples(outputs[index]));
+109       if (result)
+110         return result;
+111     }
+112     return 0;
+113   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>process()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_AudioProcessorBinding::valid_()_const">
+            <a
+              class="permalink"
+              href="#bool_AudioProcessorBinding::valid_()_const"
+            >bool AudioProcessorBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>67</b> of file <b>audio.cpp</b>.
+          </p>
+          <pre>67 { return processor_ != nullptr; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

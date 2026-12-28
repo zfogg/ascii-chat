@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ringbuffer_t(3)</title>
   </head>
@@ -58,7 +30,9 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">ringbuffer_t - Lock-free ring buffer structure.</p>
+        <p class="Pp">
+          ringbuffer_t - Audio ring buffer for real-time audio streaming.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -78,18 +52,16 @@
             <br />
             Size of each element in bytes. size_t <b>capacity</b>
             <br />
-            Number of elements that can be stored. <b>atomic_t</b> <b>head</b>
+            Number of elements that can be stored. atomic_t <b>head</b>
             <br />
             Write position (producer) - atomic for lock-free operations.
-            <b>atomic_t</b>
+            atomic_t
             <b>tail</b>
             <br />
-            Read position (consumer) - atomic for lock-free operations.
-            <b>atomic_t</b>
+            Read position (consumer) - atomic for lock-free operations. atomic_t
             <b>size</b>
             <br />
-            Current number of elements - atomic for fast size checks.
-            <b>bool</b>
+            Current number of elements - atomic for fast size checks. bool
             <b>is_power_of_two</b>
             <br />
             Whether capacity is power of 2 (enables bit masking optimization).
@@ -106,13 +78,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Lock-free ring buffer structure.</p>
+        <p class="Pp">Lock-free ring buffer structure</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Implements a lock-free circular buffer using atomic operations for
           thread-safe producer-consumer data transfer without locking overhead.
         </p>
         <p class="Pp">
-          Definition at line <b>89</b> of file <b>ringbuffer.h</b>.
+          Definition at line <b>98</b> of file <b>ringbuffer.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -125,9 +98,8 @@
             <a class="permalink" href="#char*_ringbuffer_t::buffer"
             >char* ringbuffer_t::buffer</a>
           </h2>
-          <p class="Pp">The actual buffer memory.</p>
           <p class="Pp">
-            Definition at line <b>91</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>100</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_clear()</b>,
@@ -141,9 +113,8 @@
             <a class="permalink" href="#size_t_ringbuffer_t::capacity"
             >size_t ringbuffer_t::capacity</a>
           </h2>
-          <p class="Pp">Number of elements that can be stored.</p>
           <p class="Pp">
-            Definition at line <b>95</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>104</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_clear()</b>,
@@ -156,13 +127,12 @@
             <a class="permalink" href="#size_t_ringbuffer_t::capacity_mask"
             >size_t ringbuffer_t::capacity_mask</a>
           </h2>
-          <p class="Pp">Mask for fast modulo when capacity is power of 2.</p>
           <p class="Pp">
-            Definition at line <b>105</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>115</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ringbuffer_create()</b>, <b>ringbuffer_read()</b>,
-            and <b>ringbuffer_write()</b>.
+            Referenced by <b>ringbuffer_create()</b>,
+            <b>ringbuffer_read()</b>, and <b>ringbuffer_write()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -170,9 +140,8 @@
             <a class="permalink" href="#size_t_ringbuffer_t::element_size"
             >size_t ringbuffer_t::element_size</a>
           </h2>
-          <p class="Pp">Size of each element in bytes.</p>
           <p class="Pp">
-            Definition at line <b>93</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>102</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_clear()</b>,
@@ -181,55 +150,56 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> ringbuffer_t::head</h2>
+          <h2 class="Ss" id="atomic_t_ringbuffer_t::head">
+            <a class="permalink" href="#atomic_t_ringbuffer_t::head"
+            >atomic_t ringbuffer_t::head</a>
+          </h2>
           <p class="Pp">
-            Write position (producer) - atomic for lock-free operations.
+            Definition at line <b>106</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
-            Definition at line <b>97</b> of file <b>ringbuffer.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>ringbuffer_clear()</b>, <b>ringbuffer_create()</b>,
-            <b>ringbuffer_destroy()</b>, and <b>ringbuffer_write()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ringbuffer_t::is_power_of_two</h2>
-          <p class="Pp">
-            Whether capacity is power of 2 (enables bit masking optimization).
-          </p>
-          <p class="Pp">
-            Definition at line <b>103</b> of file <b>ringbuffer.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>ringbuffer_create()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> ringbuffer_t::size</h2>
-          <p class="Pp">
-            Current number of elements - atomic for fast size checks.
-          </p>
-          <p class="Pp">
-            Definition at line <b>101</b> of file <b>ringbuffer.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>ringbuffer_clear()</b>, <b>ringbuffer_create()</b>,
-            <b>ringbuffer_destroy()</b>, <b>ringbuffer_peek()</b>,
-            <b>ringbuffer_read()</b>, <b>ringbuffer_size()</b>, and
+            Referenced by <b>ringbuffer_clear()</b>,
+            <b>ringbuffer_create()</b>, <b>ringbuffer_destroy()</b>, and
             <b>ringbuffer_write()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> ringbuffer_t::tail</h2>
+          <h2 class="Ss" id="bool_ringbuffer_t::is_power_of_two">
+            <a class="permalink" href="#bool_ringbuffer_t::is_power_of_two"
+            >bool ringbuffer_t::is_power_of_two</a>
+          </h2>
           <p class="Pp">
-            Read position (consumer) - atomic for lock-free operations.
+            Definition at line <b>113</b> of file <b>ringbuffer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ringbuffer_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_ringbuffer_t::size">
+            <a class="permalink" href="#atomic_t_ringbuffer_t::size"
+            >atomic_t ringbuffer_t::size</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>110</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
-            Definition at line <b>99</b> of file <b>ringbuffer.h</b>.
+            Referenced by <b>ringbuffer_clear()</b>,
+            <b>ringbuffer_create()</b>, <b>ringbuffer_destroy()</b>,
+            <b>ringbuffer_peek()</b>, <b>ringbuffer_read()</b>,
+            <b>ringbuffer_size()</b>, and <b>ringbuffer_write()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_ringbuffer_t::tail">
+            <a class="permalink" href="#atomic_t_ringbuffer_t::tail"
+            >atomic_t ringbuffer_t::tail</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>108</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ringbuffer_clear()</b>, <b>ringbuffer_create()</b>,
-            <b>ringbuffer_destroy()</b>, <b>ringbuffer_peek()</b>, and
-            <b>ringbuffer_read()</b>.
+            Referenced by <b>ringbuffer_clear()</b>,
+            <b>ringbuffer_create()</b>, <b>ringbuffer_destroy()</b>,
+            <b>ringbuffer_peek()</b>, and <b>ringbuffer_read()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -243,7 +213,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

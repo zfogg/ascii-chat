@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>mcp_policy_t(3)</title>
   </head>
@@ -71,9 +43,9 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>hosted</b>
+            bool <b>hosted</b>
             <br />
-            <b>bool</b> <b>restricted</b>
+            bool <b>restricted</b>
             <br />
             const char * <b>address</b>
             <br />
@@ -87,9 +59,19 @@
             <br />
             unsigned <b>max_jobs</b>
             <br />
+            size_t <b>max_frames</b>
+            <br />
+            size_t <b>max_output_bytes</b>
+            <br />
+            size_t <b>upload_limit</b>
+            <br />
             const char * <b>origin</b>
             <br />
             int <b>port</b>
+            <br />
+            char <b>downloads_dir</b> [PLATFORM_MAX_PATH_LENGTH]
+            <br />
+            const char * <b>downloads_url_prefix</b>
             <br />
             <br />
           </p>
@@ -100,7 +82,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>29</b> of file <b>mcp.h</b>.</p>
+        <p class="Pp">Definition at line <b>40</b> of file <b>mcp.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -112,7 +94,7 @@
             <a class="permalink" href="#const_char*_mcp_policy_t::address"
             >const char* mcp_policy_t::address</a>
           </h2>
-          <p class="Pp">Definition at line <b>32</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>43</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_http_run()</b>.</p>
         </section>
         <section class="Ss">
@@ -120,23 +102,64 @@
             <a class="permalink" href="#const_char*_mcp_policy_t::address6"
             >const char* mcp_policy_t::address6</a>
           </h2>
-          <p class="Pp">Definition at line <b>33</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>44</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_http_run()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> mcp_policy_t::hosted</h2>
-          <p class="Pp">Definition at line <b>30</b> of file <b>mcp.h</b>.</p>
+          <h2
+            class="Ss"
+            id="char_mcp_policy_t::downloads_dir_PLATFORM_MAX_PATH_LENGTH_"
+          >
+            <a
+              class="permalink"
+              href="#char_mcp_policy_t::downloads_dir_PLATFORM_MAX_PATH_LENGTH_"
+            >char mcp_policy_t::downloads_dir[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>52</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>mcp_dispatch()</b>, <b>mcp_jobs_reap()</b>, and
+            Referenced by <b>mcp_download_finalize()</b>,
+            <b>mcp_request_parse()</b>, and <b>mcp_server_main()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_mcp_policy_t::downloads_url_prefix">
+            <a
+              class="permalink"
+              href="#const_char*_mcp_policy_t::downloads_url_prefix"
+            >const char* mcp_policy_t::downloads_url_prefix</a>
+          </h2>
+          <p class="Pp">Definition at line <b>53</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>mcp_download_finalize()</b>, and
             <b>mcp_server_main()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_mcp_policy_t::hosted">
+            <a class="permalink" href="#bool_mcp_policy_t::hosted"
+            >bool mcp_policy_t::hosted</a>
+          </h2>
+          <p class="Pp">Definition at line <b>41</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>mcp_dispatch()</b>, <b>mcp_jobs_reap()</b>,
+            <b>mcp_request_parse()</b>, <b>mcp_server_main()</b>, and
+            <b>mcp_tools_schema()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_mcp_policy_t::max_frames">
+            <a class="permalink" href="#size_t_mcp_policy_t::max_frames"
+            >size_t mcp_policy_t::max_frames</a>
+          </h2>
+          <p class="Pp">Definition at line <b>47</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Referenced by <b>mcp_request_parse()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="unsigned_mcp_policy_t::max_jobs">
             <a class="permalink" href="#unsigned_mcp_policy_t::max_jobs"
             >unsigned mcp_policy_t::max_jobs</a>
           </h2>
-          <p class="Pp">Definition at line <b>35</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>46</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
             Referenced by <b>mcp_dispatch()</b>, <b>mcp_http_run()</b>,
             <b>mcp_jobs_reap()</b>, <b>mcp_server_main()</b>, and
@@ -144,23 +167,40 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="size_t_mcp_policy_t::max_output_bytes">
+            <a class="permalink" href="#size_t_mcp_policy_t::max_output_bytes"
+            >size_t mcp_policy_t::max_output_bytes</a>
+          </h2>
+          <p class="Pp">Definition at line <b>48</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>mcp_http_run()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="const_char*_mcp_policy_t::origin">
             <a class="permalink" href="#const_char*_mcp_policy_t::origin"
             >const char* mcp_policy_t::origin</a>
           </h2>
-          <p class="Pp">Definition at line <b>36</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>50</b> of file <b>mcp.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_mcp_policy_t::port">
             <a class="permalink" href="#int_mcp_policy_t::port"
             >int mcp_policy_t::port</a>
           </h2>
-          <p class="Pp">Definition at line <b>37</b> of file <b>mcp.h</b>.</p>
-          <p class="Pp">Referenced by <b>mcp_http_run()</b>.</p>
+          <p class="Pp">Definition at line <b>51</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>mcp_download_finalize()</b>, and
+            <b>mcp_http_run()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> mcp_policy_t::restricted</h2>
-          <p class="Pp">Definition at line <b>31</b> of file <b>mcp.h</b>.</p>
+          <h2 class="Ss" id="bool_mcp_policy_t::restricted">
+            <a class="permalink" href="#bool_mcp_policy_t::restricted"
+            >bool mcp_policy_t::restricted</a>
+          </h2>
+          <p class="Pp">Definition at line <b>42</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
             Referenced by <b>mcp_dispatch()</b>, <b>mcp_request_parse()</b>,
             <b>mcp_server_main()</b>, and <b>mcp_tools_schema()</b>.
@@ -171,9 +211,10 @@
             <a class="permalink" href="#const_char*_mcp_policy_t::tls_cert"
             >const char* mcp_policy_t::tls_cert</a>
           </h2>
-          <p class="Pp">Definition at line <b>34</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>45</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>mcp_http_run()</b>, and <b>mcp_server_main()</b>.
+            Referenced by <b>mcp_download_finalize()</b>,
+            <b>mcp_http_run()</b>, and <b>mcp_server_main()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -181,9 +222,10 @@
             <a class="permalink" href="#const_char_*_mcp_policy_t::tls_key"
             >const char * mcp_policy_t::tls_key</a>
           </h2>
-          <p class="Pp">Definition at line <b>34</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>45</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>mcp_http_run()</b>, and <b>mcp_server_main()</b>.
+            Referenced by <b>mcp_http_run()</b>, and
+            <b>mcp_server_main()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -191,8 +233,15 @@
             <a class="permalink" href="#const_char_*_mcp_policy_t::tls_password"
             >const char * mcp_policy_t::tls_password</a>
           </h2>
-          <p class="Pp">Definition at line <b>34</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>45</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_http_run()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_mcp_policy_t::upload_limit">
+            <a class="permalink" href="#size_t_mcp_policy_t::upload_limit"
+            >size_t mcp_policy_t::upload_limit</a>
+          </h2>
+          <p class="Pp">Definition at line <b>49</b> of file <b>mcp.h</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -205,7 +254,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

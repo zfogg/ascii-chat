@@ -133,7 +133,9 @@ export function writeUrlValue(
     else params.set(key, String(value));
   }
   if (fragment) url.hash = params.toString();
-  window.history.replaceState(window.history.state, "", url);
+  if (url.href !== window.location.href) {
+    window.history.replaceState(window.history.state, "", url);
+  }
 }
 
 export function migrateLegacyUrlState(): void {
@@ -187,6 +189,8 @@ export function migrateLegacyUrlState(): void {
       if (!url.searchParams.has(name)) url.searchParams.set(name, value);
     }
     url.searchParams.delete(group);
-    window.history.replaceState(window.history.state, "", url);
+    if (url.href !== window.location.href) {
+      window.history.replaceState(window.history.state, "", url);
+    }
   }
 }

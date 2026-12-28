@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>webrtc_peer_manager(3)</title>
   </head>
@@ -58,7 +30,12 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">webrtc_peer_manager - WebRTC peer manager structure.</p>
+        <p class="Pp">
+          webrtc_peer_manager - For pending ice candidate, this is the live
+          record that ties candidate, mid, next together. The owning code
+          creates it, updates it while work is active, and releases its handles
+          and pointed-to storage before freeing the record.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -75,23 +52,23 @@
             <br />
             Session role. <b>webrtc_peer_manager_config_t</b> <b>config</b>
             <br />
-            Manager configuration. <b>webrtc_signaling_callbacks_t</b>
-            <b>signaling</b>
+            Manager configuration. <b>webrtc_signaling_callbacks_t</b> <b
+            >signaling</b>
             <br />
             Signaling callbacks. <b>peer_entry_t</b> * <b>peers</b>
             <br />
-            Hash table of peer connections. <b>mutex_t</b> <b>peers_mutex</b>
+            Hash table of peer connections. mutex_t <b>peers_mutex</b>
             <br />
-            Protect peers hash table. <b>mutex_t</b> <b>signaling_mutex</b>
+            Protect peers hash table. mutex_t <b>signaling_mutex</b>
             <br />
-            Serialize SDP and ICE updates for each peer.
-            <b>pending_ice_candidate_t</b> *
+            Serialize SDP and ICE updates for each peer. <b
+            >pending_ice_candidate_t</b> *
             <b>pending_ice</b>
             <br />
-            ICE delivered before the peer's remote SDP. size_t
-            <b>pending_ice_count</b>
+            ICE delivered before the peer's remote SDP. size_t <b
+            >pending_ice_count</b>
             <br />
-            <b>thread_id_t</b> <b>owner_thread</b>
+            thread_id_t <b>owner_thread</b>
             <br />
             Thread responsible for delivering ready transports.
             <br />
@@ -103,9 +80,9 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">WebRTC peer manager structure.</p>
+        <p class="Pp">WebRTC peer manager structure</p>
         <p class="Pp">
-          Definition at line <b>66</b> of file <b>peer_manager.c</b>.
+          Definition at line <b>96</b> of file <b>peer_manager.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -115,25 +92,29 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>webrtc_peer_manager_config_t</b> webrtc_peer_manager::config
+            <b>webrtc_peer_manager_config_t</b>
+            webrtc_peer_manager::config
           </h2>
-          <p class="Pp">Manager configuration.</p>
           <p class="Pp">
-            Definition at line <b>68</b> of file <b>peer_manager.c</b>.
+            Definition at line <b>98</b> of file <b>peer_manager.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>webrtc_peer_manager_check_gathering_timeouts()</b>,
+            Referenced by <b>client_main()</b>,
+            <b>client_select_destination()</b>,
+            <b>webrtc_peer_manager_check_gathering_timeouts()</b>,
             <b>webrtc_peer_manager_create()</b>, and
             <b>webrtc_peer_manager_dispatch_ready()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>thread_id_t</b> webrtc_peer_manager::owner_thread
+          <h2 class="Ss" id="thread_id_t_webrtc_peer_manager::owner_thread">
+            <a
+              class="permalink"
+              href="#thread_id_t_webrtc_peer_manager::owner_thread"
+            >thread_id_t webrtc_peer_manager::owner_thread</a>
           </h2>
-          <p class="Pp">Thread responsible for delivering ready transports.</p>
           <p class="Pp">
-            Definition at line <b>75</b> of file <b>peer_manager.c</b>.
+            Definition at line <b>107</b> of file <b>peer_manager.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>webrtc_peer_manager_create()</b>, and
@@ -142,28 +123,33 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>peer_entry_t</b>* webrtc_peer_manager::peers</h2>
-          <p class="Pp">Hash table of peer connections.</p>
           <p class="Pp">
-            Definition at line <b>70</b> of file <b>peer_manager.c</b>.
+            Definition at line <b>100</b> of file <b>peer_manager.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>webrtc_peer_manager_check_gathering_timeouts()</b>,
-            <b>webrtc_peer_manager_create()</b>,
-            <b>webrtc_peer_manager_destroy()</b>,
+            Referenced by
+            <b>webrtc_peer_manager_check_gathering_timeouts()</b>,
+            <b>webrtc_peer_manager_create()</b>, <b
+            >webrtc_peer_manager_destroy()</b>,
             <b>webrtc_peer_manager_dispatch_ready()</b>, and
             <b>webrtc_peer_manager_handle_sdp()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> webrtc_peer_manager::peers_mutex</h2>
-          <p class="Pp">Protect peers hash table.</p>
+          <h2 class="Ss" id="mutex_t_webrtc_peer_manager::peers_mutex">
+            <a
+              class="permalink"
+              href="#mutex_t_webrtc_peer_manager::peers_mutex"
+            >mutex_t webrtc_peer_manager::peers_mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>71</b> of file <b>peer_manager.c</b>.
+            Definition at line <b>101</b> of file <b>peer_manager.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>webrtc_peer_manager_check_gathering_timeouts()</b>,
-            <b>webrtc_peer_manager_connect()</b>,
-            <b>webrtc_peer_manager_create()</b>,
+            Referenced by
+            <b>webrtc_peer_manager_check_gathering_timeouts()</b>,
+            <b>webrtc_peer_manager_connect()</b>, <b
+            >webrtc_peer_manager_create()</b>,
             <b>webrtc_peer_manager_destroy()</b>,
             <b>webrtc_peer_manager_dispatch_ready()</b>,
             <b>webrtc_peer_manager_get_state()</b>,
@@ -176,9 +162,8 @@
           <h2 class="Ss">
             <b>pending_ice_candidate_t</b>* webrtc_peer_manager::pending_ice
           </h2>
-          <p class="Pp">ICE delivered before the peer's remote SDP.</p>
           <p class="Pp">
-            Definition at line <b>73</b> of file <b>peer_manager.c</b>.
+            Definition at line <b>104</b> of file <b>peer_manager.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>webrtc_peer_manager_create()</b>, and
@@ -193,7 +178,7 @@
             >size_t webrtc_peer_manager::pending_ice_count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>74</b> of file <b>peer_manager.c</b>.
+            Definition at line <b>105</b> of file <b>peer_manager.c</b>.
           </p>
           <p class="Pp">Referenced by <b>webrtc_peer_manager_create()</b>.</p>
         </section>
@@ -201,9 +186,8 @@
           <h2 class="Ss">
             <b>webrtc_peer_role_t</b> webrtc_peer_manager::role
           </h2>
-          <p class="Pp">Session role.</p>
           <p class="Pp">
-            Definition at line <b>67</b> of file <b>peer_manager.c</b>.
+            Definition at line <b>97</b> of file <b>peer_manager.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>webrtc_peer_manager_connect()</b>,
@@ -213,26 +197,29 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>webrtc_signaling_callbacks_t</b> webrtc_peer_manager::signaling
+            <b>webrtc_signaling_callbacks_t</b>
+            webrtc_peer_manager::signaling
           </h2>
-          <p class="Pp">Signaling callbacks.</p>
           <p class="Pp">
-            Definition at line <b>69</b> of file <b>peer_manager.c</b>.
+            Definition at line <b>99</b> of file <b>peer_manager.c</b>.
           </p>
           <p class="Pp">Referenced by <b>webrtc_peer_manager_create()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>mutex_t</b> webrtc_peer_manager::signaling_mutex
+          <h2 class="Ss" id="mutex_t_webrtc_peer_manager::signaling_mutex">
+            <a
+              class="permalink"
+              href="#mutex_t_webrtc_peer_manager::signaling_mutex"
+            >mutex_t webrtc_peer_manager::signaling_mutex</a>
           </h2>
-          <p class="Pp">Serialize SDP and ICE updates for each peer.</p>
           <p class="Pp">
-            Definition at line <b>72</b> of file <b>peer_manager.c</b>.
+            Definition at line <b>102</b> of file <b>peer_manager.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>webrtc_peer_manager_check_gathering_timeouts()</b>,
-            <b>webrtc_peer_manager_create()</b>,
-            <b>webrtc_peer_manager_destroy()</b>,
+            Referenced by
+            <b>webrtc_peer_manager_check_gathering_timeouts()</b>,
+            <b>webrtc_peer_manager_create()</b>, <b
+            >webrtc_peer_manager_destroy()</b>,
             <b>webrtc_peer_manager_handle_ice()</b>,
             <b>webrtc_peer_manager_handle_sdp()</b>, and
             <b>webrtc_peer_manager_remove_peer()</b>.
@@ -249,7 +236,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

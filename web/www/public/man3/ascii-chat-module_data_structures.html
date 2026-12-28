@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>module_data_structures(3)</title>
   </head>
@@ -76,12 +48,38 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>Owned Buffers</b>
+            Owned Buffers
             <br />
             Bounded aligned storage, explicit ownership and worker workspaces.
-            <b>Ring Buffer</b>
+            Ring Buffer
             <br />
             &#x1F501; Lock-free circular buffers for audio/video
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>uthash.h</b>
+            <br />
+            #&#xFE0F;&#x20E3; Wrapper for <b>uthash.h</b> with ascii-chat
+            customizations
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>HASH_FUNCTION</b>(keyptr, keylen, hashv)
+            <br />
+            #define <b>HASH_JEN_MIX</b>(a, b, c)
+            <br />
             <br />
           </p>
         </section>
@@ -92,12 +90,113 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          &#x1F4E6; High-performance data structures for memory and packet
-          management
-        </p>
-        <p class="Pp">
           owned buffers, ring buffers, packet queues, and hash tables.
         </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HASH_FUNCTION(_keyptr,__keylen,__hashv)">
+            <a
+              class="permalink"
+              href="#_define_HASH_FUNCTION(_keyptr,__keylen,__hashv)"
+            >#define HASH_FUNCTION( keyptr, keylen, hashv)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/uthash.h</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  do {                                                                         \
+<br/>
+    (hashv) = uthash_ascii_chat_hash((keyptr), (keylen));                      \
+<br/>
+  } while (0)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>53</b> of file <b>uthash.h</b>.
+          </p>
+          <pre>53 #define HASH_FUNCTION(keyptr, keylen, hashv)                                   \
+54   do {                                                                         \
+55     (hashv) = uthash_ascii_chat_hash((keyptr), (keylen));                      \
+56   } while (0)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_HASH_JEN_MIX(_a,__b,__c)">
+            <a class="permalink" href="#_define_HASH_JEN_MIX(_a,__b,__c)"
+            >#define HASH_JEN_MIX( a, b, c)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/uthash.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>72</b> of file <b>uthash.h</b>.
+          </p>
+          <pre>72 #define HASH_JEN_MIX(a, b, c)                                                  \
+73   do {                                                                         \
+74     /* Use 64-bit arithmetic for shifts to avoid undefined behavior, then mask \
+75      * back to 32-bit */                                                       \
+76     uint64_t _a = (uint64_t)(a), _b = (uint64_t)(b), _c = (uint64_t)(c);       \
+77     _a -= _b;                                                                  \
+78     _a -= _c;                                                                  \
+79     _a ^= (_c &gt;&gt; 13);                                                          \
+80     a = (unsigned)(_a &amp; 0xFFFFFFFFU);                                          \
+81                                                                                \
+82     _b -= _c;                                                                  \
+83     _b -= (uint64_t)a;                                                         \
+84     _b ^= (((uint64_t)a &lt;&lt; 8) &amp; 0xFFFFFFFFU);                                  \
+85     b = (unsigned)(_b &amp; 0xFFFFFFFFU);                                          \
+86                                                                                \
+87     _c -= (uint64_t)a;                                                         \
+88     _c -= (uint64_t)b;                                                         \
+89     _c ^= ((uint64_t)b &gt;&gt; 13);                                                 \
+90     c = (unsigned)(_c &amp; 0xFFFFFFFFU);                                          \
+91                                                                                \
+92     _a = (uint64_t)a;                                                          \
+93     _a -= (uint64_t)b;                                                         \
+94     _a -= (uint64_t)c;                                                         \
+95     _a ^= ((uint64_t)c &gt;&gt; 12);                                                 \
+96     a = (unsigned)(_a &amp; 0xFFFFFFFFU);                                          \
+97                                                                                \
+98     _b = (uint64_t)b;                                                          \
+99     _b -= (uint64_t)c;                                                         \
+100     _b -= (uint64_t)a;                                                         \
+101     _b ^= (((uint64_t)a &lt;&lt; 16) &amp; 0xFFFFFFFFU);                                 \
+102     b = (unsigned)(_b &amp; 0xFFFFFFFFU);                                          \
+103                                                                                \
+104     _c = (uint64_t)c;                                                          \
+105     _c -= (uint64_t)a;                                                         \
+106     _c -= (uint64_t)b;                                                         \
+107     _c ^= ((uint64_t)b &gt;&gt; 5);                                                  \
+108     c = (unsigned)(_c &amp; 0xFFFFFFFFU);                                          \
+109                                                                                \
+110     _a = (uint64_t)a;                                                          \
+111     _a -= (uint64_t)b;                                                         \
+112     _a -= (uint64_t)c;                                                         \
+113     _a ^= ((uint64_t)c &gt;&gt; 3);                                                  \
+114     a = (unsigned)(_a &amp; 0xFFFFFFFFU);                                          \
+115                                                                                \
+116     _b = (uint64_t)b;                                                          \
+117     _b -= (uint64_t)c;                                                         \
+118     _b -= (uint64_t)a;                                                         \
+119     _b ^= (((uint64_t)a &lt;&lt; 10) &amp; 0xFFFFFFFFU);                                 \
+120     b = (unsigned)(_b &amp; 0xFFFFFFFFU);                                          \
+121                                                                                \
+122     _c = (uint64_t)c;                                                          \
+123     _c -= (uint64_t)a;                                                         \
+124     _c -= (uint64_t)b;                                                         \
+125     _c ^= ((uint64_t)b &gt;&gt; 15);                                                 \
+126     c = (unsigned)(_c &amp; 0xFFFFFFFFU);                                          \</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -108,7 +207,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

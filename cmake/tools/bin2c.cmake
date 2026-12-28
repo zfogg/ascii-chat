@@ -5,7 +5,5 @@
 
 file(READ "${INPUT}" _content HEX)
 string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," _content "${_content}")
-file(
-  WRITE "${OUTPUT}" "#include <stddef.h>\n"
-  "const unsigned char ${VAR_NAME}[] = {\n${_content}\n};\n"
-  "const size_t ${VAR_NAME}_size = sizeof(${VAR_NAME});\n")
+file(WRITE "${OUTPUT}" "#include <stddef.h>\n" "const unsigned char ${VAR_NAME}[] = {\n${_content}\n};\n"
+     "const size_t ${VAR_NAME}_size = sizeof(${VAR_NAME});\n")

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>errors.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">errors.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">errors.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">errors.h - Network error handling utilities.</p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>network_error_action_t</b> { <b>NETWORK_ERROR_RETRY</b>,
+            <b>NETWORK_ERROR_STOP</b>, <b>NETWORK_ERROR_CONTINUE</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            bool <b>network_error_is_local_rejection</b>
+            (<b>asciichat_error_t</b> code)
+            <br />
+            <b>asciichat_error_t</b> <b>network_error_public_code</b>
+            (<b>asciichat_error_t</b> code)
+            <br />
+            <b>asciichat_error_t</b> <b>network_error_from_acip</b> (<b
+            >uint8_t</b> code)
+            <br />
+            <b>asciichat_error_t</b> <b>network_error_check_protocol_version</b>
+            (const
+            <b>protocol_version_packet_t</b> *version, bool exact)
+            <br />
+            <b>asciichat_error_t</b> <b>network_error_decode</b> (<b
+            >packet_type_t</b>
+            type, const void *payload, size_t size)
+            <br />
+            <b>network_error_action_t</b> <b>network_error_action</b>
+            (<b>asciichat_error_t</b> code)
+            <br />
+            <b>asciichat_error_t</b> <b>send_error_packet</b> (<b>socket_t</b>
+            sockfd,
+            <b>asciichat_error_t</b> error_code)
+            <br />
+            Send an ACIP error packet using <b>asciichat_error_t</b>.
+            <b>asciichat_error_t</b> <b>send_error_packet_message</b> (<b
+            >socket_t</b>
+            sockfd, <b>asciichat_error_t</b> error_code, const char *message)
+            <br />
+            Send an ACIP error packet with a public message. <b
+            >asciichat_error_t</b>
+            <b>check_and_record_rate_limit</b> (<b>rate_limiter_t</b>
+            *rate_limiter, const char *client_ip, <b>rate_event_type_t</b>
+            event_type, bool *allowed)
+            <br />
+            Check rate limit and record an allowed event. <b
+            >asciichat_error_t</b>
+            <b>check_and_record_packet_rate_limit</b> (<b>rate_limiter_t</b>
+            *rate_limiter, const char *client_ip, <b>packet_type_t</b>
+            packet_type, bool *allowed)
+            <br />
+            Map packet type to rate event type and check rate limit.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Provides helper functions for sending error responses and handling
+          common error patterns in network protocols.
+        </p>
+        <p class="Pp">
+          Definition in file <b>include/ascii-chat/network/errors.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>md_docs_2topics_2crypto-records(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">md_docs_2topics_2crypto-records(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">md_docs_2topics_2crypto-records(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          md_docs_2topics_2crypto-records - Authenticated packet records and
+          rotation
+        </p>
+        <p class="Pp">
+          Migrated from docs/crypto-records.md into the rendered Doxygen topic
+          set.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The low-level <b>crypto_encrypt</b><b>
+            uses a random 16-byte sender prefix followed by a big-endian
+            counter. Its counter, keys, rekey state, and accounting fields are
+            mutable and have no internal lock, so an integrating transport must
+            serialize access to a shared context, including rekey operations.
+            The prefix and counter avoid reuse when used correctly; they do not
+            by themselves prevent replay.
+          </b><b>crypto_decrypt</b><b>
+            authenticates the supplied nonce and ciphertext but does not
+            remember received nonces or validate a sender prefix. Packet callers
+            use the authenticated record layer below, which rejects replay.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          TCP, WebSocket, WebRTC, native QUIC, and browser WebTransport use the
+          same packet codec, authenticated record format, and rekey coordinator.
+          Packet framing and CRC validation live in lib/network/packet; ACIP
+          policy and envelope handling live in lib/network/acip. The record and
+          rekey engine live in lib/crypto and have no transport dependencies.
+          Each
+          <b>crypto_context_t</b><b>
+            owns one serialized session with bounded control output.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          ACIP protocol 3 uses the ACR3 authenticated record format. Its outer
+          ACIP ENCRYPTED header has zero CRC and client ID fields. All of its
+          bytes, followed by the 32-byte clear record header, are
+          XChaCha20-Poly1305 associated data. The record header contains an
+          eight-byte key epoch, the four-byte ASCII marker ACR3, one byte each
+          for sender direction, traffic class, delivery mode, and a reserved
+          zero byte, followed by an eight-byte sequence and eight-byte inner
+          packet length. All integers wider than a byte are in network byte
+          order. After these headers come the 24-byte nonce, the encrypted inner
+          ACIP packet, and the 16-byte tag. Check framing and select a candidate
+          key using the epoch; authenticate the record before using its metadata
+          or updating receive state. ACIP 2 peers are incompatible and must be
+          upgraded together. Reliable flows track their own monotonic receive
+          sequence; media datagrams use separate 64-packet replay windows.
+          Sequence and replay state span key changes.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The codec can prepare a next epoch only after the owner completes an
+          authenticated DH exchange. It retains one previous receive context so
+          delayed packets in other flows can still authenticate. The owner
+          retires the previous key separately for each flow after an in-order
+          retirement marker; late old- epoch datagrams on that flow are stale. A
+          second transition is rejected until all three flows retire, bounding
+          retained key material. Retired contexts and all codec-owned key copies
+          are wiped.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Native connections and browser WASM use the same session coordinator.
+          A session mutex serializes record and rotation state; transport
+          callbacks run after releasing it. Native writers and browser timers
+          drive rotation even on idle connections. Packet and time thresholds
+          use the existing crypto configuration (default one million packets or
+          one hour; explicit test environments use one thousand packets or
+          thirty seconds).
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Only the server initiates the ephemeral DH exchange. A client reaching
+          its threshold sends an encrypted, empty
+          <b>CRYPTO_REKEY_NEEDED</b><b>
+            (1113) control message.
+          </b>REKEY_REQUEST<b>
+            (1201) and
+          </b>REKEY_RESPONSE<b>
+            (1202) carry the existing 32-byte X25519 public keys under the old
+            epoch. The server commits the prepared key and sends
+          </b>REKEY_COMPLETE<b>
+            (1203), containing one zero byte, under the new epoch. The client
+            can authenticate media using its prepared key before COMPLETE
+            arrives.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Each side queues CRYPTO_EPOCH_MARKER (1112) reliably on all three
+          flows before later application packets. Its payload is the current
+          epoch as a network-order 64-bit integer. Markers retire old receive
+          keys independently; only after all three retire does a side send
+          CRYPTO_EPOCH_ACK (1114), with the same epoch payload, on control.
+          Another exchange requires both local retirement and the peer ACK.
+          Internal packets never reach application dispatch, and application
+          callers cannot submit them as media or control.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The coordinator preserves the minimum crypto and request intervals. It
+          retains at most one authenticated incoming request until the
+          receive-side interval expires, accommodating changed network delay
+          without bypassing rate limiting. An exchange, including flow
+          retirement, has a thirty-second timeout. Invalid roles, epochs,
+          messages, output queue failures, and timeouts fail the connection. The
+          session bounds internal output to sixteen logical control messages.
+          The writer seals and drains them before later application sends;
+          browser timers stop before crypto cleanup. Cleanup aborts pending DH
+          and wipes retained keys.
+        </p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

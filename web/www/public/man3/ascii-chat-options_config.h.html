@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>config.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">config.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">config.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">config.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>config_load_and_apply</b>
+            (asciichat_mode_t detected_mode, const char *config_path, bool
+            strict,
+            <b>options_t</b> *opts)
+            <br />
+            Main function to load configuration from file and apply to global
+            options.
+            <b>asciichat_error_t</b> <b>config_load_system_and_user</b>
+            (asciichat_mode_t detected_mode, bool strict, <b>options_t</b>
+            *opts)
+            <br />
+            Load system config first, then user config (user config overrides
+            system).
+            <b>flags_schema_builder_t</b> * <b
+            >options_config_build_flags_schema</b>
+            (option_mode_bitmask_t mode_mask)
+            <br />
+            <b>asciichat_error_t</b> <b>config_create_default</b> (const char
+            *config_path)
+            <br />
+            Create a configuration template using the output path's extension.
+            <b>asciichat_error_t</b> <b>config_create_default_with_format</b>
+            (const char *config_path, flags_config_format_t format)
+            <br />
+            Create a configuration template in the specified format.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

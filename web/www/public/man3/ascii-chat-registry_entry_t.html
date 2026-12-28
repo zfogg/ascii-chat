@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>registry_entry_t(3)</title>
   </head>
@@ -87,8 +59,7 @@
             <br />
             const void * <b>default_value</b>
             <br />
-            Default value (single value for all modes, or NULL if
-            mode_default_getter is set). size_t <b>default_value_size</b>
+            size_t <b>default_value_size</b>
             <br />
             const char * <b>help_text</b>
             <br />
@@ -96,31 +67,26 @@
             <br />
             const char * <b>arg_placeholder</b>
             <br />
-            Custom argument placeholder (e.g.,
-            <i>SHELL</i>[FILE]&quot;<i>instead</i>of<i>STR</i>).<i></i>
-            <b>bool</b>
-            <b>required</b>
+            bool <b>required</b>
             <br />
             const char * <b>env_var_name</b>
             <br />
-            <b>bool</b>(*) <b>validate_fn</b> (const void *options_struct)
+            bool(* <b>validate_fn</b> )(const void *options_struct)
             <br />
-            <b>bool</b>(*) <b>parse_fn</b> (const char *arg, void *dest, char
+            bool(* <b>parse_fn</b> )(const char *arg, void *dest, char
             **error_msg)
             <br />
-            <b>bool</b> <b>owns_memory</b>
+            bool <b>owns_memory</b>
             <br />
-            <b>bool</b> <b>optional_arg</b>
+            bool <b>optional_arg</b>
             <br />
-            <b>option_mode_bitmask_t</b> <b>mode_bitmask</b>
+            option_mode_bitmask_t <b>mode_bitmask</b>
             <br />
             <b>option_metadata_t</b> <b>metadata</b>
             <br />
             Enum values, numeric ranges, examples. <b>mode_default_getter_fn</b>
             <b>mode_default_getter</b>
             <br />
-            Mode-aware default getter (NULL if using default_value) - LAST for
-            backward compat.
             <br />
           </p>
         </section>
@@ -131,11 +97,8 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Registry entry - stores option definition with mode bitmask and
-          metadata.
-        </p>
-        <p class="Pp">
-          Definition at line <b>31</b> of file <b>options/registry/common.h</b>.
+          Definition at line <b>45</b> of file
+          <b>include/ascii-chat/options/registry/common.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -152,16 +115,13 @@
           </h2>
           <p class="Pp">
             Custom argument placeholder (e.g., &quot;SHELL [FILE]&quot; instead
-            of &quot;STR&quot;).
+            of &quot;STR&quot;)
           </p>
           <p class="Pp">
-            Definition at line <b>40</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>55</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_registry_add_all_to_builder()</b>, and
-            <b>registry_entry_to_descriptor()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="const_void*_registry_entry_t::default_value">
@@ -172,16 +132,13 @@
           </h2>
           <p class="Pp">
             Default value (single value for all modes, or NULL if
-            mode_default_getter is set).
+            mode_default_getter is set)
           </p>
           <p class="Pp">
-            Definition at line <b>36</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>50</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_registry_add_all_to_builder()</b>, and
-            <b>registry_entry_to_descriptor()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_registry_entry_t::default_value_size">
@@ -191,13 +148,10 @@
             >size_t registry_entry_t::default_value_size</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>37</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>52</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_json_parse_value()</b>, and
-            <b>options_registry_add_all_to_builder()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>options_json_parse_value()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="const_char*_registry_entry_t::env_var_name">
@@ -207,13 +161,10 @@
             >const char* registry_entry_t::env_var_name</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>58</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_registry_add_all_to_builder()</b>, and
-            <b>registry_entry_to_descriptor()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="const_char*_registry_entry_t::group">
@@ -221,13 +172,10 @@
             >const char* registry_entry_t::group</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>39</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>54</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_registry_add_all_to_builder()</b>, and
-            <b>registry_entry_to_descriptor()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="const_char*_registry_entry_t::help_text">
@@ -235,13 +183,12 @@
             >const char* registry_entry_t::help_text</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>38</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>53</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_get_help_text()</b>,
-            <b>options_json_schema_for_option()</b>,
-            <b>options_registry_add_all_to_builder()</b>, and
+            <b>options_json_schema_for_option()</b>, and
             <b>registry_entry_to_descriptor()</b>.
           </p>
         </section>
@@ -251,62 +198,61 @@
             >const char* registry_entry_t::long_name</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>46</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_get_help_text()</b>,
-            <b>options_registry_add_all_to_builder()</b>,
-            <b>options_registry_get_metadata()</b>,
-            <b>registry_entry_applies_to_mode()</b>,
-            <b>registry_entry_to_descriptor()</b>,
-            <b>registry_find_entry_by_name()</b>,
-            <b>registry_find_entry_by_short()</b>, <b>registry_init_size()</b>,
-            and <b>registry_validate_unique_options()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>option_metadata_t</b> registry_entry_t::metadata
-          </h2>
-          <p class="Pp">Enum values, numeric ranges, examples.</p>
-          <p class="Pp">
-            Definition at line <b>48</b> of file
-            <b>options/registry/common.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>options_json_schema_for_option()</b>,
-            <b>options_registry_add_all_to_builder()</b>,
             <b>options_registry_get_metadata()</b>, and
             <b>registry_entry_to_descriptor()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>option_mode_bitmask_t</b> registry_entry_t::mode_bitmask
+            <b>option_metadata_t</b> registry_entry_t::metadata
           </h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>64</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>options_json_schema_for_option()</b>,
+            <b>options_registry_get_metadata()</b>, and
+            <b>registry_entry_to_descriptor()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="option_mode_bitmask_t_registry_entry_t::mode_bitmask"
+          >
+            <a
+              class="permalink"
+              href="#option_mode_bitmask_t_registry_entry_t::mode_bitmask"
+            >option_mode_bitmask_t registry_entry_t::mode_bitmask</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>63</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_get_help_text()</b>,
-            <b>options_registry_add_all_to_builder()</b>,
             <b>registry_entry_applies_to_mode()</b>, and
             <b>registry_entry_to_descriptor()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>mode_default_getter_fn</b> registry_entry_t::mode_default_getter
+            <b>mode_default_getter_fn</b>
+            registry_entry_t::mode_default_getter
           </h2>
           <p class="Pp">
             Mode-aware default getter (NULL if using default_value) - LAST for
-            backward compat.
+            backward compat
           </p>
           <p class="Pp">
-            Definition at line <b>50</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>66</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
           <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
         </section>
@@ -316,31 +262,33 @@
             >size_t registry_entry_t::offset</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>49</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_registry_entry_t::optional_arg">
+            <a class="permalink" href="#bool_registry_entry_t::optional_arg"
+            >bool registry_entry_t::optional_arg</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>62</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>options_registry_add_all_to_builder()</b>, and
+            Referenced by <b>options_init_terminal_defaults()</b>, and
             <b>registry_entry_to_descriptor()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> registry_entry_t::optional_arg</h2>
+          <h2 class="Ss" id="bool_registry_entry_t::owns_memory">
+            <a class="permalink" href="#bool_registry_entry_t::owns_memory"
+            >bool registry_entry_t::owns_memory</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>46</b> of file
-            <b>options/registry/common.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>main()</b>,
-            <b>options_registry_add_all_to_builder()</b>, and
-            <b>registry_entry_to_descriptor()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> registry_entry_t::owns_memory</h2>
-          <p class="Pp">
-            Definition at line <b>45</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>61</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_json_parse_value()</b>, and
@@ -348,29 +296,32 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>(*) registry_entry_t::parse_fn(const char *arg, void
-            *dest, char **error_msg)
+          <h2
+            class="Ss"
+            id="bool(*_registry_entry_t::parse_fn)_(const_char_*arg,_void_*dest,_char_**error_msg)"
+          >
+            <a
+              class="permalink"
+              href="#bool(*_registry_entry_t::parse_fn)_(const_char_*arg,_void_*dest,_char_**error_msg)"
+            >bool(* registry_entry_t::parse_fn) (const char *arg, void *dest,
+              char **error_msg)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>44</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>60</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_registry_add_all_to_builder()</b>, and
-            <b>registry_entry_to_descriptor()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> registry_entry_t::required</h2>
+          <h2 class="Ss" id="bool_registry_entry_t::required">
+            <a class="permalink" href="#bool_registry_entry_t::required"
+            >bool registry_entry_t::required</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>41</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>57</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_registry_add_all_to_builder()</b>, and
-            <b>registry_entry_to_descriptor()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_registry_entry_t::short_name">
@@ -378,41 +329,41 @@
             >char registry_entry_t::short_name</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>47</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_registry_add_all_to_builder()</b>,
-            <b>registry_entry_to_descriptor()</b>, and
-            <b>registry_validate_unique_options()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>option_type_t</b> registry_entry_t::type</h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>48</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>main()</b>, <b>options_json_parse_value()</b>,
-            <b>options_json_schema_for_option()</b>,
-            <b>options_registry_add_all_to_builder()</b>, and
+            Referenced by <b>options_extract_seed()</b>,
+            <b>options_init_terminal_defaults()</b>, <b
+            >options_json_parse_value()</b>,
+            <b>options_json_schema_for_option()</b>, and
             <b>registry_entry_to_descriptor()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>(*) registry_entry_t::validate_fn(const void
-            *options_struct)
+          <h2
+            class="Ss"
+            id="bool(*_registry_entry_t::validate_fn)_(const_void_*options_struct)"
+          >
+            <a
+              class="permalink"
+              href="#bool(*_registry_entry_t::validate_fn)_(const_void_*options_struct)"
+            >bool(* registry_entry_t::validate_fn) (const void
+              *options_struct)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file
-            <b>options/registry/common.h</b>.
+            Definition at line <b>59</b> of file
+            <b>include/ascii-chat/options/registry/common.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_registry_add_all_to_builder()</b>, and
-            <b>registry_entry_to_descriptor()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>registry_entry_to_descriptor()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -425,7 +376,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

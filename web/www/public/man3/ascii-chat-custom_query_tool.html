@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>custom_query_tool(3)</title>
   </head>
@@ -78,46 +50,20 @@
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>
-&#x250C;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2510;           &#x250C;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2510;
-&#x2502;  ascii-chat (TARGET)    &#x2502;           &#x2502;  ascii-query-server     &#x2502;
-&#x2502;                         &#x2502;           &#x2502;  (CONTROLLER)           &#x2502;
-&#x2502;  Your application       &#x2502;&#x25C4;&#x2500;&#x2500;LLDB&#x2500;&#x2500;&#x2500;&#x25BA;&#x2502;  HTTP server :9999      &#x2502;
-&#x2502;  runs normally          &#x2502;           &#x2502;  Accepts curl requests  &#x2502;
-&#x2514;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2518;           &#x2514;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2518;</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Quick_Start">
             <a class="permalink" href="#Quick_Start">Quick Start</a>
           </h2>
-          <pre>
-# Build with query support
-cmake -B build -DCMAKE_BUILD_TYPE=Debug -DASCIICHAT_BUILD_WITH_QUERY=ON
-cmake --build build
-# Start your application
-./build/bin/ascii-chat server &amp;
-# Attach query controller
-./.deps-cache/query-tool/ascii-query-server --attach $(pgrep ascii-chat) --port 9999
-# Query variables
-curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=client_count'
-# Interactive breakpoint mode
-curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=x&amp;break'
-curl 'localhost:9999/query?name=other_var'  # While stopped
-curl -X POST 'localhost:9999/continue'</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Command_Line_Options">
             <a class="permalink" href="#Command_Line_Options"
             >Command Line Options</a>
           </h2>
-          <pre>Usage: ascii-query-server [OPTIONS]
-Options:
-<br/>
-  --attach &lt;pid&gt;    Attach to process by PID (required)
-<br/>
-  --port &lt;port&gt;     HTTP server port (default: 9999)
-<br/>
-  --help            Show help</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="HTTP_Endpoints_Quick_Reference">
@@ -152,33 +98,14 @@ Options:
           <h2 class="Ss" id="Example_Session">
             <a class="permalink" href="#Example_Session">Example Session</a>
           </h2>
-          <pre>
-# Start target
-./build/bin/ascii-chat server &amp;
-# Attach controller
-./.deps-cache/query-tool/ascii-query-server --attach $(pgrep ascii-chat) --port 9999
-# Check process state
-curl localhost:9999/process
-# Interactive debugging
-curl 'localhost:9999/query?file=src/server.c&amp;line=100&amp;name=count&amp;break'
-curl 'localhost:9999/query?name=options.port'    # No file:line needed
-curl 'localhost:9999/query?name=client&amp;expand'   # Expand struct
-curl localhost:9999/frames                        # Show call stack
-curl -X POST localhost:9999/continue              # Resume
-# Set persistent breakpoint
-curl -X POST 'localhost:9999/breakpoints?file=src/server.c&amp;line=200'
-curl localhost:9999/breakpoints                   # List breakpoints
-# Cleanup
-curl -X POST localhost:9999/detach</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Files">
             <a class="permalink" href="#Files">Files</a>
           </h2>
           <ul class="Bl-bullet">
-            <li>
-              <b>main.cpp</b><b> - Controller entry point and CLI parsing</b>
-            </li>
+            <li>main.cpp - Controller entry point and CLI parsing</li>
             <li>
               <b>lldb_controller.h</b>/cpp<b>
                 - LLDB SB API wrapper (attach, breakpoints, variables)</b>
@@ -226,7 +153,7 @@ curl -X POST localhost:9999/detach</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

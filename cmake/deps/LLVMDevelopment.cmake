@@ -21,22 +21,14 @@ function(asciichat_find_llvm_development)
       find_program(
         _scoop_llvm_clang_cl
         NAMES clang-cl
-        PATHS
-          "$ENV{USERPROFILE}/scoop/apps/llvm/current/bin" NO_DEFAULT_PATH
-          NO_CMAKE_FIND_ROOT_PATH)
+        PATHS "$ENV{USERPROFILE}/scoop/apps/llvm/current/bin" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
       if(_scoop_llvm_clang_cl)
         message(STATUS "Using Scoop LLVM toolchain: ${_scoop_llvm_clang_cl}")
-        if(
-          EXISTS
-          "$ENV{USERPROFILE}/scoop/apps/llvm/current/include/llvm/Support/CommandLine.h"
-        )
+        if(EXISTS "$ENV{USERPROFILE}/scoop/apps/llvm/current/include/llvm/Support/CommandLine.h")
           set(_root "$ENV{USERPROFILE}/scoop/apps/llvm/current")
         endif()
       else()
-        message(
-          STATUS
-            "Scoop LLVM toolchain not found; using the configured host compiler"
-        )
+        message(STATUS "Scoop LLVM toolchain not found; using the configured host compiler")
       endif()
     endif()
     if(NOT _root AND DEFINED ENV{ProgramFiles})
@@ -52,68 +44,33 @@ function(asciichat_find_llvm_development)
       else()
         set(_suffix "")
       endif()
-      get_filename_component(
-        _repo_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
-        ABSOLUTE)
+      get_filename_component(_repo_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.." ABSOLUTE)
       set(_root "${_repo_root}/.deps-cache/llvm-dev-23.1.3${_suffix}")
     endif()
     if(NOT EXISTS "${_root}/include/llvm/Support/CommandLine.h")
-      get_filename_component(
-        _repo_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.."
-        ABSOLUTE)
+      get_filename_component(_repo_root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../.." ABSOLUTE)
       set(_installer "${_repo_root}/scripts/install-llvm-dev.ps1")
       if(NOT EXISTS "${_installer}")
-        message(
-          FATAL_ERROR
-            "LLVM development files are missing and the installer was not found: ${_installer}"
-        )
+        message(FATAL_ERROR "LLVM development files are missing and the installer was not found: ${_installer}")
       endif()
-      message(
-        STATUS
-          "LLVM development files not found; installing the pinned archive into ${_root}"
-      )
+      message(STATUS "LLVM development files not found; installing the pinned archive into ${_root}")
       execute_process(
-        COMMAND
-          powershell.exe
-          -NoProfile
-          -ExecutionPolicy
-          Bypass
-          -File
-          "${_installer}"
-          -Destination
-          "${_root}"
+        COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass -File "${_installer}" -Destination "${_root}"
         RESULT_VARIABLE _llvm_install_result
         COMMAND_ECHO STDOUT)
       if(NOT _llvm_install_result EQUAL 0)
-        message(
-          FATAL_ERROR
-            "LLVM development archive installation failed with exit code ${_llvm_install_result}"
-        )
+        message(FATAL_ERROR "LLVM development archive installation failed with exit code ${_llvm_install_result}")
       endif()
     endif()
-    foreach(
-      _key
-      _llvm_include
-      _clang_include
-      _llvm_support
-      _llvm_demangle
-      _clang_library
-      _clang_runtime)
+    foreach(_key _llvm_include _clang_include _llvm_support _llvm_demangle _clang_library _clang_runtime)
       unset(${_key} CACHE)
     endforeach()
     find_path(
       _llvm_include llvm/Support/CommandLine.h
       PATHS "${_root}/include" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
       REQUIRED)
-    find_path(
-      _clang_include clang-c/Index.h
-      PATHS "${_root}/include" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
-      REQUIRED)
-    find_library(
-      _llvm_support
-      NAMES LLVMSupport
-      PATHS "${_root}/lib" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
-      REQUIRED)
+    find_path(_clang_include clang-c/Index.h PATHS "${_root}/include" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+    find_library(_llvm_support NAMES LLVMSupport PATHS "${_root}/lib" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
     find_library(
       _llvm_demangle
       NAMES LLVMDemangle
@@ -124,27 +81,17 @@ function(asciichat_find_llvm_development)
       NAMES libclang clang
       PATHS "${_root}/lib" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
       REQUIRED)
-    find_file(
-      _clang_runtime
-      NAMES libclang.dll
-      PATHS "${_root}/bin" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
-      REQUIRED)
+    find_file(_clang_runtime NAMES libclang.dll PATHS "${_root}/bin" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
     add_library(llvm-support INTERFACE IMPORTED GLOBAL)
+    set_property(TARGET llvm-support PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_llvm_include}")
     set_property(
       TARGET llvm-support
-      PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_llvm_include}")
-    set_property(
-      TARGET llvm-support
-      PROPERTY
-        INTERFACE_LINK_LIBRARIES
-        "${_llvm_support};${_llvm_demangle};advapi32;shell32;ole32;version;ws2_32;dbghelp;bcrypt;ntdll"
-    )
+      PROPERTY INTERFACE_LINK_LIBRARIES
+               "${_llvm_support};${_llvm_demangle};advapi32;shell32;ole32;version;ws2_32;dbghelp;bcrypt;ntdll")
     add_library(libclang SHARED IMPORTED GLOBAL)
     set_target_properties(
-      libclang
-      PROPERTIES
-        IMPORTED_IMPLIB "${_clang_library}" IMPORTED_LOCATION
-        "${_clang_runtime}" INTERFACE_INCLUDE_DIRECTORIES "${_clang_include}")
+      libclang PROPERTIES IMPORTED_IMPLIB "${_clang_library}" IMPORTED_LOCATION "${_clang_runtime}"
+                          INTERFACE_INCLUDE_DIRECTORIES "${_clang_include}")
   else()
     if(DEFER_HOST_CXX)
       set(_host_compiler "${DEFER_HOST_CXX}")
@@ -155,39 +102,23 @@ function(asciichat_find_llvm_development)
     get_filename_component(_compiler_bin "${_compiler_real}" DIRECTORY)
     unset(_llvm_config CACHE)
     if(_root)
-      find_program(
-        _llvm_config
-        NAMES llvm-config
-        HINTS "${_root}/bin" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
-        REQUIRED)
+      find_program(_llvm_config NAMES llvm-config HINTS "${_root}/bin" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
     else()
       set(_llvm_config "")
       foreach(_scope compiler path)
-        foreach(
-          _name
-          llvm-config
-          llvm-config-23
-          llvm-config-22
-          llvm-config-21
-          llvm-config-20
-          llvm-config-19)
+        foreach(_name llvm-config llvm-config-23 llvm-config-22 llvm-config-21 llvm-config-20 llvm-config-19)
           unset(_candidate CACHE)
           if(_scope STREQUAL "compiler")
-            find_program(
-              _candidate
-              NAMES "${_name}"
-              PATHS "${_compiler_bin}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+            find_program(_candidate NAMES "${_name}" PATHS "${_compiler_bin}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
           else()
             find_program(_candidate NAMES "${_name}" NO_CMAKE_FIND_ROOT_PATH)
           endif()
           if(_candidate)
             execute_process(
               COMMAND "${_candidate}" --version
-              OUTPUT_VARIABLE
-                _candidate_version OUTPUT_STRIP_TRAILING_WHITESPACE
+              OUTPUT_VARIABLE _candidate_version OUTPUT_STRIP_TRAILING_WHITESPACE
               RESULT_VARIABLE _candidate_result)
-            if(_candidate_result EQUAL 0
-               AND _candidate_version VERSION_GREATER_EQUAL 19)
+            if(_candidate_result EQUAL 0 AND _candidate_version VERSION_GREATER_EQUAL 19)
               set(_llvm_config "${_candidate}")
               break()
             endif()
@@ -211,17 +142,14 @@ function(asciichat_find_llvm_development)
       endif()
     endforeach()
     if(_llvm_version VERSION_LESS 19)
-      message(
-        FATAL_ERROR "LLVM 19 or newer is required; found ${_llvm_version}")
+      message(FATAL_ERROR "LLVM 19 or newer is required; found ${_llvm_version}")
     endif()
     execute_process(
       COMMAND "${_llvm_config}" --libs support --system-libs
       OUTPUT_VARIABLE _llvm_link_flags OUTPUT_STRIP_TRAILING_WHITESPACE
       RESULT_VARIABLE _result)
     if(NOT _result EQUAL 0)
-      message(
-        FATAL_ERROR
-          "${_llvm_config} could not provide support library link flags")
+      message(FATAL_ERROR "${_llvm_config} could not provide support library link flags")
     endif()
     separate_arguments(_llvm_link_flags NATIVE_COMMAND "${_llvm_link_flags}")
     execute_process(
@@ -243,26 +171,15 @@ function(asciichat_find_llvm_development)
       HINTS "${_llvm_libdir}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
       REQUIRED)
     add_library(llvm-support INTERFACE IMPORTED GLOBAL)
-    set_property(
-      TARGET llvm-support
-      PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_llvm_includedir}")
-    set_property(
-      TARGET llvm-support
-      PROPERTY INTERFACE_LINK_DIRECTORIES "${_llvm_libdir}")
-    set_property(
-      TARGET llvm-support
-      PROPERTY INTERFACE_LINK_LIBRARIES "${_llvm_link_flags}")
+    set_property(TARGET llvm-support PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_llvm_includedir}")
+    set_property(TARGET llvm-support PROPERTY INTERFACE_LINK_DIRECTORIES "${_llvm_libdir}")
+    set_property(TARGET llvm-support PROPERTY INTERFACE_LINK_LIBRARIES "${_llvm_link_flags}")
     if(_llvm_has_rtti STREQUAL "NO")
-      set_property(
-        TARGET llvm-support
-        PROPERTY INTERFACE_COMPILE_OPTIONS "-fno-rtti")
+      set_property(TARGET llvm-support PROPERTY INTERFACE_COMPILE_OPTIONS "-fno-rtti")
     endif()
     add_library(libclang UNKNOWN IMPORTED GLOBAL)
     set_target_properties(
-      libclang
-      PROPERTIES
-        IMPORTED_LOCATION "${_clang_library}" INTERFACE_INCLUDE_DIRECTORIES
-        "${_clang_include}")
+      libclang PROPERTIES IMPORTED_LOCATION "${_clang_library}" INTERFACE_INCLUDE_DIRECTORIES "${_clang_include}")
   endif()
 endfunction()
 

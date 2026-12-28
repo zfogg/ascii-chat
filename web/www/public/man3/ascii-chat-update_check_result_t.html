@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>update_check_result_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">update_check_result_t - Update check result data.</p>
+        <p class="Pp">
+          update_check_result_t - update check result keeps the values that move
+          through the subsystem: <b>update_available</b><b>,
+          </b><b>last_check_time</b><b>, </b><b>dismissed_until</b><b>,
+          </b><b>check_succeeded</b><b>. Some members are pointers into caller-
+            or subsystem-owned memory, so lifetime follows the API that
+            populated them rather than the struct copy itself.</b>
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -74,27 +53,24 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>update_available</b>
+            bool <b>update_available</b>
             <br />
             True if newer version exists. char <b>latest_version</b> [64]
             <br />
-            Latest version tag (e.g., <i>v0.9.0&quot;).</i> char
-            <b>latest_sha</b> [41]
+            char <b>latest_sha</b> [41]
             <br />
-            Latest release commit SHA (full 40 chars + null). char
-            <b>current_version</b>
-            [64]
+            char <b>current_version</b> [64]
             <br />
-            Current version string. char <b>current_sha</b> [41]
+            string char <b>current_sha</b> [41]
             <br />
             Current commit SHA. char <b>release_url</b> [512]
             <br />
-            GitHub release page URL. time_t <b>last_check_time</b>
+            time_t <b>last_check_time</b>
             <br />
             Timestamp of last check. time_t <b>dismissed_until</b>
             <br />
-            Suppress this available release until this time. <b>bool</b>
-            <b>check_succeeded</b>
+            Suppress this available release until this time. bool <b
+            >check_succeeded</b>
             <br />
             True if check completed (even if no update).
             <br />
@@ -106,9 +82,9 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Update check result data.</p>
+        <p class="Pp">Update check result data</p>
         <p class="Pp">
-          Definition at line <b>37</b> of file <b>update_checker.h</b>.
+          Definition at line <b>49</b> of file <b>update_checker.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -117,10 +93,14 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> update_check_result_t::check_succeeded</h2>
-          <p class="Pp">True if check completed (even if no update).</p>
+          <h2 class="Ss" id="bool_update_check_result_t::check_succeeded">
+            <a
+              class="permalink"
+              href="#bool_update_check_result_t::check_succeeded"
+            >bool update_check_result_t::check_succeeded</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>46</b> of file <b>update_checker.h</b>.
+            Definition at line <b>70</b> of file <b>update_checker.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>update_banner_set_result()</b>,
@@ -134,9 +114,8 @@
               href="#char_update_check_result_t::current_sha_41_"
             >char update_check_result_t::current_sha[41]</a>
           </h2>
-          <p class="Pp">Current commit SHA.</p>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>update_checker.h</b>.
+            Definition at line <b>62</b> of file <b>update_checker.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>action_check_update_immediate()</b>,
@@ -150,15 +129,15 @@
               href="#char_update_check_result_t::current_version_64_"
             >char update_check_result_t::current_version[64]</a>
           </h2>
-          <p class="Pp">Current version string.</p>
+          <p class="Pp">Current version</p>
           <p class="Pp">
-            Definition at line <b>41</b> of file <b>update_checker.h</b>.
+            Definition at line <b>59</b> of file <b>update_checker.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>action_check_update_immediate()</b>,
             <b>update_banner_print_instructions()</b>,
-            <b>update_check_format_notification()</b>,
-            <b>update_check_load_cache()</b>, and <b>update_check_perform()</b>.
+            <b>update_check_format_notification()</b>, <b
+            >update_check_load_cache()</b>, and <b>update_check_perform()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -168,15 +147,14 @@
               href="#time_t_update_check_result_t::dismissed_until"
             >time_t update_check_result_t::dismissed_until</a>
           </h2>
-          <p class="Pp">Suppress this available release until this time.</p>
           <p class="Pp">
-            Definition at line <b>45</b> of file <b>update_checker.h</b>.
+            Definition at line <b>69</b> of file <b>update_checker.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>update_check_dismiss_for_a_week()</b>,
-            <b>update_check_is_dismissed()</b>,
-            <b>update_check_load_cache()</b>, <b>update_check_perform()</b>, and
-            <b>update_check_save_cache()</b>.
+            <b>update_check_is_dismissed()</b>, <b
+            >update_check_load_cache()</b>,
+            <b>update_check_perform()</b>, and <b>update_check_save_cache()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -186,9 +164,8 @@
               href="#time_t_update_check_result_t::last_check_time"
             >time_t update_check_result_t::last_check_time</a>
           </h2>
-          <p class="Pp">Timestamp of last check.</p>
           <p class="Pp">
-            Definition at line <b>44</b> of file <b>update_checker.h</b>.
+            Definition at line <b>68</b> of file <b>update_checker.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>update_check_is_cache_fresh()</b>,
@@ -203,9 +180,9 @@
               href="#char_update_check_result_t::latest_sha_41_"
             >char update_check_result_t::latest_sha[41]</a>
           </h2>
-          <p class="Pp">Latest release commit SHA (full 40 chars + null).</p>
+          <p class="Pp">Latest release commit SHA (full 40 chars + null)</p>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>update_checker.h</b>.
+            Definition at line <b>55</b> of file <b>update_checker.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>update_check_load_cache()</b>,
@@ -219,15 +196,15 @@
               href="#char_update_check_result_t::latest_version_64_"
             >char update_check_result_t::latest_version[64]</a>
           </h2>
-          <p class="Pp">Latest version tag (e.g., &quot;v0.9.0&quot;).</p>
+          <p class="Pp">Latest version tag (e.g., &quot;v0.9.0&quot;)</p>
           <p class="Pp">
-            Definition at line <b>39</b> of file <b>update_checker.h</b>.
+            Definition at line <b>51</b> of file <b>update_checker.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>update_banner_print_instructions()</b>,
-            <b>update_check_format_notification()</b>,
-            <b>update_check_load_cache()</b>, <b>update_check_perform()</b>, and
-            <b>update_check_save_cache()</b>.
+            <b>update_check_format_notification()</b>, <b
+            >update_check_load_cache()</b>,
+            <b>update_check_perform()</b>, and <b>update_check_save_cache()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -237,32 +214,34 @@
               href="#char_update_check_result_t::release_url_512_"
             >char update_check_result_t::release_url[512]</a>
           </h2>
-          <p class="Pp">GitHub release page URL.</p>
+          <p class="Pp">GitHub release page URL</p>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>update_checker.h</b>.
+            Definition at line <b>65</b> of file <b>update_checker.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>update_banner_print_instructions()</b>,
-            <b>update_check_format_notification()</b>,
-            <b>update_check_load_cache()</b>, <b>update_check_perform()</b>, and
-            <b>update_check_save_cache()</b>.
+            <b>update_check_format_notification()</b>, <b
+            >update_check_load_cache()</b>,
+            <b>update_check_perform()</b>, and <b>update_check_save_cache()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> update_check_result_t::update_available
+          <h2 class="Ss" id="bool_update_check_result_t::update_available">
+            <a
+              class="permalink"
+              href="#bool_update_check_result_t::update_available"
+            >bool update_check_result_t::update_available</a>
           </h2>
-          <p class="Pp">True if newer version exists.</p>
           <p class="Pp">
-            Definition at line <b>38</b> of file <b>update_checker.h</b>.
+            Definition at line <b>50</b> of file <b>update_checker.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>action_check_update_immediate()</b>,
-            <b>update_banner_handle_key()</b>,
-            <b>update_banner_has_update()</b>,
-            <b>update_banner_install_update()</b>,
-            <b>update_banner_set_result()</b>, <b>update_check_load_cache()</b>,
-            and <b>update_check_perform()</b>.
+            <b>update_banner_handle_key()</b>, <b
+            >update_banner_has_update()</b>,
+            <b>update_banner_install_update()</b>, <b
+            >update_banner_set_result()</b>,
+            <b>update_check_load_cache()</b>, and <b>update_check_perform()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -276,7 +255,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

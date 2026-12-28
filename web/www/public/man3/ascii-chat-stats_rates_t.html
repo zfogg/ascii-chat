@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>stats_rates_t(3)</title>
   </head>
@@ -71,13 +43,13 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>ready</b>
+            bool <b>ready</b>
             <br />
             <b>uint64_t</b> <b>elapsed_ns</b>
             <br />
             double <b>counters_per_second</b> [<b>STATS_COUNTER_COUNT</b>]
             <br />
-            <b>bool</b> <b>duration_valid</b> [<b>STATS_DURATION_COUNT</b>]
+            bool <b>duration_valid</b> [<b>STATS_DURATION_COUNT</b>]
             <br />
             double <b>duration_mean_ns</b> [<b>STATS_DURATION_COUNT</b>]
             <br />
@@ -91,7 +63,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>151</b> of file
+          Definition at line <b>211</b> of file
           <b>include/ascii-chat/stats/stats.h</b>.
         </p>
       </section>
@@ -109,7 +81,7 @@
               >STATS_COUNTER_COUNT</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>154</b> of file
+            Definition at line <b>214</b> of file
             <b>include/ascii-chat/stats/stats.h</b>.
           </p>
           <p class="Pp">Referenced by <b>stats_sampler_update()</b>.</p>
@@ -121,18 +93,18 @@
               >STATS_DURATION_COUNT</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>156</b> of file
+            Definition at line <b>216</b> of file
             <b>include/ascii-chat/stats/stats.h</b>.
           </p>
           <p class="Pp">Referenced by <b>stats_sampler_update()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>
-            stats_rates_t::duration_valid[<b>STATS_DURATION_COUNT</b>]
+          <h2 class="Ss" id="bool_stats_rates_t::duration_valid_">
+            <a class="permalink" href="#bool_stats_rates_t::duration_valid_"
+            >bool stats_rates_t::duration_valid[<b>STATS_DURATION_COUNT</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>155</b> of file
+            Definition at line <b>215</b> of file
             <b>include/ascii-chat/stats/stats.h</b>.
           </p>
           <p class="Pp">Referenced by <b>stats_sampler_update()</b>.</p>
@@ -140,15 +112,18 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> stats_rates_t::elapsed_ns</h2>
           <p class="Pp">
-            Definition at line <b>153</b> of file
+            Definition at line <b>213</b> of file
             <b>include/ascii-chat/stats/stats.h</b>.
           </p>
           <p class="Pp">Referenced by <b>stats_sampler_update()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> stats_rates_t::ready</h2>
+          <h2 class="Ss" id="bool_stats_rates_t::ready">
+            <a class="permalink" href="#bool_stats_rates_t::ready"
+            >bool stats_rates_t::ready</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>152</b> of file
+            Definition at line <b>212</b> of file
             <b>include/ascii-chat/stats/stats.h</b>.
           </p>
           <p class="Pp">Referenced by <b>stats_sampler_update()</b>.</p>
@@ -164,7 +139,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>audio_resampler_t(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">audio_resampler_t</p>
+        <p class="Pp">
+          audio_resampler_t - When code needs to work with audio resampler, it
+          keeps <b>phase</b><b>, </b><b>has_previous</b><b>
+            here instead of scattering it across globals. Initialization
+            establishes the handles and sizes; teardown must release any
+            allocation, lock, thread, or callback context recorded in those
+            fields.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -75,7 +55,7 @@
             <br />
             float <b>previous</b> [<b>AUDIO_CHANNELS</b>]
             <br />
-            <b>bool</b> <b>has_previous</b>
+            bool <b>has_previous</b>
             <br />
             <br />
           </p>
@@ -87,7 +67,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>24</b> of file <b>audio/format.h</b>.
+          Definition at line <b>46</b> of file <b>audio/format.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -96,9 +76,12 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> audio_resampler_t::has_previous</h2>
+          <h2 class="Ss" id="bool_audio_resampler_t::has_previous">
+            <a class="permalink" href="#bool_audio_resampler_t::has_previous"
+            >bool audio_resampler_t::has_previous</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>audio/format.h</b>.
+            Definition at line <b>49</b> of file <b>audio/format.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_resample_stereo()</b>.</p>
         </section>
@@ -108,7 +91,7 @@
             >double audio_resampler_t::phase</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file <b>audio/format.h</b>.
+            Definition at line <b>47</b> of file <b>audio/format.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_resample_stereo()</b>.</p>
         </section>
@@ -118,7 +101,7 @@
             >float audio_resampler_t::previous[<b>AUDIO_CHANNELS</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>audio/format.h</b>.
+            Definition at line <b>48</b> of file <b>audio/format.h</b>.
           </p>
           <p class="Pp">Referenced by <b>audio_resample_stereo()</b>.</p>
           <p class="Pp"></p>
@@ -133,7 +116,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

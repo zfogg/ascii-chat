@@ -25,20 +25,31 @@ export function useRenderSettings() {
     const legacy = params.get(key) ?? params.get("flipX");
     return legacy === null ? "auto" : legacy === "true" ? "on" : "off";
   });
-  // The applied value is derived below; do not serialize automatic defaults as
-  // an explicit flipX choice when reloading a link.
+  // The applied flipX and effective targetFps are derived at runtime (with
+  // horizontalFlip and fpsLimit owning URL persistence); do not serialize
+  // automatic webcam defaults into the URL query string.
+  const [appliedTargetFps, setAppliedTargetFps] = useState(() => {
+    const legacy = Number(
+      new URLSearchParams(window.location.search).get("targetFps"),
+    );
+    return Number.isFinite(legacy) && legacy >= 1
+      ? legacy
+      : DEFAULT_SETTINGS.targetFps;
+  });
   const [stored, setStored] = useUrlState("render", DEFAULT_SETTINGS, false, (restored) => ({
     ...restored,
     flipX: DEFAULT_SETTINGS.flipX ?? true,
+    targetFps: DEFAULT_SETTINGS.targetFps,
   }));
   const [appliedFlip, setAppliedFlip] = useState(stored.flipX ?? true);
   const settings = useMemo(
     () => ({
       ...stored,
+      targetFps: appliedTargetFps,
       flipX: preference === "auto" ? appliedFlip : preference === "on",
       flipXExplicit: preference !== "auto",
     }),
-    [stored, preference, appliedFlip],
+    [stored, appliedTargetFps, preference, appliedFlip],
   );
   const current = useRef({ settings, preference });
   useLayoutEffect(() => {
@@ -53,8 +64,13 @@ export function useRenderSettings() {
       };
       setPreference(selected);
       setAppliedFlip(flipX);
+      setAppliedTargetFps(next.targetFps);
       const { flipXExplicit: _explicit, ...storedNext } = next;
-      setStored({ ...storedNext, flipX: DEFAULT_SETTINGS.flipX ?? true });
+      setStored({
+        ...storedNext,
+        flipX: DEFAULT_SETTINGS.flipX ?? true,
+        targetFps: DEFAULT_SETTINGS.targetFps,
+      });
       setContextOptions?.((previous) => {
         const options = {
           ...previous,

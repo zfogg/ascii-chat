@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>multi_source_frame_t(3)</title>
   </head>
@@ -59,8 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          multi_source_frame_t - Multi-source frame structure for multi-user
-          support.
+          multi_source_frame_t - One variable-length payload in the video ring
+          buffer.
         </p>
         <p class="Pp"></p>
       </section>
@@ -80,8 +52,8 @@
             Magic number to detect corruption (FRAME_MAGIC when valid). char
             <b>source_client_id</b> [<b>MAX_CLIENT_ID_LEN</b>]
             <br />
-            Client ID that sent this frame. <b>uint32_t</b>
-            <b>frame_sequence</b>
+            Client ID that sent this frame. <b>uint32_t</b> <b
+            >frame_sequence</b>
             <br />
             Frame sequence number for ordering. <b>uint32_t</b> <b>timestamp</b>
             <br />
@@ -100,13 +72,23 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Multi-source frame structure for multi-user support.</p>
+        <p class="Pp">
+          Queue record for a frame assembled from multiple media sources.
+          <b>frame_sequence</b><b>, </b><b>timestamp</b><b>, </b><b>size</b><b>,
+            and
+          </b><b>data</b><b>
+            identify the payload and its lifetime; the producer owns the data
+            until the consumer finishes processing the record.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">Multi-source frame structure for multi-user support</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Tracks which client sent the frame along with metadata including
           sequence numbers and timestamps for proper frame ordering and display.
         </p>
         <p class="Pp">
-          Definition at line <b>407</b> of file <b>ringbuffer.h</b>.
+          Definition at line <b>437</b> of file <b>ringbuffer.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -120,11 +102,7 @@
             >char* multi_source_frame_t::data</a>
           </h2>
           <p class="Pp">
-            Owning frame payload; release with <b>buffer_release()</b> after
-            reading.
-          </p>
-          <p class="Pp">
-            Definition at line <b>419</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>450</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_peek_latest_multi_frame()</b>, and
@@ -135,18 +113,14 @@
           <h2 class="Ss">
             <b>uint32_t</b> multi_source_frame_t::frame_sequence
           </h2>
-          <p class="Pp">Frame sequence number for ordering.</p>
           <p class="Pp">
-            Definition at line <b>413</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>443</b> of file <b>ringbuffer.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> multi_source_frame_t::magic</h2>
           <p class="Pp">
-            Magic number to detect corruption (FRAME_MAGIC when valid).
-          </p>
-          <p class="Pp">
-            Definition at line <b>409</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>439</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_peek_latest_multi_frame()</b>, and
@@ -158,9 +132,8 @@
             <a class="permalink" href="#size_t_multi_source_frame_t::size"
             >size_t multi_source_frame_t::size</a>
           </h2>
-          <p class="Pp">Actual size of frame data in bytes.</p>
           <p class="Pp">
-            Definition at line <b>417</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>447</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_peek_latest_multi_frame()</b>, and
@@ -175,9 +148,8 @@
             >char multi_source_frame_t::source_client_id[<b
               >MAX_CLIENT_ID_LEN</b>]</a>
           </h2>
-          <p class="Pp">Client ID that sent this frame.</p>
           <p class="Pp">
-            Definition at line <b>411</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>441</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>framebuffer_peek_latest_multi_frame()</b>,
@@ -187,9 +159,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> multi_source_frame_t::timestamp</h2>
-          <p class="Pp">Timestamp when frame was captured.</p>
           <p class="Pp">
-            Definition at line <b>415</b> of file <b>ringbuffer.h</b>.
+            Definition at line <b>445</b> of file <b>ringbuffer.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -203,7 +174,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

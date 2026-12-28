@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>quic_udp_endpoint(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">quic_udp_endpoint(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">quic_udp_endpoint(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">quic_udp_endpoint</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>socket_t</b> <b>socket</b>
+            <br />
+            struct sockaddr_storage <b>local</b>
+            <br />
+            socklen_t <b>local_length</b>
+            <br />
+            <b>quic_tls_t</b> * <b>server_tls</b>
+            <br />
+            <b>uint8_t</b> <b>retry_secret</b> [32]
+            <br />
+            <b>quic_udp_accept_fn</b> <b>accept</b>
+            <br />
+            void * <b>context</b>
+            <br />
+            <b>udp_peer_t</b> * <b>peers</b>
+            <br />
+            size_t <b>count</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>45</b> of file <b>udp.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>quic_udp_accept_fn</b> quic_udp_endpoint::accept
+          </h2>
+          <p class="Pp">Definition at line <b>51</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">Referenced by <b>quic_udp_endpoint_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_quic_udp_endpoint::context">
+            <a class="permalink" href="#void*_quic_udp_endpoint::context"
+            >void* quic_udp_endpoint::context</a>
+          </h2>
+          <p class="Pp">Definition at line <b>52</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">Referenced by <b>quic_udp_endpoint_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_quic_udp_endpoint::count">
+            <a class="permalink" href="#size_t_quic_udp_endpoint::count"
+            >size_t quic_udp_endpoint::count</a>
+          </h2>
+          <p class="Pp">Definition at line <b>54</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>quic_udp_migrate()</b>, and
+            <b>quic_udp_remove()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="struct_sockaddr_storage_quic_udp_endpoint::local">
+            <a
+              class="permalink"
+              href="#struct_sockaddr_storage_quic_udp_endpoint::local"
+            >struct sockaddr_storage quic_udp_endpoint::local</a>
+          </h2>
+          <p class="Pp">Definition at line <b>47</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>quic_udp_connect()</b>,
+            <b>quic_udp_endpoint_address()</b>, <b
+            >quic_udp_endpoint_create()</b>,
+            <b>quic_udp_migrate()</b>, and <b>quic_udp_wake()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="socklen_t_quic_udp_endpoint::local_length">
+            <a
+              class="permalink"
+              href="#socklen_t_quic_udp_endpoint::local_length"
+            >socklen_t quic_udp_endpoint::local_length</a>
+          </h2>
+          <p class="Pp">Definition at line <b>48</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>quic_udp_endpoint_address()</b>,
+            <b>quic_udp_endpoint_create()</b>, <b>quic_udp_migrate()</b>, and
+            <b>quic_udp_wake()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>udp_peer_t</b>* quic_udp_endpoint::peers</h2>
+          <p class="Pp">Definition at line <b>53</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>quic_udp_contains()</b>,
+            <b>quic_udp_endpoint_destroy()</b>, <b>quic_udp_migrate()</b>,
+            <b>quic_udp_pump()</b>, <b>quic_udp_remove()</b>, and
+            <b>quic_udp_wait_parameters()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> quic_udp_endpoint::retry_secret[32]</h2>
+          <p class="Pp">Definition at line <b>50</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">Referenced by <b>quic_udp_endpoint_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>quic_tls_t</b>* quic_udp_endpoint::server_tls</h2>
+          <p class="Pp">Definition at line <b>49</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>quic_udp_endpoint_create()</b>, and
+            <b>quic_udp_migrate()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>socket_t</b> quic_udp_endpoint::socket</h2>
+          <p class="Pp">Definition at line <b>46</b> of file <b>udp.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>quic_udp_close_peer()</b>,
+            <b>quic_udp_endpoint_create()</b>, <b>quic_udp_migrate()</b>,
+            <b>quic_udp_pump()</b>, <b>quic_udp_wait()</b>, and
+            <b>quic_udp_wake()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

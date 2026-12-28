@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>terminal_screen_config_t(3)</title>
   </head>
@@ -87,15 +59,14 @@
             <br />
             int <b>fixed_header_lines</b>
             <br />
-            How many lines the header takes (e.g., 4 for status, 8 for splash).
             <b>terminal_screen_header_fn</b> <b>render_header</b>
             <br />
             Callback to draw header content. void * <b>user_data</b>
             <br />
-            Passed to render_header callback. <b>bool</b> <b>hide_cursor</b>
+            Passed to render_header callback. bool <b>hide_cursor</b>
             <br />
-            Hide cursor while this screen owns the terminal. <b>bool</b>
-            <b>show_logs</b>
+            Hide cursor while this screen owns the terminal. bool <b
+            >show_logs</b>
             <br />
             Whether to show log feed below header.
             <br />
@@ -107,9 +78,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Configuration for terminal screen rendering.</p>
         <p class="Pp">
-          Definition at line <b>44</b> of file <b>terminal_screen.h</b>.
+          Definition at line <b>60</b> of file <b>terminal_screen.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -125,10 +95,10 @@
             >int terminal_screen_config_t::fixed_header_lines</a>
           </h2>
           <p class="Pp">
-            How many lines the header takes (e.g., 4 for status, 8 for splash).
+            How many lines the header takes (e.g., 4 for status, 8 for splash)
           </p>
           <p class="Pp">
-            Definition at line <b>49</b> of file <b>terminal_screen.h</b>.
+            Definition at line <b>65</b> of file <b>terminal_screen.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_screen_compose()</b>, and
@@ -136,10 +106,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> terminal_screen_config_t::hide_cursor</h2>
-          <p class="Pp">Hide cursor while this screen owns the terminal.</p>
+          <h2 class="Ss" id="bool_terminal_screen_config_t::hide_cursor">
+            <a
+              class="permalink"
+              href="#bool_terminal_screen_config_t::hide_cursor"
+            >bool terminal_screen_config_t::hide_cursor</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>52</b> of file <b>terminal_screen.h</b>.
+            Definition at line <b>69</b> of file <b>terminal_screen.h</b>.
           </p>
           <p class="Pp">Referenced by <b>terminal_screen_compose()</b>.</p>
         </section>
@@ -151,7 +125,7 @@
             >int terminal_screen_config_t::minimum_cols</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>48</b> of file <b>terminal_screen.h</b>.
+            Definition at line <b>64</b> of file <b>terminal_screen.h</b>.
           </p>
           <p class="Pp">Referenced by <b>terminal_screen_render()</b>.</p>
         </section>
@@ -161,7 +135,7 @@
             >int terminal_screen_config_t::output_fd</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>46</b> of file <b>terminal_screen.h</b>.
+            Definition at line <b>62</b> of file <b>terminal_screen.h</b>.
           </p>
           <p class="Pp">Referenced by <b>terminal_screen_render()</b>.</p>
         </section>
@@ -170,9 +144,8 @@
             <b>terminal_screen_header_fn</b>
             terminal_screen_config_t::render_header
           </h2>
-          <p class="Pp">Callback to draw header content.</p>
           <p class="Pp">
-            Definition at line <b>50</b> of file <b>terminal_screen.h</b>.
+            Definition at line <b>67</b> of file <b>terminal_screen.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_screen_compose()</b>, and
@@ -184,7 +157,7 @@
             <b>ui_screen_t</b> terminal_screen_config_t::screen
           </h2>
           <p class="Pp">
-            Definition at line <b>45</b> of file <b>terminal_screen.h</b>.
+            Definition at line <b>61</b> of file <b>terminal_screen.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_screen_compose()</b>, and
@@ -192,10 +165,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> terminal_screen_config_t::show_logs</h2>
-          <p class="Pp">Whether to show log feed below header.</p>
+          <h2 class="Ss" id="bool_terminal_screen_config_t::show_logs">
+            <a
+              class="permalink"
+              href="#bool_terminal_screen_config_t::show_logs"
+            >bool terminal_screen_config_t::show_logs</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>53</b> of file <b>terminal_screen.h</b>.
+            Definition at line <b>70</b> of file <b>terminal_screen.h</b>.
           </p>
           <p class="Pp">Referenced by <b>terminal_screen_compose()</b>.</p>
         </section>
@@ -206,9 +183,8 @@
               href="#void*_terminal_screen_config_t::user_data"
             >void* terminal_screen_config_t::user_data</a>
           </h2>
-          <p class="Pp">Passed to render_header callback.</p>
           <p class="Pp">
-            Definition at line <b>51</b> of file <b>terminal_screen.h</b>.
+            Definition at line <b>68</b> of file <b>terminal_screen.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_screen_compose()</b>, and
@@ -223,7 +199,7 @@
             >size_t terminal_screen_config_t::user_data_size</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>terminal_screen.h</b>.
+            Definition at line <b>63</b> of file <b>terminal_screen.h</b>.
           </p>
           <p class="Pp">Referenced by <b>terminal_screen_render()</b>.</p>
           <p class="Pp"></p>
@@ -238,7 +214,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

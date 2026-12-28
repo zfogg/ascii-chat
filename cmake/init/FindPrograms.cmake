@@ -71,12 +71,10 @@ if(NOT WIN32)
   if(ASCIICHAT_BREW_EXECUTABLE)
     execute_process(
       COMMAND ${ASCIICHAT_BREW_EXECUTABLE} --prefix
-      OUTPUT_VARIABLE
-        _BREW_PREFIX_OUTPUT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
+      OUTPUT_VARIABLE _BREW_PREFIX_OUTPUT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
       RESULT_VARIABLE _BREW_PREFIX_RESULT)
     if(_BREW_PREFIX_RESULT EQUAL 0 AND _BREW_PREFIX_OUTPUT)
-      set(HOMEBREW_PREFIX "${_BREW_PREFIX_OUTPUT}"
-          CACHE INTERNAL "Homebrew installation prefix")
+      set(HOMEBREW_PREFIX "${_BREW_PREFIX_OUTPUT}" CACHE INTERNAL "Homebrew installation prefix")
     endif()
     unset(_BREW_PREFIX_OUTPUT)
     unset(_BREW_PREFIX_RESULT)
@@ -105,63 +103,37 @@ if(WIN32)
       # CI installs vovkos LLVM with dev libraries here
       "C:/LLVM/bin"
       # Scoop global install (--global flag installs to ProgramData)
-      "C:/ProgramData/scoop/apps/llvm/current/bin"
-      "C:/ProgramData/scoop/shims"
+      "C:/ProgramData/scoop/apps/llvm/current/bin" "C:/ProgramData/scoop/shims"
       # Scoop user install
-      "$ENV{USERPROFILE}/scoop/apps/llvm/current/bin"
-      "$ENV{USERPROFILE}/scoop/shims"
+      "$ENV{USERPROFILE}/scoop/apps/llvm/current/bin" "$ENV{USERPROFILE}/scoop/shims"
       # Official LLVM installer locations (usually lacks dev libraries)
-      "$ENV{PROGRAMFILES}/LLVM/bin"
-      "$ENV{LOCALAPPDATA}/Programs/LLVM/bin"
-      "C:/Program Files/LLVM/bin")
+      "$ENV{PROGRAMFILES}/LLVM/bin" "$ENV{LOCALAPPDATA}/Programs/LLVM/bin" "C:/Program Files/LLVM/bin")
   set(_BASH_SEARCH_PATHS
       # CI exports the MSYS2 installation used by autotools dependencies.
-      "$ENV{MSYS2_ROOT}/usr/bin"
-      "$ENV{MSYS2_ROOT}/bin"
+      "$ENV{MSYS2_ROOT}/usr/bin" "$ENV{MSYS2_ROOT}/bin"
       # Git for Windows (64-bit)
-      "C:/Program Files/Git/usr/bin"
-      "C:/Program Files/Git/bin"
-      "C:/Program Files/Git/cmd"
-      "$ENV{ProgramFiles}/Git/usr/bin"
-      "$ENV{ProgramFiles}/Git/bin"
-      "$ENV{ProgramFiles}/Git/cmd"
-      "$ENV{ProgramW6432}/Git/usr/bin"
-      "$ENV{ProgramW6432}/Git/bin"
-      "$ENV{ProgramW6432}/Git/cmd"
+      "C:/Program Files/Git/usr/bin" "C:/Program Files/Git/bin" "C:/Program Files/Git/cmd"
+      "$ENV{ProgramFiles}/Git/usr/bin" "$ENV{ProgramFiles}/Git/bin" "$ENV{ProgramFiles}/Git/cmd"
+      "$ENV{ProgramW6432}/Git/usr/bin" "$ENV{ProgramW6432}/Git/bin" "$ENV{ProgramW6432}/Git/cmd"
       # Git for Windows (user install)
-      "$ENV{LOCALAPPDATA}/Programs/Git/usr/bin"
-      "$ENV{LOCALAPPDATA}/Programs/Git/bin"
+      "$ENV{LOCALAPPDATA}/Programs/Git/usr/bin" "$ENV{LOCALAPPDATA}/Programs/Git/bin"
       "$ENV{LOCALAPPDATA}/Programs/Git/cmd"
       # WSL bash (last resort)
       "$ENV{SystemRoot}/system32")
 elseif(APPLE)
-  set(_LLVM_SEARCH_PATHS ${HOMEBREW_PREFIX}/opt/llvm/bin ${HOMEBREW_PREFIX}/bin
-      /usr/local/bin /usr/bin)
+  set(_LLVM_SEARCH_PATHS ${HOMEBREW_PREFIX}/opt/llvm/bin ${HOMEBREW_PREFIX}/bin /usr/local/bin /usr/bin)
   set(_BASH_SEARCH_PATHS /bin /usr/bin /usr/local/bin)
 else()
   # Linux
   set(_LLVM_SEARCH_PATHS
-      /root/.nix-profile/bin
-      /nix/var/nix/profiles/default/bin
-      /usr/local/bin
-      /usr/lib/llvm/bin
-      /usr/lib/llvm-23/bin
-      /usr/lib/llvm-22/bin
-      /usr/lib/llvm-21/bin
-      /usr/lib/llvm-20/bin
-      /usr/lib/llvm-19/bin
-      /usr/lib/llvm-18/bin
-      /usr/lib/llvm-17/bin
-      /usr/lib/llvm-16/bin
-      /usr/lib/llvm-15/bin
-      /usr/bin
-      /usr/sbin)
+      /root/.nix-profile/bin /nix/var/nix/profiles/default/bin /usr/local/bin /usr/lib/llvm/bin /usr/lib/llvm-23/bin
+      /usr/lib/llvm-22/bin /usr/lib/llvm-21/bin /usr/lib/llvm-20/bin /usr/lib/llvm-19/bin /usr/lib/llvm-18/bin
+      /usr/lib/llvm-17/bin /usr/lib/llvm-16/bin /usr/lib/llvm-15/bin /usr/bin /usr/sbin)
   set(_BASH_SEARCH_PATHS /bin /usr/bin /usr/sbin)
 endif()
 
 # Export LLVM search paths for use by other modules (e.g., Clang.cmake)
-set(ASCIICHAT_LLVM_SEARCH_PATHS "${_LLVM_SEARCH_PATHS}"
-    CACHE INTERNAL "LLVM search paths")
+set(ASCIICHAT_LLVM_SEARCH_PATHS "${_LLVM_SEARCH_PATHS}" CACHE INTERNAL "LLVM search paths")
 unset(_LLVM_SEARCH_PATHS)
 
 # =============================================================================
@@ -197,9 +169,7 @@ find_program(
   ASCIICHAT_LLVM_CONFIG_EXECUTABLE
   NAMES ${_llvm_config_names}
   PATHS ${_CMAKE_PATH_LIST} ${ASCIICHAT_LLVM_SEARCH_PATHS} NO_DEFAULT_PATH
-  DOC
-    "llvm-config for LLVM toolchain info (determines which LLVM installation to use)"
-)
+  DOC "llvm-config for LLVM toolchain info (determines which LLVM installation to use)")
 unset(_llvm_config_names)
 
 # Get the LLVM bindir from llvm-config - ALL LLVM tools MUST come from this
@@ -211,8 +181,7 @@ set(_llvm_bindir_result "")
 if(ASCIICHAT_LLVM_CONFIG_EXECUTABLE)
   execute_process(
     COMMAND "${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}" --bindir
-    OUTPUT_VARIABLE
-      _llvm_bindir_result OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
+    OUTPUT_VARIABLE _llvm_bindir_result OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
     RESULT_VARIABLE _llvm_config_exit_code)
   if(NOT _llvm_config_exit_code EQUAL 0)
     set(_llvm_bindir_result "")
@@ -221,34 +190,26 @@ if(ASCIICHAT_LLVM_CONFIG_EXECUTABLE)
   unset(_llvm_config_exit_code)
 endif()
 # Cache it for use by other modules (use FORCE to update on reconfigure)
-set(ASCIICHAT_LLVM_BINDIR "${_llvm_bindir_result}"
-    CACHE INTERNAL "LLVM bin directory from llvm-config" FORCE)
+set(ASCIICHAT_LLVM_BINDIR "${_llvm_bindir_result}" CACHE INTERNAL "LLVM bin directory from llvm-config" FORCE)
 unset(_llvm_bindir_result)
 
 # Debug output for LLVM discovery (helps diagnose CI issues)
 if(WIN32)
   if(ASCIICHAT_LLVM_CONFIG_EXECUTABLE)
-    message(
-      STATUS "[DEBUG] llvm-config found: ${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}")
+    message(STATUS "[DEBUG] llvm-config found: ${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}")
   else()
-    message(
-      STATUS "[DEBUG] llvm-config NOT found - will use fallback search paths")
+    message(STATUS "[DEBUG] llvm-config NOT found - will use fallback search paths")
   endif()
   if(ASCIICHAT_LLVM_BINDIR)
-    message(
-      STATUS "[DEBUG] LLVM bindir from llvm-config: ${ASCIICHAT_LLVM_BINDIR}")
+    message(STATUS "[DEBUG] LLVM bindir from llvm-config: ${ASCIICHAT_LLVM_BINDIR}")
   else()
-    message(
-      STATUS
-        "[DEBUG] LLVM bindir NOT set - tools will be searched in fallback paths"
-    )
+    message(STATUS "[DEBUG] LLVM bindir NOT set - tools will be searched in fallback paths")
   endif()
 endif()
 
 # Build unified LLVM tool search paths for fallback searches
 if(ASCIICHAT_LLVM_BINDIR)
-  set(ASCIICHAT_LLVM_TOOL_SEARCH_PATHS "${ASCIICHAT_LLVM_BINDIR}"
-      ${ASCIICHAT_LLVM_SEARCH_PATHS})
+  set(ASCIICHAT_LLVM_TOOL_SEARCH_PATHS "${ASCIICHAT_LLVM_BINDIR}" ${ASCIICHAT_LLVM_SEARCH_PATHS})
 else()
   set(ASCIICHAT_LLVM_TOOL_SEARCH_PATHS ${ASCIICHAT_LLVM_SEARCH_PATHS})
 endif()
@@ -289,9 +250,7 @@ macro(_find_llvm_tool VAR_NAME)
       find_program(
         ${VAR_NAME}
         NAMES ${_tool_names}
-        PATHS
-          ${_CMAKE_PATH_LIST} ${ASCIICHAT_LLVM_TOOL_SEARCH_PATHS}
-          NO_DEFAULT_PATH
+        PATHS ${_CMAKE_PATH_LIST} ${ASCIICHAT_LLVM_TOOL_SEARCH_PATHS} NO_DEFAULT_PATH
         DOC "LLVM tool (fallback from PATH)")
     endif()
     # Some distributions package the linker separately from LLVM and
@@ -306,10 +265,7 @@ macro(_find_llvm_tool VAR_NAME)
           PATHS /usr/bin /usr/local/bin NO_DEFAULT_PATH
           DOC "LLVM linker from the system tool directories")
       else()
-        find_program(
-          ${VAR_NAME}
-          NAMES ${_tool_names}
-          DOC "LLVM linker from the system PATH")
+        find_program(${VAR_NAME} NAMES ${_tool_names} DOC "LLVM linker from the system PATH")
       endif()
     endif()
   else()
@@ -317,8 +273,7 @@ macro(_find_llvm_tool VAR_NAME)
     find_program(
       ${VAR_NAME}
       NAMES ${_tool_names}
-      PATHS
-        ${_CMAKE_PATH_LIST} ${ASCIICHAT_LLVM_TOOL_SEARCH_PATHS} NO_DEFAULT_PATH
+      PATHS ${_CMAKE_PATH_LIST} ${ASCIICHAT_LLVM_TOOL_SEARCH_PATHS} NO_DEFAULT_PATH
       DOC "LLVM tool")
   endif()
   # Finally honor the process PATH.  This is the source of truth for tools
@@ -349,12 +304,8 @@ if(ASCIICHAT_LLVM_BINDIR AND ASCIICHAT_CLANG_TIDY_EXECUTABLE)
   file(REAL_PATH "${ASCIICHAT_CLANG_TIDY_EXECUTABLE}" _asciichat_tidy_real)
   file(REAL_PATH "${ASCIICHAT_LLVM_BINDIR}" _asciichat_llvm_bin_real)
   if(NOT _asciichat_tidy_real MATCHES "^${_asciichat_llvm_bin_real}([/\\\\]|$)")
-    message(
-      WARNING
-        "Ignoring clang-tidy from a different LLVM installation: ${ASCIICHAT_CLANG_TIDY_EXECUTABLE}"
-    )
-    set(ASCIICHAT_CLANG_TIDY_EXECUTABLE ""
-        CACHE FILEPATH "clang-tidy from the selected LLVM installation" FORCE)
+    message(WARNING "Ignoring clang-tidy from a different LLVM installation: ${ASCIICHAT_CLANG_TIDY_EXECUTABLE}")
+    set(ASCIICHAT_CLANG_TIDY_EXECUTABLE "" CACHE FILEPATH "clang-tidy from the selected LLVM installation" FORCE)
   endif()
 endif()
 
@@ -362,29 +313,20 @@ endif()
 # cppcheck - Static analyzer
 # =============================================================================
 if(WIN32)
-  set(_CPPCHECK_HINTS "$ENV{USERPROFILE}/scoop/shims"
-      "$ENV{ProgramFiles}/Cppcheck" "C:/Program Files/Cppcheck")
+  set(_CPPCHECK_HINTS "$ENV{USERPROFILE}/scoop/shims" "$ENV{ProgramFiles}/Cppcheck" "C:/Program Files/Cppcheck")
 elseif(APPLE)
   set(_CPPCHECK_HINTS ${HOMEBREW_PREFIX}/bin /usr/local/bin)
 else()
   set(_CPPCHECK_HINTS /usr/bin /usr/local/bin)
 endif()
-find_program(
-  ASCIICHAT_CPPCHECK_EXECUTABLE
-  NAMES cppcheck
-  HINTS ${_CPPCHECK_HINTS}
-  DOC "cppcheck static analyzer")
+find_program(ASCIICHAT_CPPCHECK_EXECUTABLE NAMES cppcheck HINTS ${_CPPCHECK_HINTS} DOC "cppcheck static analyzer")
 unset(_CPPCHECK_HINTS)
 
 # =============================================================================
 # bash - Shell (Git Bash on Windows)
 # =============================================================================
 # On Windows, prefer Git Bash for consistent path handling
-find_program(
-  ASCIICHAT_BASH_EXECUTABLE
-  NAMES bash bash.exe
-  HINTS ${_BASH_SEARCH_PATHS} NO_DEFAULT_PATH
-  DOC "bash shell")
+find_program(ASCIICHAT_BASH_EXECUTABLE NAMES bash bash.exe HINTS ${_BASH_SEARCH_PATHS} NO_DEFAULT_PATH DOC "bash shell")
 if(NOT ASCIICHAT_BASH_EXECUTABLE)
   find_program(ASCIICHAT_BASH_EXECUTABLE NAMES bash bash.exe DOC "bash shell")
 endif()
@@ -402,28 +344,20 @@ find_program(
   HINTS ${_MAKE_SEARCH_PATHS} NO_DEFAULT_PATH
   DOC "GNU Make")
 if(NOT ASCIICHAT_MAKE_EXECUTABLE)
-  find_program(
-    ASCIICHAT_MAKE_EXECUTABLE
-    NAMES make gmake make.exe gmake.exe
-    DOC "GNU Make")
+  find_program(ASCIICHAT_MAKE_EXECUTABLE NAMES make gmake make.exe gmake.exe DOC "GNU Make")
 endif()
 unset(_MAKE_SEARCH_PATHS)
 # Windows fallback: try direct path checking for common Git Bash locations
 if(NOT ASCIICHAT_BASH_EXECUTABLE AND WIN32)
   set(_bash_candidate_paths
-      "$ENV{SystemRoot}/system32/bash.exe"
-      "$ENV{ProgramFiles}/Git/usr/bin/bash.exe"
-      "$ENV{ProgramFiles}/Git/bin/bash.exe"
-      "$ENV{ProgramW6432}/Git/usr/bin/bash.exe"
-      "$ENV{ProgramW6432}/Git/bin/bash.exe"
-      "$ENV{LOCALAPPDATA}/Programs/Git/usr/bin/bash.exe"
-      "$ENV{LOCALAPPDATA}/Programs/Git/bin/bash.exe"
-      "C:/Program Files/Git/usr/bin/bash.exe"
+      "$ENV{SystemRoot}/system32/bash.exe" "$ENV{ProgramFiles}/Git/usr/bin/bash.exe"
+      "$ENV{ProgramFiles}/Git/bin/bash.exe" "$ENV{ProgramW6432}/Git/usr/bin/bash.exe"
+      "$ENV{ProgramW6432}/Git/bin/bash.exe" "$ENV{LOCALAPPDATA}/Programs/Git/usr/bin/bash.exe"
+      "$ENV{LOCALAPPDATA}/Programs/Git/bin/bash.exe" "C:/Program Files/Git/usr/bin/bash.exe"
       "C:/Program Files/Git/bin/bash.exe")
   foreach(_bash_path IN LISTS _bash_candidate_paths)
     if(_bash_path AND EXISTS "${_bash_path}")
-      set(ASCIICHAT_BASH_EXECUTABLE "${_bash_path}"
-          CACHE FILEPATH "bash shell" FORCE)
+      set(ASCIICHAT_BASH_EXECUTABLE "${_bash_path}" CACHE FILEPATH "bash shell" FORCE)
       break()
     endif()
   endforeach()
@@ -453,16 +387,10 @@ _find_llvm_tool(ASCIICHAT_LLVM_STRINGS_EXECUTABLE llvm-strings strings)
 # retain the LLVM tool when present and fall back to the system implementation
 # when a valid LLVM installation does not provide it.
 if(NOT ASCIICHAT_LLVM_READELF_EXECUTABLE AND UNIX AND NOT APPLE)
-  find_program(
-    ASCIICHAT_LLVM_READELF_EXECUTABLE
-    NAMES readelf
-    DOC "ELF reader for binary validation")
+  find_program(ASCIICHAT_LLVM_READELF_EXECUTABLE NAMES readelf DOC "ELF reader for binary validation")
 endif()
 if(NOT ASCIICHAT_LLVM_STRINGS_EXECUTABLE AND UNIX)
-  find_program(
-    ASCIICHAT_LLVM_STRINGS_EXECUTABLE
-    NAMES strings
-    DOC "String extractor for binary path validation")
+  find_program(ASCIICHAT_LLVM_STRINGS_EXECUTABLE NAMES strings DOC "String extractor for binary path validation")
 endif()
 
 # =============================================================================
@@ -479,31 +407,22 @@ if(WIN32)
     find_program(
       _ASCIICHAT_VSWHERE_EXECUTABLE
       NAMES vswhere vswhere.exe
-      PATHS
-        "$ENV{ProgramFiles}/Microsoft Visual Studio/Installer"
-        "C:/Program Files (x86)/Microsoft Visual Studio/Installer"
+      PATHS "$ENV{ProgramFiles}/Microsoft Visual Studio/Installer"
+            "C:/Program Files (x86)/Microsoft Visual Studio/Installer"
       DOC "Visual Studio installation locator")
     if(_ASCIICHAT_VSWHERE_EXECUTABLE)
       execute_process(
-        COMMAND
-          "${_ASCIICHAT_VSWHERE_EXECUTABLE}" -latest -products * -property
-          installationPath
-        OUTPUT_VARIABLE
-          _ASCIICHAT_VS_INSTALL_DIR OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-      )
+        COMMAND "${_ASCIICHAT_VSWHERE_EXECUTABLE}" -latest -products * -property installationPath
+        OUTPUT_VARIABLE _ASCIICHAT_VS_INSTALL_DIR OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
       if(_ASCIICHAT_VS_INSTALL_DIR)
-        if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|arm64|aarch64"
-           OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
-          set(_ASCIICHAT_NMAKE_SUFFIXES "Hostarm64/arm64" "Hostx64/arm64"
-              "Hostarm64/x64")
+        if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|arm64|aarch64" OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
+          set(_ASCIICHAT_NMAKE_SUFFIXES "Hostarm64/arm64" "Hostx64/arm64" "Hostarm64/x64")
         else()
           set(_ASCIICHAT_NMAKE_SUFFIXES "Hostx64/x64" "Hostx86/x64")
         endif()
         foreach(_ASCIICHAT_NMAKE_SUFFIX IN LISTS _ASCIICHAT_NMAKE_SUFFIXES)
-          file(
-            GLOB _ASCIICHAT_NMAKE_CANDIDATES LIST_DIRECTORIES FALSE
-            "${_ASCIICHAT_VS_INSTALL_DIR}/VC/Tools/MSVC/*/bin/${_ASCIICHAT_NMAKE_SUFFIX}/nmake.exe"
-          )
+          file(GLOB _ASCIICHAT_NMAKE_CANDIDATES LIST_DIRECTORIES FALSE
+               "${_ASCIICHAT_VS_INSTALL_DIR}/VC/Tools/MSVC/*/bin/${_ASCIICHAT_NMAKE_SUFFIX}/nmake.exe")
           if(_ASCIICHAT_NMAKE_CANDIDATES)
             break()
           endif()
@@ -513,11 +432,9 @@ if(WIN32)
                "${_ASCIICHAT_VS_INSTALL_DIR}/VC/Tools/MSVC/*/bin/*/*/nmake.exe")
         endif()
         if(_ASCIICHAT_NMAKE_CANDIDATES)
-          list(
-            SORT _ASCIICHAT_NMAKE_CANDIDATES COMPARE NATURAL ORDER DESCENDING)
+          list(SORT _ASCIICHAT_NMAKE_CANDIDATES COMPARE NATURAL ORDER DESCENDING)
           list(GET _ASCIICHAT_NMAKE_CANDIDATES 0 ASCIICHAT_NMAKE_EXECUTABLE)
-          set(ASCIICHAT_NMAKE_EXECUTABLE "${ASCIICHAT_NMAKE_EXECUTABLE}"
-              CACHE FILEPATH "Microsoft NMAKE" FORCE)
+          set(ASCIICHAT_NMAKE_EXECUTABLE "${ASCIICHAT_NMAKE_EXECUTABLE}" CACHE FILEPATH "Microsoft NMAKE" FORCE)
         endif()
       endif()
     endif()
@@ -531,9 +448,7 @@ if(WIN32)
   # Debug output for Windows LLVM tools (helps diagnose CI issues)
   message(STATUS "[DEBUG] clang-cl found: ${ASCIICHAT_CLANG_CL_EXECUTABLE}")
   message(STATUS "[DEBUG] llvm-lib found: ${ASCIICHAT_LLVM_LIB_EXECUTABLE}")
-  message(
-    STATUS "[DEBUG] LLVM tool search paths: ${ASCIICHAT_LLVM_TOOL_SEARCH_PATHS}"
-  )
+  message(STATUS "[DEBUG] LLVM tool search paths: ${ASCIICHAT_LLVM_TOOL_SEARCH_PATHS}")
 
   # MSVC lib.exe - native Windows archiver, more reliable than llvm-lib for
   # nmake builds
@@ -547,12 +462,11 @@ if(WIN32)
     ASCIICHAT_MSVC_LIB_EXECUTABLE
     NAMES lib.exe
     HINTS ${_MSVC_LIB_HINTS}
-    PATHS
-      "$ENV{VCToolsInstallDir}/bin/Hostx64/x64"
-      "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.42.34433/bin/Hostx64/x64"
-      "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.29.30133/bin/Hostx64/x64"
+    PATHS "$ENV{VCToolsInstallDir}/bin/Hostx64/x64"
+          "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.42.34433/bin/Hostx64/x64"
+          "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.29.30133/bin/Hostx64/x64"
     DOC "MSVC lib.exe archiver")
   message(STATUS "[DEBUG] nmake found: ${ASCIICHAT_NMAKE_EXECUTABLE}")
   message(STATUS "[DEBUG] MSVC lib.exe found: ${ASCIICHAT_MSVC_LIB_EXECUTABLE}")
@@ -570,69 +484,47 @@ find_program(
 # Ninja - Build system
 # =============================================================================
 if(WIN32)
-  set(_NINJA_HINTS
-      "$ENV{USERPROFILE}/scoop/apps/ninja/current"
-      "$ENV{ProgramData}/scoop/apps/ninja/current"
-      "$ENV{USERPROFILE}/scoop/shims" "$ENV{LOCALAPPDATA}/Programs/Ninja"
-      "$ENV{ProgramFiles}/Ninja")
+  set(_NINJA_HINTS "$ENV{USERPROFILE}/scoop/apps/ninja/current" "$ENV{ProgramData}/scoop/apps/ninja/current"
+      "$ENV{USERPROFILE}/scoop/shims" "$ENV{LOCALAPPDATA}/Programs/Ninja" "$ENV{ProgramFiles}/Ninja")
 elseif(APPLE)
   set(_NINJA_HINTS ${HOMEBREW_PREFIX}/bin /usr/local/bin)
 else()
   set(_NINJA_HINTS /usr/bin /usr/local/bin)
 endif()
-find_program(
-  ASCIICHAT_NINJA_EXECUTABLE
-  NAMES ninja ninja-build
-  HINTS ${_NINJA_HINTS}
-  DOC "Ninja build system")
+find_program(ASCIICHAT_NINJA_EXECUTABLE NAMES ninja ninja-build HINTS ${_NINJA_HINTS} DOC "Ninja build system")
 unset(_NINJA_HINTS)
 
 # =============================================================================
 # zip - Archive creation
 # =============================================================================
 if(WIN32)
-  set(_ZIP_HINTS "$ENV{USERPROFILE}/scoop/shims"
-      "$ENV{ProgramFiles}/Git/usr/bin" "C:/Program Files/Git/usr/bin")
+  set(_ZIP_HINTS "$ENV{USERPROFILE}/scoop/shims" "$ENV{ProgramFiles}/Git/usr/bin" "C:/Program Files/Git/usr/bin")
 elseif(APPLE)
   set(_ZIP_HINTS /usr/bin ${HOMEBREW_PREFIX}/bin)
 else()
   set(_ZIP_HINTS /usr/bin /usr/local/bin)
 endif()
-find_program(
-  ASCIICHAT_ZIP_EXECUTABLE
-  NAMES zip
-  HINTS ${_ZIP_HINTS}
-  DOC "zip archiver")
+find_program(ASCIICHAT_ZIP_EXECUTABLE NAMES zip HINTS ${_ZIP_HINTS} DOC "zip archiver")
 unset(_ZIP_HINTS)
 
 # =============================================================================
 # Doxygen - Documentation generator
 # =============================================================================
 if(WIN32)
-  set(_DOXYGEN_HINTS "$ENV{USERPROFILE}/scoop/shims"
-      "$ENV{ProgramFiles}/doxygen/bin" "C:/Program Files/doxygen/bin")
+  set(_DOXYGEN_HINTS "$ENV{USERPROFILE}/scoop/shims" "$ENV{ProgramFiles}/doxygen/bin" "C:/Program Files/doxygen/bin")
 elseif(APPLE)
-  set(_DOXYGEN_HINTS ${HOMEBREW_PREFIX}/bin /usr/local/bin
-      /Applications/Doxygen.app/Contents/Resources)
+  set(_DOXYGEN_HINTS ${HOMEBREW_PREFIX}/bin /usr/local/bin /Applications/Doxygen.app/Contents/Resources)
 else()
   set(_DOXYGEN_HINTS /usr/bin /usr/local/bin)
 endif()
-find_program(
-  ASCIICHAT_DOXYGEN_EXECUTABLE
-  NAMES doxygen
-  HINTS ${_DOXYGEN_HINTS}
-  DOC "Doxygen documentation generator")
+find_program(ASCIICHAT_DOXYGEN_EXECUTABLE NAMES doxygen HINTS ${_DOXYGEN_HINTS} DOC "Doxygen documentation generator")
 unset(_DOXYGEN_HINTS)
 
 # =============================================================================
 # gmake - GNU Make (macOS)
 # =============================================================================
 if(APPLE)
-  find_program(
-    ASCIICHAT_GMAKE_EXECUTABLE
-    NAMES gmake
-    HINTS ${HOMEBREW_PREFIX}/bin /usr/local/bin
-    DOC "GNU Make")
+  find_program(ASCIICHAT_GMAKE_EXECUTABLE NAMES gmake HINTS ${HOMEBREW_PREFIX}/bin /usr/local/bin DOC "GNU Make")
 endif()
 
 # =============================================================================
@@ -657,14 +549,7 @@ else()
   if(NOT ASCIICHAT_LLD_EXECUTABLE)
     find_program(
       ASCIICHAT_LLD_EXECUTABLE
-      NAMES
-        ld.lld
-        lld
-        ld.lld-23
-        ld.lld-22
-        ld.lld-21
-        ld.lld-20
-        ld.lld-19
+      NAMES ld.lld lld ld.lld-23 ld.lld-22 ld.lld-21 ld.lld-20 ld.lld-19
       PATHS /usr/bin /usr/local/bin NO_DEFAULT_PATH
       DOC "System LLD linker")
   endif()
@@ -680,41 +565,31 @@ if(WIN32)
   find_program(
     ASCIICHAT_NSIS_EXECUTABLE
     NAMES makensis
-    PATHS
-      "$ENV{ProgramFiles}/NSIS" "$ENV{ProgramFiles\(x86\)}/NSIS"
-      "C:/Program Files/NSIS" "C:/Program Files (x86)/NSIS" PATH_SUFFIXES bin
+    PATHS "$ENV{ProgramFiles}/NSIS" "$ENV{ProgramFiles\(x86\)}/NSIS" "C:/Program Files/NSIS"
+          "C:/Program Files (x86)/NSIS" PATH_SUFFIXES bin
     DOC "NSIS makensis installer creator")
 
   # WiX v4+ (.NET tool)
   find_program(
     ASCIICHAT_WIX_EXECUTABLE
     NAMES wix
-    HINTS
-      "$ENV{USERPROFILE}/.dotnet/tools" "$ENV{ProgramFiles}/dotnet/tools"
-      "$ENV{ProgramFiles}/WiX Toolset v6.0/bin"
-      "$ENV{ProgramFiles}/WiX Toolset v5.0/bin"
-      "$ENV{ProgramFiles}/WiX Toolset v4.0/bin"
+    HINTS "$ENV{USERPROFILE}/.dotnet/tools" "$ENV{ProgramFiles}/dotnet/tools" "$ENV{ProgramFiles}/WiX Toolset v6.0/bin"
+          "$ENV{ProgramFiles}/WiX Toolset v5.0/bin" "$ENV{ProgramFiles}/WiX Toolset v4.0/bin"
     DOC "WiX v4+ .NET tool")
 
   # WiX v3 tools (candle and light)
   find_program(
     ASCIICHAT_WIX_CANDLE_EXECUTABLE
     NAMES candle.exe candle
-    PATHS
-      "$ENV{WIX}/bin" "C:/Program Files (x86)/WiX Toolset v3.14/bin"
-      "C:/Program Files/WiX Toolset v3.14/bin"
-      "C:/Program Files (x86)/WiX Toolset v3.11/bin"
-      "C:/Program Files/WiX Toolset v3.11/bin"
+    PATHS "$ENV{WIX}/bin" "C:/Program Files (x86)/WiX Toolset v3.14/bin" "C:/Program Files/WiX Toolset v3.14/bin"
+          "C:/Program Files (x86)/WiX Toolset v3.11/bin" "C:/Program Files/WiX Toolset v3.11/bin"
     DOC "WiX v3 candle compiler")
 
   find_program(
     ASCIICHAT_WIX_LIGHT_EXECUTABLE
     NAMES light.exe light
-    PATHS
-      "$ENV{WIX}/bin" "C:/Program Files (x86)/WiX Toolset v3.14/bin"
-      "C:/Program Files/WiX Toolset v3.14/bin"
-      "C:/Program Files (x86)/WiX Toolset v3.11/bin"
-      "C:/Program Files/WiX Toolset v3.11/bin"
+    PATHS "$ENV{WIX}/bin" "C:/Program Files (x86)/WiX Toolset v3.14/bin" "C:/Program Files/WiX Toolset v3.14/bin"
+          "C:/Program Files (x86)/WiX Toolset v3.11/bin" "C:/Program Files/WiX Toolset v3.11/bin"
     DOC "WiX v3 light linker")
 
   # NMAKE - for building BearSSL on Windows
@@ -722,18 +597,16 @@ if(WIN32)
   find_program(
     ASCIICHAT_NMAKE_EXECUTABLE
     NAMES nmake
-    HINTS
-      "$ENV{VCToolsInstallDir}/bin/Hostx64/x64"
-      "$ENV{VSINSTALLDIR}/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/*/bin/Hostx64/x64"
-      "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2019/Community/VC/Tools/MSVC/*/bin/Hostx64/x64"
+    HINTS "$ENV{VCToolsInstallDir}/bin/Hostx64/x64" "$ENV{VSINSTALLDIR}/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles}/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/*/bin/Hostx64/x64"
+          "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/2019/Community/VC/Tools/MSVC/*/bin/Hostx64/x64"
     DOC "Microsoft NMAKE")
 endif()
 
@@ -771,113 +644,38 @@ unset(_BASH_SEARCH_PATHS)
 # Status summary (optional, controlled by ASCIICHAT_VERBOSE_FIND_PROGRAMS)
 # =============================================================================
 if(ASCIICHAT_VERBOSE_FIND_PROGRAMS)
-  message(
-    STATUS "FindPrograms: ASCIICHAT_LLVM_BINDIR = ${ASCIICHAT_LLVM_BINDIR}")
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_LLVM_CONFIG_EXECUTABLE = ${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_CLANG_EXECUTABLE = ${ASCIICHAT_CLANG_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE = ${ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_CLANG_TIDY_EXECUTABLE = ${ASCIICHAT_CLANG_TIDY_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_BASH_EXECUTABLE = ${ASCIICHAT_BASH_EXECUTABLE}")
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_STRIP_EXECUTABLE = ${ASCIICHAT_STRIP_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_PYTHON3_EXECUTABLE = ${ASCIICHAT_PYTHON3_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_NINJA_EXECUTABLE = ${ASCIICHAT_NINJA_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_ZIP_EXECUTABLE = ${ASCIICHAT_ZIP_EXECUTABLE}")
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_LLD_EXECUTABLE = ${ASCIICHAT_LLD_EXECUTABLE}")
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_LLVM_AR_EXECUTABLE = ${ASCIICHAT_LLVM_AR_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_LLVM_RANLIB_EXECUTABLE = ${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_LLVM_NM_EXECUTABLE = ${ASCIICHAT_LLVM_NM_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_LLVM_STRINGS_EXECUTABLE = ${ASCIICHAT_LLVM_STRINGS_EXECUTABLE}"
-  )
-  message(
-    STATUS
-      "FindPrograms: ASCIICHAT_DOXYGEN_EXECUTABLE = ${ASCIICHAT_DOXYGEN_EXECUTABLE}"
-  )
+  message(STATUS "FindPrograms: ASCIICHAT_LLVM_BINDIR = ${ASCIICHAT_LLVM_BINDIR}")
+  message(STATUS "FindPrograms: ASCIICHAT_LLVM_CONFIG_EXECUTABLE = ${ASCIICHAT_LLVM_CONFIG_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_CLANG_EXECUTABLE = ${ASCIICHAT_CLANG_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE = ${ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_CLANG_TIDY_EXECUTABLE = ${ASCIICHAT_CLANG_TIDY_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_BASH_EXECUTABLE = ${ASCIICHAT_BASH_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_STRIP_EXECUTABLE = ${ASCIICHAT_STRIP_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_PYTHON3_EXECUTABLE = ${ASCIICHAT_PYTHON3_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_NINJA_EXECUTABLE = ${ASCIICHAT_NINJA_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_ZIP_EXECUTABLE = ${ASCIICHAT_ZIP_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_LLD_EXECUTABLE = ${ASCIICHAT_LLD_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_LLVM_AR_EXECUTABLE = ${ASCIICHAT_LLVM_AR_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_LLVM_RANLIB_EXECUTABLE = ${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_LLVM_NM_EXECUTABLE = ${ASCIICHAT_LLVM_NM_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_LLVM_STRINGS_EXECUTABLE = ${ASCIICHAT_LLVM_STRINGS_EXECUTABLE}")
+  message(STATUS "FindPrograms: ASCIICHAT_DOXYGEN_EXECUTABLE = ${ASCIICHAT_DOXYGEN_EXECUTABLE}")
   if(WIN32)
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_CLANG_CL_EXECUTABLE = ${ASCIICHAT_CLANG_CL_EXECUTABLE}"
-    )
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_LLVM_LIB_EXECUTABLE = ${ASCIICHAT_LLVM_LIB_EXECUTABLE}"
-    )
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_NSIS_EXECUTABLE = ${ASCIICHAT_NSIS_EXECUTABLE}"
-    )
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_WIX_EXECUTABLE = ${ASCIICHAT_WIX_EXECUTABLE}")
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_WIX_CANDLE_EXECUTABLE = ${ASCIICHAT_WIX_CANDLE_EXECUTABLE}"
-    )
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_WIX_LIGHT_EXECUTABLE = ${ASCIICHAT_WIX_LIGHT_EXECUTABLE}"
-    )
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_NMAKE_EXECUTABLE = ${ASCIICHAT_NMAKE_EXECUTABLE}"
-    )
+    message(STATUS "FindPrograms: ASCIICHAT_CLANG_CL_EXECUTABLE = ${ASCIICHAT_CLANG_CL_EXECUTABLE}")
+    message(STATUS "FindPrograms: ASCIICHAT_LLVM_LIB_EXECUTABLE = ${ASCIICHAT_LLVM_LIB_EXECUTABLE}")
+    message(STATUS "FindPrograms: ASCIICHAT_NSIS_EXECUTABLE = ${ASCIICHAT_NSIS_EXECUTABLE}")
+    message(STATUS "FindPrograms: ASCIICHAT_WIX_EXECUTABLE = ${ASCIICHAT_WIX_EXECUTABLE}")
+    message(STATUS "FindPrograms: ASCIICHAT_WIX_CANDLE_EXECUTABLE = ${ASCIICHAT_WIX_CANDLE_EXECUTABLE}")
+    message(STATUS "FindPrograms: ASCIICHAT_WIX_LIGHT_EXECUTABLE = ${ASCIICHAT_WIX_LIGHT_EXECUTABLE}")
+    message(STATUS "FindPrograms: ASCIICHAT_NMAKE_EXECUTABLE = ${ASCIICHAT_NMAKE_EXECUTABLE}")
   endif()
   if(APPLE)
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_PRODUCTBUILD_EXECUTABLE = ${ASCIICHAT_PRODUCTBUILD_EXECUTABLE}"
-    )
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_GMAKE_EXECUTABLE = ${ASCIICHAT_GMAKE_EXECUTABLE}"
-    )
+    message(STATUS "FindPrograms: ASCIICHAT_PRODUCTBUILD_EXECUTABLE = ${ASCIICHAT_PRODUCTBUILD_EXECUTABLE}")
+    message(STATUS "FindPrograms: ASCIICHAT_GMAKE_EXECUTABLE = ${ASCIICHAT_GMAKE_EXECUTABLE}")
   endif()
   if(UNIX AND NOT APPLE)
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_DPKG_DEB_EXECUTABLE = ${ASCIICHAT_DPKG_DEB_EXECUTABLE}"
-    )
-    message(
-      STATUS
-        "FindPrograms: ASCIICHAT_RPMBUILD_EXECUTABLE = ${ASCIICHAT_RPMBUILD_EXECUTABLE}"
-    )
+    message(STATUS "FindPrograms: ASCIICHAT_DPKG_DEB_EXECUTABLE = ${ASCIICHAT_DPKG_DEB_EXECUTABLE}")
+    message(STATUS "FindPrograms: ASCIICHAT_RPMBUILD_EXECUTABLE = ${ASCIICHAT_RPMBUILD_EXECUTABLE}")
   endif()
 endif()
 
@@ -909,82 +707,60 @@ endif()
 # clang is required for all builds (ascii-chat is a Clang-only project)
 if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND NOT ASCIICHAT_CLANG_EXECUTABLE)
   message(
-    FATAL_ERROR
-      "clang not found. Install LLVM/Clang:\n"
-      "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n"
-      "  macOS:   brew install llvm\n"
-      "  Linux:   sudo apt install clang  OR  sudo pacman -S clang")
+    FATAL_ERROR "clang not found. Install LLVM/Clang:\n" "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n"
+                "  macOS:   brew install llvm\n" "  Linux:   sudo apt install clang  OR  sudo pacman -S clang")
 endif()
 
 # clang++ is required for C++ dependencies and tooling
-if(CMAKE_C_COMPILER_ID STREQUAL "Clang"
-   AND NOT ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE)
+if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND NOT ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE)
   message(
-    FATAL_ERROR
-      "clang++ not found. Required for C++ dependencies and tooling. Install LLVM/Clang:\n"
-      "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n"
-      "  macOS:   brew install llvm\n"
-      "  Linux:   sudo apt install clang  OR  sudo pacman -S clang")
+    FATAL_ERROR "clang++ not found. Required for C++ dependencies and tooling. Install LLVM/Clang:\n"
+                "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n" "  macOS:   brew install llvm\n"
+                "  Linux:   sudo apt install clang  OR  sudo pacman -S clang")
 endif()
 
 # llvm-config identifies the LLVM installation on Unix. Windows binaries can
 # be located from the compiler path when llvm-config.exe is unavailable.
-if(CMAKE_C_COMPILER_ID STREQUAL "Clang"
-   AND NOT WIN32 AND NOT ASCIICHAT_LLVM_CONFIG_EXECUTABLE)
+if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND NOT WIN32 AND NOT ASCIICHAT_LLVM_CONFIG_EXECUTABLE)
   message(
-    FATAL_ERROR
-      "llvm-config not found. Required to identify LLVM on Unix. Install LLVM:\n"
-      "  macOS:   brew install llvm\n"
-      "  Linux:   sudo apt install llvm  OR  sudo pacman -S llvm")
+    FATAL_ERROR "llvm-config not found. Required to identify LLVM on Unix. Install LLVM:\n"
+                "  macOS:   brew install llvm\n" "  Linux:   sudo apt install llvm  OR  sudo pacman -S llvm")
 endif()
 
 # llvm-ar is required for static library archiving
 if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND NOT ASCIICHAT_LLVM_AR_EXECUTABLE)
   message(
-    FATAL_ERROR
-      "llvm-ar not found. Install LLVM:\n"
-      "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n"
-      "  macOS:   brew install llvm\n"
-      "  Linux:   sudo apt install llvm  OR  sudo pacman -S llvm")
+    FATAL_ERROR "llvm-ar not found. Install LLVM:\n" "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n"
+                "  macOS:   brew install llvm\n" "  Linux:   sudo apt install llvm  OR  sudo pacman -S llvm")
 endif()
 
 # llvm-ranlib is required for static library indexing
-if(CMAKE_C_COMPILER_ID STREQUAL "Clang"
-   AND NOT ASCIICHAT_LLVM_RANLIB_EXECUTABLE)
+if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND NOT ASCIICHAT_LLVM_RANLIB_EXECUTABLE)
   message(
-    FATAL_ERROR
-      "llvm-ranlib not found. Install LLVM:\n"
-      "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n"
-      "  macOS:   brew install llvm\n"
-      "  Linux:   sudo apt install llvm  OR  sudo pacman -S llvm")
+    FATAL_ERROR "llvm-ranlib not found. Install LLVM:\n" "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n"
+                "  macOS:   brew install llvm\n" "  Linux:   sudo apt install llvm  OR  sudo pacman -S llvm")
 endif()
 
 # Windows-specific: llvm-lib is required for BearSSL static library
-if(CMAKE_C_COMPILER_ID STREQUAL "Clang"
-   AND WIN32 AND NOT ASCIICHAT_LLVM_LIB_EXECUTABLE)
+if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND WIN32 AND NOT ASCIICHAT_LLVM_LIB_EXECUTABLE)
   message(
-    FATAL_ERROR
-      "llvm-lib not found (required for BearSSL on Windows). Install LLVM:\n"
-      "  winget install LLVM.LLVM  OR  scoop install llvm")
+    FATAL_ERROR "llvm-lib not found (required for BearSSL on Windows). Install LLVM:\n"
+                "  winget install LLVM.LLVM  OR  scoop install llvm")
 endif()
 
 # Windows-specific: clang-cl is required for BearSSL build
-if(CMAKE_C_COMPILER_ID STREQUAL "Clang"
-   AND WIN32 AND NOT ASCIICHAT_CLANG_CL_EXECUTABLE)
+if(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND WIN32 AND NOT ASCIICHAT_CLANG_CL_EXECUTABLE)
   message(
-    FATAL_ERROR
-      "clang-cl not found (required for BearSSL on Windows). Install LLVM:\n"
-      "  winget install LLVM.LLVM  OR  scoop install llvm")
+    FATAL_ERROR "clang-cl not found (required for BearSSL on Windows). Install LLVM:\n"
+                "  winget install LLVM.LLVM  OR  scoop install llvm")
 endif()
 
 # Windows-specific: nmake is required for BearSSL build
 if(WIN32 AND NOT ASCIICHAT_NMAKE_EXECUTABLE)
   message(
-    FATAL_ERROR
-      "nmake not found (required for BearSSL on Windows). Install Visual Studio Build Tools:\n"
-      "  winget install Microsoft.VisualStudio.2022.BuildTools\n"
-      "  OR download from: https://visualstudio.microsoft.com/visual-cpp-build-tools/"
-  )
+    FATAL_ERROR "nmake not found (required for BearSSL on Windows). Install Visual Studio Build Tools:\n"
+                "  winget install Microsoft.VisualStudio.2022.BuildTools\n"
+                "  OR download from: https://visualstudio.microsoft.com/visual-cpp-build-tools/")
 endif()
 
 # =============================================================================
@@ -1003,20 +779,17 @@ function(asciichat_validate_optional_programs)
     message(
       WARNING
         "Disabling analyzers because a clang-tidy matching the selected LLVM compiler was not found. Install clang-tidy:\n"
-        "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n"
-        "  macOS:   brew install llvm\n"
+        "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n" "  macOS:   brew install llvm\n"
         "  Linux:   sudo apt install clang-tidy  OR  sudo pacman -S clang")
-    set(ASCIICHAT_ENABLE_ANALYZERS OFF
-        CACHE BOOL "Run clang-tidy and cppcheck during builds" FORCE)
+    set(ASCIICHAT_ENABLE_ANALYZERS OFF CACHE BOOL "Run clang-tidy and cppcheck during builds" FORCE)
   endif()
 
   # ASCIICHAT_BUILD_WITH_PANIC requires bash for panic scripts
   if(ASCIICHAT_BUILD_WITH_PANIC AND NOT ASCIICHAT_BASH_EXECUTABLE)
     message(
-      FATAL_ERROR
-        "ASCIICHAT_BUILD_WITH_PANIC=ON but bash not found.\n"
-        "  Windows: Install Git for Windows (includes Git Bash)\n"
-        "  macOS/Linux: bash should be available at /bin/bash")
+      FATAL_ERROR "ASCIICHAT_BUILD_WITH_PANIC=ON but bash not found.\n"
+                  "  Windows: Install Git for Windows (includes Git Bash)\n"
+                  "  macOS/Linux: bash should be available at /bin/bash")
   endif()
 
   # USE_MUSL supports wild, mold, lld, or bfd for static-PIE linking (never
@@ -1024,10 +797,8 @@ function(asciichat_validate_optional_programs)
   if(USE_MUSL)
     if(NOT ASCIICHAT_LINKER_EXECUTABLE AND NOT ASCIICHAT_LLD_EXECUTABLE)
       message(
-        FATAL_ERROR
-          "USE_MUSL=ON but no compatible static-PIE linker (wild, mold, lld, or bfd) was found.\n"
-          "  Debian/Ubuntu: sudo apt install mold lld\n"
-          "  Arch/Manjaro:  sudo pacman -S wild mold lld")
+        FATAL_ERROR "USE_MUSL=ON but no compatible static-PIE linker (wild, mold, lld, or bfd) was found.\n"
+                    "  Debian/Ubuntu: sudo apt install mold lld\n" "  Arch/Manjaro:  sudo pacman -S wild mold lld")
     endif()
   endif()
 endfunction()

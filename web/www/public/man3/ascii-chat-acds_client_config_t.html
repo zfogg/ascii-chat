@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_client_config_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          acds_client_config_t - ACDS client connection configuration.
+          acds_client_config_t - ACDS endpoint, timeout, peer verification
+          policy, and caller identity.
         </p>
         <p class="Pp"></p>
       </section>
@@ -78,10 +51,7 @@
           <p class="Pp">
             char <b>server_address</b> [256]
             <br />
-            ACDS server address (e.g.,
-            <i>discovery.ascii.chat&quot;</i>or<i>127.0.0.1</i>).<i></i>
-            <b>uint16_t</b>
-            <b>server_port</b>
+            <b>uint16_t</b> <b>server_port</b>
             <br />
             ACDS server port (default: 27225). <b>uint32_t</b> <b>timeout_ms</b>
             <br />
@@ -91,7 +61,6 @@
             Signaling policy, independent of peer media policy. const char *
             <b>identity_key</b>
             <br />
-            Optional private identity key path, borrowed during connect.
             <b>parallel_connect_should_exit_fn</b> <b>should_exit_callback</b>
             <br />
             void * <b>callback_data</b>
@@ -105,9 +74,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">ACDS client connection configuration.</p>
         <p class="Pp">
-          Definition at line <b>121</b> of file <b>acds_client.h</b>.
+          Definition at line <b>155</b> of file <b>acds_client.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -123,9 +91,8 @@
             >void* acds_client_config_t::callback_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>130</b> of file <b>acds_client.h</b>.
+            Definition at line <b>169</b> of file <b>acds_client.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>acds_client_connect()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="const_char*_acds_client_config_t::identity_key">
@@ -135,10 +102,10 @@
             >const char* acds_client_config_t::identity_key</a>
           </h2>
           <p class="Pp">
-            Optional private identity key path, borrowed during connect.
+            Optional private identity key path, borrowed during connect
           </p>
           <p class="Pp">
-            Definition at line <b>126</b> of file <b>acds_client.h</b>.
+            Definition at line <b>163</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>client_crypto_init()</b>.</p>
         </section>
@@ -146,9 +113,8 @@
           <h2 class="Ss">
             <b>crypto_policy_t</b> acds_client_config_t::security_policy
           </h2>
-          <p class="Pp">Signaling policy, independent of peer media policy.</p>
           <p class="Pp">
-            Definition at line <b>125</b> of file <b>acds_client.h</b>.
+            Definition at line <b>162</b> of file <b>acds_client.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -160,25 +126,24 @@
           </h2>
           <p class="Pp">
             ACDS server address (e.g., &quot;discovery.ascii.chat&quot; or
-            &quot;127.0.0.1&quot;).
+            &quot;127.0.0.1&quot;)
           </p>
           <p class="Pp">
-            Definition at line <b>122</b> of file <b>acds_client.h</b>.
+            Definition at line <b>156</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acds_client_config_init_defaults()</b>,
-            <b>acds_client_connect()</b>, and <b>client_crypto_init()</b>.
+            Referenced by <b>acds_client_config_init_defaults()</b>, and
+            <b>client_crypto_init()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> acds_client_config_t::server_port</h2>
-          <p class="Pp">ACDS server port (default: 27225).</p>
           <p class="Pp">
-            Definition at line <b>123</b> of file <b>acds_client.h</b>.
+            Definition at line <b>159</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acds_client_config_init_defaults()</b>,
-            <b>acds_client_connect()</b>, and <b>client_crypto_init()</b>.
+            Referenced by <b>acds_client_config_init_defaults()</b>, and
+            <b>client_crypto_init()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -187,19 +152,17 @@
             acds_client_config_t::should_exit_callback
           </h2>
           <p class="Pp">
-            Definition at line <b>129</b> of file <b>acds_client.h</b>.
+            Definition at line <b>168</b> of file <b>acds_client.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>acds_client_connect()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> acds_client_config_t::timeout_ms</h2>
-          <p class="Pp">Connection timeout in milliseconds.</p>
           <p class="Pp">
-            Definition at line <b>124</b> of file <b>acds_client.h</b>.
+            Definition at line <b>160</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acds_client_config_init_defaults()</b>,
-            <b>acds_client_connect()</b>, and <b>client_crypto_init()</b>.
+            Referenced by <b>acds_client_config_init_defaults()</b>, and
+            <b>client_crypto_init()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -213,7 +176,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

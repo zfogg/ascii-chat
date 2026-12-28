@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>quic_transport_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">quic_transport_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">quic_transport_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">quic_transport_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>quic_connection_t</b> * <b>connection</b>
+            <br />
+            mutex_t * <b>lane</b>
+            <br />
+            cond_t <b>received</b>
+            <br />
+            cond_t <b>security_changed</b>
+            <br />
+            void(* <b>wake</b> )(void *)
+            <br />
+            void * <b>wake_context</b>
+            <br />
+            void(* <b>on_close</b> )(<b>quic_connection_t</b> *, void *)
+            <br />
+            void * <b>close_context</b>
+            <br />
+            void(* <b>on_destroy</b> )(<b>acip_transport_t</b> *, void *)
+            <br />
+            void * <b>destroy_context</b>
+            <br />
+            <b>received_packet_t</b> * <b>head</b>
+            <br />
+            <b>received_packet_t</b> * <b>tail</b>
+            <br />
+            size_t <b>bytes</b>
+            <br />
+            atomic_t <b>request_h264</b>
+            <br />
+            atomic_t <b>request_h265</b>
+            <br />
+            <b>asciichat_error_t</b> <b>failure</b>
+            <br />
+            bool <b>connected</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>34</b> of file <b>quic/transport.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_quic_transport_t::bytes">
+            <a class="permalink" href="#size_t_quic_transport_t::bytes"
+            >size_t quic_transport_t::bytes</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>quic/transport.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_quic_transport_t::close_context">
+            <a class="permalink" href="#void*_quic_transport_t::close_context"
+            >void* quic_transport_t::close_context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_transport_set_close_on_lane()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_transport_t::connected">
+            <a class="permalink" href="#bool_quic_transport_t::connected"
+            >bool quic_transport_t::connected</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>49</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_transport_allow_media()</b>,
+            <b>quic_transport_begin_security()</b>,
+            <b>quic_transport_peer_address()</b>,
+            <b>quic_transport_security_ready()</b>,
+            <b>quic_transport_set_waker_on_lane()</b>, and
+            <b>quic_transport_wait_security()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>quic_connection_t</b>* quic_transport_t::connection
+          </h2>
+          <p class="Pp">
+            Definition at line <b>35</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_transport_allow_media()</b>,
+            <b>quic_transport_begin_security()</b>,
+            <b>quic_transport_peer_address()</b>,
+            <b>quic_transport_security_ready()</b>, and
+            <b>quic_transport_wait_security()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_quic_transport_t::destroy_context">
+            <a class="permalink" href="#void*_quic_transport_t::destroy_context"
+            >void* quic_transport_t::destroy_context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>44</b> of file <b>quic/transport.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>asciichat_error_t</b> quic_transport_t::failure</h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_transport_allow_media()</b>,
+            <b>quic_transport_begin_security()</b>,
+            <b>quic_transport_peer_address()</b>, and
+            <b>quic_transport_wait_security()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>received_packet_t</b>* quic_transport_t::head</h2>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>quic/transport.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="mutex_t*_quic_transport_t::lane">
+            <a class="permalink" href="#mutex_t*_quic_transport_t::lane"
+            >mutex_t* quic_transport_t::lane</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>36</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_transport_begin_security()</b>,
+            <b>quic_transport_destroy_unclaimed_on_lane()</b>,
+            <b>quic_transport_peer_address()</b>, and
+            <b>quic_transport_wait_security()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_quic_transport_t::on_close)_(">
+            <a class="permalink" href="#void(*_quic_transport_t::on_close)_("
+            >void(* quic_transport_t::on_close) (<b>quic_connection_t</b> *,
+              void *)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>41</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_transport_set_close_on_lane()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_quic_transport_t::on_destroy)_(">
+            <a class="permalink" href="#void(*_quic_transport_t::on_destroy)_("
+            >void(* quic_transport_t::on_destroy) (<b>acip_transport_t</b> *,
+              void *)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file <b>quic/transport.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="cond_t_quic_transport_t::received">
+            <a class="permalink" href="#cond_t_quic_transport_t::received"
+            >cond_t quic_transport_t::received</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by
+            <b>quic_transport_destroy_unclaimed_on_lane()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_quic_transport_t::request_h264">
+            <a class="permalink" href="#atomic_t_quic_transport_t::request_h264"
+            >atomic_t quic_transport_t::request_h264</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>47</b> of file <b>quic/transport.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_quic_transport_t::request_h265">
+            <a class="permalink" href="#atomic_t_quic_transport_t::request_h265"
+            >atomic_t quic_transport_t::request_h265</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>47</b> of file <b>quic/transport.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="cond_t_quic_transport_t::security_changed">
+            <a
+              class="permalink"
+              href="#cond_t_quic_transport_t::security_changed"
+            >cond_t quic_transport_t::security_changed</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>38</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_transport_destroy_unclaimed_on_lane()</b>, and
+            <b>quic_transport_wait_security()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>received_packet_t</b> * quic_transport_t::tail</h2>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>quic/transport.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_quic_transport_t::wake)_(void_*)">
+            <a class="permalink" href="#void(*_quic_transport_t::wake)_(void_*)"
+            >void(* quic_transport_t::wake) (void *)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>39</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_transport_begin_security()</b>, and
+            <b>quic_transport_set_waker_on_lane()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_quic_transport_t::wake_context">
+            <a class="permalink" href="#void*_quic_transport_t::wake_context"
+            >void* quic_transport_t::wake_context</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>40</b> of file <b>quic/transport.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>quic_transport_begin_security()</b>, and
+            <b>quic_transport_set_waker_on_lane()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

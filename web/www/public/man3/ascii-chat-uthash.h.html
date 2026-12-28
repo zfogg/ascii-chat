@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>uthash.h(3)</title>
   </head>
@@ -58,7 +30,11 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">uthash.h</p>
+        <p class="Pp">
+          uthash.h - #&#xFE0F;&#x20E3; Wrapper for <b>uthash.h</b> with
+          ascii-chat customizations
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -79,45 +55,34 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
         </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_HASH_FUNCTION(_keyptr,__keylen,__hashv)">
-            <a
-              class="permalink"
-              href="#_define_HASH_FUNCTION(_keyptr,__keylen,__hashv)"
-            >#define HASH_FUNCTION( keyptr, keylen, hashv)</a>
-          </h2>
-          <p class="Pp"><b>Value:</b></p>
-          <pre>do {                                                                                                                 \
-<br/>
-  if (!(keyptr) || (keylen) == 0) {                                                                                  \
-<br/>
-    (hashv) = 1;                                                                    \
-<br/>
-  } else {                                                                                                           \
-<br/>
-    (hashv) = fnv1a_hash_bytes((keyptr), (keylen));                                                                  \
-<br/>
-  }                                                                                                                  \
-} while (0)</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Definition at line <b>41</b> of file <b>uthash.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_HASH_JEN_MIX(_a,__b,__c)">
-            <a class="permalink" href="#_define_HASH_JEN_MIX(_a,__b,__c)"
-            >#define HASH_JEN_MIX( a, b, c)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>59</b> of file <b>uthash.h</b>.
-          </p>
-        </section>
+        <p class="Pp">
+          This header wraps the upstream <b>uthash.h</b> with ascii-chat
+          specific customizations:
+        </p>
+        <ul class="Bl-bullet">
+          <li>
+            Custom allocators (SAFE_MALLOC/SAFE_FREE) for memory debugging
+          </li>
+          <li>UBSan-safe hash functions to avoid undefined behavior</li>
+          <li>FNV-1a hash function for better distribution</li>
+        </ul>
+        <p class="Pp"><b>Note</b></p>
+        <div class="Bd-indent">
+          Always include this instead of directly including upstream <b
+          >uthash.h</b>
+        </div>
+        <p class="Pp">
+          <b>IMPORTANT</b>: All files should include this wrapper, NOT the
+          upstream uthash directly:
+        </p>
+        <p class="Pp"></p>
+        <pre>
+</pre>
+        <p class="Pp">Definition in file <b>uthash.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -128,7 +93,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

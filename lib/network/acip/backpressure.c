@@ -385,28 +385,30 @@ static void *outbound_worker(void *arg) {
   acip_outbound_t *out = arg;
   mutex_lock(&out->mutex);
   while (!out->stopping && !out->failed) {
+    // Rotation uses this same serialized writer for every transport, including
+    // idle writers retiring epochs without application traffic. Avoid unlocking
+    // the queue mutex while polling an unencrypted idle transport.
+    if (atomic_load_bool(&out->transport->packet_security_active)) {
+      mutex_unlock(&out->mutex);
+      asciichat_error_t security_result = acip_security_flush(out->transport);
+      mutex_lock(&out->mutex);
+      if (security_result != ASCIICHAT_OK) {
+        outbound_record_failure_and_fail_pending(out, security_result, NULL,
+                                                 NULL);
+        break;
+      }
+    }
     uint64_t now = time_get_ns();
     expire_video(out, now);
     expire_datagrams(out, now);
     outbound_packet_t *p = out->head;
-    if (!p && !acip_security_has_pending(out->transport)) {
-      cond_timedwait(&out->changed, &out->mutex, 100 * NS_PER_MS_INT);
+    if (!p) {
+      uint64_t wait_ns = acip_security_has_pending(out->transport)
+                             ? 1 * NS_PER_MS_INT
+                             : 100 * NS_PER_MS_INT;
+      cond_timedwait(&out->changed, &out->mutex, wait_ns);
       continue;
     }
-    // Rotation uses this same serialized writer for every transport. Flush
-    // only when work is queued; idle polling must not reacquire the queue lock.
-    mutex_unlock(&out->mutex);
-    asciichat_error_t security_result = acip_security_flush(out->transport);
-    mutex_lock(&out->mutex);
-    if (security_result != ASCIICHAT_OK) {
-      outbound_record_failure_and_fail_pending(out, security_result, NULL,
-                                               NULL);
-      break;
-    }
-    now = time_get_ns();
-    p = out->head;
-    if (!p)
-      continue;
     /* Admitted reliable traffic expires by closing the connection, never by
      * silently removing an audio or control packet. */
     uint64_t deadline = p->audio ? 5 * NS_PER_SEC_INT : 10 * NS_PER_SEC_INT;

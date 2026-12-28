@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>actions.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">actions.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">actions.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          actions.c - Browser replacements for native command-line actions.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>action_completions</b> (const char *, const char *)
+            <br />
+            void <b>action_list_webcams</b> (void)
+            <br />
+            void <b>action_list_microphones</b> (void)
+            <br />
+            void <b>action_list_speakers</b> (void)
+            <br />
+            void <b>action_create_config</b> (const char *)
+            <br />
+            void <b>action_create_config_with_format</b> (const char *,
+            flags_config_format_t)
+            <br />
+            void <b>action_create_manpage</b> (const char *)
+            <br />
+            void <b>actions_defer</b> (<b>deferred_action_t</b>, const
+            <b>action_args_t</b> *)
+            <br />
+            void <b>actions_execute_deferred</b> (void)
+            <br />
+            void <b>action_show_capabilities</b> (void)
+            <br />
+            void <b>action_show_capabilities_immediate</b> (void)
+            <br />
+            void <b>action_check_update</b> (void)
+            <br />
+            void <b>action_check_update_immediate</b> (void)
+            <br />
+            <b>option_action_fn</b> <b>options_action_callback</b> (const char
+            *name, bool immediate)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

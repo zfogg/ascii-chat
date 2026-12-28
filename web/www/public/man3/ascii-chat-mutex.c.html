@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>mutex.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">mutex.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">mutex.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          mutex.c - Per-thread mutex lock stack for deadlock detection.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>thread_lock_stack_t</b>
+            <br />
+            struct <b>thread_registry_entry_t</b>
+            <br />
+            thread lock stack keeps the values that move through the subsystem:
+            depth, guard, <b>OpenTelemetry</b><b>. Some members are pointers
+              into caller- or subsystem-owned memory, so lifetime follows the
+              API that populated them rather than the struct copy itself.
+            </b> struct <b>deadlock_state_t</b>
+            <br />
+            struct <b>cond_deadlock_snapshot_t</b>
+            <br />
+            deadlock state is intentionally a small, concrete record. Fields
+            such as count give callers the identity and current value they need.
+            It is normally borrowed from, or owned by, the surrounding
+            subsystem&#x2014;not independently managed. struct <b
+            >cond_deadlock_entry_t</b>
+            <br />
+            struct <b>cond_deadlock_batch_t</b>
+            <br />
+            When code needs to work with cond deadlock entry, it keeps state
+            here instead of scattering it across globals. Initialization
+            establishes the handles and sizes; teardown must release any
+            allocation, lock, thread, or callback context recorded in those
+            fields.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>DEBUG_MUTEX_CYCLE_MSG_BUFFER_SIZE</b> 4096
+            <br />
+            #define <b>DEBUG_MUTEX_THREAD_NAME_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>DEBUG_MUTEX_MUTEX_NAME_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>DEBUG_MUTEX_HELD_BY_NAME_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>DEBUG_MUTEX_STUCK_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>DEBUG_MUTEX_COND_BUFFER_SIZE</b> 1024
+            <br />
+            #define <b>DEBUG_MUTEX_NAME_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>MUTEX_STACK_MAX_DEPTH</b> 64
+            <br />
+            #define <b>MAX_THREADS</b> 256
+            <br />
+            #define <b>MAX_CYCLE_MUTEXES</b> 16
+            <br />
+            #define <b>MAX_CYCLE_LEN</b> 64
+            <br />
+            DFS-based cycle detection in the waits-for graph Returns cycle start
+            index if found, -1 otherwise Fills cycle_path with indices of
+            threads in the cycle (if found). #define <b
+            >COND_DEADLOCK_THRESHOLD_NS</b> (5ULL * 1000000000ULL)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>mutex_stack_push_pending</b> (uintptr_t mutex_key, const
+            char *mutex_name)
+            <br />
+            Push a mutex onto the current thread's lock stack (PENDING state).
+            void
+            <b>mutex_stack_push_locked</b> (uintptr_t mutex_key, const char
+            *mutex_name)
+            <br />
+            void <b>mutex_stack_mark_locked</b> (uintptr_t mutex_key)
+            <br />
+            Mark the top of the current thread's lock stack as LOCKED
+            (transitions PENDING -&gt; LOCKED). void <b>mutex_stack_pop</b>
+            (uintptr_t mutex_key)
+            <br />
+            Pop the top mutex from the current thread's lock stack (unlock). int
+            <b>mutex_stack_get_current</b> (<b>mutex_stack_entry_t</b>
+            *out_entries, int max_entries)
+            <br />
+            Get the current thread's lock stack. int <b
+            >mutex_stack_get_all_threads</b>
+            (<b>mutex_stack_entry_t</b> ***out_stacks, int **out_stack_counts,
+            int *out_thread_count)
+            <br />
+            Get all threads' lock stacks for deadlock analysis. void
+            <b>mutex_stack_free_all_threads</b> (<b>mutex_stack_entry_t</b>
+            **stacks, int *stack_counts, int thread_count)
+            <br />
+            Free memory allocated by <b>mutex_stack_get_all_threads()</b>. bool
+            <b>mutex_stack_try_snapshot</b> (<b>mutex_wait_snapshot_t</b>
+            *waits, size_t capacity, size_t *count, bool *limited)
+            <br />
+            void <b>mutex_stack_detect_deadlocks</b> (void)
+            <br />
+            Detect circular wait deadlocks using DFS-based cycle detection. bool
+            <b>debug_sync_is_cleanup_in_progress</b> (void)
+            <br />
+            void <b>debug_sync_check_cond_deadlocks</b> (void)
+            <br />
+            The useful part of cond deadlock batch is in entries, count:
+            together they describe what is pending, who owns it, and how much
+            data is valid. Keep the object with its parent operation and use the
+            parent cleanup path. int
+            <b>mutex_stack_init</b> (void)
+            <br />
+            Initialize mutex stack system. void <b
+            >mutex_stack_cleanup_current_thread</b>
+            (void)
+            <br />
+            Cleanup TLS stack for current thread Explicitly frees the
+            thread-local mutex stack. Used to prevent leaks when TLS destructors
+            might not run reliably (e.g., before TLS key deletion). void <b
+            >mutex_stack_cleanup</b> (void)
+            <br />
+            Cleanup mutex stack system.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">February 2026</div>
+        <p class="Pp">
+          Tracks which mutexes are held and pending per thread. Detects circular
+          wait patterns (classic deadlock condition).
+        </p>
+        <p class="Pp">Definition in file <b>mutex.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DEBUG_MUTEX_COND_BUFFER_SIZE___1024">
+            <a
+              class="permalink"
+              href="#_define_DEBUG_MUTEX_COND_BUFFER_SIZE___1024"
+            >#define DEBUG_MUTEX_COND_BUFFER_SIZE 1024</a>
+          </h2>
+          <p class="Pp">Definition at line <b>8</b> of file <b>mutex.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DEBUG_MUTEX_CYCLE_MSG_BUFFER_SIZE___4096">
+            <a
+              class="permalink"
+              href="#_define_DEBUG_MUTEX_CYCLE_MSG_BUFFER_SIZE___4096"
+            >#define DEBUG_MUTEX_CYCLE_MSG_BUFFER_SIZE 4096</a>
+          </h2>
+          <p class="Pp">Definition at line <b>3</b> of file <b>mutex.c</b>.</p>
+          <p class="Pp">Referenced by <b>mutex_stack_detect_deadlocks()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DEBUG_MUTEX_HELD_BY_NAME_BUFFER_SIZE___256"
+          >
+            <a
+              class="permalink"
+              href="#_define_DEBUG_MUTEX_HELD_BY_NAME_BUFFER_SIZE___256"
+            >#define DEBUG_MUTEX_HELD_BY_NAME_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">Definition at line <b>6</b> of file <b>mutex.c</b>.</p>
+          <p class="Pp">Referenced by <b>mutex_stack_detect_deadlocks()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DEBUG_MUTEX_MUTEX_NAME_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_DEBUG_MUTEX_MUTEX_NAME_BUFFER_SIZE___256"
+            >#define DEBUG_MUTEX_MUTEX_NAME_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">Definition at line <b>5</b> of file <b>mutex.c</b>.</p>
+          <p class="Pp">Referenced by <b>mutex_stack_detect_deadlocks()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DEBUG_MUTEX_NAME_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_DEBUG_MUTEX_NAME_BUFFER_SIZE___256"
+            >#define DEBUG_MUTEX_NAME_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">Definition at line <b>9</b> of file <b>mutex.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DEBUG_MUTEX_STUCK_BUFFER_SIZE___64">
+            <a
+              class="permalink"
+              href="#_define_DEBUG_MUTEX_STUCK_BUFFER_SIZE___64"
+            >#define DEBUG_MUTEX_STUCK_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">Definition at line <b>7</b> of file <b>mutex.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_DEBUG_MUTEX_THREAD_NAME_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_DEBUG_MUTEX_THREAD_NAME_BUFFER_SIZE___256"
+            >#define DEBUG_MUTEX_THREAD_NAME_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">Definition at line <b>4</b> of file <b>mutex.c</b>.</p>
+          <p class="Pp">Referenced by <b>mutex_stack_detect_deadlocks()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

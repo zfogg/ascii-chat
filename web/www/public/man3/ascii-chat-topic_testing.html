@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>topic_testing(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">topic_testing(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">topic_testing(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">topic_testing - Testing with Catch2 v3</p>
+        <p class="Pp">
+          ascii-chat uses Catch2 v3 for native unit, contract, integration, and
+          benchmark tests on Windows, Linux, and macOS. The authoritative build
+          and test targets are in tests/CMakeLists.txt and CMakePresets.json.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Building_and_selecting_tests">
+          <a class="permalink" href="#Building_and_selecting_tests"
+          >Building and selecting tests</a>
+        </h1>
+        <p class="Pp">
+          Configure the test preset, build it, and let CTest schedule discovered
+          cases. CTest is the parallel scheduler; Catch2 cases are not run in
+          parallel inside one process.
+        </p>
+        <p class="Pp"></p>
+        <pre>
+</pre>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Running_optimized_benchmarks">
+          <a class="permalink" href="#Running_optimized_benchmarks"
+          >Running optimized benchmarks</a>
+        </h1>
+        <p class="Pp">
+          The benchmark-tests target builds the benchmark drivers and their
+          application and library dependencies in Release mode. Its separate
+          build directory keeps sanitizers and coverage disabled only for the
+          benchmarks.
+        </p>
+        <p class="Pp"></p>
+        <pre>
+</pre>
+        <p class="Pp">
+          Catch2 discovers native cases tagged [benchmark]. Use BENCHMARK or
+          BENCHMARK_ADVANCED for timing. Process benchmarks use the same Release
+          binary and run serially through CTest. Python rate checks are marked
+          performance so the Debug correctness suites exclude them. Run manual
+          CPU and terminal throughput probes against the binary in
+          build/tests/benchmarks/bin. Hardware and interactive diagnostic probes
+          are launched manually with their documented options.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Writing_Catch2_tests">
+          <a class="permalink" href="#Writing_Catch2_tests"
+          >Writing Catch2 tests</a>
+        </h1>
+        <p class="Pp">
+          Native test files are C++ and use TEST_CASE with hierarchical tags.
+        </p>
+        <p class="Pp"></p>
+        <pre>
+</pre>
+        <p class="Pp">
+          Prefer SECTION for branches sharing setup, REQUIRE for fatal
+          preconditions, CHECK for collecting failures, and Catch2 matchers for
+          readable string/container assertions. Use INFO and CAPTURE for
+          diagnostics. Catch2 generators replace Catch2 theories:
+        </p>
+        <p class="Pp"></p>
+        <pre>
+</pre>
+        <p class="Pp">
+          <br />
+          Use GENERATE_COPY for mutable captured state. Keep generated values
+          deterministic and independent; never leave a declared data table
+          unused. Use RAII helpers or TEST_CASE_METHOD for fixtures, not
+          uncalled setup or teardown functions. Assertions stay on the Catch2
+          test thread: worker callbacks record a result and the owning test
+          asserts it after joining.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Tags_and_groups">
+          <a class="permalink" href="#Tags_and_groups">Tags and groups</a>
+        </h1>
+        <p class="Pp">
+          Tags identify subsystem, capability, and cost, such as [<b>Crypto
+            Module</b>]<b>, </b>[<b>Network Module</b>]<b>, </b>[integration]<b
+          >,
+          </b>[contract]<b>, </b>[slow]<b>, </b>[requires-network]<b>, and
+          </b>[benchmark]<b>. Select them with Catch2 expressions such as
+          </b>unit_tests &quot;[<b>Crypto Module</b>]~[slow]&quot;<b>; use CTest
+            labels for CI groups.</b>
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Output,_coverage,_and_CI">
+          <a class="permalink" href="#Output,_coverage,_and_CI"
+          >Output, coverage, and CI</a>
+        </h1>
+        <p class="Pp">
+          Catch2 discovery requests JUnit XML from every native Catch2
+          executable in build/Testing/xml/. CTest also writes its own JUnit
+          result file. CI validates the Catch2 files, uploads them as artifacts,
+          and passes the same files to Codecov. Coverage builds instrument
+          production targets and Catch2 executables; the coverage workflow
+          combines gcov/LLVM data before uploading it. XML is diagnostic
+          evidence and does not replace CTest's pass/fail result.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Standalone_and_external-boundary_tests">
+          <a class="permalink" href="#Standalone_and_external-boundary_tests"
+          >Standalone and external-boundary tests</a>
+        </h1>
+        <p class="Pp">
+          New native assertions must not be standalone C programs. Convert them
+          to Catch2 and register them through CMake so they receive tags,
+          discovery, JUnit output, CTest parallelization, and coverage. A small
+          executable may remain only as an external-process fixture, PTY/console
+          probe, or platform boundary that Catch2 cannot own;
+          tests/standalone/README.md documents each exception. Python tests
+          remain pytest tests and may launch subprocesses.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Capturing_CLI_help">
+          <a class="permalink" href="#Capturing_CLI_help">Capturing CLI help</a>
+        </h1>
+        <p class="Pp">
+          The pytest terminal harness captures the full help page through ConPTY
+          on Windows and a PTY on Linux and macOS. It writes a PNG, a rendered
+          text file, and the captured ANSI stream.
+        </p>
+        <p class="Pp"></p>
+        <pre>
+</pre>
+        <p class="Pp">
+          <br />
+          Omit --help-screenshot-mode for global help. Repeat the flag to
+          capture additional modes in the same run.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Troubleshooting">
+          <a class="permalink" href="#Troubleshooting">Troubleshooting</a>
+        </h1>
+        <p class="Pp">
+          List tests with unit_tests --list-tests and inspect CTest with ctest
+          -N. Run a focused case with a Catch2 expression and write XML with
+          --reporter junit --out path.xml. Catch2 filters and XML directories
+          are integrated with CTest discovery.
+        </p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

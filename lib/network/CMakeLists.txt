@@ -74,12 +74,8 @@ set(NETWORK_SRCS
 if(NOT EMSCRIPTEN)
   # Caller-supplied transports used by native SDK clients.
   list(
-    APPEND
-    NETWORK_SRCS
-    ${CMAKE_CURRENT_SOURCE_DIR}/browser/transport.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/browser/session.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/browser/client.c
-    ${CMAKE_SOURCE_DIR}/rust/native/packet.c
+    APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/browser/transport.c ${CMAKE_CURRENT_SOURCE_DIR}/browser/session.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/browser/client.c ${CMAKE_SOURCE_DIR}/rust/native/packet.c
     ${CMAKE_SOURCE_DIR}/rust/native/host.c)
   list(APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/establish.c)
   list(APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/acip/backpressure.c)
@@ -92,19 +88,16 @@ if(NOT EMSCRIPTEN)
   list(APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/quic/transport.c)
   list(APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/quic/worker.c)
   list(APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/quic/udp.c)
-  list(
-    APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/tcp/async.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/connection.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/negotiation.c)
+  list(APPEND NETWORK_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/tcp/async.c ${CMAKE_CURRENT_SOURCE_DIR}/connection.c
+       ${CMAKE_CURRENT_SOURCE_DIR}/negotiation.c)
 endif()
 
 # Third-party code properties (mdns)
 set_source_files_properties(
   ${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/mdns/mdns.c
-  PROPERTIES
-    COMPILE_FLAGS
-    "-Wno-unused-variable -Wno-unused-parameter -Wno-unused-function -Wno-unused-but-set-variable"
-    SKIP_LINTING ON
+  PROPERTIES COMPILE_FLAGS
+             "-Wno-unused-variable -Wno-unused-parameter -Wno-unused-function -Wno-unused-but-set-variable" SKIP_LINTING
+             ON
   DIRECTORY ${CMAKE_SOURCE_DIR})
 
 set(NETWORK_SRCS ${NETWORK_SRCS} PARENT_SCOPE)

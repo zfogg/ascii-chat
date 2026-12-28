@@ -46,14 +46,10 @@ endif()
 # Check for vcpkg.json manifest file
 if(EXISTS "${CMAKE_SOURCE_DIR}/vcpkg.json")
   set(VCPKG_MANIFEST_MODE TRUE)
-  message(
-    STATUS
-      "vcpkg: Using ${BoldGreen}manifest mode${ColorReset} (vcpkg.json found)")
+  message(STATUS "vcpkg: Using ${BoldGreen}manifest mode${ColorReset} (vcpkg.json found)")
 else()
   set(VCPKG_MANIFEST_MODE FALSE)
-  message(
-    STATUS "vcpkg: Using ${BoldYellow}classic mode${ColorReset} (no vcpkg.json)"
-  )
+  message(STATUS "vcpkg: Using ${BoldYellow}classic mode${ColorReset} (no vcpkg.json)")
 endif()
 
 # Setup vcpkg root path
@@ -62,15 +58,12 @@ if(DEFINED ENV{VCPKG_ROOT})
   message(STATUS "vcpkg: Root from environment: ${VCPKG_ROOT}")
 elseif(VCPKG_TOOLCHAIN_LOADED)
   # Extract VCPKG_ROOT from toolchain file path
-  get_filename_component(
-    _vcpkg_toolchain_dir "${CMAKE_TOOLCHAIN_FILE}"
-    DIRECTORY)
+  get_filename_component(_vcpkg_toolchain_dir "${CMAKE_TOOLCHAIN_FILE}" DIRECTORY)
   get_filename_component(VCPKG_ROOT "${_vcpkg_toolchain_dir}/../.." ABSOLUTE)
   message(STATUS "vcpkg: Root from toolchain: ${VCPKG_ROOT}")
 else()
   message(
-    WARNING
-      "vcpkg: ${BoldRed}VCPKG_ROOT${ColorReset} not set and toolchain not loaded - dependency resolution may fail"
+    WARNING "vcpkg: ${BoldRed}VCPKG_ROOT${ColorReset} not set and toolchain not loaded - dependency resolution may fail"
   )
   return()
 endif()
@@ -82,10 +75,7 @@ endif()
 # Preserve the triplet selected before project() by the toolchain or caller.
 if(NOT DEFINED VCPKG_TARGET_TRIPLET AND DEFINED ENV{VCPKG_TARGET_TRIPLET})
   set(VCPKG_TARGET_TRIPLET "$ENV{VCPKG_TARGET_TRIPLET}")
-  message(
-    STATUS
-      "vcpkg: Triplet from environment: ${BoldCyan}${VCPKG_TARGET_TRIPLET}${ColorReset}"
-  )
+  message(STATUS "vcpkg: Triplet from environment: ${BoldCyan}${VCPKG_TARGET_TRIPLET}${ColorReset}")
 elseif(NOT DEFINED VCPKG_TARGET_TRIPLET)
   # Auto-detect architecture
   if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64")
@@ -121,10 +111,7 @@ elseif(NOT DEFINED VCPKG_TARGET_TRIPLET)
           "vcpkg: Using ${BoldYellow}dynamic triplet${ColorReset} for Windows: ${BoldCyan}${VCPKG_TARGET_TRIPLET}${ColorReset}"
       )
     else()
-      message(
-        STATUS
-          "vcpkg: Using triplet: ${BoldCyan}${VCPKG_TARGET_TRIPLET}${ColorReset}"
-      )
+      message(STATUS "vcpkg: Using triplet: ${BoldCyan}${VCPKG_TARGET_TRIPLET}${ColorReset}")
     endif()
   endif()
 endif()
@@ -145,11 +132,18 @@ endif()
 set(VCPKG_LIB_PATH "${_vcpkg_installed_dir}/lib")
 set(VCPKG_DEBUG_LIB_PATH "${_vcpkg_installed_dir}/debug/lib")
 set(VCPKG_INCLUDE_PATH "${_vcpkg_installed_dir}/include")
+if(
+  CMAKE_BUILD_TYPE MATCHES "^(Debug|Dev)$" AND NOT VCPKG_BUILD_TYPE STREQUAL "release" AND IS_DIRECTORY
+  "${VCPKG_DEBUG_LIB_PATH}")
+  set(VCPKG_LIB_SEARCH_PATHS "${VCPKG_DEBUG_LIB_PATH}" "${VCPKG_LIB_PATH}")
+else()
+  set(VCPKG_LIB_SEARCH_PATHS "${VCPKG_LIB_PATH}")
+endif()
 
 # Set CMake paths to use the selected triplet
 set(CMAKE_PREFIX_PATH "${_vcpkg_installed_dir}" ${CMAKE_PREFIX_PATH})
 target_include_directories(project-includes INTERFACE "${VCPKG_INCLUDE_PATH}")
-target_link_directories(project-options INTERFACE "${VCPKG_LIB_PATH}")
+target_link_directories(project-options INTERFACE ${VCPKG_LIB_SEARCH_PATHS})
 
 message(STATUS "vcpkg: Include path: ${VCPKG_INCLUDE_PATH}")
-message(STATUS "vcpkg: Library path: ${VCPKG_LIB_PATH}")
+message(STATUS "vcpkg: Library path: ${VCPKG_LIB_SEARCH_PATHS}")

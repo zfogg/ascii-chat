@@ -63,6 +63,11 @@
 #include <options/options.h>
 
 #include <stdio.h>
+#ifdef __APPLE__
+#include <mach/mach_time.h>
+#include <pthread.h>
+#include <pthread/qos.h>
+#endif
 #include <string.h>
 #include <time.h>
 
@@ -1095,6 +1100,28 @@ asciichat_error_t session_host_render_audio(session_host_t *host) {
   return result;
 }
 
+#ifdef __APPLE__
+static mach_timebase_info_data_t g_host_mach_timebase;
+static pthread_once_t g_host_mach_timebase_once = PTHREAD_ONCE_INIT;
+
+static void host_init_mach_timebase(void) {
+  mach_timebase_info(&g_host_mach_timebase);
+}
+
+static void host_sleep_precise_ns(uint64_t ns) {
+  if (ns == 0)
+    return;
+  pthread_once(&g_host_mach_timebase_once, host_init_mach_timebase);
+  if (g_host_mach_timebase.numer == 0 || g_host_mach_timebase.denom == 0) {
+    platform_sleep_ns(ns);
+    return;
+  }
+  uint64_t ticks = (uint64_t)(((__uint128_t)ns * g_host_mach_timebase.denom) /
+                              g_host_mach_timebase.numer);
+  mach_wait_until(mach_absolute_time() + ticks);
+}
+#endif
+
 static void *host_render_thread(void *arg) {
   session_host_t *host = (session_host_t *)arg;
   if (!host) {
@@ -1102,6 +1129,9 @@ static void *host_render_thread(void *arg) {
     return NULL;
   }
 
+#ifdef __APPLE__
+  pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
   log_info("Host render thread started");
 
   bool waiting_for_peer = GET_OPTION(detected_mode) == MODE_DISCOVERY &&
@@ -1109,7 +1139,8 @@ static void *host_render_thread(void *arg) {
                           GET_OPTION(splash_screen) &&
                           terminal_is_interactive() && terminal_is_stdout_tty();
   host->snapshot_first_frame_ns = 0;
-  uint64_t last_video_render_ns = 0;
+  uint64_t video_deadline_ns = 0;
+  const uint64_t video_interval_ns = NS_PER_SEC_INT / 60;
   uint64_t audio_deadline_ns = 0;
 
   while (host->render_thread_running && host->running) {
@@ -1136,10 +1167,15 @@ static void *host_render_thread(void *arg) {
       }
     }
 
-    // VIDEO RENDERING (60 FPS = 16.7ms)
-    if (time_elapsed_ns(last_video_render_ns, now_ns) >= NS_PER_MS_INT * 16) {
+    // VIDEO RENDERING (60 FPS = 16.67ms monotonic phase; avoids sleep-overshoot
+    // drift on virtualized runners while clamping stalls so we never burst).
+    if (video_deadline_ns == 0 || now_ns >= video_deadline_ns) {
       host_render_video(host, waiting_for_peer);
-      last_video_render_ns = now_ns;
+      video_deadline_ns = video_deadline_ns
+                              ? video_deadline_ns + video_interval_ns
+                              : now_ns + video_interval_ns;
+      if (now_ns > video_deadline_ns + video_interval_ns)
+        video_deadline_ns = now_ns + video_interval_ns;
     }
 
     // Complete snapshots only after a local frame, outside the client lock.
@@ -1167,7 +1203,11 @@ static void *host_render_thread(void *arg) {
 
     // Small sleep to prevent busy-loop
     APP_CALLBACK_VOID(platform_pump_events);
+#ifdef __APPLE__
+    host_sleep_precise_ns(NS_PER_MS_INT);
+#else
     platform_sleep_ms(1);
+#endif
   }
 
   log_info("Host render thread stopped");

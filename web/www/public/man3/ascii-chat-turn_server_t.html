@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>turn_server_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">turn_server_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">turn_server_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">turn_server_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/webrtc/turn.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>url_len</b>
+            <br />
+            Length of URL string (actual length). char <b>url</b> [64]
+            <br />
+            <i>turn:discovery.ascii.chat:3478&quot;)</i> <b>uint8_t</b>
+            <b>username_len</b>
+            <br />
+            Length of username string. char <b>username</b> [32]
+            <br />
+            TURN authentication username. <b>uint8_t</b> <b>credential_len</b>
+            <br />
+            Length of credential string. char <b>credential</b> [64]
+            <br />
+            credential/password
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>103</b> of file <b>turn.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="char_turn_server_t::credential_64_">
+            <a class="permalink" href="#char_turn_server_t::credential_64_"
+            >char turn_server_t::credential[64]</a>
+          </h2>
+          <p class="Pp">Time-limited TURN</p>
+          <p class="Pp">Definition at line <b>110</b> of file <b>turn.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>webrtc_create_peer_connection()</b>, and
+            <b>webrtc_turn_servers_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> turn_server_t::credential_len</h2>
+          <p class="Pp">Definition at line <b>109</b> of file <b>turn.h</b>.</p>
+          <p class="Pp">Referenced by <b>webrtc_turn_servers_parse()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_turn_server_t::url_64_">
+            <a class="permalink" href="#char_turn_server_t::url_64_"
+            >char turn_server_t::url[64]</a>
+          </h2>
+          <p class="Pp">TURN server URL (e.g.,</p>
+          <p class="Pp">Definition at line <b>105</b> of file <b>turn.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>webrtc_create_peer_connection()</b>, and
+            <b>webrtc_turn_servers_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> turn_server_t::url_len</h2>
+          <p class="Pp">Definition at line <b>104</b> of file <b>turn.h</b>.</p>
+          <p class="Pp">Referenced by <b>webrtc_turn_servers_parse()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_turn_server_t::username_32_">
+            <a class="permalink" href="#char_turn_server_t::username_32_"
+            >char turn_server_t::username[32]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>108</b> of file <b>turn.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>webrtc_create_peer_connection()</b>, and
+            <b>webrtc_turn_servers_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> turn_server_t::username_len</h2>
+          <p class="Pp">Definition at line <b>107</b> of file <b>turn.h</b>.</p>
+          <p class="Pp">Referenced by <b>webrtc_turn_servers_parse()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>utf8_capabilities_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          utf8_capabilities_t - UTF-8 capability detection structure.
+          utf8_capabilities_t - Validated luminance palette used to turn
+          brightness into characters.
         </p>
         <p class="Pp"></p>
       </section>
@@ -76,17 +49,16 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>utf8_support</b>
+            bool <b>utf8_support</b>
             <br />
-            True if terminal supports UTF-8 (detected automatically).
-            <b>bool</b>
+            True if terminal supports UTF-8 (detected automatically). bool
             <b>forced_utf8</b>
             <br />
-            True if user forced UTF-8 via --utf8 flag. char
-            <b>terminal_type</b> [32]
+            True if user forced UTF-8 via --utf8 flag. char <b>terminal_type</b>
+            [32]
             <br />
-            $TERM environment variable value (for detection) char
-            <b>locale_encoding</b>
+            $TERM environment variable value (for detection) char <b
+            >locale_encoding</b>
             [16]
             <br />
             Current locale encoding (e.g., <i>UTF-8&quot;).</i>
@@ -99,13 +71,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">UTF-8 capability detection structure.</p>
+        <p class="Pp">UTF-8 capability detection structure</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Stores information about terminal UTF-8 support, including detection
           results and terminal environment information.
         </p>
         <p class="Pp">
-          Definition at line <b>143</b> of file <b>palette.h</b>.
+          Definition at line <b>160</b> of file <b>palette.h</b>.
         </p>
         <p class="Pp"></p>
       </section>
@@ -118,7 +91,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

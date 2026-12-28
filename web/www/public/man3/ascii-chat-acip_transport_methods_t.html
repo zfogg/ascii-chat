@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acip_transport_methods_t(3)</title>
   </head>
@@ -77,51 +49,67 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b>(*) <b>send</b> (<b>acip_transport_t</b>
+            <b>asciichat_error_t</b>(* <b>send</b> )(<b>acip_transport_t</b>
             *transport, const void *data, size_t len)
             <br />
-            Send data through this transport. <b>asciichat_error_t</b>(*)
-            <b>recv</b> (<b>acip_transport_t</b>
-            *transport, void **buffer, size_t *out_len, void
-            **out_allocated_buffer)
+            Send data through this transport. <b>asciichat_error_t</b>(* <b
+            >recv</b>
+            )(<b>acip_transport_t</b> *transport, void **buffer, size_t
+            *out_len, void **out_allocated_buffer)
             <br />
-            Receive data from this transport. <b>asciichat_error_t</b>(*)
-            <b>close</b> (<b>acip_transport_t</b>
-            *transport)
+            Receive data from this transport. <b>asciichat_error_t</b>(* <b
+            >close</b>
+            )(<b>acip_transport_t</b> *transport)
             <br />
-            Close this transport. void(*) <b>interrupt</b> (<b
+            Close this transport. void(* <b>interrupt</b> )(<b
             >acip_transport_t</b>
             *transport)
             <br />
-            <b>acip_transport_type_t</b>(*) <b>get_type</b> (<b
+            <b>acip_transport_type_t</b>(* <b>get_type</b> )(<b
             >acip_transport_t</b>
             *transport)
             <br />
-            Get transport type. <b>socket_t</b>(*) <b>get_socket</b> (<b
-            >acip_transport_t</b>
-            *transport)
+            Get transport type. <b>socket_t</b>(* <b>get_socket</b>
+            )(<b>acip_transport_t</b> *transport)
             <br />
-            Get underlying socket (if applicable). <b>bool</b>(*)
-            <b>is_connected</b> (<b>acip_transport_t</b>
-            *transport)
+            Get underlying socket (if applicable). bool(* <b>is_connected</b>
+            )(<b>acip_transport_t</b> *transport)
             <br />
-            Check if transport is connected. <b>bool</b>(*)
-            <b>has_pending_data</b> (<b>acip_transport_t</b>
-            *transport)
+            Check if transport is connected. bool(* <b>has_pending_data</b>
+            )(<b>acip_transport_t</b> *transport)
             <br />
             Check whether the transport has pending readable data.
-            <b>asciichat_error_t</b>(*) <b>sendv</b> (<b>acip_transport_t</b>
-            *transport, const <b>socket_buffer_t</b> *buffers, size_t count)
+            <b>asciichat_error_t</b>(* <b>sendv</b> )(<b>acip_transport_t</b>
+            *transport, const socket_buffer_t *buffers, size_t count)
             <br />
-            Custom destroy implementation (optional). size_t(*)
-            <b>queued_bytes</b> (<b>acip_transport_t</b>
-            *transport)
+            Custom destroy implementation (optional). size_t(* <b
+            >queued_bytes</b>
+            )(<b>acip_transport_t</b> *transport)
+            <br />
+            <b>asciichat_error_t</b>(* <b>wait_writable</b> )(<b
+            >acip_transport_t</b>
+            *transport, <b>uint64_t</b> timeout_ns)
             <br />
             size_t <b>reserved_bytes</b>
             <br />
-            Bound for backend-owned pending data not exposed by queued_bytes.
-            void(*)
-            <b>destroy_impl</b> (<b>acip_transport_t</b> *transport)
+            void(* <b>destroy_impl</b> )(<b>acip_transport_t</b> *transport)
+            <br />
+            <b>asciichat_error_t</b>(* <b>sendv_ex</b> )(<b>acip_transport_t</b>
+            *transport, const socket_buffer_t *buffers, size_t count, const
+            <b>acip_send_options_t</b> *options)
+            <br />
+            <b>asciichat_error_t</b>(* <b>get_capabilities</b> )(<b
+            >acip_transport_t</b>
+            *transport, <b>acip_transport_capabilities_t</b> *out)
+            <br />
+            <b>asciichat_error_t</b>(* <b>validate_send_options</b>
+            )(<b>acip_transport_t</b> *transport, const <b
+            >acip_send_options_t</b>
+            *options)
+            <br />
+            bool(* <b>consume_keyframe_request</b> )(<b>acip_transport_t</b>
+            *transport,
+            <b>uint16_t</b> type, <b>uint32_t</b> stream_id)
             <br />
             <br />
           </p>
@@ -132,13 +120,13 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Transport method table (virtual function table).</p>
         <p class="Pp">
           Each transport implementation provides these methods. ACIP protocol
           code calls these instead of socket functions.
         </p>
         <p class="Pp">
-          Definition at line <b>123</b> of file <b>transport.h</b>.
+          Definition at line <b>161</b> of file
+          <b>include/ascii-chat/network/acip/transport.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -148,11 +136,9 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*) acip_transport_methods_t::close(<b
-            >acip_transport_t</b>
-            *transport)
+            <b>asciichat_error_t</b>(* acip_transport_methods_t::close) (<b
+            >acip_transport_t</b> *transport)
           </h2>
-          <p class="Pp">Close this transport.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>transport</i> Transport instance</div>
           <p class="Pp"><b>Returns</b></p>
@@ -166,7 +152,8 @@
             <p class="Pp">Does NOT free the transport structure itself</p>
           </div>
           <p class="Pp">
-            Definition at line <b>164</b> of file <b>transport.h</b>.
+            Definition at line <b>204</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_outbound_destroy()</b>, and
@@ -174,26 +161,60 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="void(*)_acip_transport_methods_t::destroy_impl(">
+          <h2
+            class="Ss"
+            id="bool(*_acip_transport_methods_t::consume_keyframe_request)_("
+          >
             <a
               class="permalink"
-              href="#void(*)_acip_transport_methods_t::destroy_impl("
-            >void(*) acip_transport_methods_t::destroy_impl(<b
+              href="#bool(*_acip_transport_methods_t::consume_keyframe_request)_("
+            >bool(* acip_transport_methods_t::consume_keyframe_request) (<b
+              >acip_transport_t</b>
+              *transport, <b>uint16_t</b> type, <b>uint32_t</b> stream_id)</a>
+          </h2>
+          <p class="Pp">
+            Consume a peer request to restart an encoded stream with a keyframe.
+          </p>
+          <p class="Pp">
+            Definition at line <b>283</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_needs_keyframe()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_acip_transport_methods_t::destroy_impl)_(">
+            <a
+              class="permalink"
+              href="#void(*_acip_transport_methods_t::destroy_impl)_("
+            >void(* acip_transport_methods_t::destroy_impl) (<b
               >acip_transport_t</b>
               *transport)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>226</b> of file <b>transport.h</b>.
+            Definition at line <b>272</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_transport_destroy()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>socket_t</b>(*) acip_transport_methods_t::get_socket(<b
-            >acip_transport_t</b>
-            *transport)
+            <b>asciichat_error_t</b>(*
+            acip_transport_methods_t::get_capabilities) (<b>acip_transport_t</b>
+            *transport, <b>acip_transport_capabilities_t</b> *out)
           </h2>
-          <p class="Pp">Get underlying socket (if applicable).</p>
+          <p class="Pp">
+            Definition at line <b>277</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_transport_get_capabilities()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>socket_t</b>(* acip_transport_methods_t::get_socket) (<b
+            >acip_transport_t</b> *transport)
+          </h2>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>transport</i> Transport instance</div>
           <p class="Pp"><b>Returns</b></p>
@@ -205,38 +226,37 @@
             <p class="Pp">Useful for select()/poll() integration</p>
           </div>
           <p class="Pp">
-            Definition at line <b>188</b> of file <b>transport.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_client_receive_packet()</b>, and
-            <b>acip_server_receive_and_dispatch()</b>.
+            Definition at line <b>228</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>acip_transport_type_t</b>(*)
-            acip_transport_methods_t::get_type(<b>acip_transport_t</b>
-            *transport)
+            <b>acip_transport_type_t</b>(* acip_transport_methods_t::get_type)
+            (<b>acip_transport_t</b> *transport)
           </h2>
-          <p class="Pp">Get transport type.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>transport</i> Transport instance</div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">Transport type enum value</div>
           <p class="Pp">
-            Definition at line <b>177</b> of file <b>transport.h</b>.
+            Definition at line <b>217</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_transport_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>(*) acip_transport_methods_t::has_pending_data(<b
-            >acip_transport_t</b>
-            *transport)
+          <h2
+            class="Ss"
+            id="bool(*_acip_transport_methods_t::has_pending_data)_("
+          >
+            <a
+              class="permalink"
+              href="#bool(*_acip_transport_methods_t::has_pending_data)_("
+            >bool(* acip_transport_methods_t::has_pending_data) (<b
+              >acip_transport_t</b>
+              *transport)</a>
           </h2>
-          <p class="Pp">
-            Check whether the transport has pending readable data.
-          </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>transport</i> Transport instance</div>
           <p class="Pp"><b>Returns</b></p>
@@ -245,19 +265,21 @@
           </div>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            This is a lightweight readiness hint, not a guarantee that
-            <b>recv()</b> will succeed.
+            This is a lightweight readiness hint, not a guarantee that <b
+            >recv()</b> will succeed.
           </div>
           <p class="Pp">
-            Definition at line <b>207</b> of file <b>transport.h</b>.
+            Definition at line <b>247</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="void(*)_acip_transport_methods_t::interrupt(">
+          <h2 class="Ss" id="void(*_acip_transport_methods_t::interrupt)_(">
             <a
               class="permalink"
-              href="#void(*)_acip_transport_methods_t::interrupt("
-            >void(*) acip_transport_methods_t::interrupt(<b>acip_transport_t</b>
+              href="#void(*_acip_transport_methods_t::interrupt)_("
+            >void(* acip_transport_methods_t::interrupt) (<b
+              >acip_transport_t</b>
               *transport)</a>
           </h2>
           <p class="Pp">
@@ -267,36 +289,42 @@
             stopped.
           </p>
           <p class="Pp">
-            Definition at line <b>169</b> of file <b>transport.h</b>.
+            Definition at line <b>209</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_outbound_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>(*) acip_transport_methods_t::is_connected(<b
-            >acip_transport_t</b>
-            *transport)
+          <h2 class="Ss" id="bool(*_acip_transport_methods_t::is_connected)_(">
+            <a
+              class="permalink"
+              href="#bool(*_acip_transport_methods_t::is_connected)_("
+            >bool(* acip_transport_methods_t::is_connected) (<b
+              >acip_transport_t</b>
+              *transport)</a>
           </h2>
-          <p class="Pp">Check if transport is connected.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>transport</i> Transport instance</div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if connected, false otherwise</div>
           <p class="Pp">
-            Definition at line <b>196</b> of file <b>transport.h</b>.
+            Definition at line <b>236</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_client_receive_packet()</b>,
-            <b>acip_server_receive_and_dispatch()</b>, and
+            Referenced by <b>acip_server_receive_and_dispatch()</b>, and
             <b>acip_transport_destroy()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="size_t(*)_acip_transport_methods_t::queued_bytes(">
+          <h2
+            class="Ss"
+            id="size_t(*_acip_transport_methods_t::queued_bytes)_("
+          >
             <a
               class="permalink"
-              href="#size_t(*)_acip_transport_methods_t::queued_bytes("
-            >size_t(*) acip_transport_methods_t::queued_bytes(<b
+              href="#size_t(*_acip_transport_methods_t::queued_bytes)_("
+            >size_t(* acip_transport_methods_t::queued_bytes) (<b
               >acip_transport_t</b>
               *transport)</a>
           </h2>
@@ -304,17 +332,16 @@
             Bytes retained by this backend, including an in-progress packet.
           </p>
           <p class="Pp">
-            Definition at line <b>224</b> of file <b>transport.h</b>.
+            Definition at line <b>266</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*) acip_transport_methods_t::recv(<b
-            >acip_transport_t</b>
-            *transport, void **buffer, size_t *out_len, void
-            **out_allocated_buffer)
+            <b>asciichat_error_t</b>(* acip_transport_methods_t::recv) (<b
+            >acip_transport_t</b> *transport, void **buffer, size_t *out_len,
+            void **out_allocated_buffer)
           </h2>
-          <p class="Pp">Receive data from this transport.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>transport</i> Transport instance
@@ -340,10 +367,8 @@
             <p class="Pp">For WebSocket: unwraps WebSocket frame</p>
           </div>
           <p class="Pp">
-            Definition at line <b>153</b> of file <b>transport.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_server_receive_and_dispatch()</b>.
+            Definition at line <b>192</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -357,20 +382,16 @@
             Bound for backend-owned pending data not exposed by queued_bytes.
           </p>
           <p class="Pp">
-            Definition at line <b>225</b> of file <b>transport.h</b>.
+            Definition at line <b>270</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acip_outbound_snapshot()</b>, and
-            <b>acip_outbound_submitv()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_snapshot()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*) acip_transport_methods_t::send(<b
-            >acip_transport_t</b>
-            *transport, const void *data, size_t len)
+            <b>asciichat_error_t</b>(* acip_transport_methods_t::send) (<b
+            >acip_transport_t</b> *transport, const void *data, size_t len)
           </h2>
-          <p class="Pp">Send data through this transport.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>transport</i> Transport instance
@@ -394,17 +415,20 @@
             <p class="Pp">For WebSocket: wraps in WebSocket frame</p>
           </div>
           <p class="Pp">
-            Definition at line <b>137</b> of file <b>transport.h</b>.
+            Definition at line <b>175</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>acip_outbound_create()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_outbound_create()</b>, and
+            <b>acip_security_flush()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*) acip_transport_methods_t::sendv(<b
-            >acip_transport_t</b>
-            *transport, const <b>socket_buffer_t</b> *buffers, size_t count)
+            <b>asciichat_error_t</b>(* acip_transport_methods_t::sendv) (<b
+            >acip_transport_t</b> *transport, const socket_buffer_t *buffers,
+            size_t count)
           </h2>
-          <p class="Pp">Custom destroy implementation (optional).</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>transport</i> Transport instance</div>
           <p class="Pp"><b>Note</b></p>
@@ -423,7 +447,57 @@
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>221</b> of file <b>transport.h</b>.
+            Definition at line <b>262</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_security_flush()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* acip_transport_methods_t::sendv_ex) (<b
+            >acip_transport_t</b> *transport, const socket_buffer_t *buffers,
+            size_t count, const <b>acip_send_options_t</b> *options)
+          </h2>
+          <p class="Pp">
+            Receives plaintext packet metadata alongside borrowed packet slices.
+          </p>
+          <p class="Pp">
+            Definition at line <b>274</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_outbound_create()</b>,
+            <b>acip_security_flush()</b>, and <b>acip_transport_sendv_ex()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(*
+            acip_transport_methods_t::validate_send_options) (<b
+            >acip_transport_t</b>
+            *transport, const <b>acip_send_options_t</b> *options)
+          </h2>
+          <p class="Pp">
+            Validate optional delivery semantics without enqueuing data.
+          </p>
+          <p class="Pp">
+            Definition at line <b>280</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_transport_sendv_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* acip_transport_methods_t::wait_writable)
+            (<b>acip_transport_t</b> *transport,
+            <b>uint64_t</b> timeout_ns)
+          </h2>
+          <p class="Pp">
+            Wait until backend-owned output becomes writable or timeout expires.
+          </p>
+          <p class="Pp">
+            Definition at line <b>268</b> of file
+            <b>include/ascii-chat/network/acip/transport.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -437,7 +511,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

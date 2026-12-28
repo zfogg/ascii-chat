@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>main.h(3)</title>
   </head>
@@ -58,7 +30,11 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">main.h</p>
+        <p class="Pp">
+          main.h - &#x1F50D; ascii-chat Discovery Service (acds) main entry
+          point
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -105,190 +81,92 @@
           <p class="Pp">
             int <b>acds_main</b> (void)
             <br />
-            ACDS (discovery-service mode) entry point.
+            This is the handoff point for acds config. Callers fill port,
+            log_level, require_server_identity, require_client_identity before
+            passing it on; consumers read the values during the operation and
+            return ownership only where the member contract explicitly says they
+            do.
             <br />
           </p>
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
         </h1>
+        <p class="Pp">
+          The discovery service provides session management and WebRTC signaling
+          for peer-to-peer ascii-chat connections. It uses the ACIP binary
+          protocol over raw TCP to coordinate session creation, lookup, and
+          WebRTC SDP/ICE relay.
+        </p>
+        <p class="Pp"></p>
         <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_DISCOVERY_SERVICE_MAIN_ADDRESS6_BUFFER_SIZE___256"
-          >
-            <a
-              class="permalink"
-              href="#_define_DISCOVERY_SERVICE_MAIN_ADDRESS6_BUFFER_SIZE___256"
-            >#define DISCOVERY_SERVICE_MAIN_ADDRESS6_BUFFER_SIZE 256</a>
+          <h2 class="Ss" id="Key_Features">
+            <a class="permalink" href="#Key_Features">Key Features</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>61</b> of file
-            <b>discovery-service/main.h</b>.
-          </p>
+          <ul class="Bl-bullet">
+            <li>
+              <b>Session Management</b>: Create, lookup, join, and leave
+              sessions
+            </li>
+            <li>
+              <b>Session Strings</b>: Memorable session identifiers (e.g.,
+              &quot;swift-river-mountain&quot;)
+            </li>
+            <li>
+              <b>WebRTC Signaling</b>: SDP offer/answer and ICE candidate relay
+            </li>
+            <li>
+              <b>Identity Keys</b>: Ed25519 keys for session authentication
+            </li>
+            <li>
+              <b>SQLite Persistence</b>: Session registry and rate limiting
+            </li>
+            <li>
+              <b>Zero New Dependencies</b>: Reuses all ascii-chat infrastructure
+            </li>
+          </ul>
         </section>
         <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_DISCOVERY_SERVICE_MAIN_ADDRESS_BUFFER_SIZE___256"
-          >
-            <a
-              class="permalink"
-              href="#_define_DISCOVERY_SERVICE_MAIN_ADDRESS_BUFFER_SIZE___256"
-            >#define DISCOVERY_SERVICE_MAIN_ADDRESS_BUFFER_SIZE 256</a>
+          <h2 class="Ss" id="Protocol">
+            <a class="permalink" href="#Protocol">Protocol</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>60</b> of file
-            <b>discovery-service/main.h</b>.
+            Uses ACIP binary protocol (extends <b>packet_type_t</b>
+            0x20-0xFF):
           </p>
+          <ul class="Bl-bullet">
+            <li>SESSION_CREATE/CREATED - Create new session</li>
+            <li>SESSION_LOOKUP/INFO - Find existing session</li>
+            <li>SESSION_JOIN/JOINED - Join session</li>
+            <li>WEBRTC_SDP - Relay SDP offers/answers</li>
+            <li>WEBRTC_ICE - Relay ICE candidates</li>
+          </ul>
         </section>
         <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_DISCOVERY_SERVICE_MAIN_DATABASE_PATH_BUFFER_SIZE___512"
-          >
-            <a
-              class="permalink"
-              href="#_define_DISCOVERY_SERVICE_MAIN_DATABASE_PATH_BUFFER_SIZE___512"
-            >#define DISCOVERY_SERVICE_MAIN_DATABASE_PATH_BUFFER_SIZE 512</a>
+          <h2 class="Ss" id="Transport">
+            <a class="permalink" href="#Transport">Transport</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>62</b> of file
-            <b>discovery-service/main.h</b>.
-          </p>
+          <p class="Pp">Raw TCP on port 27225 (configurable via --port):</p>
+          <ul class="Bl-bullet">
+            <li>Reuses lib/network/ packet handling</li>
+            <li>Same crypto handshake as main ascii-chat</li>
+            <li>Same accept/send/recv patterns</li>
+          </ul>
         </section>
         <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_DISCOVERY_SERVICE_MAIN_KEY_PATH_BUFFER_SIZE___512"
-          >
-            <a
-              class="permalink"
-              href="#_define_DISCOVERY_SERVICE_MAIN_KEY_PATH_BUFFER_SIZE___512"
-            >#define DISCOVERY_SERVICE_MAIN_KEY_PATH_BUFFER_SIZE 512</a>
+          <h2 class="Ss" id="Command-Line_Usage">
+            <a class="permalink" href="#Command-Line_Usage"
+            >Command-Line Usage</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>63</b> of file
-            <b>discovery-service/main.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_DISCOVERY_SERVICE_MAIN_LOG_FILE_BUFFER_SIZE___512"
-          >
-            <a
-              class="permalink"
-              href="#_define_DISCOVERY_SERVICE_MAIN_LOG_FILE_BUFFER_SIZE___512"
-            >#define DISCOVERY_SERVICE_MAIN_LOG_FILE_BUFFER_SIZE 512</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>64</b> of file
-            <b>discovery-service/main.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_DISCOVERY_SERVICE_MAIN_TURN_SECRET_BUFFER_SIZE___256"
-          >
-            <a
-              class="permalink"
-              href="#_define_DISCOVERY_SERVICE_MAIN_TURN_SECRET_BUFFER_SIZE___256"
-            >#define DISCOVERY_SERVICE_MAIN_TURN_SECRET_BUFFER_SIZE 256</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>65</b> of file
-            <b>discovery-service/main.h</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="int_acds_main_(void_)">
-            <a class="permalink" href="#int_acds_main_(void_)"
-            >int acds_main (void )</a>
-          </h2>
-          <p class="Pp">
-            ACDS (discovery-service mode) entry point. Expects options already
-            parsed and shared initialization complete. Called by main.c mode
-            dispatcher after
-            <b>options_init()</b> and <b>asciichat_shared_init()</b>.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">Exit code (0 = success, non-zero = error)</div>
-          <p class="Pp">
-            Definition at line <b>322</b> of file
-            <b>discovery-service/main.c</b>.
-          </p>
-          <pre>
-322                     {
-323   session_server_like_config_t config = {
-324       // Required callbacks
-325       .init_fn = acds_init_fn,
-326       .init_user_data = NULL,
-327       .interrupt_fn = acds_interrupt_fn,
-328
-329       // Cleanup
-330       .cleanup_fn = acds_cleanup_fn,
-331       .cleanup_user_data = NULL,
-332
-333       .status_fn = acds_status_fn,
-334       .status_user_data = NULL,
-335
-336       .connections = acds_network_callbacks,
-337       .connection_user_data = &amp;g_server,
-338       .websocket_enabled = true,
-339       .max_payload = CONSENSUS_HANDOFF_HEADER + CONSENSUS_HANDOFF_PROBE_BYTES + 1024,
-340       .partial_timeout_ms = 5000,
-341       .idle_timeout_ms = 60000,
-342
-343       // mDNS
-344       .mdns =
-345           {
-346               .enabled = true,
-347               .service_name = &quot;ascii-chat-Discovery-Service&quot;,
-348               .service_type = &quot;_ascii-chat-discovery-service._tcp&quot;,
-349           },
-350
-351       // UPnP
-352       .upnp =
-353           {
-354               .enabled = true,
-355               .description = &quot;ascii-chat ACDS&quot;,
-356           },
-357
-358       // System
-359       .raise_fd_limit = true,
-360       .fd_limit_target = 65536,
-361   };
-362
-363   // Native Windows console events reach signal_exit(), not the CRT signal handler.
-364   // Route them through the owner so the listener stops and its mapping is removed.
-365   set_interrupt_callback(session_server_like_request_shutdown);
-366   asciichat_error_t result = session_server_like_run(&amp;config);
-367   set_interrupt_callback(NULL);
-368   return result;
-369 }</pre>
           <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acds_main()</b>, <b>acds_network_callbacks</b>,
-            <b>CONSENSUS_HANDOFF_HEADER</b>,
-            <b>CONSENSUS_HANDOFF_PROBE_BYTES</b>,
-            <b>session_server_like_request_shutdown()</b>,
-            <b>session_server_like_run()</b>, and
-            <b>set_interrupt_callback()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acds_main()</b>.</p>
+          <p class="Pp"><b>Author</b></p>
+          <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+          <p class="Pp"><b>Date</b></p>
+          <div class="Bd-indent">December 2025</div>
+          <p class="Pp">Definition in file <b>discovery-service/main.h</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -300,7 +178,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

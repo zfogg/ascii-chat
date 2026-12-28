@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_otel_scope(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">ascii_otel_scope</p>
+        <p class="Pp">
+          ascii_otel_scope - ascii otel scope is intentionally a small, concrete
+          record. Fields such as <b>scope</b><b>, </b><b>retained</b><b>,
+          </b><b>previous</b><b>
+            give callers the identity and current value they need. It is
+            normally borrowed from, or owned by, the surrounding
+            subsystem&#x2014;not independently managed.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -73,7 +53,7 @@
           <p class="Pp">
             gotel_scope_t <b>scope</b>
             <br />
-            <b>bool</b> <b>retained</b>
+            bool <b>retained</b>
             <br />
             struct <b>ascii_otel_scope</b> * <b>previous</b>
             <br />
@@ -86,7 +66,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>20</b> of file <b>otel.h</b>.</p>
+        <p class="Pp">Definition at line <b>44</b> of file <b>otel.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -96,23 +76,27 @@
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-            >struct <b>ascii_otel_scope</b>* ascii_otel_scope::previous</a>
+            >struct
+              <b>ascii_otel_scope</b>* ascii_otel_scope::previous</a>
           </h2>
-          <p class="Pp">Definition at line <b>23</b> of file <b>otel.h</b>.</p>
+          <p class="Pp">Definition at line <b>47</b> of file <b>otel.h</b>.</p>
           <p class="Pp">
             Referenced by <b>ascii_otel_scope_end()</b>, and
             <b>ascii_otel_scope_parent()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ascii_otel_scope::retained</h2>
-          <p class="Pp">Definition at line <b>22</b> of file <b>otel.h</b>.</p>
+          <h2 class="Ss" id="bool_ascii_otel_scope::retained">
+            <a class="permalink" href="#bool_ascii_otel_scope::retained"
+            >bool ascii_otel_scope::retained</a>
+          </h2>
+          <p class="Pp">Definition at line <b>46</b> of file <b>otel.h</b>.</p>
           <p class="Pp">
             Referenced by <b>ascii_otel_http()</b>,
             <b>ascii_otel_http_status()</b>, <b>ascii_otel_packet()</b>,
             <b>ascii_otel_scope_end()</b>, <b>ascii_otel_scope_int()</b>,
-            <b>ascii_otel_scope_parent()</b>, and
-            <b>ascii_otel_scope_string()</b>.
+            <b>ascii_otel_scope_parent()</b>, and <b
+            >ascii_otel_scope_string()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -120,13 +104,13 @@
             <a class="permalink" href="#gotel_scope_t_ascii_otel_scope::scope"
             >gotel_scope_t ascii_otel_scope::scope</a>
           </h2>
-          <p class="Pp">Definition at line <b>21</b> of file <b>otel.h</b>.</p>
+          <p class="Pp">Definition at line <b>45</b> of file <b>otel.h</b>.</p>
           <p class="Pp">
             Referenced by <b>ascii_otel_http()</b>,
             <b>ascii_otel_http_status()</b>, <b>ascii_otel_packet()</b>,
             <b>ascii_otel_scope_end()</b>, <b>ascii_otel_scope_int()</b>,
-            <b>ascii_otel_scope_parent()</b>, and
-            <b>ascii_otel_scope_string()</b>.
+            <b>ascii_otel_scope_parent()</b>, and <b
+            >ascii_otel_scope_string()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -140,7 +124,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

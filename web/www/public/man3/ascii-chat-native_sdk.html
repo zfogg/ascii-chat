@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>native_sdk(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">native_sdk(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">native_sdk(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">native_sdk - Native SDK</p>
+        <p class="Pp">
+          Link the installed shared SDK through the CMake target
+          ascii-chat::shared. Use ascii-chat::static for an archive build.
+          Initialize an embedding process with <b
+          >asciichat_shared_init_embedded()</b> and call
+          <b>asciichat_shared_destroy()</b> after releasing its objects.
+        </p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            Render pixels with <b>ascii_render_image()</b>, or call
+            <b>ascii_luminance_render()</b> and <b>ascii_glyph_render()</b>
+            directly. These renderers select a backend when passed NULL. Open
+            local files or URLs with <b>media_source_create()</b>. Feed ANSI
+            output to
+            <b>term_renderer_feed()</b> for raster pixels or to
+            <b>render_file_write_frame()</b> for encoded output.
+          </li>
+          <li>
+            Submit caller-owned samples with <b>audio_visualization_submit()</b>
+            and render them with <b>audio_visualization_render_waveform()</b> or
+            <b>audio_visualization_render_fft()</b>. Release owned text with
+            <b>asciichat_free()</b>.
+          </li>
+          <li>
+            Use the complete C interfaces declared in ascii-chat/network/acip/
+            for ACIP and ACDS. They cover transports, client/server dispatch,
+            settings, frame/audio/control messages, and authenticated records.
+            The crypto headers also provide standalone handshake and record
+            APIs.
+          </li>
+          <li>
+            Compose a rendering session from ascii-chat/session/capture.h,
+            ascii-chat/session/display.h, and ascii-chat/session/render.h. Use
+            capture for source changes and media reads. Pass owned images to the
+            display converters and return reusable text with
+            <b>session_display_release_ascii()</b>.
+          </li>
+          <li>
+            Use viewport input, frame buffers, layout, and prompts to build a
+            terminal UI. The utility headers also expose IP parsing, UTF-8, and
+            display width.
+          </li>
+        </ul>
+        <p class="Pp">
+          The shared-library contract consists of the declarations marked
+          ASCIICHAT_API. Some installed headers contain implementation
+          declarations needed to describe public types. Static consumers use
+          their own compile definition, supplied by the installed target and
+          static pkg-config file.
+        </p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

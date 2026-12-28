@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http3.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http3.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http3.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http3.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>http_server_http3</b> <b>http_server_http3_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>http_server_http3_create</b> (const char
+            *origin, const char *path, int64_t control, int64_t encoder, int64_t
+            decoder, <b>http_server_t</b> *<b>http_server</b>, const char
+            *peer_address,
+            <b>http_server_http3_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_http3_read</b>
+            (<b>http_server_http3_t</b> *server, int64_t stream_id, const <b
+            >uint8_t</b>
+            *data, size_t length, bool fin, <b>uint64_t</b> now_ns, size_t
+            *consumed)
+            <br />
+            bool <b>http3_output_size</b> (const nghttp3_vec *vectors, size_t
+            count, size_t *out_size)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_http3_write</b>
+            (<b>http_server_http3_t</b> *server, int64_t *stream_id, bool *fin,
+            nghttp3_vec *vectors, size_t capacity, size_t *count)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_http3_wrote</b>
+            (<b>http_server_http3_t</b> *server, int64_t stream_id, size_t
+            length)
+            <br />
+            <b>asciichat_error_t</b> <b>http_server_http3_ack</b>
+            (<b>http_server_http3_t</b> *server, int64_t stream_id, <b
+            >uint64_t</b>
+            length)
+            <br />
+            bool <b>http_server_http3_accepted</b> (const <b
+            >http_server_http3_t</b>
+            *server, int64_t *<b>session_id</b>)
+            <br />
+            void <b>http_server_http3_destroy</b> (<b>http_server_http3_t</b>
+            **server)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

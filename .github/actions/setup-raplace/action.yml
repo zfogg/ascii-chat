@@ -1,0 +1,90 @@
+name: "Setup Raplace"
+description: "Restore or build and cache the host Raplace binary matching the checked-out deps/raplace submodule."
+
+inputs:
+  init-submodule:
+    description: "Initialize deps/raplace if not already present."
+    required: false
+    default: "true"
+
+outputs:
+  binary:
+    description: "Path to the installed raplace executable."
+    value: ${{ steps.meta.outputs.bin-path }}
+  cache-hit:
+    description: "Whether the prebuilt raplace binary was restored from cache."
+    value: ${{ steps.raplace-cache.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - name: Initialize raplace submodule
+      if: inputs.init-submodule == 'true'
+      shell: bash
+      run: |
+        if [ ! -f deps/raplace/Cargo.toml ]; then
+          git submodule update --init --depth 1 -- deps/raplace
+        fi
+
+    - name: Compute raplace cache metadata
+      id: meta
+      shell: bash
+      run: |
+        set -euo pipefail
+        if rev="$(git rev-parse HEAD:deps/raplace 2>/dev/null)"; then
+          hash="${rev:0:12}"
+        elif command -v sha256sum >/dev/null 2>&1; then
+          hash="$(sha256sum deps/raplace/Cargo.toml deps/raplace/Cargo.lock | sha256sum | cut -c1-12)"
+        else
+          hash="$(shasum -a 256 deps/raplace/Cargo.toml deps/raplace/Cargo.lock | shasum -a 256 | cut -c1-12)"
+        fi
+
+        if [ "${RUNNER_OS}" = "Windows" ]; then
+          bin_dir="${HOME}/bin"
+          bin_path="${bin_dir}/raplace.exe"
+          cache_path="~/bin/raplace.exe"
+        else
+          bin_dir="${HOME}/.local/bin"
+          bin_path="${bin_dir}/raplace"
+          cache_path="~/.local/bin/raplace"
+        fi
+
+        mkdir -p "${bin_dir}"
+        echo "hash=${hash}" >> "${GITHUB_OUTPUT}"
+        echo "bin-dir=${bin_dir}" >> "${GITHUB_OUTPUT}"
+        echo "bin-path=${bin_path}" >> "${GITHUB_OUTPUT}"
+        echo "cache-path=${cache_path}" >> "${GITHUB_OUTPUT}"
+
+    - name: Cache raplace binary
+      id: raplace-cache
+      uses: actions/cache@v5
+      with:
+        path: ${{ steps.meta.outputs.cache-path }}
+        key: raplace-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.meta.outputs.hash }}
+
+    - name: Build raplace binary on cache miss
+      shell: bash
+      env:
+        RAPLACE_BIN_PATH: ${{ steps.meta.outputs.bin-path }}
+        RAPLACE_BIN_DIR: ${{ steps.meta.outputs.bin-dir }}
+      run: |
+        set -euo pipefail
+        if [ ! -x "${RAPLACE_BIN_PATH}" ]; then
+          target_dir="${RUNNER_TEMP}/raplace-target"
+          cargo build --release --locked \
+            --manifest-path deps/raplace/Cargo.toml \
+            --target-dir "${target_dir}"
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            cp "${target_dir}/release/raplace.exe" "${RAPLACE_BIN_PATH}"
+          else
+            cp "${target_dir}/release/raplace" "${RAPLACE_BIN_PATH}"
+            chmod +x "${RAPLACE_BIN_PATH}"
+          fi
+          rm -rf "${target_dir}"
+        fi
+        if [ "${RUNNER_OS}" = "Windows" ]; then
+          cygpath -w "${RAPLACE_BIN_DIR}" >> "${GITHUB_PATH}"
+        else
+          echo "${RAPLACE_BIN_DIR}" >> "${GITHUB_PATH}"
+        fi
+        "${RAPLACE_BIN_PATH}" --version

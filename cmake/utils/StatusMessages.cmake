@@ -16,35 +16,20 @@
 # Status Messages (matching Makefile help output)
 message(STATUS "")
 message(STATUS "${BoldMagenta}ascii-chat Configuration:${ColorReset}")
-message(
-  STATUS "  Build type:        ${BoldYellow}${CMAKE_BUILD_TYPE}${ColorReset}")
-message(
-  STATUS "  C Standard:        ${BoldGreen}C${CMAKE_C_STANDARD}${ColorReset}")
-message(
-  STATUS "  C Compiler:        ${BoldCyan}${CMAKE_C_COMPILER}${ColorReset}")
-message(
-  STATUS
-    "  C++ Standard:      ${BoldGreen}C++${CMAKE_CXX_STANDARD}${ColorReset}")
-message(
-  STATUS "  C++ Compiler:      ${BoldCyan}${CMAKE_CXX_COMPILER}${ColorReset}")
+message(STATUS "  Build type:        ${BoldYellow}${CMAKE_BUILD_TYPE}${ColorReset}")
+message(STATUS "  C Standard:        ${BoldGreen}C${CMAKE_C_STANDARD}${ColorReset}")
+message(STATUS "  C Compiler:        ${BoldCyan}${CMAKE_C_COMPILER}${ColorReset}")
+message(STATUS "  C++ Standard:      ${BoldGreen}C++${CMAKE_CXX_STANDARD}${ColorReset}")
+message(STATUS "  C++ Compiler:      ${BoldCyan}${CMAKE_CXX_COMPILER}${ColorReset}")
 if(CMAKE_C_COMPILER_LAUNCHER)
   if(
-    DEFINED
-    CMAKE_UTILS_MANAGED_C_LAUNCHER
-    AND
-    "${CMAKE_C_COMPILER_LAUNCHER}"
-    STREQUAL
-    "${CMAKE_UTILS_MANAGED_C_LAUNCHER}"
-    AND
-    CMAKE_UTILS_CACHE_EXECUTABLE)
+    DEFINED CMAKE_UTILS_MANAGED_C_LAUNCHER AND "${CMAKE_C_COMPILER_LAUNCHER}" STREQUAL
+    "${CMAKE_UTILS_MANAGED_C_LAUNCHER}" AND CMAKE_UTILS_CACHE_EXECUTABLE)
     set(_compiler_launcher_display "${CMAKE_UTILS_CACHE_EXECUTABLE}")
   else()
     string(JOIN " " _compiler_launcher_display ${CMAKE_C_COMPILER_LAUNCHER})
   endif()
-  message(
-    STATUS
-      "  Compiler Launcher: ${BoldCyan}${_compiler_launcher_display}${ColorReset}"
-  )
+  message(STATUS "  Compiler Launcher: ${BoldCyan}${_compiler_launcher_display}${ColorReset}")
 endif()
 message(
   STATUS
@@ -53,49 +38,36 @@ message(
 if(ASCIICHAT_LINKER_TYPE)
   set(_linker_display "${BoldCyan}${ASCIICHAT_LINKER_TYPE}${ColorReset}")
   if(ASCIICHAT_LINKER_EXECUTABLE AND ASCIICHAT_LINKER_VERSION)
-    string(
-      APPEND _linker_display
-      " (${ASCIICHAT_LINKER_EXECUTABLE} — ${BoldGreen}${ASCIICHAT_LINKER_VERSION}${ColorReset})"
-    )
+    string(APPEND _linker_display
+           " (${ASCIICHAT_LINKER_EXECUTABLE} — ${BoldGreen}${ASCIICHAT_LINKER_VERSION}${ColorReset})")
   elseif(ASCIICHAT_LINKER_EXECUTABLE)
     string(APPEND _linker_display " (${ASCIICHAT_LINKER_EXECUTABLE})")
   elseif(ASCIICHAT_LINKER_VERSION)
-    string(APPEND _linker_display
-           " (${BoldGreen}${ASCIICHAT_LINKER_VERSION}${ColorReset})")
+    string(APPEND _linker_display " (${BoldGreen}${ASCIICHAT_LINKER_VERSION}${ColorReset})")
   endif()
   message(STATUS "  Linker:            ${_linker_display}")
 endif()
 if(ASCIICHAT_IPO_DISPLAY)
   if(ASCIICHAT_IPO_DISPLAY STREQUAL "Disabled")
-    message(
-      STATUS
-        "  IPO / LTO:         ${Yellow}${ASCIICHAT_IPO_DISPLAY}${ColorReset}")
+    message(STATUS "  IPO / LTO:         ${Yellow}${ASCIICHAT_IPO_DISPLAY}${ColorReset}")
   else()
-    message(
-      STATUS
-        "  IPO / LTO:         ${BoldGreen}${ASCIICHAT_IPO_DISPLAY}${ColorReset}"
-    )
+    message(STATUS "  IPO / LTO:         ${BoldGreen}${ASCIICHAT_IPO_DISPLAY}${ColorReset}")
   endif()
 endif()
 message(STATUS "  Archiver:          ${BoldCyan}${CMAKE_AR}${ColorReset}")
 message(STATUS "  Ranlib:            ${BoldCyan}${CMAKE_RANLIB}${ColorReset}")
-message(
-  STATUS "  Platform:          ${BoldBlue}${CMAKE_SYSTEM_NAME}${ColorReset}")
-message(
-  STATUS
-    "  Processor:         ${BoldYellow}${CMAKE_SYSTEM_PROCESSOR}${ColorReset}")
+message(STATUS "  Platform:          ${BoldBlue}${CMAKE_SYSTEM_NAME}${ColorReset}")
+message(STATUS "  Processor:         ${BoldYellow}${CMAKE_SYSTEM_PROCESSOR}${ColorReset}")
 message(STATUS "  CPU Cores:         ${BoldGreen}${CPU_CORES}${ColorReset}")
 
 # Determine build tool information
-message(
-  STATUS "  Build Tool:        ${BoldBlue}${CMAKE_GENERATOR}${ColorReset}")
+message(STATUS "  Build Tool:        ${BoldBlue}${CMAKE_GENERATOR}${ColorReset}")
 if(CMAKE_GENERATOR STREQUAL "Ninja")
   message(STATUS "  Build Binary:      ${BoldBlue}ninja${ColorReset}")
 elseif(CMAKE_GENERATOR MATCHES "Unix Makefiles")
   if(CMAKE_MAKE_PROGRAM)
     get_filename_component(MAKE_BINARY "${CMAKE_MAKE_PROGRAM}" NAME)
-    message(
-      STATUS "  Build Binary:      ${BoldBlue}${MAKE_BINARY}${ColorReset}")
+    message(STATUS "  Build Binary:      ${BoldBlue}${MAKE_BINARY}${ColorReset}")
   else()
     message(STATUS "  Build Binary:      ${BoldBlue}make${ColorReset}")
   endif()
@@ -104,14 +76,11 @@ elseif(CMAKE_GENERATOR MATCHES "Visual Studio")
 elseif(CMAKE_GENERATOR MATCHES "Xcode")
   message(STATUS "  Build Binary:      ${BoldBlue}xcodebuild${ColorReset}")
 else()
-  message(
-    STATUS "  Build Binary:      ${BoldBlue}${CMAKE_GENERATOR}${ColorReset}")
+  message(STATUS "  Build Binary:      ${BoldBlue}${CMAKE_GENERATOR}${ColorReset}")
 endif()
 if(WIN32)
   if(WINDOWS_SDK_VERSION)
-    message(
-      STATUS
-        "  Windows SDK:       ${BoldGreen}${WINDOWS_SDK_VERSION}${ColorReset}")
+    message(STATUS "  Windows SDK:       ${BoldGreen}${WINDOWS_SDK_VERSION}${ColorReset}")
   endif()
   if(PLATFORM_WINDOWS_ARM64)
     message(STATUS "  Architecture:      ${BoldMagenta}ARM64${ColorReset}")
@@ -126,8 +95,7 @@ elseif(PLATFORM_DARWIN)
 endif()
 
 # Display environment configuration if set
-if(DEFINED ENV{CC}
-   OR DEFINED ENV{CFLAGS} OR DEFINED ENV{CPPFLAGS} OR DEFINED ENV{LDFLAGS})
+if(DEFINED ENV{CC} OR DEFINED ENV{CFLAGS} OR DEFINED ENV{CPPFLAGS} OR DEFINED ENV{LDFLAGS})
   message(STATUS "")
   message(STATUS "${BoldYellow}Environment Configuration:${ColorReset}")
   if(DEFINED ENV{CC})
@@ -149,8 +117,7 @@ endif()
 
 message(STATUS "")
 message(STATUS "${BoldYellow}Hardware Acceleration:${ColorReset}")
-message(
-  STATUS "  SIMD Mode:         ${BoldCyan}${ASCIICHAT_SIMD_MODE}${ColorReset}")
+message(STATUS "  SIMD Mode:         ${BoldCyan}${ASCIICHAT_SIMD_MODE}${ColorReset}")
 if(ENABLE_SIMD_SSE2)
   message(STATUS "  SSE2:              ${BoldGreen}Enabled${ColorReset}")
 else()
@@ -218,38 +185,22 @@ if(NOT TARGET zstd OR NOT TARGET libsodium OR NOT TARGET portaudio)
 endif()
 message(STATUS "")
 message(STATUS "${BoldYellow}Build Commands:${ColorReset}")
+message(STATUS "  Configure Debug:     cmake -B build -DCMAKE_BUILD_TYPE=Debug     # With sanitizers (default)")
+message(STATUS "  Configure Dev:       cmake -B build -DCMAKE_BUILD_TYPE=Dev       # Debug without sanitizers (faster)")
+message(STATUS "  Configure Release:   cmake -B build -DCMAKE_BUILD_TYPE=Release")
 message(
-  STATUS
-    "  Configure Debug:     cmake -B build -DCMAKE_BUILD_TYPE=Debug     # With sanitizers (default)"
-)
-message(
-  STATUS
-    "  Configure Dev:       cmake -B build -DCMAKE_BUILD_TYPE=Dev       # Debug without sanitizers (faster)"
-)
-message(
-  STATUS "  Configure Release:   cmake -B build -DCMAKE_BUILD_TYPE=Release")
-message(
-  STATUS
-    "  Enable Coverage:     cmake -B build -DASCIICHAT_ENABLE_COVERAGE=ON  # Can combine with any build type"
+  STATUS "  Enable Coverage:     cmake -B build -DASCIICHAT_ENABLE_COVERAGE=ON  # Can combine with any build type"
 )
 message(STATUS "  Build:               cmake --build build")
-message(
-  STATUS
-    "  Run:                 ./build/bin/ascii-chat [--help|--version] [client|server] [options...]"
-)
+message(STATUS "  Run:                 ./build/bin/ascii-chat [--help|--version] [client|server] [options...]")
 if(TARGET Catch2::Catch2)
   message(STATUS "  Build tests:         cmake --build build --target tests")
-  message(
-    STATUS
-      "  Run tests:           ctest --test-dir build --output-on-failure --parallel 0"
-  )
+  message(STATUS "  Run tests:           ctest --test-dir build --output-on-failure --parallel 0")
 endif()
 message(STATUS "  Format code:         cmake --build build --target format")
-message(
-  STATUS "  Check formatting:    cmake --build build --target format-check")
+message(STATUS "  Check formatting:    cmake --build build --target format-check")
 message(STATUS "  Install deps:        ${PROJECT_INSTALL_DEPS_SCRIPT}")
-message(
-  STATUS "${BoldMagenta}========================================${ColorReset}")
+message(STATUS "${BoldMagenta}========================================${ColorReset}")
 message(STATUS "")
 
 # Note: CMake will print "Configuring done" and "Generating done" messages

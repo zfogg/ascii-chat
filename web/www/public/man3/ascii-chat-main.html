@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>main(3)</title>
   </head>
@@ -77,10 +49,90 @@
           <p class="Pp">
             file <b>main.c</b>
             <br />
-            ascii-chat Unified Binary - Mode Dispatcher and Entry Point file
-            <b>main.h</b>
+            ascii-chat Unified Binary - Mode Dispatcher and Entry Point file <b
+            >main.h</b>
             <br />
-            Global application exit and signal handling API.
+            Global application exit and signal handling API. file <b
+            >windows_service.c</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>mode_descriptor_t</b>
+            <br />
+            Metadata for a mode.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>APP_NAME</b> 'ascii-chat'
+            <br />
+            #define <b>VERSION</b> ASCII_CHAT_VERSION_FULL
+            <br />
+            #define <b>REGISTER_GLOBAL_ATOMICS</b>()
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef int(* <b>mode_entry_point_t</b>) (void)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            atomic_t <b>g_should_exit</b> <b>ATOMIC_INIT_AUTO</b>
+            (<b>g_should_exit</b>)
+            <br />
+            bool <b>should_exit</b> (void)
+            <br />
+            void <b>signal_exit</b> (void)
+            <br />
+            void <b>set_interrupt_callback</b> (void(*cb)(void))
+            <br />
+            void <b>setup_signal_handlers</b> (void)
+            <br />
+            int <b>main</b> (int argc, char *argv[])
+            <br />
+            bool <b>windows_service_is_active</b> (void)
+            <br />
+            void <b>windows_service_ready</b> (void)
+            <br />
+            int <b>windows_service_dispatch</b> (int argc, char **argv,
+            int(*run)(int, char **), void(*stop)(void))
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Variables">
+            <a class="permalink" href="#Variables">Variables</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            atomic_t <b>g_should_exit</b>
+            <br />
             <br />
           </p>
         </section>
@@ -90,7 +142,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x1F680; The binary's entry point</p>
         <p class="Pp">main() README</p>
       </section>
       <section class="Sh">
@@ -129,8 +180,7 @@
         <p class="Pp"></p>
         <p class="Pp"><b>Command Syntax</b>:</p>
         <p class="Pp"></p>
-        <pre>
-ascii-chat &lt;mode&gt; [options...]
+        <pre>ascii-chat &lt;mode&gt; [options...]
 ascii-chat --help
 ascii-chat --version
 </pre>
@@ -214,8 +264,7 @@ exit(result);</pre>
           </h2>
           <p class="Pp">When server mode is selected:</p>
           <p class="Pp"></p>
-          <pre>
-// src/main.c dispatches to:
+          <pre>// src/main.c dispatches to:
 int server_main(int argc, char *argv[]);
 // Located in src/server/main.c
 // Handles server initialization, connection management, and lifecycle
@@ -241,8 +290,7 @@ int server_main(int argc, char *argv[]);
           </h2>
           <p class="Pp">When client mode is selected:</p>
           <p class="Pp"></p>
-          <pre>
-// src/main.c dispatches to:
+          <pre>// src/main.c dispatches to:
 int client_main(int argc, char *argv[]);
 // Located in src/client/main.c
 // Handles client initialization, connection, and media capture
@@ -344,8 +392,7 @@ static const mode_descriptor_t modes[] = {
           </h2>
           <p class="Pp">Both modes report the same version:</p>
           <p class="Pp"></p>
-          <pre>
-// Version comes from common version.h
+          <pre>// Version comes from common version.h
 printf(&quot;ascii-chat version %s\n&quot;, VERSION_STRING);
 </pre>
           <p class="Pp">
@@ -466,6 +513,466 @@ printf(&quot;ascii-chat version %s\n&quot;, VERSION_STRING);
         </div>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_APP_NAME___'ascii">
+            <a class="permalink" href="#_define_APP_NAME___'ascii"
+            >#define APP_NAME 'ascii-chat'</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/main.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>131</b> of file <b>main.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_REGISTER_GLOBAL_ATOMICS()">
+            <a class="permalink" href="#_define_REGISTER_GLOBAL_ATOMICS()"
+            >#define REGISTER_GLOBAL_ATOMICS()</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/main.c</b>&gt;<b></b><b>Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  do {                                                                         \
+<br/>
+    static bool _global_atomics_registered = false;                            \
+<br/>
+    if (!_global_atomics_registered) {                                         \
+<br/>
+      NAMED_REGISTER_ATOMIC(&amp;g_should_exit, &quot;application_exit_flag&quot;, NULL);    \
+<br/>
+      _global_atomics_registered = true;                                       \
+<br/>
+    }                                                                          \
+<br/>
+  } while (0)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Definition at line <b>249</b> of file <b>main.c</b>.</p>
+          <pre>249 #define REGISTER_GLOBAL_ATOMICS()                                              \
+250   do {                                                                         \
+251     static bool _global_atomics_registered = false;                            \
+252     if (!_global_atomics_registered) {                                         \
+253       NAMED_REGISTER_ATOMIC(&amp;g_should_exit, &quot;application_exit_flag&quot;, NULL);    \
+254       _global_atomics_registered = true;                                       \
+255     }                                                                          \
+256   } while (0)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_VERSION___ASCII_CHAT_VERSION_FULL">
+            <a
+              class="permalink"
+              href="#_define_VERSION___ASCII_CHAT_VERSION_FULL"
+            >#define VERSION ASCII_CHAT_VERSION_FULL</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/main.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>132</b> of file <b>main.c</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_int(*_mode_entry_point_t)_(void)">
+            <a
+              class="permalink"
+              href="#typedef_int(*_mode_entry_point_t)_(void)"
+            >typedef int(* mode_entry_point_t) (void)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/main.c</b>&gt;<b></b></p>
+          <p class="Pp">Definition at line <b>470</b> of file <b>main.c</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_">
+            <a class="permalink" href="#atomic_t_"
+            >atomic_t
+              <b>g_should_exit</b> ATOMIC_INIT_AUTO (<b>g_should_exit</b> )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/main.c</b>&gt;<b>Global flag indicating
+              application should exit (used by all modes)</b>
+          </p>
+          <p class="Pp">References <b>g_should_exit</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_main_(int_argc,_char_*_argv__)">
+            <a class="permalink" href="#int_main_(int_argc,_char_*_argv__)"
+            >int main (int argc, char * argv[])</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/main.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1444</b> of file <b>main.c</b>.
+          </p>
+          <pre>1444                                  {
+1445   if (process_utf8_arguments(&amp;argc, &amp;argv) != ASCIICHAT_OK) {
+1446     fprintf(stderr, &quot;Failed to convert command-line arguments to UTF-8\n&quot;);
+1447     return 1;
+1448   }
+1449   if (!options_database_password_scrub(argc, argv)) {
+1450     fprintf(stderr, &quot;Provide one database password of 1 to 1024 UTF-8 bytes\n&quot;);
+1451     return ERROR_USAGE;
+1452   }
+1453   atexit(options_database_password_forget);
+1454   ascii_random_seed(NULL);
+1455 #ifdef _WIN32
+1456   if (!apply_seed_argument(&amp;argc, argv))
+1457     return ERROR_USAGE;
+1458   for (int i = 1; i &lt; argc; ++i) {
+1459     if (strcmp(argv[i], &quot;--windows-service&quot;) != 0)
+1460       continue;
+1461
+1462     bool supported_mode = false;
+1463     for (int j = 1; j &lt; argc; ++j) {
+1464       supported_mode = strcmp(argv[j], &quot;server&quot;) == 0 ||
+1465                        strcmp(argv[j], &quot;discovery-service&quot;) == 0 ||
+1466                        strcmp(argv[j], &quot;api-server&quot;) == 0 ||
+1467                        strcmp(argv[j], &quot;mcp-server&quot;) == 0;
+1468       if (supported_mode)
+1469         break;
+1470     }
+1471
+1472     if (!supported_mode)
+1473       break;
+1474
+1475     // This is a service-launch directive, not an application option. Remove
+1476     // it before passing the otherwise-normal command line to the mode parser.
+1477     memmove(&amp;argv[i], &amp;argv[i + 1], (size_t)(argc - i - 1) * sizeof(argv[0]));
+1478     --argc;
+1479     return windows_service_dispatch(argc, argv, run_application, signal_exit);
+1480   }
+1481 #endif
+1482   return run_application(argc, argv);
+1483 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_random_seed()</b>, <b>ASCIICHAT_OK</b>,
+            <b>ERROR_USAGE</b>, <b>options_database_password_forget()</b>,
+            <b>options_database_password_scrub()</b>, <b>signal_exit()</b>, and
+            <b>windows_service_dispatch()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_set_interrupt_callback_(void(*_cb_)(void))">
+            <a
+              class="permalink"
+              href="#void_set_interrupt_callback_(void(*_cb_)(void))"
+            >void set_interrupt_callback (void(* cb )(void))</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/main.c</b>&gt;<b>Register a mode-specific
+              interrupt callback</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Called by mode-specific code to register a callback that will be
+            invoked when <b>signal_exit()</b> is called. Used to shut down
+            network sockets so threads blocked in recv() unblock quickly instead
+            of waiting for timeouts.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The callback is called synchronously from <b>signal_exit()</b>, so
+            it must be async-signal-safe (only atomics, <b
+            >socket_shutdown()</b>, no malloc/etc).
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Only one callback can be registered at a time. Setting a new
+            callback replaces the previous one.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>cb</i> Function to call on exit signal, or NULL to unregister
+          </div>
+          <p class="Pp">Definition at line <b>296</b> of file <b>main.c</b>.</p>
+          <pre>296 { g_interrupt_callback = cb; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>acds_main()</b>, <b>client_main()</b>,
+            <b>discovery_main()</b>, and <b>server_main()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_setup_signal_handlers_(void_)">
+            <a class="permalink" href="#void_setup_signal_handlers_(void_)"
+            >void setup_signal_handlers (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/main.c</b>&gt;<b>Set up global signal handlers
+              Called once at startup before mode dispatch</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Set up global signal handlers</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Called once at program startup in <b>main()</b> BEFORE mode
+            dispatch. Registers:
+          </p>
+          <ul class="Bl-bullet">
+            <li>SIGTERM &#x2192; graceful shutdown with logging</li>
+            <li>SIGPIPE &#x2192; ignore (prevent crashes from broken pipes)</li>
+            <li>
+              SIGUSR1 &#x2192; synchronization debugging output (debug builds
+              only)
+            </li>
+            <li>SIGUSR2 &#x2192; memory report (debug builds only)</li>
+            <li>Console Ctrl+C handler (all platforms)</li>
+          </ul>
+          <p class="Pp">
+            SIGWINCH (terminal resize) is NOT registered here - client mode
+            registers its own handler because it needs special processing.
+          </p>
+          <p class="Pp">Definition at line <b>437</b> of file <b>main.c</b>.</p>
+          <pre>437                                  {
+438   if (!platform_set_console_ctrl_handler(console_ctrl_handler)) {
+439     log_warn(&quot;Failed to register Windows console control handler: %d&quot;,
+440              platform_get_last_error());
+441   }
+442
+443 #ifdef _WIN32
+444   /* Keep a CRT fallback for consoles that deliver Ctrl-C as SIGINT rather
+445    * than invoking the process console handler (notably private test consoles).
+446    */
+447   signal(SIGINT, windows_sigint_handler);
+448 #ifdef SIGBREAK
+449   signal(SIGBREAK, windows_sigint_handler);
+450 #endif
+451   log_dev(&quot;Signal handlers registered&quot;);
+452 #endif
+453
+454 #ifndef _WIN32
+455   platform_signal_handler_t handlers[] = {
+456       {SIGINT, handle_sigterm},
+457       {SIGTERM, handle_sigterm},
+458       {SIGPIPE, SIG_IGN},
+459   };
+460   platform_register_signal_handlers(handlers, 3);
+461   log_dev(&quot;Signal handlers registered&quot;);
+462 #endif
+463 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>log_dev</b>, <b>log_warn</b>, and
+            <b>platform_get_last_error()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_should_exit_(void_)">
+            <a class="permalink" href="#bool_should_exit_(void_)"
+            >bool should_exit (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/main.c</b>&gt;<b>Check if the application should
+              exit</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Called by mode main loops to detect shutdown requests from signals
+            or errors.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true if shutdown has been requested, false otherwise
+          </div>
+          <p class="Pp">Definition at line <b>271</b> of file <b>main.c</b>.</p>
+          <pre>271 { return atomic_load_bool(&amp;g_should_exit); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>g_should_exit</b>.</p>
+          <p class="Pp">
+            Referenced by <b>api_server_main()</b>,
+            <b>client_connection_start()</b>, <b>client_run()</b>,
+            <b>display_full_reset()</b>, <b>mcp_http_run()</b>,
+            <b>session_pipeline_run_main()</b>, and <b
+            >session_render_loop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_signal_exit_(void_)">
+            <a class="permalink" href="#void_signal_exit_(void_)"
+            >void signal_exit (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/main.c</b>&gt;<b>Signal that the application
+              should exit</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Sets the global exit flag and calls the registered interrupt
+            callback if set. Safe to call from signal handlers (uses only
+            atomics and function pointers). Called by signal handlers (SIGTERM,
+            Ctrl+C) and normal code (errors, timeouts).
+          </p>
+          <p class="Pp">Definition at line <b>273</b> of file <b>main.c</b>.</p>
+          <pre>273                        {
+274   // Note: This function may be called from a signal handler context where
+275   // other threads may hold mutex locks. We avoid log_console() here to prevent
+276   // deadlock (render loop holds terminal lock, signal handler can't acquire
+277   // it). The shutdown will be logged by normal thread context later. Ctrl-C can
+278   // arrive through both the console-control handler and the terminal input
+279   // path.  Only the first request may run the shutdown callback; running it
+280   // twice races teardown and can leave the process stuck.
+281   // NOLINTBEGIN(bugprone-signal-handler) - guarded by atomic_exchange_bool so
+282   // shutdown runs once and cancels blocking telemetry/network I/O immediately.
+283   if (atomic_exchange_bool(&amp;g_should_exit, true))
+284     return;
+285   log_info(&quot;Shutdown signal received&quot;);
+286   // Interrupt telemetry network I/O immediately. Full drain/free remains in
+287   // the normal teardown path, but cancellation must not wait for atexit.
+288   ascii_otel_request_shutdown();
+289   void (*cb)(void) = g_interrupt_callback;
+290   if (cb) {
+291     cb();
+292   }
+293   // NOLINTEND(bugprone-signal-handler)
+294 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_request_shutdown()</b>,
+            <b>g_should_exit</b>, and <b>log_info</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>main()</b>,
+            <b>session_display_write_ascii_frame()</b>, <b
+            >session_render_loop()</b>,
+            <b>ui_input_password()</b>, and <b
+            >update_banner_install_update()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_windows_service_dispatch_(int_argc,_char_**_argv,_int(*_run_)(int,_char_**),_void(*_stop_)(void))"
+          >
+            <a
+              class="permalink"
+              href="#int_windows_service_dispatch_(int_argc,_char_**_argv,_int(*_run_)(int,_char_**),_void(*_stop_)(void))"
+            >int windows_service_dispatch (int argc, char ** argv, int(* run
+              )(int, char **), void(* stop )(void))</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/windows_service.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>117</b> of file
+            <b>windows_service.c</b>.
+          </p>
+          <pre>118                                                  {
+119   service_argc = argc;
+120   service_argv = argv;
+121   service_run = run;
+122   service_stop = stop;
+123   wchar_t service_name[] =
+124       L&quot;&quot;; // The SCM ignores this table name for own-process services.
+125   const SERVICE_TABLE_ENTRYW table[] = {{service_name, service_main},
+126                                         {NULL, NULL}};
+127   if (!StartServiceCtrlDispatcherW(table)) {
+128     DWORD error = GetLastError();
+129     log_error(&quot;Cannot connect to the Windows Service Control Manager (Windows &quot;
+130               &quot;error %lu)&quot;,
+131               (unsigned long)error);
+132   }
+133   return service_exit_code;
+134 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>log_error</b>.</p>
+          <p class="Pp">Referenced by <b>main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_windows_service_is_active_(void_)">
+            <a class="permalink" href="#bool_windows_service_is_active_(void_)"
+            >bool windows_service_is_active (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/windows_service.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>65</b> of file <b>windows_service.c</b>.
+          </p>
+          <pre>65 { return service_handle != NULL; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>mcp_server_main()</b>, and
+            <b>windows_service_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_windows_service_ready_(void_)">
+            <a class="permalink" href="#void_windows_service_ready_(void_)"
+            >void windows_service_ready (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/windows_service.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>67</b> of file <b>windows_service.c</b>.
+          </p>
+          <pre>67                                  {
+68   if (!windows_service_is_active())
+69     return;
+70   AcquireSRWLockExclusive(&amp;service_lock);
+71   if (service_status.dwCurrentState == SERVICE_START_PENDING)
+72     service_report(SERVICE_RUNNING, 0);
+73   ReleaseSRWLockExclusive(&amp;service_lock);
+74 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>windows_service_is_active()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>api_server_main()</b>, and
+            <b>mcp_http_run()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Variable_Documentation">
+          <a class="permalink" href="#Variable_Documentation"
+          >Variable Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_g_should_exit">
+            <a class="permalink" href="#atomic_t_g_should_exit"
+            >atomic_t g_should_exit [extern]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/main.h</b>&gt;<b>Global exit flag used by all
+              modes</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Set to true when the application should exit (SIGTERM, Ctrl+C,
+            error, etc). All modes check this flag regularly to exit gracefully.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Global shutdown flag referenced by lib/logging.c and
+            lib/debug/lock.c In production builds, this is defined in main.c and
+            set during shutdown. For tests, we stub it out as false (tests don't
+            perform shutdown).
+          </p>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>globals.c</b>.
+          </p>
+          <pre>37 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -474,7 +981,7 @@ printf(&quot;ascii-chat version %s\n&quot;, VERSION_STRING);
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

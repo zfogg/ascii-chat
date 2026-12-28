@@ -11,14 +11,7 @@ function(asciichat_version_tag kind out)
   else()
     message(FATAL_ERROR "Unknown Git version kind: ${kind}")
   endif()
-  asciichat_version_git(
-    tags
-    tag
-    --merged
-    HEAD
-    --sort=-version:refname
-    --list
-    "${pattern}")
+  asciichat_version_git(tags tag --merged HEAD --sort=-version:refname --list "${pattern}")
   string(REPLACE "\n" ";" tags "${tags}")
   set(${out} "" PARENT_SCOPE)
   string(REGEX REPLACE "/.*" "" family "${pattern}")
@@ -47,21 +40,9 @@ function(asciichat_version_git out)
 endfunction()
 
 function(asciichat_version_describe out)
-  asciichat_version_git(
-    value
-    describe
-    --tags
-    --long
-    --dirty
-    --always
-    --match
-    "v[0-9]*.[0-9]*.[0-9]*"
-    --exclude
-    "v*-*"
-    --exclude
-    "v*+*")
-  if(NOT value MATCHES
-     "^([a-f0-9]+|v[0-9]+[.][0-9]+[.][0-9]+(-[0-9]+-g[a-f0-9]+)?)(-dirty)?$")
+  asciichat_version_git(value describe --tags --long --dirty --always --match "v[0-9]*.[0-9]*.[0-9]*" --exclude "v*-*"
+                        --exclude "v*+*")
+  if(NOT value MATCHES "^([a-f0-9]+|v[0-9]+[.][0-9]+[.][0-9]+(-[0-9]+-g[a-f0-9]+)?)(-dirty)?$")
     set(value "")
   endif()
   set(${out} "${value}" PARENT_SCOPE)
@@ -98,14 +79,9 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
   else()
     asciichat_version_tag("${KIND}" value)
     if(KIND STREQUAL "protocol")
-      file(
-        STRINGS "${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.txt" recorded
-        LIMIT_COUNT 1)
-      if(NOT recorded MATCHES
-         "^proto/v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
-        message(
-          FATAL_ERROR
-            "Invalid recorded ACIP tag '${recorded}', expected proto/vX.Y.Z")
+      file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/ProtocolVersion.txt" recorded LIMIT_COUNT 1)
+      if(NOT recorded MATCHES "^proto/v(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
+        message(FATAL_ERROR "Invalid recorded ACIP tag '${recorded}', expected proto/vX.Y.Z")
       endif()
       string(SUBSTRING "${recorded}" 7 -1 floor)
       if(value)
@@ -118,7 +94,5 @@ if(CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
       endif()
     endif()
   endif()
-  execute_process(
-    COMMAND "${CMAKE_COMMAND}" -E echo "${value}"
-    COMMAND_ERROR_IS_FATAL ANY)
+  execute_process(COMMAND "${CMAKE_COMMAND}" -E echo "${value}" COMMAND_ERROR_IS_FATAL ANY)
 endif()

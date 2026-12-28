@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>connection.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">connection.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">connection.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">connection.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>send_chunk</b>
+            <br />
+            struct <b>send_stream_t</b>
+            <br />
+            struct <b>receive_stream_t</b>
+            <br />
+            struct <b>http3_receive_stream_t</b>
+            <br />
+            struct <b>datagram_send</b>
+            <br />
+            struct <b>quic_connection</b>
+            <br />
+            This is the handoff point for receive stream. Callers fill id,
+            received_offset, reader, active before passing it on; consumers read
+            the values during the operation and return ownership only where the
+            member contract explicitly says they do. struct <b
+            >receive_context_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>QUIC_CONNECTION_ID_LENGTH</b> 16
+            <br />
+            #define <b>QUIC_INITIAL_STREAM_WINDOW</b> (5U * 1024U * 1024U)
+            <br />
+            #define <b>QUIC_INITIAL_CONNECTION_WINDOW</b> (16U * 1024U * 1024U)
+            <br />
+            #define <b>QUIC_IDLE_TIMEOUT_NS</b> (30ULL * 1000000000ULL)
+            <br />
+            #define <b>QUIC_FLOW_COUNT</b> 3
+            <br />
+            #define <b>QUIC_DATAGRAM_FRAME_LIMIT</b> 1400U
+            <br />
+            #define <b>QUIC_DATAGRAM_OVERHEAD</b> 128U
+            <br />
+            #define <b>QUIC_HTTP3_PEER_UNI_STREAMS</b> 6U
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>send_chunk</b> <b>send_chunk_t</b>
+            <br />
+            typedef struct <b>datagram_send</b> <b>datagram_send_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>quic_connection_client_create</b>
+            (<b>quic_tls_t</b> *tls, const char *server_name, const ngtcp2_path
+            *path,
+            <b>uint64_t</b> now_ns, <b>quic_connection_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_server_create</b>
+            (<b>quic_tls_t</b> *tls, const ngtcp2_path *path, const void
+            *initial, size_t initial_length, <b>uint64_t</b> now_ns, <b
+            >quic_connection_t</b>
+            **out)
+            <br />
+            <b>asciichat_error_t</b> <b
+            >quic_connection_server_create_validated</b>
+            (<b>quic_tls_t</b> *tls, const ngtcp2_path *path, const void
+            *initial, size_t initial_length, const ngtcp2_cid *original_dcid, <b
+            >uint64_t</b>
+            now_ns, <b>quic_connection_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_matches_cid</b> (const
+            <b>quic_connection_t</b> *connection, const <b>uint8_t</b> *cid,
+            size_t length, bool *matches)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_set_receiver</b>
+            (<b>quic_connection_t</b> *connection, <b>quic_stream_emit_fn</b>
+            emit, void *context)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_clear_receiver</b>
+            (<b>quic_connection_t</b> *connection, void *context)
+            <br />
+            void <b>quic_connection_set_keyframe_notifier</b> (<b
+            >quic_connection_t</b>
+            *connection, void(*notify)(<b>uint16_t</b>, <b>uint32_t</b>, void
+            *), void *context)
+            <br />
+            void <b>quic_connection_set_security_notifier</b> (<b
+            >quic_connection_t</b>
+            *connection, void(*notify)(void *), void *context)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_allow_media</b>
+            (<b>quic_connection_t</b> *connection)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_enable_security</b>
+            (<b>quic_connection_t</b> *connection, <b>crypto_context_t</b>
+            *crypto)
+            <br />
+            bool <b>quic_connection_security_ready</b> (const <b
+            >quic_connection_t</b>
+            *connection)
+            <br />
+            size_t <b>quic_connection_datagram_payload</b> (const <b
+            >quic_connection_t</b>
+            *connection)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_validate_datagram</b>
+            (const
+            <b>quic_connection_t</b> *connection, <b>acip_traffic_class_t</b>
+            flow,
+            <b>uint64_t</b> deadline_ns)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_submit_datagram</b>
+            (<b>quic_connection_t</b> *connection, <b>acip_traffic_class_t</b>
+            flow, const void *packet, size_t length, <b>uint64_t</b>
+            deadline_ns)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_submit</b>
+            (<b>quic_connection_t</b> *connection, <b>acip_traffic_class_t</b>
+            traffic_class, const void *packet, size_t length)
+            <br />
+            size_t <b>quic_connection_pending_bytes</b> (const <b
+            >quic_connection_t</b>
+            *connection)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_finish_stream</b>
+            (<b>quic_connection_t</b> *connection, <b>acip_traffic_class_t</b>
+            traffic_class)
+            <br />
+            bool <b>quic_connection_received_fin</b> (const <b
+            >quic_connection_t</b>
+            *connection, <b>acip_traffic_class_t</b> traffic_class)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_receive</b>
+            (<b>quic_connection_t</b> *connection, const ngtcp2_path *path,
+            const void *packet, size_t length, <b>uint64_t</b> now_ns)
+            <br />
+            bool <b>quic_connection_pending_packet_class</b> (const
+            <b>quic_connection_t</b> *connection, <b>acip_traffic_class_t</b>
+            *traffic_class)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_write_close</b>
+            (<b>quic_connection_t</b> *connection, ngtcp2_path_storage *path,
+            void *packet, size_t capacity, size_t *length, <b>uint64_t</b>
+            now_ns)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_write</b>
+            (<b>quic_connection_t</b> *connection, ngtcp2_path_storage *path,
+            void *packet, size_t capacity, size_t *length, <b>uint64_t</b>
+            now_ns)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_packet_sent</b>
+            (<b>quic_connection_t</b> *connection, <b>uint64_t</b> now_ns)
+            <br />
+            <b>uint64_t</b> <b>quic_connection_expiry</b> (const <b
+            >quic_connection_t</b>
+            *connection)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_handle_expiry</b>
+            (<b>quic_connection_t</b> *connection, <b>uint64_t</b> now_ns)
+            <br />
+            bool <b>quic_connection_accept_ready</b> (const <b
+            >quic_connection_t</b>
+            *connection)
+            <br />
+            bool <b>quic_connection_webtransport_ready</b> (const <b
+            >quic_connection_t</b>
+            *connection)
+            <br />
+            bool <b>quic_connection_tls_ready</b> (const <b
+            >quic_connection_t</b>
+            *connection)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_peer_address</b> (const
+            <b>quic_connection_t</b> *connection, struct sockaddr_storage
+            *address, socklen_t *length)
+            <br />
+            void <b>quic_connection_destroy</b> (<b>quic_connection_t</b>
+            **connection)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_connection_migrate</b>
+            (<b>quic_connection_t</b> *connection, const struct sockaddr *local,
+            socklen_t length, <b>uint64_t</b> now_ns)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>core.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">core.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">core.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          core.h - Internal helper functions and data for registry
+          implementation.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>OPTIONS_REGISTRY_CAPACITY</b> 2048
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>registry_init_from_builders</b> (void)
+            <br />
+            Initialize registry from category builders Populates
+            g_options_registry by concatenating all category arrays. <b
+            >asciichat_error_t</b>
+            <b>registry_validate_unique_options</b> (void)
+            <br />
+            Validate that no short or long options appear more than once in the
+            registry. void <b>registry_init_size</b> (void)
+            <br />
+            Initialize registry size and metadata. const <b>registry_entry_t</b>
+            *
+            <b>registry_find_entry_by_name</b> (const char *long_name)
+            <br />
+            Get a registry entry by long name. const <b>registry_entry_t</b> *
+            <b>registry_find_entry_by_short</b> (char short_name)
+            <br />
+            Get a registry entry by short name. <b>option_descriptor_t</b>
+            <b>registry_entry_to_descriptor</b> (const <b>registry_entry_t</b>
+            *entry)
+            <br />
+            bool <b>registry_entry_applies_to_mode</b> (const <b
+            >registry_entry_t</b>
+            *entry, asciichat_mode_t mode, bool for_binary_help)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Variables">
+            <a class="permalink" href="#Variables">Variables</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>registry_entry_t</b> <b>g_options_registry</b> [2048]
+            <br />
+            size_t <b>g_registry_size</b>
+            <br />
+            bool <b>g_metadata_populated</b>
+            <br />
+            <b>category_builder_t</b> <b>g_category_builders</b> []
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          This header declares internal helper functions and global registry
+          data that are used by <b>core.c</b> and <b>public_api.c</b>. These are
+          NOT part of the public API.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">January 2026</div>
+        <p class="Pp">
+          Definition in file
+          <b>include/ascii-chat/options/registry/core.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acds_protocol(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acds_protocol(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acds_protocol(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">acds_protocol</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds_protocol.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>acds_protocol_send_fn</b> <b>send</b>
+            <br />
+            void * <b>user_data</b>
+            <br />
+            <b>acds_protocol_state_t</b> <b>state</b>
+            <br />
+            bool <b>terminal</b>
+            <br />
+            bool <b>auto_join</b>
+            <br />
+            bool <b>require_webrtc</b>
+            <br />
+            char <b>error</b> [256]
+            <br />
+            <b>acds_session_join_params_t</b> <b>join</b>
+            <br />
+            char <b>name</b> [49]
+            <br />
+            <b>acip_session_created_t</b> <b>created</b>
+            <br />
+            <b>acip_session_info_t</b> <b>info</b>
+            <br />
+            <b>acip_session_joined_t</b> <b>joined</b>
+            <br />
+            <b>uint16_t</b> <b>quic_port</b>
+            <br />
+            char <b>webtransport_url</b> [512]
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>42</b> of file <b>acds_protocol.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acds_protocol::auto_join">
+            <a class="permalink" href="#bool_acds_protocol::auto_join"
+            >bool acds_protocol::auto_join</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>47</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_enter()</b>, and
+            <b>acds_protocol_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>acip_session_created_t</b> acds_protocol::created
+          </h2>
+          <p class="Pp">
+            Definition at line <b>52</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>, and
+            <b>acds_session_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acds_protocol::error_256_">
+            <a class="permalink" href="#char_acds_protocol::error_256_"
+            >char acds_protocol::error[256]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>49</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_receive()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>acip_session_info_t</b> acds_protocol::info</h2>
+          <p class="Pp">
+            Definition at line <b>53</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>, and
+            <b>acds_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>acds_session_join_params_t</b> acds_protocol::join
+          </h2>
+          <p class="Pp">
+            Definition at line <b>50</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_enter()</b>, and
+            <b>acds_protocol_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>acip_session_joined_t</b> acds_protocol::joined</h2>
+          <p class="Pp">
+            Definition at line <b>54</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_leave()</b>,
+            <b>acds_protocol_receive()</b>, and <b>acds_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acds_protocol::name_49_">
+            <a class="permalink" href="#char_acds_protocol::name_49_"
+            >char acds_protocol::name[49]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_enter()</b>,
+            <b>acds_protocol_lookup()</b>, <b>acds_protocol_receive()</b>, and
+            <b>acds_session_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint16_t</b> acds_protocol::quic_port</h2>
+          <p class="Pp">
+            Optional versioned transport extension after the legacy join
+            response.
+          </p>
+          <p class="Pp">
+            Definition at line <b>56</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_receive()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acds_protocol::require_webrtc">
+            <a class="permalink" href="#bool_acds_protocol::require_webrtc"
+            >bool acds_protocol::require_webrtc</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_enter()</b>, and
+            <b>acds_protocol_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>acds_protocol_send_fn</b> acds_protocol::send</h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>acds_protocol_state_t</b> acds_protocol::state</h2>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_create()</b>,
+            <b>acds_protocol_join()</b>, <b>acds_protocol_leave()</b>,
+            <b>acds_protocol_lookup()</b>, and <b>acds_protocol_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acds_protocol::terminal">
+            <a class="permalink" href="#bool_acds_protocol::terminal"
+            >bool acds_protocol::terminal</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_receive()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_acds_protocol::user_data">
+            <a class="permalink" href="#void*_acds_protocol::user_data"
+            >void* acds_protocol::user_data</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>44</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acds_protocol::webtransport_url_512_">
+            <a
+              class="permalink"
+              href="#char_acds_protocol::webtransport_url_512_"
+            >char acds_protocol::webtransport_url[512]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>57</b> of file <b>acds_protocol.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_receive()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

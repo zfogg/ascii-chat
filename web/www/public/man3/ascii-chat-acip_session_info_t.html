@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_session_info_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_session_info_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_session_info_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_session_info_t - SESSION_INFO (PACKET_TYPE_ACIP_SESSION_INFO) -
+          Session info response.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>found</b>
+            <br />
+            0 = not found, 1 = found <b>uint8_t</b> <b>session_id</b> [16]
+            <br />
+            Valid only if found == 1. <b>uint8_t</b> <b>host_pubkey</b> [32]
+            <br />
+            Host's Ed25519 public key. <b>uint8_t</b> <b>capabilities</b>
+            <br />
+            Session capabilities. <b>uint8_t</b> <b>max_participants</b>
+            <br />
+            <b>uint8_t</b> <b>current_participants</b>
+            <br />
+            <b>uint8_t</b> <b>session_type</b>
+            <br />
+            <b>acds_session_type_t</b>: 0=DIRECT_TCP, 1=WEBRTC <b>uint8_t</b>
+            <b>has_password</b>
+            <br />
+            1 = password required to join <b>uint64_t</b> <b>created_at</b>
+            <br />
+            Unix ms. <b>uint64_t</b> <b>expires_at</b>
+            <br />
+            Unix ms. <b>uint8_t</b> <b>require_server_verify</b>
+            <br />
+            <b>uint8_t</b> <b>require_client_verify</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Direction: Discovery Server -&gt; Client</p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Packet_Format">
+            <a class="permalink" href="#Packet_Format">Packet Format</a>
+          </h2>
+          <pre>Offset  Size  Field                 Value/Description
+------  ----  -----                 -----------------
+0       1     found                 0=not found, 1=found
+1       16    session_id            UUID (valid if found=1)
+17      32    host_pubkey           Ed25519 public key of host
+49      1     capabilities          Bit 0=video, Bit 1=audio
+50      1     max_participants      Maximum allowed participants
+51      1     current_participants  Current count (may increase during
+lookup) 52      1     session_type          0=DIRECT_TCP, 1=WEBRTC 53      1
+has_password          0=open, 1=password required 54      8     created_at
+Unix ms (session creation time) 62      8     expires_at            Unix ms
+(24 hours after creation) 70      1     require_server_verify ACDS policy
+flag (host verifies guest) 71      1     require_client_verify ACDS policy
+flag (guest verifies host)
+------
+Total: 72 bytes</pre>
+          <p class="Pp">
+            <b>SECURITY NOTE</b>: Does NOT include server connection information
+            (IP/port). Server address is only revealed after authentication via
+            SESSION_JOIN. This prevents IP address leakage to unauthenticated
+            clients.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>Server Verification</b>: If require_server_verify=1, host must
+            verify client identity using Ed25519 signatures.
+          </p>
+          <p class="Pp">Definition at line <b>368</b> of file <b>acds.h</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_info_t::capabilities</h2>
+          <p class="Pp">Definition at line <b>372</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_session_lookup()</b>, and
+            <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> acip_session_info_t::created_at</h2>
+          <p class="Pp">Definition at line <b>377</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_session_lookup()</b>, and
+            <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_info_t::current_participants
+          </h2>
+          <p class="Pp">Definition at line <b>374</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_session_lookup()</b>, and
+            <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> acip_session_info_t::expires_at</h2>
+          <p class="Pp">Definition at line <b>378</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_session_lookup()</b>, and
+            <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_info_t::found</h2>
+          <p class="Pp">Definition at line <b>369</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>,
+            <b>acds_session_lookup()</b>, and <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_info_t::has_password</h2>
+          <p class="Pp">Definition at line <b>376</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>,
+            <b>acds_session_lookup()</b>, and <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_info_t::host_pubkey[32]
+          </h2>
+          <p class="Pp">Definition at line <b>371</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_session_lookup()</b>, and
+            <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_info_t::max_participants
+          </h2>
+          <p class="Pp">Definition at line <b>373</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_session_lookup()</b>, and
+            <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_info_t::require_client_verify
+          </h2>
+          <p class="Pp">ACDS policy: client must verify server identity</p>
+          <p class="Pp">Definition at line <b>383</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>,
+            <b>acds_session_lookup()</b>, and <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_info_t::require_server_verify
+          </h2>
+          <p class="Pp">ACDS policy: server must verify client identity</p>
+          <p class="Pp">Definition at line <b>381</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>,
+            <b>acds_session_lookup()</b>, and <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_info_t::session_id[16]</h2>
+          <p class="Pp">Definition at line <b>370</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_session_lookup()</b>, and
+            <b>database_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_info_t::session_type</h2>
+          <p class="Pp">Definition at line <b>375</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>database_session_lookup()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

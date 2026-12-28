@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>validation(3)</title>
   </head>
@@ -70,17 +42,6 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="Topics">
-            <a class="permalink" href="#Topics">Topics</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            <b>Image Validation Functions</b>
-            <br />
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss" id="Files">
             <a class="permalink" href="#Files">Files</a>
           </h2>
@@ -88,7 +49,6 @@
           <p class="Pp">
             file <b>validation.h</b>
             <br />
-            Common validation macros to reduce duplication in protocol handlers.
             <br />
           </p>
         </section>
@@ -165,7 +125,10 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Reusable validation macros for protocol handlers.</p>
+        <p class="Pp">
+          Common validation macros to reduce duplication in protocol handlers
+        </p>
+        <p class="Pp"></p>
         <p class="Pp">
           Provides standardized validation macros for protocol handlers to:
         </p>
@@ -215,18 +178,23 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if ((len) % (sample_size) != 0) {                                                                                  \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s payload not aligned (len=%zu, sample_size=%zu)&quot;, (packet_name),     \
+    if ((len) % (sample_size) != 0) {                                          \
 <br/>
-                                   (len), (sample_size));                                                            \
+      disconnect_client_for_bad_data(                                          \
 <br/>
-    return;                                                                                                          \
+          (client), &quot;%s payload not aligned (len=%zu, sample_size=%zu)&quot;,       \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+          (packet_name), (len), (sample_size));                                \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that audio sample alignment is correct (must be multiple of
@@ -234,8 +202,20 @@
             incorrect.
           </p>
           <p class="Pp">
-            Definition at line <b>111</b> of file <b>util/validation.h</b>.
+            Definition at line <b>124</b> of file
+            <b>util/validation.h</b>.
           </p>
+          <pre>124 #define VALIDATE_AUDIO_ALIGNMENT(client, len, sample_size, packet_name)        \
+125   do {                                                                         \
+126     if ((len) % (sample_size) != 0) {                                          \
+127       disconnect_client_for_bad_data(                                          \
+128           (client), &quot;%s payload not aligned (len=%zu, sample_size=%zu)&quot;,       \
+129           (packet_name), (len), (sample_size));                                \
+130       return;                                                                  \
+131     }                                                                          \
+132   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">Referenced by <b>handle_audio_packet()</b>.</p>
         </section>
         <section class="Ss">
@@ -254,25 +234,31 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if ((num_samples) &lt;= 0 || (num_samples) &gt; (max_samples)) {                                                         \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s invalid sample count: %d (max %d)&quot;, (packet_name), (num_samples),   \
+    if ((num_samples) &lt;= 0 || (num_samples) &gt; (max_samples)) {                 \
 <br/>
-                                   (max_samples));                                                                   \
+      disconnect_client_for_bad_data(                                          \
 <br/>
-    return;                                                                                                          \
+          (client), &quot;%s invalid sample count: %d (max %d)&quot;, (packet_name),     \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+          (num_samples), (max_samples));                                       \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that audio sample count is within acceptable bounds.
             Disconnects client and returns if sample count is invalid.
           </p>
           <p class="Pp">
-            Definition at line <b>98</b> of file <b>util/validation.h</b>.
+            Definition at line <b>109</b> of file
+            <b>util/validation.h</b>.
           </p>
           <p class="Pp">Referenced by <b>handle_audio_packet()</b>.</p>
         </section>
@@ -291,24 +277,39 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if (!atomic_load_bool(&amp;(client)-&gt;is_sending_audio)) {                                                              \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s received before audio stream enabled&quot;, (packet_name));              \
+    if (!atomic_load_bool(&amp;(client)-&gt;is_sending_audio)) {                      \
 <br/>
-    return;                                                                                                          \
+      disconnect_client_for_bad_data(                                          \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+          (client), &quot;%s received before audio stream enabled&quot;, (packet_name)); \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that audio stream is enabled for this client. Disconnects
             client and returns if audio stream is not enabled.
           </p>
           <p class="Pp">
-            Definition at line <b>86</b> of file <b>util/validation.h</b>.
+            Definition at line <b>96</b> of file <b>util/validation.h</b>.
           </p>
+          <pre>96 #define VALIDATE_AUDIO_STREAM_ENABLED(client, packet_name)                     \
+97   do {                                                                         \
+98     if (!atomic_load_bool(&amp;(client)-&gt;is_sending_audio)) {                      \
+99       disconnect_client_for_bad_data(                                          \
+100           (client), &quot;%s received before audio stream enabled&quot;, (packet_name)); \
+101       return;                                                                  \
+102     }                                                                          \
+103   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>handle_audio_batch_packet()</b>,
             <b>handle_audio_opus_batch_packet()</b>, and
@@ -331,26 +332,46 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if (((flags) &amp; (valid_mask)) == 0) {                                                                               \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s no valid capability flags set (flags=0x%x, valid=0x%x)&quot;,            \
+    if (((flags) &amp; (valid_mask)) == 0) {                                       \
 <br/>
-                                   (packet_name), (unsigned)(flags), (unsigned)(valid_mask));                        \
+      disconnect_client_for_bad_data(                                          \
 <br/>
-    return;                                                                                                          \
+          (client),                                                            \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+          &quot;%s no valid capability flags set (flags=0x%x, valid=0x%x)&quot;,         \
+<br/>
+          (packet_name), (unsigned)(flags), (unsigned)(valid_mask));           \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that at least one capability flag is set. Disconnects
             client and returns if all flags are zero or invalid.
           </p>
           <p class="Pp">
-            Definition at line <b>178</b> of file <b>util/validation.h</b>.
+            Definition at line <b>199</b> of file
+            <b>util/validation.h</b>.
           </p>
+          <pre>199 #define VALIDATE_CAPABILITY_FLAGS(client, flags, valid_mask, packet_name)      \
+200   do {                                                                         \
+201     if (((flags) &amp; (valid_mask)) == 0) {                                       \
+202       disconnect_client_for_bad_data(                                          \
+203           (client),                                                            \
+204           &quot;%s no valid capability flags set (flags=0x%x, valid=0x%x)&quot;,         \
+205           (packet_name), (unsigned)(flags), (unsigned)(valid_mask));           \
+206       return;                                                                  \
+207     }                                                                          \
+208   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>handle_client_join_packet()</b>,
             <b>handle_stream_start_packet()</b>, and
@@ -373,26 +394,42 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if ((len) != (expected_size)) {                                                                                    \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s payload size mismatch (len=%zu, expected=%zu)&quot;, (packet_name),      \
+    if ((len) != (expected_size)) {                                            \
 <br/>
-                                   (len), (expected_size));                                                          \
+      disconnect_client_for_bad_data(                                          \
 <br/>
-    return;                                                                                                          \
+          (client), &quot;%s payload size mismatch (len=%zu, expected=%zu)&quot;,        \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+          (packet_name), (len), (expected_size));                              \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that payload size is exactly the expected size. Disconnects
             client and returns if len != expected_size.
           </p>
           <p class="Pp">
-            Definition at line <b>73</b> of file <b>util/validation.h</b>.
+            Definition at line <b>82</b> of file <b>util/validation.h</b>.
           </p>
+          <pre>82 #define VALIDATE_EXACT_SIZE(client, len, expected_size, packet_name)           \
+83   do {                                                                         \
+84     if ((len) != (expected_size)) {                                            \
+85       disconnect_client_for_bad_data(                                          \
+86           (client), &quot;%s payload size mismatch (len=%zu, expected=%zu)&quot;,        \
+87           (packet_name), (len), (expected_size));                              \
+88       return;                                                                  \
+89     }                                                                          \
+90   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
         </section>
         <section class="Ss">
           <h2
@@ -410,26 +447,43 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if (((flags) &amp; ~(valid_mask)) != 0) {                                                                              \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s unknown flags set (flags=0x%x, valid=0x%x)&quot;, (packet_name),         \
+    if (((flags) &amp; ~(valid_mask)) != 0) {                                      \
 <br/>
-                                   (unsigned)(flags), (unsigned)(valid_mask));                                       \
+      disconnect_client_for_bad_data(                                          \
 <br/>
-    return;                                                                                                          \
+          (client), &quot;%s unknown flags set (flags=0x%x, valid=0x%x)&quot;,           \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+          (packet_name), (unsigned)(flags), (unsigned)(valid_mask));           \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that only known/valid flags are set. Disconnects client and
             returns if unknown flags are present.
           </p>
           <p class="Pp">
-            Definition at line <b>191</b> of file <b>util/validation.h</b>.
+            Definition at line <b>214</b> of file
+            <b>util/validation.h</b>.
           </p>
+          <pre>214 #define VALIDATE_FLAGS_MASK(client, flags, valid_mask, packet_name)            \
+215   do {                                                                         \
+216     if (((flags) &amp; ~(valid_mask)) != 0) {                                      \
+217       disconnect_client_for_bad_data(                                          \
+218           (client), &quot;%s unknown flags set (flags=0x%x, valid=0x%x)&quot;,           \
+219           (packet_name), (unsigned)(flags), (unsigned)(valid_mask));           \
+220       return;                                                                  \
+221     }                                                                          \
+222   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>handle_client_join_packet()</b>,
             <b>handle_stream_start_packet()</b>, and
@@ -451,26 +505,42 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if ((len) &lt; (min_size)) {                                                                                          \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s payload too small (len=%zu, min=%zu)&quot;, (packet_name), (len),        \
+    if ((len) &lt; (min_size)) {                                                  \
 <br/>
-                                   (min_size));                                                                      \
+      disconnect_client_for_bad_data(                                          \
 <br/>
-    return;                                                                                                          \
+          (client), &quot;%s payload too small (len=%zu, min=%zu)&quot;, (packet_name),  \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+          (len), (min_size));                                                  \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that payload size is at least the minimum required.
             Disconnects client and returns if len &lt; min_size.
           </p>
           <p class="Pp">
-            Definition at line <b>60</b> of file <b>util/validation.h</b>.
+            Definition at line <b>68</b> of file <b>util/validation.h</b>.
           </p>
+          <pre>68 #define VALIDATE_MIN_SIZE(client, len, min_size, packet_name)                  \
+69   do {                                                                         \
+70     if ((len) &lt; (min_size)) {                                                  \
+71       disconnect_client_for_bad_data(                                          \
+72           (client), &quot;%s payload too small (len=%zu, min=%zu)&quot;, (packet_name),  \
+73           (len), (min_size));                                                  \
+74       return;                                                                  \
+75     }                                                                          \
+76   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">Referenced by <b>handle_audio_batch_packet()</b>.</p>
         </section>
         <section class="Ss">
@@ -489,24 +559,40 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if ((value) == 0) {                                                                                                \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s %s cannot be zero&quot;, (packet_name), (value_name));                   \
+    if ((value) == 0) {                                                        \
 <br/>
-    return;                                                                                                          \
+      disconnect_client_for_bad_data((client), &quot;%s %s cannot be zero&quot;,         \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+                                     (packet_name), (value_name));             \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that a numeric value is non-zero (for dimensions, counts,
             etc). Disconnects client and returns if value is zero.
           </p>
           <p class="Pp">
-            Definition at line <b>153</b> of file <b>util/validation.h</b>.
+            Definition at line <b>170</b> of file
+            <b>util/validation.h</b>.
           </p>
+          <pre>170 #define VALIDATE_NONZERO(client, value, value_name, packet_name)               \
+171   do {                                                                         \
+172     if ((value) == 0) {                                                        \
+173       disconnect_client_for_bad_data((client), &quot;%s %s cannot be zero&quot;,         \
+174                                      (packet_name), (value_name));             \
+175       return;                                                                  \
+176     }                                                                          \
+177   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>handle_audio_batch_packet()</b>,
             <b>handle_audio_opus_batch_packet()</b>, and
@@ -528,24 +614,39 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if (!(data)) {                                                                                                     \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s payload missing&quot;, (packet_name));                                   \
+    if (!(data)) {                                                             \
 <br/>
-    return;                                                                                                          \
+      disconnect_client_for_bad_data((client), &quot;%s payload missing&quot;,           \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+                                     (packet_name));                           \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that payload data pointer is not NULL. Disconnects client
             and returns if data is NULL.
           </p>
           <p class="Pp">
-            Definition at line <b>48</b> of file <b>util/validation.h</b>.
+            Definition at line <b>55</b> of file <b>util/validation.h</b>.
           </p>
+          <pre>55 #define VALIDATE_NOTNULL_DATA(client, data, packet_name)                       \
+56   do {                                                                         \
+57     if (!(data)) {                                                             \
+58       disconnect_client_for_bad_data((client), &quot;%s payload missing&quot;,           \
+59                                      (packet_name));                           \
+60       return;                                                                  \
+61     }                                                                          \
+62   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>handle_audio_batch_packet()</b>,
             <b>handle_audio_opus_batch_packet()</b>, and
@@ -567,28 +668,31 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>({                                                                                                                   \
+          <pre>
 <br/>
-  int _validation_failed = 0;                                                                                        \
+  ((data) ? 0                                                                  \
 <br/>
-  if (!(data)) {                                                                                                     \
+          : (disconnect_client_for_bad_data((client),                          \
 <br/>
-    disconnect_client_for_bad_data((client), packet_name &quot; payload missing&quot;);                                        \
+                                            packet_name &quot; payload missing&quot;),   \
 <br/>
-    _validation_failed = 1;                                                                                          \
-<br/>
-  }                                                                                                                  \
-<br/>
-  _validation_failed;                                                                                                \
-})</pre>
+             1))</pre>
           <pre></pre>
           <p class="Pp">
             Validate packet payload pointer is not NULL. Returns true if
             validation failed (data is NULL), false if valid.
           </p>
           <p class="Pp">
-            Definition at line <b>204</b> of file <b>util/validation.h</b>.
+            Definition at line <b>228</b> of file
+            <b>util/validation.h</b>.
           </p>
+          <pre>228 #define VALIDATE_PACKET_NOT_NULL(client, data, packet_name)                    \
+229   ((data) ? 0                                                                  \
+230           : (disconnect_client_for_bad_data((client),                          \
+231                                             packet_name &quot; payload missing&quot;),   \
+232              1))</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">Referenced by <b>handle_audio_opus_packet()</b>.</p>
         </section>
         <section class="Ss">
@@ -607,38 +711,63 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if (!(data)) {                                                                                                     \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), packet_name &quot; payload missing&quot;);                                        \
+    if (!(data)) {                                                             \
 <br/>
-    return;                                                                                                          \
+      disconnect_client_for_bad_data((client),                                 \
 <br/>
-  }                                                                                                                  \
+                                     packet_name &quot; payload missing&quot;);          \
 <br/>
-  if ((len) != (expected_size)) {                                                                                    \
+      return;                                                                  \
 <br/>
-    disconnect_client_for_bad_data((client), packet_name &quot; payload size %zu (expected %zu)&quot;, (len),                  \
+    }                                                                          \
 <br/>
-                                   (expected_size));                                                                 \
+    if ((len) != (expected_size)) {                                            \
 <br/>
-    return;                                                                                                          \
+      disconnect_client_for_bad_data(                                          \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+          (client), packet_name &quot; payload size %zu (expected %zu)&quot;, (len),     \
+<br/>
+          (expected_size));                                                    \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate packet payload size and presence. Checks if data pointer is
             non-NULL and payload matches expected size.
           </p>
           <p class="Pp">
-            Definition at line <b>136</b> of file <b>util/validation.h</b>.
+            Definition at line <b>151</b> of file
+            <b>util/validation.h</b>.
           </p>
+          <pre>151 #define VALIDATE_PACKET_SIZE(client, data, len, expected_size, packet_name)    \
+152   do {                                                                         \
+153     if (!(data)) {                                                             \
+154       disconnect_client_for_bad_data((client),                                 \
+155                                      packet_name &quot; payload missing&quot;);          \
+156       return;                                                                  \
+157     }                                                                          \
+158     if ((len) != (expected_size)) {                                            \
+159       disconnect_client_for_bad_data(                                          \
+160           (client), packet_name &quot; payload size %zu (expected %zu)&quot;, (len),     \
+161           (expected_size));                                                    \
+162       return;                                                                  \
+163     }                                                                          \
+164   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>handle_client_join_packet()</b>,
             <b>handle_size_packet()</b>, <b>handle_stream_start_packet()</b>,
-            and <b>handle_stream_stop_packet()</b>.
+            and
+            <b>handle_stream_stop_packet()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -657,18 +786,25 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if ((value) &lt; (min_val) || (value) &gt; (max_val)) {                                                                  \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s %s out of range: %u (valid: %u-%u)&quot;, (packet_name), (value_name),   \
+    if ((value) &lt; (min_val) || (value) &gt; (max_val)) {                          \
 <br/>
-                                   (unsigned)(value), (unsigned)(min_val), (unsigned)(max_val));                     \
+      disconnect_client_for_bad_data(                                          \
 <br/>
-    return;                                                                                                          \
+          (client), &quot;%s %s out of range: %u (valid: %u-%u)&quot;, (packet_name),    \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+          (value_name), (unsigned)(value), (unsigned)(min_val),                \
+<br/>
+          (unsigned)(max_val));                                                \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that a numeric value is within a specified range
@@ -676,7 +812,8 @@
             range.
           </p>
           <p class="Pp">
-            Definition at line <b>165</b> of file <b>util/validation.h</b>.
+            Definition at line <b>183</b> of file
+            <b>util/validation.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_audio_opus_batch_packet()</b>, and
@@ -699,24 +836,40 @@
             >include/ascii-chat/util/validation.h</b>&gt;<b></b><b
             >Value:</b><b></b>
           </p>
-          <pre>do {                                                                                                                 \
+          <pre>
 <br/>
-  if (!(resource)) {                                                                                                 \
+  do {                                                                         \
 <br/>
-    disconnect_client_for_bad_data((client), &quot;%s not initialized&quot;, (resource_name));                                 \
+    if (!(resource)) {                                                         \
 <br/>
-    return;                                                                                                          \
+      disconnect_client_for_bad_data((client), &quot;%s not initialized&quot;,           \
 <br/>
-  }                                                                                                                  \
-} while (0)</pre>
+                                     (resource_name));                         \
+<br/>
+      return;                                                                  \
+<br/>
+    }                                                                          \
+<br/>
+  } while (asciichat_macro_block_continue())</pre>
           <pre></pre>
           <p class="Pp">
             Validate that a required resource/buffer is initialized. Disconnects
             client and returns if resource is NULL.
           </p>
           <p class="Pp">
-            Definition at line <b>124</b> of file <b>util/validation.h</b>.
+            Definition at line <b>138</b> of file
+            <b>util/validation.h</b>.
           </p>
+          <pre>138 #define VALIDATE_RESOURCE_INITIALIZED(client, resource, resource_name)         \
+139   do {                                                                         \
+140     if (!(resource)) {                                                         \
+141       disconnect_client_for_bad_data((client), &quot;%s not initialized&quot;,           \
+142                                      (resource_name));                         \
+143       return;                                                                  \
+144     }                                                                          \
+145   } while (asciichat_macro_block_continue())</pre>
+          <pre></pre>
+          <p class="Pp"></p>
           <p class="Pp">
             Referenced by <b>handle_audio_opus_batch_packet()</b>, and
             <b>handle_audio_packet()</b>.
@@ -734,7 +887,10 @@
               >client_info</b> <b>client_info_t</b></a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/client.h</b>&gt;<b></b>
+            #include &lt;<b>include/ascii-chat/util/validation.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>util/validation.h</b>.
           </p>
         </section>
       </section>
@@ -753,77 +909,76 @@
             #include &lt;<b>include/ascii-chat/util/validation.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Definition at line <b>167</b> of file <b>server/protocol.c</b>.
+            Definition at line <b>171</b> of file
+            <b>server/protocol.c</b>.
           </p>
-          <pre>
-167                                                                                     {
-168   if (!client) {
-169     return;
-170   }
-171
-172   protocol_cleanup_thread_locals();
-173
-174   // Atomically set the disconnect flag and get the old value
-175   // This ensures only one thread proceeds to disconnect (the first one)
-176   bool already_requested = atomic_exchange_bool(&amp;client-&gt;protocol_disconnect_requested, true);
-177   if (already_requested) {
-178     return; // Already disconnecting, don't do it again
-179   }
-180
-181   char reason[BUFFER_SIZE_SMALL] = {0};
-182   if (format) {
-183     va_list args;
-184     va_start(args, format);
-185     safe_vsnprintf(reason, sizeof(reason), format, args);
-186     va_end(args);
-187   } else {
-188     SAFE_STRNCPY(reason, &quot;Protocol violation&quot;, sizeof(reason));
-189   }
-190
-191   const char *reason_str = reason[0] != '\0' ? reason : &quot;Protocol violation&quot;;
-192   const char *client_id = client-&gt;client_id;
-193
-194   log_warn(&quot;Disconnecting client %s due to protocol violation: %s&quot;, client_id, reason_str);
-195   mutex_lock(&amp;client-&gt;send_mutex);
-196   if (client-&gt;transport)
-197     acip_send_error(client-&gt;transport, ERROR_NETWORK_PROTOCOL, reason_str);
-198   mutex_unlock(&amp;client-&gt;send_mutex);
+          <pre>172                                          {
+173   if (!client) {
+174     return;
+175   }
+176
+177   protocol_cleanup_thread_locals();
+178
+179   // Atomically set the disconnect flag and get the old value
+180   // This ensures only one thread proceeds to disconnect (the first one)
+181   bool already_requested =
+182       atomic_exchange_bool(&amp;client-&gt;protocol_disconnect_requested, true);
+183   if (already_requested) {
+184     return; // Already disconnecting, don't do it again
+185   }
+186
+187   char reason[BUFFER_SIZE_SMALL] = {0};
+188   if (format) {
+189     va_list args;
+190     va_start(args, format);
+191     safe_vsnprintf(reason, sizeof(reason), format, args);
+192     va_end(args);
+193   } else {
+194     SAFE_STRNCPY(reason, &quot;Protocol violation&quot;, sizeof(reason));
+195   }
+196
+197   const char *reason_str = reason[0] != '\0' ? reason : &quot;Protocol violation&quot;;
+198   const char *client_id = client-&gt;client_id;
 199
-200   log_debug(&quot;Setting active=false (client_id=%s, reason=%s)&quot;, client_id, reason_str);
-201   atomic_store_bool(&amp;client-&gt;active, false);
-202   atomic_store_bool(&amp;client-&gt;shutting_down, true);
-203   network_connection_request_stop(client-&gt;network_connection);
-204   atomic_store_bool(&amp;client-&gt;video_render_thread_running, false);
-205   atomic_store_bool(&amp;client-&gt;audio_render_thread_running, false);
-206 }</pre>
+200   log_warn(&quot;Disconnecting client %s due to protocol violation: %s&quot;, client_id,
+201            reason_str);
+202   mutex_lock(&amp;client-&gt;send_mutex);
+203   if (client-&gt;transport)
+204     acip_send_error(client-&gt;transport, ERROR_NETWORK_PROTOCOL, reason_str);
+205   mutex_unlock(&amp;client-&gt;send_mutex);
+206
+207   log_debug(&quot;Setting active=false (client_id=%s, reason=%s)&quot;, client_id,
+208             reason_str);
+209   atomic_store_bool(&amp;client-&gt;active, false);
+210   atomic_store_bool(&amp;client-&gt;shutting_down, true);
+211   network_connection_request_stop(client-&gt;network_connection);
+212   atomic_store_bool(&amp;client-&gt;video_render_thread_running, false);
+213   atomic_store_bool(&amp;client-&gt;audio_render_thread_running, false);
+214 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>acip_send_error()</b>, <b>client_info::active</b>,
-            <b>atomic_exchange_bool()</b>, <b>atomic_store_bool()</b>,
-            <b>client_info::audio_render_thread_running</b>,
+            <b>args</b>, <b>client_info::audio_render_thread_running</b>,
             <b>BUFFER_SIZE_SMALL</b>, <b>client_info::client_id</b>,
-            <b>disconnect_client_for_bad_data()</b>,
             <b>ERROR_NETWORK_PROTOCOL</b>, <b>log_debug</b>, <b>log_warn</b>,
-            <b>mutex_lock</b>, <b>mutex_unlock</b>,
             <b>client_info::network_connection</b>,
             <b>network_connection_request_stop()</b>,
-            <b>client_info::protocol_disconnect_requested</b>,
-            <b>SAFE_STRNCPY</b>, <b>safe_vsnprintf()</b>,
+            <b>client_info::protocol_disconnect_requested</b>, <b
+            >SAFE_STRNCPY</b>,
             <b>client_info::send_mutex</b>, <b>client_info::shutting_down</b>,
             <b>client_info::transport</b>, and
             <b>client_info::video_render_thread_running</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>disconnect_client_for_bad_data()</b>,
-            <b>handle_audio_batch_packet()</b>,
-            <b>handle_audio_opus_batch_packet()</b>,
-            <b>handle_audio_opus_packet()</b>,
+            Referenced by <b>handle_audio_batch_packet()</b>,
+            <b>handle_audio_opus_batch_packet()</b>, <b
+            >handle_audio_opus_packet()</b>,
             <b>handle_client_capabilities_packet()</b>,
-            <b>handle_client_join_packet()</b>,
-            <b>handle_image_frame_h264_packet()</b>,
-            <b>handle_image_frame_h265_packet()</b>,
-            <b>handle_image_frame_packet()</b>,
+            <b>handle_client_join_packet()</b>, <b
+            >handle_image_frame_h264_packet()</b>,
+            <b>handle_image_frame_h265_packet()</b>, <b
+            >handle_image_frame_packet()</b>,
             <b>handle_protocol_version_packet()</b>,
             <b>handle_remote_log_packet_from_client()</b>, and
             <b>process_decrypted_packet()</b>.
@@ -839,7 +994,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

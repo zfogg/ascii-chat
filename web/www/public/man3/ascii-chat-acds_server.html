@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_server(3)</title>
   </head>
@@ -58,10 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">acds_server - ACDS Server</p>
+        <p class="Pp">acds_server - Acds_server</p>
         <p class="Pp">
           <br />
-          - &#x1F310; Discovery server TCP connection manager
+          - ACIP server-side protocol library and ACDS server utilities .
         </p>
         <p class="Pp"></p>
       </section>
@@ -69,13 +41,217 @@
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>acds_handlers.c</b>
+            <br />
+            ACIP Discovery Server (ACDS) packet handlers. file <b
+            >acds_server.c</b>
+            <br />
+            ACIP server-side protocol implementation. file <b>main.c</b>
+            <br />
+            ascii-chat Discovery Service (acds) main entry point file <b
+            >main.h</b>
+            <br />
+            &#x1F50D; ascii-chat Discovery Service (acds) main entry point file
+            <b>server.c</b>
+            <br />
+            file <b>server.h</b>
+            <br />
+            &#x1F310; Discovery server TCP connection manager file <b
+            >acds_handlers.h</b>
+            <br />
+            ACIP Discovery Server (ACDS) packet handlers. file <b
+            >acds_server.h</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>database_password_t</b>
+            <br />
+            struct <b>acds_config_t</b>
+            <br />
+            Discovery server configuration. struct <b>acds_handoff_entry</b>
+            <br />
+            Background thread for periodic cleanup. struct <b
+            >acds_client_data_t</b>
+            <br />
+            Network statistics for both TCP and WebSocket connections. struct
+            <b>acds_stats_t</b>
+            <br />
+            For acds client data, this is the live record that ties
+            joined_session, negotiation, create_transport_length, create_keys
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record. struct <b>acds_server_t</b>
+            <br />
+            Discovery server state. struct <b>acip_acds_callbacks_t</b>
+            <br />
+            ACDS packet handler callbacks.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>DISCOVERY_SERVICE_MAIN_ADDRESS_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>DISCOVERY_SERVICE_MAIN_ADDRESS6_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>DISCOVERY_SERVICE_MAIN_DATABASE_PATH_BUFFER_SIZE</b> 512
+            <br />
+            #define <b>DISCOVERY_SERVICE_MAIN_KEY_PATH_BUFFER_SIZE</b> 512
+            <br />
+            #define <b>DISCOVERY_SERVICE_MAIN_LOG_FILE_BUFFER_SIZE</b> 512
+            <br />
+            #define <b>DISCOVERY_SERVICE_MAIN_TURN_SECRET_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>DISCOVERY_SERVICE_SERVER_SESSION_STRING_BUFFER_SIZE</b>
+            49
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef <b>asciichat_error_t</b>(*
+            <b>acip_acds_handler_func_t</b>) (const void *payload, size_t
+            payload_len,
+            <b>acip_transport_t</b> *transport, const char *client_ip, const
+            <b>acip_acds_callbacks_t</b> *callbacks)
+            <br />
+            typedef struct <b>acds_handoff_entry</b> <b>acds_handoff_entry_t</b>
+            <br />
+            Background thread for periodic cleanup.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>acip_handle_acds_packet</b>
+            (<b>acip_transport_t</b> *transport, <b>packet_type_t</b> type,
+            const void *payload, size_t payload_len, const char *client_ip,
+            const
+            <b>acip_acds_callbacks_t</b> *callbacks)
+            <br />
+            ACDS packet handler callbacks. int <b>acds_main</b> (void)
+            <br />
+            This is the handoff point for acds config. Callers fill port,
+            log_level, require_server_identity, require_client_identity before
+            passing it on; consumers read the values during the operation and
+            return ownership only where the member contract explicitly says they
+            do. <b>asciichat_error_t</b>
+            <b>acds_server_init</b> (<b>acds_server_t</b> *server, const
+            <b>acds_config_t</b> *config)
+            <br />
+            acds server is intentionally a small, concrete record. Fields such
+            as
+            <b>network_server</b><b>, </b>handoff_mutex<b>, </b>handoffs<b>,
+            </b>db<b>
+              give callers the identity and current value they need. It is
+              normally borrowed from, or owned by, the surrounding
+              subsystem&#x2014;not independently managed.
+            </b> void <b>acds_server_shutdown</b>
+            (<b>acds_server_t</b> *server)
+            <br />
+            Shutdown discovery server. void <b>acds_on_host_announcement</b>
+            (const
+            <b>acip_host_announcement_t</b> *announcement, <b
+            >acip_transport_t</b>
+            *transport, const char *client_ip, void *app_ctx)
+            <br />
+            void <b>acds_on_host_announcement_ex</b> (const
+            <b>acip_host_announcement_t</b> *announcement, const void *metadata,
+            size_t metadata_length, <b>acip_transport_t</b> *transport, const
+            char *client_ip, void *app_ctx)
+            <br />
+            void <b>acds_send_current_host</b> (<b>acds_server_t</b> *server,
+            <b>acip_transport_t</b> *transport, const <b>uint8_t</b>
+            id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            void <b>acds_send_current_host</b> (<b>acds_server_t</b> *,
+            <b>acip_transport_t</b> *, const <b>uint8_t</b>[16])
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Variables">
+            <a class="permalink" href="#Variables">Variables</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            const <b>network_connection_callbacks_t</b>
+            <b>acds_network_callbacks</b>
+            <br />
+            const <b>network_connection_callbacks_t</b> <b
+            >acds_network_callbacks</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="ACIP_Packet_Validation">
+            <a class="permalink" href="#ACIP_Packet_Validation"
+            >ACIP Packet Validation</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b>
+            <b>acip_server_validate_session_create</b> (const
+            <b>acip_session_create_t</b> *req)
+            <br />
+            Validate ACIP session create request. <b>asciichat_error_t</b>
+            <b>acip_server_validate_session_join</b> (const <b
+            >acip_session_join_t</b>
+            *req)
+            <br />
+            Validate ACIP session join request.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="ACIP_Error_Response_Helpers">
+            <a class="permalink" href="#ACIP_Error_Response_Helpers"
+            >ACIP Error Response Helpers</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>acip_server_send_error</b>
+            (<b>socket_t</b> sockfd, <b>acip_error_code_t</b> error_code, const
+            char *error_message)
+            <br />
+            Send ACIP error response to client.
+            <br />
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x1F310; Discovery server TCP connection manager</p>
         <p class="Pp">
           Server-side ACIP (ascii-chat IP Protocol) utilities for:
         </p>
@@ -242,7 +418,7 @@
             </p>
             <p class="Pp"></p>
             <p class="Pp">
-              <b>network/acip/protocol.h</b> for ACIP <b>Packet Types</b> types
+              <b>network/acip/protocol.h</b> for ACIP packet types
             </p>
             <p class="Pp"></p>
             <p class="Pp">
@@ -258,6 +434,996 @@
         </section>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_SERVICE_MAIN_ADDRESS6_BUFFER_SIZE___256"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_SERVICE_MAIN_ADDRESS6_BUFFER_SIZE___256"
+            >#define DISCOVERY_SERVICE_MAIN_ADDRESS6_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/main.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>71</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_SERVICE_MAIN_ADDRESS_BUFFER_SIZE___256"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_SERVICE_MAIN_ADDRESS_BUFFER_SIZE___256"
+            >#define DISCOVERY_SERVICE_MAIN_ADDRESS_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/main.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>70</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_SERVICE_MAIN_DATABASE_PATH_BUFFER_SIZE___512"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_SERVICE_MAIN_DATABASE_PATH_BUFFER_SIZE___512"
+            >#define DISCOVERY_SERVICE_MAIN_DATABASE_PATH_BUFFER_SIZE 512</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/main.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>72</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_SERVICE_MAIN_KEY_PATH_BUFFER_SIZE___512"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_SERVICE_MAIN_KEY_PATH_BUFFER_SIZE___512"
+            >#define DISCOVERY_SERVICE_MAIN_KEY_PATH_BUFFER_SIZE 512</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/main.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>73</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_SERVICE_MAIN_LOG_FILE_BUFFER_SIZE___512"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_SERVICE_MAIN_LOG_FILE_BUFFER_SIZE___512"
+            >#define DISCOVERY_SERVICE_MAIN_LOG_FILE_BUFFER_SIZE 512</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/main.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>74</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_SERVICE_MAIN_TURN_SECRET_BUFFER_SIZE___256"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_SERVICE_MAIN_TURN_SECRET_BUFFER_SIZE___256"
+            >#define DISCOVERY_SERVICE_MAIN_TURN_SECRET_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/main.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>75</b> of file
+            <b>discovery-service/main.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_DISCOVERY_SERVICE_SERVER_SESSION_STRING_BUFFER_SIZE___49"
+          >
+            <a
+              class="permalink"
+              href="#_define_DISCOVERY_SERVICE_SERVER_SESSION_STRING_BUFFER_SIZE___49"
+            >#define DISCOVERY_SERVICE_SERVER_SESSION_STRING_BUFFER_SIZE 49</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>12</b> of file
+            <b>src/discovery-service/server.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_struct_">
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >acds_handoff_entry</b> <b>acds_handoff_entry_t</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.c</b>&gt;<b>Wakes up
+              every 5 minutes to:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>Remove old rate limit events from the database</li>
+            <li>Clean up expired sessions</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_">
+            <a class="permalink" href="#typedef_"
+            >typedef
+              <b>asciichat_error_t</b>(* acip_acds_handler_func_t) (const void
+              *payload, size_t payload_len, <b>acip_transport_t</b> *transport,
+              const char *client_ip, const <b>acip_acds_callbacks_t</b>
+              *callbacks)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_handlers.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>acds_handlers.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_acds_main_(void_)">
+            <a class="permalink" href="#int_acds_main_(void_)"
+            >int acds_main (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/main.c</b>&gt;<b>ACDS
+              (discovery-service mode) entry point</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Expects options already parsed and shared initialization complete.
+            Called by main.c mode dispatcher after <b>options_init()</b> and
+            <b>asciichat_shared_init()</b>.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Exit code (0 = success, non-zero = error)</div>
+          <p class="Pp">
+            Definition at line <b>445</b> of file
+            <b>discovery-service/main.c</b>.
+          </p>
+          <pre>445                     {
+446   const options_t *opts = options_get();
+447   database_password_t password = {0};
+448   asciichat_error_t result = load_database_password(opts, &amp;password);
+449   if (result != ASCIICHAT_OK) {
+450     sodium_memzero(&amp;password, sizeof(password));
+451     return result;
+452   }
+453   if (opts-&gt;discovery_database_migrate) {
+454     result = database_migrate(opts-&gt;discovery_database_path, password.bytes,
+455                               password.size);
+456     sodium_memzero(&amp;password, sizeof(password));
+457     if (result == ASCIICHAT_OK)
+458       log_info(&quot;Discovery database encrypted. Protected recovery copy retained &quot;
+459                &quot;in the .migration directory.&quot;);
+460     return result;
+461   }
+462   session_server_like_config_t config = {
+463       // Required callbacks
+464       .init_fn = acds_init_fn,
+465       .ready_fn = windows_service_ready,
+466       .init_user_data = &amp;password,
+467       .interrupt_fn = acds_interrupt_fn,
+468
+469       // Cleanup
+470       .cleanup_fn = acds_cleanup_fn,
+471       .cleanup_user_data = NULL,
+472
+473       .status_fn = acds_status_fn,
+474       .status_user_data = NULL,
+475
+476       .connections = acds_network_callbacks,
+477       .connection_user_data = &amp;g_server,
+478       .websocket_enabled = true,
+479       .max_payload =
+480           CONSENSUS_HANDOFF_HEADER + CONSENSUS_HANDOFF_PROBE_BYTES + 1024,
+481       .partial_timeout_ms = 5000,
+482       .idle_timeout_ms = 60000,
+483
+484       // mDNS
+485       .mdns =
+486           {
+487               .enabled = true,
+488               .service_name = &quot;ascii-chat-Discovery-Service&quot;,
+489               .service_type = &quot;_ascii-chat-discovery-service._tcp&quot;,
+490           },
+491
+492       // UPnP
+493       .upnp =
+494           {
+495               .enabled = true,
+496               .description = &quot;ascii-chat ACDS&quot;,
+497           },
+498
+499       // System
+500       .raise_fd_limit = true,
+501       .fd_limit_target = 65536,
+502   };
+503
+504   // Native Windows console events reach signal_exit(), not the CRT signal
+505   // handler. Route them through the owner so the listener stops and its mapping
+506   // is removed.
+507   set_interrupt_callback(session_server_like_request_shutdown);
+508   result = session_server_like_run(&amp;config);
+509   set_interrupt_callback(NULL);
+510   sodium_memzero(&amp;password, sizeof(password));
+511   return result;
+512 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_network_callbacks</b>, <b>ASCIICHAT_OK</b>,
+            <b>database_password_t::bytes</b>, <b>CONSENSUS_HANDOFF_HEADER</b>,
+            <b>CONSENSUS_HANDOFF_PROBE_BYTES</b>, <b>database_migrate()</b>,
+            <b>options_state::discovery_database_migrate</b>,
+            <b>options_state::discovery_database_path</b>, <b>log_info</b>,
+            <b>options_get()</b>, <b>session_server_like_request_shutdown()</b>,
+            <b>session_server_like_run()</b>, <b>set_interrupt_callback()</b>,
+            and
+            <b>database_password_t::size</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_acds_on_host_announcement_(const_">
+            <a class="permalink" href="#void_acds_on_host_announcement_(const_"
+            >void acds_on_host_announcement (const <b
+              >acip_host_announcement_t</b> * announcement, <b
+              >acip_transport_t</b> * transport, const char * client_ip, void *
+              app_ctx)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>836</b> of file
+            <b>src/discovery-service/server.c</b>.
+          </p>
+          <pre>838                                                                      {
+839   acds_on_host_announcement_ex(announcement, NULL, 0, transport, client_ip,
+840                                app_ctx);
+841 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>acds_on_host_announcement_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_acds_on_host_announcement_ex_(const_">
+            <a
+              class="permalink"
+              href="#void_acds_on_host_announcement_ex_(const_"
+            >void acds_on_host_announcement_ex (const <b
+              >acip_host_announcement_t</b> * announcement, const void *
+              metadata, size_t metadata_length,
+              <b>acip_transport_t</b> * transport, const char * client_ip, void
+              * app_ctx)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>843</b> of file
+            <b>src/discovery-service/server.c</b>.
+          </p>
+          <pre>846                                                                         {
+847
+848   ASCII_OTEL_SCOPE(DISCOVERY_HOST_ANNOUNCE);
+849   acds_server_t *server = (acds_server_t *)app_ctx;
+850   ASCII_OTEL_ATTR_INT(&quot;host.generation&quot;,
+851                       NET_TO_HOST_U32(announcement-&gt;generation));
+852   ASCII_OTEL_ATTR_INT(&quot;host.decision.sequence&quot;,
+853                       NET_TO_HOST_U32(announcement-&gt;sequence));
+854   ASCII_OTEL_ATTR_STRING(&quot;host.update.outcome&quot;, &quot;rejected&quot;);
+855
+856   log_info(&quot;HOST_ANNOUNCEMENT from %s: host_id=%02x%02x..., address=%.64s:%u, &quot;
+857            &quot;conn_type=%d&quot;,
+858            client_ip, announcement-&gt;host_id[0], announcement-&gt;host_id[1],
+859            announcement-&gt;host_address, announcement-&gt;host_port,
+860            announcement-&gt;connection_type);
+861
+862   acds_client_data_t *client = transport ? transport-&gt;user_data : NULL;
+863   if (!client || !client-&gt;joined_session ||
+864       memcmp(client-&gt;participant_id, announcement-&gt;host_id, SESSION_ID_SIZE) ||
+865       memcmp(client-&gt;session_id, announcement-&gt;session_id, SESSION_ID_SIZE)) {
+866     ASCII_OTEL_ATTR_STRING(&quot;host.update.reason&quot;, &quot;identity_mismatch&quot;);
+867     acip_send_error(transport, ERROR_NETWORK_PROTOCOL,
+868                     &quot;Host announcement identity mismatch&quot;);
+869     return;
+870   }
+871   if (!memchr(announcement-&gt;host_address, 0,
+872               sizeof(announcement-&gt;host_address)) ||
+873       !announcement-&gt;host_port ||
+874       announcement-&gt;connection_type &gt; ACIP_CONNECTION_TYPE_TURN) {
+875     ASCII_OTEL_ATTR_STRING(&quot;host.update.reason&quot;, &quot;invalid_endpoint&quot;);
+876     acip_send_error(transport, ERROR_NETWORK_PROTOCOL, &quot;Invalid host endpoint&quot;);
+877     return;
+878   }
+879   uint16_t quic_port;
+880   char webtransport_url[512];
+881   if (acds_transport_metadata_decode(
+882           metadata, metadata_length, &amp;quic_port, webtransport_url,
+883           sizeof(webtransport_url)) != ASCIICHAT_OK) {
+884     acip_send_error(transport, ERROR_NETWORK_PROTOCOL,
+885                     &quot;Invalid host transport metadata&quot;);
+886     return;
+887   }
+888   const char *host_address =
+889       announcement-&gt;host_address[0] ? announcement-&gt;host_address : client_ip;
+890   // Serialize authority validation, persistence and delivery with handoff
+891   // commits.
+892   mutex_lock(&amp;server-&gt;handoff_mutex);
+893   asciichat_error_t result = acds_update_announced_host(
+894       server, announcement, host_address, metadata, metadata_length);
+895   mutex_unlock(&amp;server-&gt;handoff_mutex);
+896   ASCII_OTEL_ATTR_STRING(&quot;host.update.outcome&quot;,
+897                          result == ASCIICHAT_OK ? &quot;accepted&quot; : &quot;failed&quot;);
+898   ASCII_OTEL_ATTR_INT(&quot;host.update.error_code&quot;, result);
+899   if (result != ASCIICHAT_OK) {
+900     acip_send_error(transport, result, &quot;Host designation failed&quot;);
+901     log_warn(&quot;Host designation failed: %s&quot;,
+902              asciichat_error_format(NULL, result));
+903     return;
+904   }
+905   log_info(&quot;Session host updated via HOST_ANNOUNCEMENT from %s&quot;, client_ip);
+906 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_transport_metadata_decode()</b>,
+            <b>ACIP_CONNECTION_TYPE_TURN</b>, <b>acip_send_error()</b>,
+            <b>ASCII_OTEL_ATTR_INT</b>, <b>ASCII_OTEL_ATTR_STRING</b>,
+            <b>ASCII_OTEL_SCOPE</b>, <b>asciichat_error_format()</b>,
+            <b>ASCIICHAT_OK</b>, <b
+            >acip_host_announcement_t::connection_type</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b
+            >acip_host_announcement_t::generation</b>,
+            <b>acds_server_t::handoff_mutex</b>,
+            <b>acip_host_announcement_t::host_address</b>,
+            <b>acip_host_announcement_t::host_id</b>,
+            <b>acip_host_announcement_t::host_port</b>,
+            <b>acds_client_data_t::joined_session</b>, <b>log_info</b>, <b
+            >log_warn</b>,
+            <b>NET_TO_HOST_U32</b>, <b>acds_client_data_t::participant_id</b>,
+            <b>acip_host_announcement_t::sequence</b>,
+            <b>acds_client_data_t::session_id</b>,
+            <b>acip_host_announcement_t::session_id</b>, <b>SESSION_ID_SIZE</b>,
+            and
+            <b>acip_transport::user_data</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            void acds_send_current_host (<b>acds_server_t</b> * ,
+            <b>acip_transport_t</b> * , const <b>uint8_t</b> [16])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.h</b>&gt;<b></b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            void acds_send_current_host (<b>acds_server_t</b> * server,
+            <b>acip_transport_t</b> * transport, const <b>uint8_t</b>
+            id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>976</b> of file
+            <b>src/discovery-service/server.c</b>.
+          </p>
+          <pre>977                                                                {
+978   ASCII_OTEL_SCOPE(DISCOVERY_HOST_DESIGNATION);
+979   ASCII_OTEL_ATTR_STRING(&quot;host.update.source&quot;, &quot;replay&quot;);
+980   ASCII_OTEL_ATTR_STRING(&quot;host.update.outcome&quot;, &quot;unavailable&quot;);
+981   mutex_lock(&amp;server-&gt;handoff_mutex);
+982   consensus_handoff_t *state = acds_handoff_find(server, id, true);
+983   session_entry_t *stored = database_session_find_by_id(server-&gt;db, id);
+984   if (state &amp;&amp; stored &amp;&amp; stored-&gt;host_established) {
+985     ASCII_OTEL_ATTR_INT(&quot;host.generation&quot;, state-&gt;generation);
+986     asciichat_error_t result = acds_send_designation(
+987         server, stored, state-&gt;generation, state-&gt;host_sequence, transport);
+988     ASCII_OTEL_ATTR_STRING(&quot;host.update.outcome&quot;,
+989                            result == ASCIICHAT_OK ? &quot;admitted&quot; : &quot;failed&quot;);
+990     ASCII_OTEL_ATTR_INT(&quot;host.update.error_code&quot;, result);
+991     if (result != ASCIICHAT_OK)
+992       log_warn(&quot;Could not replay host designation: %s&quot;,
+993                asciichat_error_format(NULL, result));
+994   }
+995   if (stored)
+996     session_entry_destroy(stored);
+997   mutex_unlock(&amp;server-&gt;handoff_mutex);
+998 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_ATTR_INT</b>,
+            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>asciichat_error_format()</b>, <b>ASCIICHAT_OK</b>,
+            <b>database_session_find_by_id()</b>, <b>acds_server_t::db</b>,
+            <b>consensus_handoff_t::generation</b>, <b
+            >acds_server_t::handoff_mutex</b>,
+            <b>session_entry::host_established</b>,
+            <b>consensus_handoff_t::host_sequence</b>, <b>log_warn</b>,
+            <b>session_entry_destroy()</b>, <b>SESSION_ID_SIZE</b>, and
+            <b>acds_handoff_entry::state</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_server_init (<b>acds_server_t</b> *
+            server, const <b>acds_config_t</b> * config)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.c</b>&gt;<b>Initialize
+              discovery server</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Loads or generates identity keys, opens database, creates session
+            registry, and binds TCP socket.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>server</i> Server structure to initialize
+            <br />
+            <i>config</i> Configuration from command-line parsing
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>115</b> of file
+            <b>src/discovery-service/server.c</b>.
+          </p>
+          <pre>116                                                                 {
+117   ASCII_OTEL_SCOPE(DISCOVERY_INIT);
+118   if (!server || !config) {
+119     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;server or config is NULL&quot;);
+120   }
+121
+122   memset(server, 0, sizeof(*server));
+123   asciichat_error_t lock_result =
+124       mutex_init(&amp;server-&gt;handoff_mutex, &quot;acds_handoff&quot;);
+125   if (lock_result != ASCIICHAT_OK)
+126     return lock_result;
+127   server-&gt;handoff_mutex_initialized = true;
+128   memcpy(&amp;server-&gt;config, config, sizeof(acds_config_t));
+129   server-&gt;config.database_password = NULL;
+130   server-&gt;config.database_password_size = 0;
+131
+132   // Initialize stats
+133   atomic_store_u64(&amp;server-&gt;stats.bytes_sent, 0);
+134   atomic_store_u64(&amp;server-&gt;stats.bytes_received, 0);
+135   atomic_store_u64(&amp;server-&gt;stats.packets_sent, 0);
+136   atomic_store_u64(&amp;server-&gt;stats.packets_received, 0);
+137   server-&gt;stats.start_time = time(NULL);
+138
+139   // Open database (SQLite as single source of truth)
+140   asciichat_error_t result =
+141       strcmp(config-&gt;database_path, &quot;:memory:&quot;) == 0
+142           ? database_init(config-&gt;database_path, &amp;server-&gt;db)
+143           : database_init_encrypted(
+144                 config-&gt;database_path, config-&gt;database_password,
+145                 config-&gt;database_password_size, &amp;server-&gt;db);
+146   if (result != ASCIICHAT_OK) {
+147     goto init_failed;
+148   }
+149
+150   // Initialize rate limiter with SQLite backend
+151   server-&gt;rate_limiter =
+152       rate_limiter_create_sqlite(NULL); // NULL = externally managed DB
+153   if (!server-&gt;rate_limiter) {
+154     result = SET_ERRNO(ERROR_MEMORY, &quot;Failed to create rate limiter&quot;);
+155     goto init_failed;
+156   }
+157
+158   // Set the database handle for the rate limiter
+159   rate_limiter_set_sqlite_db(server-&gt;rate_limiter, server-&gt;db);
+160
+161   // Get TCP server from server_like (it owns the lifecycle)
+162   server-&gt;network_server = session_server_like_get_network_server();
+163   if (!server-&gt;network_server) {
+164     result = SET_ERRNO(ERROR_INVALID_STATE,
+165                        &quot;TCP server not available from server_like&quot;);
+166     goto init_failed;
+167   }
+168
+169   // Initialize background worker thread pool
+170   atomic_store_bool(&amp;server-&gt;shutdown, false);
+171   server-&gt;worker_pool = thread_pool_create(&quot;acds_workers&quot;);
+172   if (!server-&gt;worker_pool) {
+173     log_warn(&quot;Failed to create worker thread pool&quot;);
+174     result = SET_ERRNO(ERROR_MEMORY, &quot;Failed to create worker thread pool&quot;);
+175     goto init_failed;
+176   }
+177
+178   // Spawn cleanup thread in worker pool
+179   if (thread_pool_spawn(server-&gt;worker_pool, cleanup_thread_func, server, 0,
+180                         &quot;cleanup&quot;) != ASCIICHAT_OK) {
+181     log_warn(&quot;Failed to spawn cleanup thread (continuing without cleanup)&quot;);
+182   }
+183
+184   log_info(&quot;Discovery server initialized successfully&quot;);
+185   return ASCIICHAT_OK;
+186
+187 init_failed:
+188   acds_server_shutdown(server);
+189   return result;
+190 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_server_shutdown()</b>, <b>ASCII_OTEL_SCOPE</b>,
+            <b>ASCIICHAT_OK</b>, <b>acds_stats_t::bytes_received</b>,
+            <b>acds_stats_t::bytes_sent</b>, <b>acds_server_t::config</b>,
+            <b>database_init()</b>, <b>database_init_encrypted()</b>,
+            <b>acds_config_t::database_password</b>,
+            <b>acds_config_t::database_password_size</b>,
+            <b>acds_config_t::database_path</b>, <b>acds_server_t::db</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >ERROR_MEMORY</b>,
+            <b>acds_server_t::handoff_mutex</b>,
+            <b>acds_server_t::handoff_mutex_initialized</b>, <b>log_info</b>,
+            <b>log_warn</b>, <b>acds_server_t::network_server</b>,
+            <b>acds_stats_t::packets_received</b>, <b
+            >acds_stats_t::packets_sent</b>,
+            <b>acds_server_t::rate_limiter</b>, <b
+            >rate_limiter_create_sqlite()</b>,
+            <b>rate_limiter_set_sqlite_db()</b>,
+            <b>session_server_like_get_network_server()</b>, <b>SET_ERRNO</b>,
+            <b>acds_server_t::shutdown</b>, <b>acds_stats_t::start_time</b>,
+            <b>acds_server_t::stats</b>, <b>thread_pool_create()</b>,
+            <b>thread_pool_spawn()</b>, and <b>acds_server_t::worker_pool</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_acds_server_shutdown_(">
+            <a class="permalink" href="#void_acds_server_shutdown_("
+            >void acds_server_shutdown (<b>acds_server_t</b> * server)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.c</b>&gt;<b>Closes
+              listen socket, stops accepting connections, waits for handler
+              threads to exit, closes database, and frees resources.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>server</i> Server structure to clean up
+          </div>
+          <p class="Pp">
+            Definition at line <b>192</b> of file
+            <b>src/discovery-service/server.c</b>.
+          </p>
+          <pre>192                                                  {
+193   ASCII_OTEL_SCOPE(DISCOVERY_SHUTDOWN);
+194   if (!server) {
+195     return;
+196   }
+197
+198   // Signal shutdown to worker threads
+199   atomic_store_bool(&amp;server-&gt;shutdown, true);
+200
+201   // Stop and destroy worker thread pool (cleanup thread, etc.)
+202   if (server-&gt;worker_pool) {
+203     thread_pool_destroy(server-&gt;worker_pool);
+204     server-&gt;worker_pool = NULL;
+205     log_debug(&quot;Worker thread pool stopped&quot;);
+206   }
+207
+208   if (server-&gt;handoff_mutex_initialized) {
+209     mutex_lock(&amp;server-&gt;handoff_mutex);
+210     while (server-&gt;handoffs) {
+211       acds_handoff_entry_t *entry = server-&gt;handoffs;
+212       server-&gt;handoffs = entry-&gt;next;
+213       SAFE_FREE(entry);
+214     }
+215     mutex_unlock(&amp;server-&gt;handoff_mutex);
+216     mutex_destroy(&amp;server-&gt;handoff_mutex);
+217     server-&gt;handoff_mutex_initialized = false;
+218   }
+219
+220   // Destroy rate limiter
+221   if (server-&gt;rate_limiter) {
+222     rate_limiter_destroy(server-&gt;rate_limiter);
+223     server-&gt;rate_limiter = NULL;
+224   }
+225
+226   // Close database
+227   if (server-&gt;db) {
+228     database_close(server-&gt;db);
+229     server-&gt;db = NULL;
+230   }
+231
+232   log_info(&quot;Server shutdown complete&quot;);
+233 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_SCOPE</b>, <b>database_close()</b>,
+            <b>acds_server_t::db</b>, <b>acds_server_t::handoff_mutex</b>,
+            <b>acds_server_t::handoff_mutex_initialized</b>,
+            <b>acds_server_t::handoffs</b>, <b>log_debug</b>, <b>log_info</b>,
+            <b>acds_handoff_entry::next</b>, <b>acds_server_t::rate_limiter</b>,
+            <b>rate_limiter_destroy()</b>, <b>SAFE_FREE</b>,
+            <b>acds_server_t::shutdown</b>, <b>thread_pool_destroy()</b>, and
+            <b>acds_server_t::worker_pool</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acip_handle_acds_packet (<b
+            >acip_transport_t</b> * transport, <b>packet_type_t</b> type, const
+            void * payload, size_t payload_len, const char * client_ip, const
+            <b>acip_acds_callbacks_t</b> * callbacks)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_handlers.c</b>&gt;<b>Handle
+              incoming ACDS packet with O(1) dispatch</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Dispatches packet to appropriate callback based on type. Uses
+            array-based lookup for constant-time handler selection.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>transport</i> Transport instance for sending responses and
+            accessing per-client state
+            <br />
+            <i>type</i> Packet type
+            <br />
+            <i>payload</i> Packet payload
+            <br />
+            <i>payload_len</i> Payload length
+            <br />
+            <i>client_ip</i> Client IP address string
+            <br />
+            <i>callbacks</i> Application callbacks
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>119</b> of file <b>acds_handlers.c</b>.
+          </p>
+          <pre>122                                                                 {
+123   stats_runtime_packet(transport ? transport-&gt;stats_peer : NULL, type,
+124                        payload_len, false, true);
+125   if (!callbacks) {
+126     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid callbacks&quot;);
+127   }
+128
+129   if (type == PACKET_TYPE_ACIP_NETWORK_QUALITY) {
+130     log_debug_every(US_PER_SEC_INT,
+131                     &quot;&#x2605; ACIP_HANDLE_ACDS_PACKET: Dispatching type=%u &quot;
+132                     &quot;(NETWORK_QUALITY) from %s, payload_len=%zu&quot;,
+133                     type, client_ip, payload_len);
+134   }
+135
+136   acip_acds_handler_func_t handler = discovery_packet_handler(type);
+137   if (!handler)
+138     return SET_ERRNO(ERROR_INVALID_PARAM,
+139                      &quot;Unhandled ACDS packet type: %d from %s&quot;, type, client_ip);
+140   if (handler == handle_acds_handoff)
+141     return handler(payload, payload_len, transport, client_ip, callbacks);
+142
+143   uint64_t stats_start = time_get_ns();
+144   asciichat_error_t result =
+145       handler(payload, payload_len, transport, client_ip, callbacks);
+146   stats_duration_record(stats_runtime_scope(), STATS_DURATION_REQUEST,
+147                         time_get_ns() - stats_start);
+148   if (result != ASCIICHAT_OK)
+149     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_REQUEST_FAILURES, 1);
+150   return result;
+151 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>log_debug_every</b>, <b>PACKET_TYPE_ACIP_NETWORK_QUALITY</b>,
+            <b>SET_ERRNO</b>, <b>stats_counter_add()</b>,
+            <b>STATS_COUNTER_REQUEST_FAILURES</b>, <b
+            >stats_duration_record()</b>,
+            <b>STATS_DURATION_REQUEST</b>, <b>acip_transport::stats_peer</b>,
+            <b>stats_runtime_packet()</b>, <b>stats_runtime_scope()</b>, and
+            <b>US_PER_SEC_INT</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acip_server_send_error (<b>socket_t</b>
+            sockfd, <b>acip_error_code_t</b> error_code, const char *
+            error_message)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Client socket
+            <br />
+            <i>error_code</i> ACIP error code
+            <br />
+            <i>error_message</i> Human-readable error message (max 255 chars)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Sends PACKET_TYPE_ACIP_ERROR response to client with specified error
+            code and message. Message will be truncated if longer than 255
+            characters.
+          </p>
+          <p class="Pp">
+            Definition at line <b>93</b> of file <b>acds_server.c</b>.
+          </p>
+          <pre>95                                                                     {
+96   if (sockfd == INVALID_SOCKET_VALUE) {
+97     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid socket&quot;);
+98   }
+99
+100   if (!error_message) {
+101     error_message = &quot;Unknown error&quot;;
+102   }
+103
+104   acip_error_t error_packet;
+105   memset(&amp;error_packet, 0, sizeof(error_packet));
+106   error_packet.error_code = (uint8_t)error_code;
+107
+108   // Safely copy error message (truncate if needed)
+109   size_t msg_len = strlen(error_message);
+110   if (msg_len &gt;= sizeof(error_packet.error_message)) {
+111     msg_len = sizeof(error_packet.error_message) - 1;
+112   }
+113   memcpy(error_packet.error_message, error_message, msg_len);
+114   error_packet.error_message[msg_len] = '\0';
+115
+116   // Send ACIP_ERROR packet
+117   int result = send_packet(sockfd, PACKET_TYPE_ACIP_ERROR, &amp;error_packet,
+118                            sizeof(error_packet));
+119   if (result &lt; 0) {
+120     return SET_ERRNO(ERROR_NETWORK, &quot;Failed to send ACIP error packet&quot;);
+121   }
+122
+123   return ASCIICHAT_OK;
+124 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>acip_error_t::error_code</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>acip_error_t::error_message</b>,
+            <b>ERROR_NETWORK</b>, <b>PACKET_TYPE_ACIP_ERROR</b>, <b
+            >send_packet()</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acip_server_validate_session_create (const
+            <b>acip_session_create_t</b> * req)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>req</i> Session create request packet</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if valid, error code if invalid
+          </div>
+          <p class="Pp">
+            Validates that a SESSION_CREATE request has all required fields
+            populated correctly (identity, signature, capabilities, etc.).
+          </p>
+          <p class="Pp">
+            Definition at line <b>34</b> of file <b>acds_server.c</b>.
+          </p>
+          <pre>34                                                                       {
+35   if (!req) {
+36     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Session create request is NULL&quot;);
+37   }
+38
+39   if (req-&gt;total_keys &gt; MAX_SESSION_KEYS ||
+40       req-&gt;key_index &gt;= (req-&gt;total_keys ? req-&gt;total_keys : 1)) {
+41     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid session key count/index&quot;);
+42   }
+43
+44   // Validate capabilities (only bits 0-1 should be set)
+45   if ((unsigned int)req-&gt;capabilities &amp; ~0x03U) {
+46     return SET_ERRNO(ERROR_INVALID_PARAM,
+47                      &quot;Invalid capabilities bits (only 0-1 allowed)&quot;);
+48   }
+49
+50   // Validate max_participants (1-128)
+51   if (req-&gt;max_participants &lt; 1 ||
+52       req-&gt;max_participants &gt; MAX_SESSION_PARTICIPANTS) {
+53     return SET_ERRNO(ERROR_INVALID_PARAM,
+54                      &quot;Invalid max_participants (must be 1-%d)&quot;,
+55                      MAX_SESSION_PARTICIPANTS);
+56   }
+57
+58   // Server address can be empty - ACDS will auto-detect from connection source
+59   // IP
+60
+61   // Validate server port is non-zero
+62   if (req-&gt;server_port == 0) {
+63     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Server port is zero&quot;);
+64   }
+65
+66   return ASCIICHAT_OK;
+67 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>acip_session_create_t::capabilities</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>acip_session_create_t::key_index</b>,
+            <b>acip_session_create_t::max_participants</b>, <b
+            >MAX_SESSION_KEYS</b>,
+            <b>MAX_SESSION_PARTICIPANTS</b>, <b
+            >acip_session_create_t::server_port</b>,
+            <b>SET_ERRNO</b>, and <b>acip_session_create_t::total_keys</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acip_server_validate_session_join (const
+            <b>acip_session_join_t</b> * req)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_server.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>req</i> Session join request packet</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if valid, error code if invalid
+          </div>
+          <p class="Pp">
+            Validates that a SESSION_JOIN request has all required fields
+            populated correctly (session string, identity, signature, etc.).
+          </p>
+          <p class="Pp">
+            Definition at line <b>70</b> of file <b>acds_server.c</b>.
+          </p>
+          <pre>70                                                                   {
+71   if (!req) {
+72     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Session join request is NULL&quot;);
+73   }
+74
+75   // Validate session string length
+76   if (req-&gt;session_string_len == 0 ||
+77       req-&gt;session_string_len &gt; ACIP_MAX_SESSION_STRING_LEN) {
+78     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid session string length&quot;);
+79   }
+80
+81   // Validate session string is not empty
+82   if (req-&gt;session_string[0] == '\0') {
+83     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Session string is empty&quot;);
+84   }
+85
+86   return ASCIICHAT_OK;
+87 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_MAX_SESSION_STRING_LEN</b>,
+            <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>acip_session_join_t::session_string</b>,
+            <b>acip_session_join_t::session_string_len</b>, and <b
+            >SET_ERRNO</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Variable_Documentation">
+          <a class="permalink" href="#Variable_Documentation"
+          >Variable Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            const <b>network_connection_callbacks_t</b>
+            acds_network_callbacks
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.c</b>&gt;<b></b><b
+            >Initial value:</b><b></b>
+          </p>
+          <pre>= {
+<br/>
+    acds_connection_open, acds_connection_packet, acds_connection_closing,
+<br/>
+    acds_connection_closed}</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>1170</b> of file
+            <b>src/discovery-service/server.c</b>.
+          </p>
+          <pre>1170                                                               {
+1171     acds_connection_open, acds_connection_packet, acds_connection_closing,
+1172     acds_connection_closed};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>acds_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            const <b>network_connection_callbacks_t</b>
+            acds_network_callbacks [extern]
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/discovery-service/server.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1170</b> of file
+            <b>src/discovery-service/server.c</b>.
+          </p>
+          <pre>1170                                                               {
+1171     acds_connection_open, acds_connection_packet, acds_connection_closing,
+1172     acds_connection_closed};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>acds_main()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -266,7 +1432,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

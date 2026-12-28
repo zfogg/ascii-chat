@@ -24,13 +24,7 @@
 # =============================================================================
 
 if(
-  PLATFORM_IOS
-  OR
-  DEFINED
-  EMSCRIPTEN
-  OR
-  USE_MUSL
-  OR
+  PLATFORM_IOS OR DEFINED EMSCRIPTEN OR USE_MUSL OR
   (CMAKE_BUILD_TYPE STREQUAL "Release"
        AND UNIX
        AND NOT APPLE
@@ -44,40 +38,16 @@ if(
   if(PLATFORM_IOS)
     list(APPEND _libsodium_extra_args EXTRA_ENV LD=ld)
   elseif(DEFINED EMSCRIPTEN)
-    list(APPEND _libsodium_configure_args --disable-asm
-         --disable-soname-versions ac_cv_func_memset_s=no)
-    list(
-      APPEND
-      _libsodium_extra_args
-      EXTRA_CFLAGS
-      -O2
-      -fPIC
-      EXTRA_LDFLAGS
-      --no-entry)
+    list(APPEND _libsodium_configure_args --disable-asm --disable-soname-versions ac_cv_func_memset_s=no)
+    list(APPEND _libsodium_extra_args EXTRA_CFLAGS -O2 -fPIC EXTRA_LDFLAGS --no-entry)
   endif()
 
   asciichat_external_autotools_project(
-    libsodium
-    IMPORTED_TARGET
-    libsodium
-    URL
-    https://github.com/jedisct1/libsodium/releases/download/1.0.20-RELEASE/libsodium-1.0.20.tar.gz
-    URL_HASH
-    SHA256=ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19
-    PREFIX_VAR
-    LIBSODIUM_PREFIX
-    BUILD_DIR_VAR
-    LIBSODIUM_BUILD_DIR
-    ARCHIVES
-    libsodium.a
-    READY_FILES
-    include/sodium.h
-    PASS_ENV_TO_BUILD
-    AUTOCONF_HOST_ARM
-    arm
-    CONFIGURE_ARGS
-    ${_libsodium_configure_args}
-    ${_libsodium_extra_args})
+    libsodium IMPORTED_TARGET libsodium URL
+    https://github.com/jedisct1/libsodium/releases/download/1.0.20-RELEASE/libsodium-1.0.20.tar.gz URL_HASH
+    SHA256=ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19 PREFIX_VAR LIBSODIUM_PREFIX BUILD_DIR_VAR
+    LIBSODIUM_BUILD_DIR ARCHIVES libsodium.a READY_FILES include/sodium.h PASS_ENV_TO_BUILD AUTOCONF_HOST_ARM arm
+    CONFIGURE_ARGS ${_libsodium_configure_args} ${_libsodium_extra_args})
 
   set(_asciichat_libsodium_found TRUE)
   set(_asciichat_libsodium_link libsodium)
@@ -88,20 +58,5 @@ endif()
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/FindDependency.cmake)
 
-find_dependency_library(
-  NAME
-  LIBSODIUM
-  VCPKG_NAMES
-  libsodium
-  sodium
-  HEADER
-  sodium.h
-  PKG_CONFIG
-  libsodium
-  HOMEBREW_PKG
-  libsodium
-  STATIC_LIB_NAME
-  libsodium.a
-  STATIC_DEFINE
-  SODIUM_STATIC
-  REQUIRED)
+find_dependency_library(NAME LIBSODIUM VCPKG_NAMES libsodium sodium HEADER sodium.h PKG_CONFIG libsodium HOMEBREW_PKG
+                        libsodium STATIC_LIB_NAME libsodium.a STATIC_DEFINE SODIUM_STATIC REQUIRED)

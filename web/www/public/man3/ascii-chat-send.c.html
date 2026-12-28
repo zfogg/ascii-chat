@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>send.c(3)</title>
   </head>
@@ -84,58 +56,70 @@
           </h2>
           <br />
           <p class="Pp">
+            <b>asciichat_error_t</b> <b>acip_transport_get_capabilities</b>
+            (<b>acip_transport_t</b> *transport, <b
+            >acip_transport_capabilities_t</b>
+            *out)
+            <br />
+            <b>asciichat_error_t</b> <b>acip_transport_sendv_ex</b>
+            (<b>acip_transport_t</b> *transport, const socket_buffer_t *buffers,
+            size_t count, const <b>acip_send_options_t</b> *options)
+            <br />
             <b>asciichat_error_t</b> <b>acip_transport_sendv</b> (<b
             >acip_transport_t</b>
-            *transport, const <b>socket_buffer_t</b> *buffers, size_t count)
+            *transport, const socket_buffer_t *buffers, size_t count)
             <br />
             Send data through transport. <b>asciichat_error_t</b>
-            <b>acip_transport_send</b> (<b>acip_transport_t</b>
-            *transport, const void *data, size_t len)
+            <b>acip_transport_send</b> (<b>acip_transport_t</b> *transport,
+            const void *data, size_t len)
             <br />
-            <b>asciichat_error_t</b> <b>packet_send_via_transportv</b> (<b
-            >acip_transport_t</b>
-            *transport, <b>packet_type_t</b> type, const
-            <b>socket_buffer_t</b> *payload, size_t count,
-            <b>uint32_t</b> client_id)
+            <b>asciichat_error_t</b> <b>packet_send_via_transportv</b>
+            (<b>acip_transport_t</b> *transport, <b>packet_type_t</b> type,
+            const socket_buffer_t *payload, size_t count, <b>uint32_t</b>
+            client_id)
             <br />
             Send arbitrary packet via transport (generic packet sender).
-            <b>asciichat_error_t</b> <b>packet_send_via_transport</b> (<b
-            >acip_transport_t</b>
-            *transport, <b>packet_type_t</b> type, const void *payload, size_t
-            payload_len, <b>uint32_t</b> client_id)
+            <b>asciichat_error_t</b> <b>packet_send_via_transport</b>
+            (<b>acip_transport_t</b> *transport, <b>packet_type_t</b> type,
+            const void *payload, size_t payload_len, <b>uint32_t</b> client_id)
             <br />
-            <b>asciichat_error_t</b> <b>packet_receive_via_transport</b> (<b
-            >acip_transport_t</b>
-            *transport, <b>packet_type_t</b> *type, void **payload, size_t
-            *payload_len, void **alloc_buffer)
+            <b>asciichat_error_t</b> <b>packet_receive_via_transport</b>
+            (<b>acip_transport_t</b> *transport, <b>packet_type_t</b> *type,
+            void **payload, size_t *payload_len, void **alloc_buffer)
             <br />
             Receive a packet via transport with header parsing and validation.
+            <b>asciichat_error_t</b> <b
+            >packet_receive_encrypted_via_transport</b>
+            (<b>acip_transport_t</b> *transport, <b>packet_type_t</b> *type,
+            void **payload, size_t *payload_len, void **alloc_buffer)
+            <br />
             <b>asciichat_error_t</b> <b>acip_send_audio_batch</b> (<b
             >acip_transport_t</b>
             *transport, const float *samples, <b>uint32_t</b> num_samples,
             <b>uint32_t</b> batch_count)
             <br />
-            Send audio batch packet. <b>asciichat_error_t</b>
-            <b>acip_send_audio_opus</b> (<b>acip_transport_t</b>
-            *transport, const void *opus_data, size_t opus_len)
+            Send audio batch packet. <b>asciichat_error_t</b> <b
+            >acip_send_audio_opus</b>
+            (<b>acip_transport_t</b> *transport, const void *opus_data, size_t
+            opus_len)
             <br />
             Send Opus-encoded audio packet. <b>asciichat_error_t</b>
             <b>acip_send_audio_opus_batch</b> (<b>acip_transport_t</b>
-            *transport, const void *opus_data, size_t opus_len, const
-            <b>uint16_t</b> *frame_sizes, <b>uint32_t</b> frame_count,
-            <b>uint32_t</b> sample_rate, <b>uint32_t</b>
+            *transport, const void *opus_data, size_t opus_len, const <b
+            >uint16_t</b> *frame_sizes,
+            <b>uint32_t</b> frame_count, <b>uint32_t</b> sample_rate, <b
+            >uint32_t</b>
             frame_duration)
             <br />
             Send batched Opus-encoded audio frames. <b>asciichat_error_t</b>
             <b>acip_send_ping</b> (<b>acip_transport_t</b> *transport)
             <br />
-            Send ping packet. <b>asciichat_error_t</b> <b>acip_send_pong</b> (<b
-            >acip_transport_t</b>
-            *transport)
+            Send ping packet. <b>asciichat_error_t</b> <b>acip_send_pong</b>
+            (<b>acip_transport_t</b> *transport)
             <br />
-            Send pong packet. <b>asciichat_error_t</b>
-            <b>acip_send_error</b> (<b>acip_transport_t</b> *transport,
-            <b>uint32_t</b> error_code, const char *message)
+            Send pong packet. <b>asciichat_error_t</b> <b>acip_send_error</b>
+            (<b>acip_transport_t</b> *transport, <b>uint32_t</b> error_code,
+            const char *message)
             <br />
             Send error message packet. <b>asciichat_error_t</b>
             <b>acip_send_remote_log</b> (<b>acip_transport_t</b> *transport,
@@ -144,15 +128,18 @@
             <br />
             Send remote log packet. <b>asciichat_error_t</b>
             <b>acip_send_session_created</b> (<b>acip_transport_t</b>
-            *transport, const <b>acip_session_created_t</b> *response)
+            *transport, const
+            <b>acip_session_created_t</b> *response)
             <br />
             Send SESSION_CREATED response packet. <b>asciichat_error_t</b>
             <b>acip_send_session_info</b> (<b>acip_transport_t</b> *transport,
-            const <b>acip_session_info_t</b> *info)
+            const
+            <b>acip_session_info_t</b> *info)
             <br />
             Send SESSION_INFO response packet. <b>asciichat_error_t</b>
             <b>acip_send_session_joined</b> (<b>acip_transport_t</b> *transport,
-            const <b>acip_session_joined_t</b> *response)
+            const
+            <b>acip_session_joined_t</b> *response)
             <br />
             Send SESSION_JOINED response packet.
             <br />
@@ -165,9 +152,6 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          ACIP protocol packet sending functions (transport-agnostic).
-        </p>
-        <p class="Pp">
           Implementation of send functions that work with any transport.
           Refactored from lib/network/av.c to use transport abstraction.
         </p>
@@ -179,876 +163,6 @@
         <p class="Pp">Definition in file <b>send.c</b>.</p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_ACIP_OPUS_INLINE_FRAME_CAPACITY___8">
-            <a
-              class="permalink"
-              href="#_define_ACIP_OPUS_INLINE_FRAME_CAPACITY___8"
-            >#define ACIP_OPUS_INLINE_FRAME_CAPACITY 8</a>
-          </h2>
-          <p class="Pp">Definition at line <b>13</b> of file <b>send.c</b>.</p>
-          <p class="Pp">Referenced by <b>acip_send_audio_opus_batch()</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_audio_batch (<b
-            >acip_transport_t</b>
-            * transport, const float * samples, <b>uint32_t</b> num_samples,
-            <b>uint32_t</b> batch_count)
-          </h2>
-          <p class="Pp">Send audio batch packet.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>samples</i> Audio samples (float array)
-            <br />
-            <i>num_samples</i> Number of samples
-            <br />
-            <i>batch_count</i> Number of batches aggregated
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>209</b> of file <b>send.c</b>.</p>
-          <pre>
-210                                                               {
-211   ASCII_OTEL_SCOPE(ACIP_SEND_AUDIO_BATCH);
-212   if (!transport || !samples || num_samples == 0) {
-213     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
-214   }
-215
-216   if (num_samples &gt; (MAX_PACKET_SIZE - sizeof(audio_batch_packet_t)) / sizeof(uint32_t))
-217     return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;PCM batch exceeds the packet size limit&quot;);
-218
-219   // The receiver consumes network-order signed PCM32, rather than host floats.
-220   audio_batch_packet_t header;
-221   header.batch_count = HOST_TO_NET_U32(batch_count);
-222   header.total_samples = HOST_TO_NET_U32(num_samples);
-223   header.sample_rate = HOST_TO_NET_U32(AUDIO_SAMPLE_RATE);
-224   header.channels = HOST_TO_NET_U32(1);
-225   uint32_t inline_samples[OPUS_FRAME_SAMPLES];
-226   uint32_t *wire =
-227       num_samples &lt;= OPUS_FRAME_SAMPLES ? inline_samples : buffer_alloc(NULL, (size_t)num_samples * sizeof(uint32_t));
-228   if (!wire)
-229     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate PCM batch samples&quot;);
-230   for (uint32_t i = 0; i &lt; num_samples; ++i) {
-231     if (!isfinite(samples[i])) {
-232       if (wire != inline_samples)
-233         buffer_release(wire);
-234       return SET_ERRNO(ERROR_INVALID_PARAM, &quot;PCM samples must be finite&quot;);
-235     }
-236     double sample = fmax(-1.0, fmin(1.0, samples[i]));
-237     int32_t scaled = (int32_t)(sample * INT32_MAX);
-238     wire[i] = HOST_TO_NET_U32((uint32_t)scaled);
-239   }
-240   socket_buffer_t slices[] = {{&amp;header, sizeof(header)}, {wire, (size_t)num_samples * sizeof(uint32_t)}};
-241   asciichat_error_t result = packet_send_via_transportv(transport, PACKET_TYPE_AUDIO_BATCH, slices, 2, 0);
-242   if (wire != inline_samples)
-243     buffer_release(wire);
-244   return result;
-245 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_send_audio_batch()</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>AUDIO_SAMPLE_RATE</b>, <b>audio_batch_packet_t::batch_count</b>,
-            <b>buffer_alloc()</b>, <b>buffer_release</b>,
-            <b>audio_batch_packet_t::channels</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>ERROR_MEMORY</b>, <b>ERROR_NETWORK_SIZE</b>,
-            <b>HOST_TO_NET_U32</b>, <b>MAX_PACKET_SIZE</b>,
-            <b>OPUS_FRAME_SAMPLES</b>, <b>packet_send_via_transportv()</b>,
-            <b>PACKET_TYPE_AUDIO_BATCH</b>,
-            <b>audio_batch_packet_t::sample_rate</b>, <b>SET_ERRNO</b>, and
-            <b>audio_batch_packet_t::total_samples</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_audio_batch()</b>, and
-            <b>threaded_send_audio_batch_packet()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_audio_opus (<b
-            >acip_transport_t</b>
-            * transport, const void * opus_data, size_t opus_len)
-          </h2>
-          <p class="Pp">Send Opus-encoded audio packet.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>opus_data</i> Opus-encoded audio data
-            <br />
-            <i>opus_len</i> Length of encoded data
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>247</b> of file <b>send.c</b>.</p>
-          <pre>
-247                                                                                                             {
-248   ASCII_OTEL_SCOPE(ACIP_SEND_AUDIO_OPUS);
-249   if (!transport || !opus_data || opus_len == 0) {
-250     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
-251   }
-252
-253   // Convert single opus frame to batch format (frame_count=1) with standard parameters
-254   // Standard: 48kHz sample rate, 20ms frame duration
-255   uint16_t frame_sizes[1] = {(uint16_t)opus_len};
-256   return acip_send_audio_opus_batch(transport, opus_data, opus_len, frame_sizes, 1, AUDIO_SAMPLE_RATE,
-257                                     CLIENT_AUDIO_PIPELINE_FRAME_MS);
-258 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_send_audio_opus()</b>,
-            <b>acip_send_audio_opus_batch()</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>AUDIO_SAMPLE_RATE</b>, <b>CLIENT_AUDIO_PIPELINE_FRAME_MS</b>,
-            <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acip_send_audio_opus()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_audio_opus_batch (<b
-            >acip_transport_t</b>
-            * transport, const void * opus_data, size_t opus_len, const
-            <b>uint16_t</b> * frame_sizes, <b>uint32_t</b> frame_count,
-            <b>uint32_t</b> sample_rate, <b>uint32_t</b> frame_duration)
-          </h2>
-          <p class="Pp">Send batched Opus-encoded audio frames.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>opus_data</i> Opus-encoded data (multiple frames concatenated)
-            <br />
-            <i>opus_len</i> Total length of encoded data
-            <br />
-            <i>frame_sizes</i> Array of individual frame sizes
-            <br />
-            <i>frame_count</i> Number of frames in batch
-            <br />
-            <i>sample_rate</i> Sample rate in Hz
-            <br />
-            <i>frame_duration</i> Duration per frame in milliseconds
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>260</b> of file <b>send.c</b>.</p>
-          <pre>
-262                                                                       {
-263   ASCII_OTEL_SCOPE(ACIP_SEND_AUDIO_OPUS_BATCH);
-264   if (!transport || !opus_data || !frame_sizes || frame_count == 0) {
-265     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
-266   }
-267
-268   // Build batch header (16 bytes)
-269   uint8_t header[ACIP_OPUS_BATCH_HEADER_SIZE];
-270   *(uint32_t *)(header + 0) = HOST_TO_NET_U32(sample_rate);
-271   *(uint32_t *)(header + 4) = HOST_TO_NET_U32(frame_duration);
-272   *(uint32_t *)(header + 8) = HOST_TO_NET_U32(frame_count);
-273   *(uint32_t *)(header + 12) = 0; // reserved
-274
-275   if (frame_count &gt; MAX_PACKET_SIZE / sizeof(uint16_t) || opus_len &gt; MAX_PACKET_SIZE)
-276     return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Opus batch too large&quot;);
-277   size_t sizes_len = (size_t)frame_count * sizeof(uint16_t);
-278   uint16_t inline_sizes[ACIP_OPUS_INLINE_FRAME_CAPACITY];
-279   uint16_t *sizes = frame_count &lt;= ACIP_OPUS_INLINE_FRAME_CAPACITY ? inline_sizes : buffer_alloc(NULL, sizes_len);
-280   if (!sizes)
-281     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate Opus lengths&quot;);
-282   for (uint32_t i = 0; i &lt; frame_count; ++i)
-283     sizes[i] = HOST_TO_NET_U16(frame_sizes[i]);
-284   socket_buffer_t slices[] = {{header, sizeof(header)}, {sizes, sizes_len}, {opus_data, opus_len}};
-285   asciichat_error_t result = packet_send_via_transportv(transport, PACKET_TYPE_AUDIO_OPUS_BATCH, slices, 3, 0);
-286   if (sizes != inline_sizes)
-287     buffer_release(sizes);
-288   return result;
-289 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ACIP_OPUS_BATCH_HEADER_SIZE</b>,
-            <b>ACIP_OPUS_INLINE_FRAME_CAPACITY</b>,
-            <b>acip_send_audio_opus_batch()</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>buffer_alloc()</b>, <b>buffer_release</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
-            <b>ERROR_NETWORK_SIZE</b>, <b>HOST_TO_NET_U16</b>,
-            <b>HOST_TO_NET_U32</b>, <b>MAX_PACKET_SIZE</b>,
-            <b>packet_send_via_transportv()</b>,
-            <b>PACKET_TYPE_AUDIO_OPUS_BATCH</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_audio_opus()</b>,
-            <b>acip_send_audio_opus_batch()</b>,
-            <b>session_host_render_audio()</b>,
-            <b>threaded_send_audio_opus()</b>, and
-            <b>threaded_send_audio_opus_batch()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_error (<b>acip_transport_t</b> *
-            transport, <b>uint32_t</b> error_code, const char * message)
-          </h2>
-          <p class="Pp">Send error message packet.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>error_code</i> Error code from <b>asciichat_error_t</b>
-            <br />
-            <i>message</i> Legacy argument; fixed public text is sent for the
-            allowlisted error code
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>325</b> of file <b>send.c</b>.</p>
-          <pre>
-325                                                                                                          {
-326   ASCII_OTEL_SCOPE(ACIP_SEND_ERROR);
-327   if (!transport) {
-328     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid transport&quot;);
-329   }
-330
-331   error_code = network_error_public_code((asciichat_error_t)error_code);
-332   // Error packets can be sent before authentication. Never let a caller's
-333   // context or source locations cross the network boundary.
-334   (void)message;
-335   message = asciichat_error_string((asciichat_error_t)error_code);
-336
-337   // Calculate message length (max MAX_ERROR_MESSAGE_LENGTH)
-338   size_t msg_len = 0;
-339   if (message) {
-340     msg_len = strlen(message);
-341     if (msg_len &gt; MAX_ERROR_MESSAGE_LENGTH) {
-342       msg_len = MAX_ERROR_MESSAGE_LENGTH;
-343     }
-344   }
-345
-346   error_packet_t header;
-347   header.error_code = HOST_TO_NET_U32(error_code);
-348   header.message_length = HOST_TO_NET_U32((uint32_t)msg_len);
-349
-350   // Allocate buffer for header + message
-351   size_t total_size = sizeof(header) + msg_len;
-352   uint8_t *buffer = buffer_alloc(buffer_control_domain(), total_size);
-353   if (!buffer) {
-354     return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate buffer&quot;);
-355   }
-356
-357   // Build packet
-358   memcpy(buffer, &amp;header, sizeof(header));
-359   if (msg_len &gt; 0) {
-360     memcpy(buffer + sizeof(header), message, msg_len);
-361   }
-362
-363   asciichat_error_t result = packet_send_via_transport(transport, PACKET_TYPE_ERROR_MESSAGE, buffer, total_size, 0);
-364
-365   buffer_release(buffer);
-366   return result;
-367 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_send_error()</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>buffer_alloc()</b>, <b>buffer_control_domain()</b>,
-            <b>buffer_release</b>, <b>error_packet_t::error_code</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
-            <b>HOST_TO_NET_U32</b>, <b>MAX_ERROR_MESSAGE_LENGTH</b>,
-            <b>error_packet_t::message_length</b>,
-            <b>network_error_public_code()</b>,
-            <b>packet_send_via_transport()</b>,
-            <b>PACKET_TYPE_ERROR_MESSAGE</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acds_on_host_announcement()</b>,
-            <b>acip_send_error()</b>, <b>disconnect_client_for_bad_data()</b>,
-            and <b>process_decrypted_packet()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_ping (<b>acip_transport_t</b> *
-            transport)
-          </h2>
-          <p class="Pp">Send ping packet.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent"><i>transport</i> Transport instance</div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>295</b> of file <b>send.c</b>.</p>
-          <pre>
-295                                                               {
-296   ASCII_OTEL_SCOPE(ACIP_SEND_PING);
-297   if (!transport) {
-298     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid transport&quot;);
-299   }
-300
-301   // Ping has no payload
-302   return packet_send_via_transport(transport, PACKET_TYPE_PING, NULL, 0, 0);
-303 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_send_ping()</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>packet_send_via_transport()</b>,
-            <b>PACKET_TYPE_PING</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_ping()</b>, and
-            <b>discovery_session_check_host_alive()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_pong (<b>acip_transport_t</b> *
-            transport)
-          </h2>
-          <p class="Pp">Send pong packet.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent"><i>transport</i> Transport instance</div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>305</b> of file <b>send.c</b>.</p>
-          <pre>
-305                                                               {
-306   if (!transport) {
-307     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid transport&quot;);
-308   }
-309
-310   // Pong has no payload
-311   return packet_send_via_transport(transport, PACKET_TYPE_PONG, NULL, 0, 0);
-312 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_send_pong()</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>packet_send_via_transport()</b>, <b>PACKET_TYPE_PONG</b>, and
-            <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_pong()</b>, <b>handle_ping_packet()</b>,
-            <b>session_host_receive_packet()</b>, and
-            <b>session_protocol_dispatch()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_remote_log (<b
-            >acip_transport_t</b>
-            * transport, <b>uint8_t</b> log_level, <b>uint8_t</b> direction,
-            const char * message)
-          </h2>
-          <p class="Pp">Send remote log packet.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>log_level</i> Log level (0=DEBUG, 1=INFO, 2=WARN, 3=ERROR)
-            <br />
-            <i>direction</i> Direction hint (0=client-&gt;server,
-            1=server-&gt;client)
-            <br />
-            <i>message</i> Log message
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>369</b> of file <b>send.c</b>.</p>
-          <pre>
-370                                                             {
-371   if (!transport || !message) {
-372     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid transport or message&quot;);
-373   }
-374
-375   size_t msg_len = strlen(message);
-376
-377   remote_log_packet_t header;
-378   header.log_level = log_level;
-379   header.direction = direction;
-380   header.flags = 0;
-381   header.message_length = HOST_TO_NET_U32((uint32_t)msg_len);
-382
-383   size_t total_size = sizeof(header) + msg_len;
-384
-385   uint8_t *buffer = buffer_alloc(NULL, total_size);
-386   if (!buffer) {
-387     return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate buffer&quot;);
-388   }
-389
-390   // Build packet
-391   memcpy(buffer, &amp;header, sizeof(header));
-392   // NOLINTNEXTLINE(bugprone-not-null-terminated-result) - binary packet data
-393   memcpy(buffer + sizeof(header), message, msg_len);
-394
-395   asciichat_error_t result = packet_send_via_transport(transport, PACKET_TYPE_REMOTE_LOG, buffer, total_size, 0);
-396
-397   buffer_release(buffer);
-398   return result;
-399 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_send_remote_log()</b>, <b>buffer_alloc()</b>,
-            <b>buffer_release</b>, <b>remote_log_packet_t::direction</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
-            <b>remote_log_packet_t::flags</b>, <b>HOST_TO_NET_U32</b>,
-            <b>remote_log_packet_t::log_level</b>,
-            <b>remote_log_packet_t::message_length</b>,
-            <b>packet_send_via_transport()</b>, <b>PACKET_TYPE_REMOTE_LOG</b>,
-            and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_remote_log()</b>, and
-            <b>log_net_message()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_session_created (<b
-            >acip_transport_t</b>
-            * transport, const <b>acip_session_created_t</b> * response)
-          </h2>
-          <p class="Pp">Send SESSION_CREATED response packet.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>response</i> Session created response structure
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>405</b> of file <b>send.c</b>.</p>
-          <pre>
-405                                                                                                                  {
-406   if (!transport || !response) {
-407     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid transport or response&quot;);
-408   }
-409
-410   return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_CREATED, response, sizeof(*response), 0);
-411 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_send_session_created()</b>,
-            <b>acip_session_created_t</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>packet_send_via_transport()</b>,
-            <b>PACKET_TYPE_ACIP_SESSION_CREATED</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acip_send_session_created()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_session_info (<b
-            >acip_transport_t</b>
-            * transport, const <b>acip_session_info_t</b> * info)
-          </h2>
-          <p class="Pp">Send SESSION_INFO response packet.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>info</i> Session info structure
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>413</b> of file <b>send.c</b>.</p>
-          <pre>
-413                                                                                                        {
-414   if (!transport || !info) {
-415     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid transport or info&quot;);
-416   }
-417
-418   return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_INFO, info, sizeof(*info), 0);
-419 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_send_session_info()</b>,
-            <b>acip_session_info_t</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>packet_send_via_transport()</b>,
-            <b>PACKET_TYPE_ACIP_SESSION_INFO</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acip_send_session_info()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_send_session_joined (<b
-            >acip_transport_t</b>
-            * transport, const <b>acip_session_joined_t</b> * response)
-          </h2>
-          <p class="Pp">Send SESSION_JOINED response packet.</p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>response</i> Session joined response structure
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>421</b> of file <b>send.c</b>.</p>
-          <pre>
-421                                                                                                                {
-422   if (!transport || !response) {
-423     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid transport or response&quot;);
-424   }
-425
-426   if (!response-&gt;success)
-427     stats_counter_add(stats_runtime_scope(), STATS_COUNTER_REQUEST_FAILURES, 1);
-428   return packet_send_via_transport(transport, PACKET_TYPE_ACIP_SESSION_JOINED, response, sizeof(*response), 0);
-429 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_send_session_joined()</b>,
-            <b>acip_session_joined_t</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>packet_send_via_transport()</b>,
-            <b>PACKET_TYPE_ACIP_SESSION_JOINED</b>, <b>SET_ERRNO</b>,
-            <b>stats_counter_add()</b>, <b>STATS_COUNTER_REQUEST_FAILURES</b>,
-            and <b>stats_runtime_scope()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acip_send_session_joined()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_transport_send (<b
-            >acip_transport_t</b>
-            * transport, const void * data, size_t len)
-          </h2>
-          <p class="Pp">Definition at line <b>99</b> of file <b>send.c</b>.</p>
-          <pre>
-99                                                                                                  {
-100   socket_buffer_t buffer = {data, len};
-101   return acip_transport_sendv(transport, &amp;buffer, 1);
-102 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_transport_send()</b>, and
-            <b>acip_transport_sendv()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acip_transport_send()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> acip_transport_sendv (<b
-            >acip_transport_t</b>
-            * transport, const <b>socket_buffer_t</b> * buffers, size_t count)
-          </h2>
-          <p class="Pp">
-            Send data through transport. Convenience wrapper around
-            transport-&gt;methods-&gt;send().
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>data</i> Data to send
-            <br />
-            <i>len</i> Data length
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>84</b> of file <b>send.c</b>.</p>
-          <pre>
-84                                                                                                                   {
-85 #ifndef __EMSCRIPTEN__
-86   if (transport &amp;&amp; transport-&gt;outbound) {
-87     acip_admission_t admission;
-88     asciichat_error_t result = acip_outbound_submitv(transport, buffers, count, &amp;admission);
-89     if (result != ASCIICHAT_OK)
-90       return result;
-91     if (admission != ACIP_ADMISSION_ACCEPTED)
-92       return SET_ERRNO(ERROR_BUFFER_FULL, &quot;Outbound media not admitted (%d)&quot;, admission);
-93     return ASCIICHAT_OK;
-94   }
-95 #endif
-96   return transport_sendv_impl(transport, buffers, count);
-97 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ACIP_ADMISSION_ACCEPTED</b>,
-            <b>acip_outbound_submitv()</b>, <b>acip_transport_sendv()</b>,
-            <b>ASCIICHAT_OK</b>, <b>ERROR_BUFFER_FULL</b>,
-            <b>acip_transport::outbound</b>, and <b>SET_ERRNO</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_transport_send()</b>,
-            <b>acip_transport_sendv()</b>, and
-            <b>packet_send_via_transportv()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> packet_receive_via_transport (<b
-            >acip_transport_t</b>
-            * transport, <b>packet_type_t</b> * type, void ** payload, size_t *
-            payload_len, void ** alloc_buffer)
-          </h2>
-          <p class="Pp">
-            Receive a packet via transport with header parsing and validation.
-            Transport counterpart to <b>packet_receive()</b>. Receives raw bytes
-            via transport, parses the packet header, validates magic/CRC32, and
-            returns the packet type and payload separately.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>type</i> Packet type from header
-            <br />
-            <i>payload</i> Pointer to payload data within the received buffer
-            <br />
-            <i>payload_len</i> Payload length from header
-            <br />
-            <i>alloc_buffer</i> Buffer to free when done (caller must free with
-            SAFE_FREE)
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure
-          </div>
-          <p class="Pp">Definition at line <b>142</b> of file <b>send.c</b>.</p>
-          <pre>
-143                                                                                          {
-144   ASCII_OTEL_SCOPE(PACKET_RECEIVE_VIA_TRANSPORT);
-145   if (!transport || !type || !payload || !payload_len || !alloc_buffer) {
-146     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
-147   }
-148
-149   *type = 0;
-150   *payload = NULL;
-151   *payload_len = 0;
-152   *alloc_buffer = NULL;
-153
-154   // Receive raw bytes via transport
-155   void *recv_buffer = NULL;
-156   size_t recv_len = 0;
-157   asciichat_error_t result = acip_transport_recv(transport, &amp;recv_buffer, &amp;recv_len, alloc_buffer);
-158   if (result != ASCIICHAT_OK) {
-159     if (result != ERROR_NETWORK_TIMEOUT)
-160       stats_runtime_packet(transport-&gt;stats_peer, 0, 0, false, false);
-161     return result;
-162   }
-163
-164   // Parse packet header
-165   if (recv_len &lt; sizeof(packet_header_t)) {
-166     log_warn(&quot;packet too small (%zu bytes, need %zu)&quot;, recv_len, sizeof(packet_header_t));
-167     if (*alloc_buffer) {
-168       buffer_release(*alloc_buffer);
-169       *alloc_buffer = NULL;
-170     }
-171     stats_runtime_packet(transport-&gt;stats_peer, 0, 0, false, false);
-172     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Received packet smaller than header&quot;);
-173   }
-174
-175   const packet_header_t *header = (const packet_header_t *)recv_buffer;
-176   *type = (packet_type_t)NET_TO_HOST_U16(header-&gt;type);
-177   size_t plen = NET_TO_HOST_U32(header-&gt;length);
-178
-179   if (recv_len &lt; sizeof(packet_header_t) + plen) {
-180     log_warn(&quot;truncated packet (header says %zu payload, got %zu total)&quot;, plen, recv_len);
-181     if (*alloc_buffer) {
-182       buffer_release(*alloc_buffer);
-183       *alloc_buffer = NULL;
-184     }
-185     stats_runtime_packet(transport-&gt;stats_peer, 0, 0, false, false);
-186     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Truncated packet payload&quot;);
-187   }
-188
-189   if (plen &gt; 0) {
-190     *payload = (uint8_t *)recv_buffer + sizeof(packet_header_t);
-191   }
-192   *payload_len = plen;
-193 #ifndef __EMSCRIPTEN__
-194   ASCII_OTEL_PACKET(*type, plen, &quot;receive&quot;, acip_transport_get_type(transport));
-195 #endif
-196   stats_runtime_packet(transport-&gt;stats_peer, *type, plen, false, true);
-197
-198   return ASCIICHAT_OK;
-199 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>ASCII_OTEL_PACKET</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>ASCIICHAT_OK</b>, <b>buffer_release</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
-            <b>ERROR_NETWORK_TIMEOUT</b>, <b>packet_header_t::length</b>,
-            <b>log_warn</b>, <b>NET_TO_HOST_U16</b>, <b>NET_TO_HOST_U32</b>,
-            <b>packet_receive_via_transport()</b>, <b>SET_ERRNO</b>,
-            <b>acip_transport::stats_peer</b>, <b>stats_runtime_packet()</b>,
-            and <b>packet_header_t::type</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acds_receive_packet()</b>, and
-            <b>packet_receive_via_transport()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> packet_send_via_transport (<b
-            >acip_transport_t</b>
-            * transport, <b>packet_type_t</b> type, const void * payload, size_t
-            payload_len, <b>uint32_t</b> client_id)
-          </h2>
-          <p class="Pp">Definition at line <b>132</b> of file <b>send.c</b>.</p>
-          <pre>
-133                                                                                     {
-134   socket_buffer_t slice = {payload, payload_len};
-135   return packet_send_via_transportv(transport, type, &amp;slice, 1, client_id);
-136 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>packet_send_via_transport()</b>, and
-            <b>packet_send_via_transportv()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acds_handshake_begin()</b>,
-            <b>acds_send_current_host()</b>, <b>acip_security_receive()</b>,
-            <b>acip_security_start()</b>, <b>acip_send_capabilities()</b>,
-            <b>acip_send_clear_console()</b>, <b>acip_send_error()</b>,
-            <b>acip_send_image_frame_h265()</b>, <b>acip_send_ping()</b>,
-            <b>acip_send_pong()</b>, <b>acip_send_protocol_version()</b>,
-            <b>acip_send_remote_log()</b>, <b>acip_send_server_state()</b>,
-            <b>acip_send_session_created()</b>, <b>acip_send_session_info()</b>,
-            <b>acip_send_session_joined()</b>, <b>acip_send_stream_start()</b>,
-            <b>acip_send_stream_stop()</b>, <b>acip_settings_send()</b>,
-            <b>client_handshake_receive()</b>,
-            <b>crypto_handshake_client_key_exchange()</b>,
-            <b>crypto_handshake_rekey_complete()</b>,
-            <b>crypto_handshake_rekey_request()</b>,
-            <b>crypto_handshake_rekey_response()</b>,
-            <b>crypto_handshake_server_auth_challenge()</b>,
-            <b>crypto_handshake_server_complete()</b>,
-            <b>crypto_handshake_server_send_parameters()</b>,
-            <b>crypto_handshake_server_start()</b>,
-            <b>discovery_session_handle_host_disconnect()</b>,
-            <b>discovery_session_stop()</b>, <b>handle_runtime_settings()</b>,
-            <b>packet_send_via_transport()</b>, <b>server_send_audio()</b>,
-            <b>session_host_receive_packet()</b>,
-            <b>threaded_send_image_frame_encoded()</b>, and
-            <b>threaded_send_packet()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> packet_send_via_transportv (<b
-            >acip_transport_t</b>
-            * transport, <b>packet_type_t</b> type, const
-            <b>socket_buffer_t</b> * payload, size_t count,
-            <b>uint32_t</b> client_id)
-          </h2>
-          <p class="Pp">
-            Send arbitrary packet via transport (generic packet sender).
-            Low-level function that builds packet header and sends via
-            transport. Most code should use the type-specific functions
-            (acip_send_ping, etc.), but this is useful for generic wrappers that
-            handle multiple packet types.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Parameters</b></p>
-          <div class="Bd-indent">
-            <i>transport</i> Transport instance
-            <br />
-            <i>type</i> Packet type
-            <br />
-            <i>payload</i> Packet payload (can be NULL if payload_len==0)
-            <br />
-            <i>payload_len</i> Payload length
-            <br />
-            <i>client_id</i> Client ID to include in packet header
-          </div>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            ASCIICHAT_OK on success, error code on failure Send payload slices
-            without assembling an intermediate media packet.
-          </div>
-          <p class="Pp">Definition at line <b>104</b> of file <b>send.c</b>.</p>
-          <pre>
-105                                                                                                                {
-106   ASCII_OTEL_SCOPE(PACKET_SEND_VIA_TRANSPORTV);
-107   if (!transport || !payload || !count || count &gt;= SOCKET_IOV_MAX)
-108     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid packet vectors&quot;);
-109   size_t len = 0;
-110   uint32_t crc = 0;
-111   for (size_t i = 0; i &lt; count; ++i) {
-112     if ((payload[i].len &amp;&amp; !payload[i].data) || payload[i].len &gt; MAX_PACKET_SIZE - len)
-113       return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Invalid packet payload size&quot;);
-114     len += payload[i].len;
-115     crc = asciichat_crc32_update(crc, payload[i].data, payload[i].len);
-116   }
-117   packet_header_t header = {.magic = HOST_TO_NET_U64(PACKET_MAGIC),
-118                             .type = HOST_TO_NET_U16(type),
-119                             .length = HOST_TO_NET_U32((uint32_t)len),
-120                             .crc32 = HOST_TO_NET_U32(crc),
-121                             .client_id = client_id};
-122   socket_buffer_t slices[SOCKET_IOV_MAX] = {{&amp;header, sizeof(header)}};
-123   memcpy(slices + 1, payload, count * sizeof(*payload));
-124   asciichat_error_t result = acip_transport_sendv(transport, slices, count + 1);
-125   stats_runtime_packet(transport-&gt;stats_peer, type, len, true, result == ASCIICHAT_OK);
-126 #ifndef __EMSCRIPTEN__
-127   ASCII_OTEL_PACKET(type, len, &quot;send&quot;, acip_transport_get_type(transport));
-128 #endif
-129   return result;
-130 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>acip_transport_sendv()</b>, <b>ASCII_OTEL_PACKET</b>,
-            <b>ASCII_OTEL_SCOPE</b>, <b>asciichat_crc32_update()</b>,
-            <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>ERROR_NETWORK_SIZE</b>, <b>HOST_TO_NET_U16</b>,
-            <b>HOST_TO_NET_U32</b>, <b>HOST_TO_NET_U64</b>,
-            <b>socket_buffer_t::len</b>, <b>MAX_PACKET_SIZE</b>,
-            <b>PACKET_MAGIC</b>, <b>packet_send_via_transportv()</b>,
-            <b>SET_ERRNO</b>, <b>SOCKET_IOV_MAX</b>,
-            <b>acip_transport::stats_peer</b>, and
-            <b>stats_runtime_packet()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_ascii_frame_contract()</b>,
-            <b>acip_send_audio_batch()</b>, <b>acip_send_audio_opus_batch()</b>,
-            <b>acip_send_image_frame()</b>, <b>packet_send_via_transport()</b>,
-            and <b>packet_send_via_transportv()</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -1057,7 +171,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

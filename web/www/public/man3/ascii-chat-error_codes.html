@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>error_codes(3)</title>
   </head>
@@ -77,7 +49,6 @@
           <p class="Pp">
             file <b>error_codes.h</b>
             <br />
-            Error and exit codes - unified status values (0-255).
             <br />
           </p>
         </section>
@@ -88,43 +59,48 @@
           <br />
           <p class="Pp">
             enum <b>asciichat_error_t</b> { <b>ASCIICHAT_OK</b> = 0,
-            <b>ERROR_GENERAL</b> = 1, <b>ERROR_USAGE</b> = 2,
-            <b>ERROR_MEMORY</b> = 3, <b>ERROR_CONFIG</b> = 4,
-            <b>ERROR_CRYPTO_INIT</b> = 5, <b>ERROR_LOGGING_INIT</b> = 6,
-            <b>ERROR_PLATFORM_INIT</b> = 7, <b>ERROR_INIT</b> = 8,
-            <b>ERROR_WEBCAM</b> = 20, <b>ERROR_WEBCAM_IN_USE</b> = 21,
-            <b>ERROR_WEBCAM_PERMISSION</b> = 22, <b>ERROR_AUDIO</b> = 23,
-            <b>ERROR_AUDIO_IN_USE</b> = 24, <b>ERROR_TERMINAL</b> = 25,
+            <b>ERROR_GENERAL</b> = 1, <b>ERROR_USAGE</b> = 2, <b
+            >ERROR_MEMORY</b> = 3,
+            <b>ERROR_CONFIG</b> = 4, <b>ERROR_CRYPTO_INIT</b> = 5,
+            <b>ERROR_LOGGING_INIT</b> = 6, <b>ERROR_PLATFORM_INIT</b> = 7,
+            <b>ERROR_INIT</b> = 8, <b>ERROR_WEBCAM</b> = 20, <b
+            >ERROR_WEBCAM_IN_USE</b>
+            = 21, <b>ERROR_WEBCAM_PERMISSION</b> = 22, <b>ERROR_AUDIO</b> = 23,
+            <b>ERROR_AUDIO_IN_USE</b> = 24, <b>ERROR_TERMINAL</b>,
             <b>ERROR_MEDIA_INIT</b> = 26, <b>ERROR_MEDIA_OPEN</b> = 27,
             <b>ERROR_MEDIA_DECODE</b> = 28, <b>ERROR_MEDIA_SEEK</b> = 29,
             <b>ERROR_NOT_SUPPORTED</b> = 30, <b>ERROR_NETWORK</b> = 40,
             <b>ERROR_NETWORK_BIND</b> = 41, <b>ERROR_NETWORK_CONNECT</b> = 42,
-            <b>ERROR_NETWORK_TIMEOUT</b> = 43, <b>ERROR_NETWORK_PROTOCOL</b> =
-            44, <b>ERROR_NETWORK_SIZE</b> = 45, <b>ERROR_RATE_LIMITED</b> = 46,
+            <b>ERROR_NETWORK_TIMEOUT</b> = 43, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>ERROR_NETWORK_SIZE</b> = 45, <b>ERROR_RATE_LIMITED</b> = 46,
             <b>ERROR_SESSION_NOT_FOUND</b> = 47, <b>ERROR_SESSION_FULL</b> = 48,
             <b>ERROR_INVALID_PASSWORD</b> = 49, <b>ERROR_INVALID_SIGNATURE</b> =
-            50, <b>ERROR_ACDS_STRING_TAKEN</b> = 51,
-            <b>ERROR_ACDS_STRING_INVALID</b> = 52, <b>ERROR_INTERNAL</b> = 53,
-            <b>ERROR_UNKNOWN_PACKET</b> = 54, <b>ERROR_NETWORK_INCOMPLETE</b> =
-            55, <b>ERROR_CRYPTO</b> = 60, <b>ERROR_CRYPTO_KEY</b> = 61,
-            <b>ERROR_CRYPTO_AUTH</b> = 62, <b>ERROR_CRYPTO_HANDSHAKE</b> = 63,
-            <b>ERROR_CRYPTO_VERIFICATION</b> = 64, <b>ERROR_THREAD</b> = 80,
-            <b>ERROR_BUFFER</b> = 81, <b>ERROR_BUFFER_FULL</b> = 82,
-            <b>ERROR_BUFFER_OVERFLOW</b> = 83, <b>ERROR_DISPLAY</b> = 84,
+            50,
+            <b>ERROR_ACDS_STRING_TAKEN</b>, <b>ERROR_ACDS_STRING_INVALID</b> =
+            52,
+            <b>ERROR_INTERNAL</b> = 53, <b>ERROR_UNKNOWN_PACKET</b> = 54,
+            <b>ERROR_NETWORK_INCOMPLETE</b>, <b>ERROR_CRYPTO</b> = 60,
+            <b>ERROR_CRYPTO_KEY</b> = 61, <b>ERROR_CRYPTO_AUTH</b> = 62,
+            <b>ERROR_CRYPTO_HANDSHAKE</b> = 63, <b>ERROR_CRYPTO_VERIFICATION</b>
+            = 64,
+            <b>ERROR_THREAD</b> = 80, <b>ERROR_BUFFER</b> = 81, <b
+            >ERROR_BUFFER_FULL</b>
+            = 82, <b>ERROR_BUFFER_OVERFLOW</b> = 83, <b>ERROR_DISPLAY</b> = 84,
             <b>ERROR_INVALID_STATE</b> = 85, <b>ERROR_INVALID_PARAM</b> = 86,
             <b>ERROR_INVALID_FRAME</b> = 87, <b>ERROR_RESOURCE_EXHAUSTED</b> =
-            88, <b>ERROR_FORMAT</b> = 89, <b>ERROR_STRING</b> = 90,
+            88,
+            <b>ERROR_FORMAT</b> = 89, <b>ERROR_STRING</b> = 90,
             <b>ERROR_PROMPT_TIMEOUT</b> = 92, <b>ERROR_NOT_FOUND</b> = 91,
             <b>ERROR_SIGNAL_INTERRUPT</b> = 100, <b>ERROR_SIGNAL_CRASH</b> =
-            101, <b>ERROR_ASSERTION_FAILED</b> = 102, <b>ERROR_COMPRESSION</b> =
-            103, <b>ERROR_DECOMPRESSION</b> = 104, <b>ERROR_FILE_OPERATION</b> =
-            105, <b>ERROR_FILE_NOT_FOUND</b> = 106,
-            <b>ERROR_PROCESS_FAILED</b> = 110,
-            <b>ERROR_YOUTUBE_INVALID_URL</b> = 111,
-            <b>ERROR_YOUTUBE_EXTRACT_FAILED</b> = 112,
-            <b>ERROR_YOUTUBE_UNPLAYABLE</b> = 113,
-            <b>ERROR_YOUTUBE_NETWORK</b> = 114,
-            <b>ERROR_YOUTUBE_NOT_SUPPORTED</b> = 115 }
+            101,
+            <b>ERROR_ASSERTION_FAILED</b> = 102, <b>ERROR_COMPRESSION</b> = 103,
+            <b>ERROR_DECOMPRESSION</b> = 104, <b>ERROR_FILE_OPERATION</b> = 105,
+            <b>ERROR_FILE_NOT_FOUND</b> = 106, <b>ERROR_PROCESS_FAILED</b> =
+            110,
+            <b>ERROR_YOUTUBE_INVALID_URL</b> = 111, <b
+            >ERROR_YOUTUBE_EXTRACT_FAILED</b>,
+            <b>ERROR_YOUTUBE_UNPLAYABLE</b>, <b>ERROR_YOUTUBE_NETWORK</b> = 114,
+            <b>ERROR_YOUTUBE_NOT_SUPPORTED</b> }
             <br />
             Error and exit codes - unified status values (0-255).
             <br />
@@ -136,7 +112,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Error codes and status values for ascii-chat.</p>
+        <p class="Pp">Error and exit codes - unified status values (0-255)</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Single enum for both function return values and process exit codes.
           Following Unix conventions: 0 = success, 1 = general error, 2 = usage
@@ -163,16 +140,14 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss" id="enum_">
-            <a class="permalink" href="#enum_">enum <b>asciichat_error_t</b></a>
+            <a class="permalink" href="#enum_">enum
+              <b>asciichat_error_t</b></a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/common/error_codes.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Error and exit codes - unified status values (0-255). Single enum
-            for both function return values and process exit codes. Following
-            Unix conventions: 0 = success, 1 = general error, 2 = usage error.
+            #include &lt;<b>include/ascii-chat/common/error_codes.h</b>&gt;<b
+            >Single enum for both function return values and process exit codes.
+              Following Unix conventions: 0 = success, 1 = general error, 2 =
+              usage error.</b>
           </p>
           <p class="Pp">
             <b>Enumerator</b>
@@ -567,106 +542,110 @@
             <dd>YouTube support not compiled in (requires libytdl)</dd>
           </dl>
           <p class="Pp">
-            Definition at line <b>44</b> of file <b>error_codes.h</b>.
+            Definition at line <b>50</b> of file <b>error_codes.h</b>.
           </p>
           <pre>
-44              {
-45   /* Standard codes (0-2) - Unix conventions */
-46   ASCIICHAT_OK = 0,
-47   ERROR_GENERAL = 1,
-48   ERROR_USAGE = 2,
-49
-50   /* Initialization failures (3-19) */
-51   ERROR_MEMORY = 3,
-52   ERROR_CONFIG = 4,
-53   ERROR_CRYPTO_INIT = 5,
-54   ERROR_LOGGING_INIT = 6,
-55   ERROR_PLATFORM_INIT = 7,
-56   ERROR_INIT = 8,
-57
-58   /* Hardware/Device errors (20-39) */
-59   ERROR_WEBCAM = 20,
-60   ERROR_WEBCAM_IN_USE = 21,
-61   ERROR_WEBCAM_PERMISSION = 22,
-62   ERROR_AUDIO = 23,
-63   ERROR_AUDIO_IN_USE = 24,
-64   ERROR_TERMINAL = 25,
-65   ERROR_MEDIA_INIT = 26,
-66   ERROR_MEDIA_OPEN = 27,
-67   ERROR_MEDIA_DECODE = 28,
-68   ERROR_MEDIA_SEEK = 29,
-69   ERROR_NOT_SUPPORTED = 30,
-70
-71   /* Network errors (40-59) */
-72   ERROR_NETWORK = 40,
-73   ERROR_NETWORK_BIND = 41,
-74   ERROR_NETWORK_CONNECT = 42,
-75   ERROR_NETWORK_TIMEOUT = 43,
-76   ERROR_NETWORK_PROTOCOL = 44,
-77   ERROR_NETWORK_SIZE = 45,
-78
-79   /* Session and protocol errors (46-55) */
-80   ERROR_RATE_LIMITED = 46,
-81   ERROR_SESSION_NOT_FOUND = 47,
-82   ERROR_SESSION_FULL = 48,
-83   ERROR_INVALID_PASSWORD = 49,
-84   ERROR_INVALID_SIGNATURE = 50,
-85   ERROR_ACDS_STRING_TAKEN = 51,
-86   ERROR_ACDS_STRING_INVALID = 52,
-87   ERROR_INTERNAL = 53,
-88   ERROR_UNKNOWN_PACKET = 54,
-89
-90   ERROR_NETWORK_INCOMPLETE = 55,
-91
-92   /* Security/Crypto errors (60-79) */
-93   ERROR_CRYPTO = 60,
-94   ERROR_CRYPTO_KEY = 61,
-95   ERROR_CRYPTO_AUTH = 62,
-96   ERROR_CRYPTO_HANDSHAKE = 63,
-97   ERROR_CRYPTO_VERIFICATION = 64,
+53   ERROR_GENERAL = 1,
+54   ERROR_USAGE = 2,
+55
+56   /* Initialization failures (3-19) */
+57   ERROR_MEMORY = 3,
+58   ERROR_CONFIG = 4,
+59   ERROR_CRYPTO_INIT = 5,
+60   ERROR_LOGGING_INIT = 6,
+61   ERROR_PLATFORM_INIT = 7,
+62   ERROR_INIT = 8,
+63
+64   /* Hardware/Device errors (20-39) */
+65   ERROR_WEBCAM = 20,
+66   ERROR_WEBCAM_IN_USE = 21,
+67   ERROR_WEBCAM_PERMISSION = 22,
+68   ERROR_AUDIO = 23,
+69   ERROR_AUDIO_IN_USE = 24,
+70   ERROR_TERMINAL =
+71       25,
+72   ERROR_MEDIA_INIT = 26,
+73   ERROR_MEDIA_OPEN = 27,
+74   ERROR_MEDIA_DECODE = 28,
+75   ERROR_MEDIA_SEEK = 29,
+76   ERROR_NOT_SUPPORTED = 30,
+77
+78   /* Network errors (40-59) */
+79   ERROR_NETWORK = 40,
+80   ERROR_NETWORK_BIND = 41,
+81   ERROR_NETWORK_CONNECT = 42,
+82   ERROR_NETWORK_TIMEOUT = 43,
+83   ERROR_NETWORK_PROTOCOL =
+84       44,
+85   ERROR_NETWORK_SIZE = 45,
+86
+87   /* Session and protocol errors (46-55) */
+88   ERROR_RATE_LIMITED = 46,
+89   ERROR_SESSION_NOT_FOUND = 47,
+90   ERROR_SESSION_FULL = 48,
+91   ERROR_INVALID_PASSWORD = 49,
+92   ERROR_INVALID_SIGNATURE = 50,
+93   ERROR_ACDS_STRING_TAKEN =
+94       51,
+95   ERROR_ACDS_STRING_INVALID = 52,
+96   ERROR_INTERNAL = 53,
+97   ERROR_UNKNOWN_PACKET = 54,
 98
-99   /* Runtime errors (80-99) */
-100   ERROR_THREAD = 80,
-101   ERROR_BUFFER = 81,
-102   ERROR_BUFFER_FULL = 82,
-103   ERROR_BUFFER_OVERFLOW = 83,
-104   ERROR_DISPLAY = 84,
-105   ERROR_INVALID_STATE = 85,
-106   ERROR_INVALID_PARAM = 86,
-107   ERROR_INVALID_FRAME = 87,
-108   ERROR_RESOURCE_EXHAUSTED = 88,
-109   ERROR_FORMAT = 89,
-110   ERROR_STRING = 90,
-111   ERROR_PROMPT_TIMEOUT = 92,
-112   ERROR_NOT_FOUND = 91,
-113
-114   /* Signal/Crash handlers (100-127) */
-115   ERROR_SIGNAL_INTERRUPT = 100,
-116   ERROR_SIGNAL_CRASH = 101,
-117   ERROR_ASSERTION_FAILED = 102,
-118
-119   /* Compression errors (103-104) */
-120   ERROR_COMPRESSION = 103,
-121   ERROR_DECOMPRESSION = 104,
-122
-123   /* File system errors (105-109) */
-124   ERROR_FILE_OPERATION = 105,
-125   ERROR_FILE_NOT_FOUND = 106,
-126
-127   /* Process errors (110-119) */
-128   ERROR_PROCESS_FAILED = 110,
-129
-130   /* YouTube/URL streaming errors (111-116) */
-131   ERROR_YOUTUBE_INVALID_URL = 111,
-132   ERROR_YOUTUBE_EXTRACT_FAILED = 112,
-133   ERROR_YOUTUBE_UNPLAYABLE = 113,
-134   ERROR_YOUTUBE_NETWORK = 114,
-135   ERROR_YOUTUBE_NOT_SUPPORTED = 115,
+99   ERROR_NETWORK_INCOMPLETE =
+100       55,
+101
+102   /* Security/Crypto errors (60-79) */
+103   ERROR_CRYPTO = 60,
+104   ERROR_CRYPTO_KEY = 61,
+105   ERROR_CRYPTO_AUTH = 62,
+106   ERROR_CRYPTO_HANDSHAKE = 63,
+107   ERROR_CRYPTO_VERIFICATION = 64,
+108
+109   /* Runtime errors (80-99) */
+110   ERROR_THREAD = 80,
+111   ERROR_BUFFER = 81,
+112   ERROR_BUFFER_FULL = 82,
+113   ERROR_BUFFER_OVERFLOW = 83,
+114   ERROR_DISPLAY = 84,
+115   ERROR_INVALID_STATE = 85,
+116   ERROR_INVALID_PARAM = 86,
+117   ERROR_INVALID_FRAME = 87,
+118   ERROR_RESOURCE_EXHAUSTED = 88,
+119   ERROR_FORMAT = 89,
+120   ERROR_STRING = 90,
+121   ERROR_PROMPT_TIMEOUT = 92,
+122   ERROR_NOT_FOUND = 91,
+123
+124   /* Signal/Crash handlers (100-127) */
+125   ERROR_SIGNAL_INTERRUPT = 100,
+126   ERROR_SIGNAL_CRASH = 101,
+127   ERROR_ASSERTION_FAILED = 102,
+128
+129   /* Compression errors (103-104) */
+130   ERROR_COMPRESSION = 103,
+131   ERROR_DECOMPRESSION = 104,
+132
+133   /* File system errors (105-109) */
+134   ERROR_FILE_OPERATION = 105,
+135   ERROR_FILE_NOT_FOUND = 106,
 136
-137   /* Reserved (128-255) - Should not be used */
-138   /* 128+N typically means &quot;terminated by signal N&quot; on Unix systems */
+137   /* Process errors (110-119) */
+138   ERROR_PROCESS_FAILED = 110,
 139
-140 } asciichat_error_t;</pre>
+140   /* YouTube/URL streaming errors (111-116) */
+141   ERROR_YOUTUBE_INVALID_URL = 111,
+142   ERROR_YOUTUBE_EXTRACT_FAILED =
+143       112,
+144   ERROR_YOUTUBE_UNPLAYABLE =
+145       113,
+146   ERROR_YOUTUBE_NETWORK = 114,
+147   ERROR_YOUTUBE_NOT_SUPPORTED =
+148       115,
+149
+150   /* Reserved (128-255) - Should not be used */
+151   /* 128+N typically means &quot;terminated by signal N&quot; on Unix systems */
+152
+153 } asciichat_error_t;</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -680,7 +659,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

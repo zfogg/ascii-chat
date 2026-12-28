@@ -17,7 +17,7 @@ hexdump -C acds_pubkey.raw
 
 # Convert raw Ed25519 public key to SSH format
 # SSH Ed25519 format: "ssh-ed25519 " + base64(0x0000000b + "ssh-ed25519" + 0x00000020 + 32_byte_pubkey)
-uv run --project ../../tests/ascii_chat_tests --frozen python - <<'PYTHON'
+uv run --project ../.. --frozen python - <<'PYTHON'
 import base64
 import struct
 

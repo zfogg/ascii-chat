@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_renderer_config_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_renderer_config_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_renderer_config_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_renderer_config_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;src/common/http_renderer.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            unsigned <b>max_jobs</b>
+            <br />
+            size_t <b>max_input_bytes</b>
+            <br />
+            size_t <b>max_output_bytes</b>
+            <br />
+            <b>uint32_t</b> <b>timeout_ms</b>
+            <br />
+            bool <b>restricted</b>
+            <br />
+            const char * <b>renderer_executable</b>
+            <br />
+            void(* <b>on_complete</b> )(<b>http_renderer_job_t</b> *job, const
+            <b>http_render_result_t</b> *result, void *<b>user_data</b>)
+            <br />
+            void(* <b>on_error</b> )(<b>http_renderer_job_t</b> *job,
+            <b>asciichat_error_t</b> error, void *<b>user_data</b>)
+            <br />
+            void * <b>user_data</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>95</b> of file <b>http_renderer.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_renderer_config_t::max_input_bytes">
+            <a
+              class="permalink"
+              href="#size_t_http_renderer_config_t::max_input_bytes"
+            >size_t http_renderer_config_t::max_input_bytes</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>97</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_http_renderer_config_t::max_jobs">
+            <a
+              class="permalink"
+              href="#unsigned_http_renderer_config_t::max_jobs"
+            >unsigned http_renderer_config_t::max_jobs</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>96</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_init()</b>, and
+            <b>http_renderer_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_renderer_config_t::max_output_bytes">
+            <a
+              class="permalink"
+              href="#size_t_http_renderer_config_t::max_output_bytes"
+            >size_t http_renderer_config_t::max_output_bytes</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>98</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_init()</b>, and
+            <b>http_renderer_submit()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_http_renderer_config_t::on_complete)_(">
+            <a
+              class="permalink"
+              href="#void(*_http_renderer_config_t::on_complete)_("
+            >void(* http_renderer_config_t::on_complete) (<b
+              >http_renderer_job_t</b> *job, const
+              <b>http_render_result_t</b> *result, void *<b>user_data</b>)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>102</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_http_renderer_config_t::on_error)_(">
+            <a
+              class="permalink"
+              href="#void(*_http_renderer_config_t::on_error)_("
+            >void(* http_renderer_config_t::on_error) (<b
+              >http_renderer_job_t</b> *job,
+              <b>asciichat_error_t</b> error, void *<b>user_data</b>)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>104</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="const_char*_http_renderer_config_t::renderer_executable"
+          >
+            <a
+              class="permalink"
+              href="#const_char*_http_renderer_config_t::renderer_executable"
+            >const char* http_renderer_config_t::renderer_executable</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>101</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_renderer_config_t::restricted">
+            <a class="permalink" href="#bool_http_renderer_config_t::restricted"
+            >bool http_renderer_config_t::restricted</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>100</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint32_t</b> http_renderer_config_t::timeout_ms</h2>
+          <p class="Pp">
+            Definition at line <b>99</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_submit()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_http_renderer_config_t::user_data">
+            <a class="permalink" href="#void*_http_renderer_config_t::user_data"
+            >void* http_renderer_config_t::user_data</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>106</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

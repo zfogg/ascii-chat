@@ -19,8 +19,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/init/BuildTypes.cmake)
 
 # Resolve the cache root before the toolchain is loaded; target-specific
 # source and build directories are selected after project().
-set(DEPENDENCY_CACHE_DIR_NAME ".deps-cache"
-    CACHE STRING "Dependency cache directory name")
+set(DEPENDENCY_CACHE_DIR_NAME ".deps-cache" CACHE STRING "Dependency cache directory name")
 set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
 include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/DependencyCache.cmake)
 
@@ -30,34 +29,26 @@ include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/DependencyCache.cmake)
 if(NOT ASCIICHAT_FORMAT_ONLY)
   include("${CMAKE_SOURCE_DIR}/cmake/init/SubmoduleCheck.cmake")
   include("${CMAKE_SOURCE_DIR}/deps/raplace/cmake/Raplace.cmake")
-  set(ASCIICHAT_RAPLACE_EXECUTABLE ""
-      CACHE FILEPATH "Path to a prebuilt host Raplace executable")
+  set(RAPLACE_MIN_VERSION "0.2.0")
+  set(ASCIICHAT_RAPLACE_EXECUTABLE "" CACHE FILEPATH "Path to a prebuilt host Raplace executable")
   if(ASCIICHAT_RAPLACE_EXECUTABLE)
     set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
   endif()
   if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
     set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
   endif()
-  include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedRaplace.cmake")
-  asciichat_prepare_cached_raplace(ASCIICHAT_RAPLACE_HOST "${CMAKE_SOURCE_DIR}")
+  if(DEFINED ASCIICHAT_USE_INSTALLED_RAPLACE)
+    set(RAPLACE_USE_INSTALLED "${ASCIICHAT_USE_INSTALLED_RAPLACE}")
+  endif()
+  raplace_prepare_host(ASCIICHAT_RAPLACE_HOST)
   set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_HOST}")
   set(_raplace_verify)
   if(ASCIICHAT_RAPLACE_VERIFY_CONTENT OR DEFINED ENV{CI})
     set(_raplace_verify VERIFY_CONTENT)
   endif()
   raplace_configure_templates(
-    ascii-chat-template
-    SOURCE_DIR
-    "${CMAKE_SOURCE_DIR}"
-    PACKAGE_DIR
-    "${CMAKE_SOURCE_DIR}/deps/raplace"
-    OUTPUT_VARIABLE
-    ASCIICHAT_OPTION_OUTPUT
-    EXECUTABLE_VARIABLE
-    ASCIICHAT_RAPLACE_HOST
-    INCLUDE_OUTPUT_DIR
-    CONFIG_TYPES
-    project
+    ascii-chat-template SOURCE_DIR "${CMAKE_SOURCE_DIR}" PACKAGE_DIR "${CMAKE_SOURCE_DIR}/deps/raplace" OUTPUT_VARIABLE
+    ASCIICHAT_OPTION_OUTPUT EXECUTABLE_VARIABLE ASCIICHAT_RAPLACE_HOST INCLUDE_OUTPUT_DIR CONFIG_TYPES project
     ${_raplace_verify})
   include("${ASCIICHAT_OPTION_OUTPUT}/service.cmake")
   include("${ASCIICHAT_OPTION_OUTPUT}/brand.cmake")
@@ -67,16 +58,14 @@ include(${CMAKE_SOURCE_DIR}/cmake/init/Init.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/init/Options.cmake)
 
 if(ASCIICHAT_FORMAT_ONLY)
-  set(CMAKE_PROJECT_NAME ascii-chat-format
-      CACHE INTERNAL "Format-only project name")
+  set(CMAKE_PROJECT_NAME ascii-chat-format CACHE INTERNAL "Format-only project name")
   include(${CMAKE_SOURCE_DIR}/cmake/tools/CustomTargets.cmake)
   return()
 endif()
 
 include(${CMAKE_SOURCE_DIR}/cmake/install/Version.cmake)
 version_detect() # Sets PROJECT_VERSION_FROM_GIT and PROJECT_VERSION_DATE
-library_version_detect() # Sets ASCIICHAT_LIB_VERSION (library version from
-                         # lib/v* tags)
+library_version_detect() # Sets ASCIICHAT_LIB_VERSION (library version from lib/v* tags)
 include(${CMAKE_SOURCE_DIR}/cmake/init/BuildConfiguration.cmake)
 
 # =============================================================================
@@ -134,18 +123,8 @@ project(
   HOMEPAGE_URL "${PROJECT_HOMEPAGE_URL}"
   LANGUAGES ${PROJECT_LANGUAGES})
 
-if(
-  USE_MUSL
-  AND
-  DEPENDENCY_CACHE_COMPILER_HINT
-  AND
-  NOT
-  CMAKE_C_COMPILER_ID
-  STREQUAL
-  DEPENDENCY_CACHE_COMPILER_HINT)
-  message(
-    FATAL_ERROR
-      "The selected musl compiler does not match the cache compiler family")
+if(USE_MUSL AND DEPENDENCY_CACHE_COMPILER_HINT AND NOT CMAKE_C_COMPILER_ID STREQUAL DEPENDENCY_CACHE_COMPILER_HINT)
+  message(FATAL_ERROR "The selected musl compiler does not match the cache compiler family")
 endif()
 
 # The toolchain and compiler are known after project().
@@ -193,32 +172,21 @@ endif()
 # Use -O2 instead of -O3 for musl release builds to avoid TPOFF32 relocation
 # errors
 # The -O2 flag will override the default -O3 from CMAKE_C_FLAGS_RELEASE
-if(
-  USE_MUSL AND
-  (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-)
+if(USE_MUSL AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo"))
   string(REPLACE "-O3" "-O2" CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE}")
-  string(REPLACE "-O3" "-O2" CMAKE_CXX_FLAGS_RELEASE
-         "${CMAKE_CXX_FLAGS_RELEASE}")
-  message(
-    STATUS
-      "Musl release build: using -O2 optimization instead of -O3 to avoid TPOFF32 relocations"
-  )
+  string(REPLACE "-O3" "-O2" CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}")
+  message(STATUS "Musl release build: using -O2 optimization instead of -O3 to avoid TPOFF32 relocations")
 endif()
 
 # Interprocedural optimization (LTO) support detection
 # MUST be after project() when languages are enabled
 message(STATUS "DEBUG IPO setup: USE_MUSL=${USE_MUSL}")
 include(CheckIPOSupported)
-set(ASCIICHAT_ENABLE_IPO FALSE
-    CACHE
-      INTERNAL "IPO is enabled only for supported project configurations" FORCE)
-if(CMAKE_BUILD_TYPE STREQUAL "Release"
-   OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+set(ASCIICHAT_ENABLE_IPO FALSE CACHE INTERNAL "IPO is enabled only for supported project configurations" FORCE)
+if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
   string(TOUPPER "${CMAKE_BUILD_TYPE}" _asciichat_ipo_cfg_upper)
   set(_asciichat_ipo_opted_out FALSE)
-  if(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION
-     AND NOT CMAKE_INTERPROCEDURAL_OPTIMIZATION)
+  if(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION AND NOT CMAKE_INTERPROCEDURAL_OPTIMIZATION)
     set(_asciichat_ipo_opted_out TRUE)
   elseif(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION_${_asciichat_ipo_cfg_upper}
          AND NOT CMAKE_INTERPROCEDURAL_OPTIMIZATION_${_asciichat_ipo_cfg_upper})
@@ -231,48 +199,32 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release"
   # cannot consume LLVM IR without a linker plugin.
   if(NOT USE_MUSL AND NOT _asciichat_ipo_opted_out)
     include("${CMAKE_SOURCE_DIR}/deps/cmake-utils/build_system/LtoLinker.cmake")
-    cmake_utils_select_lto_linker(
-      _asciichat_lto_linker_ok
-      MIXED_LINK
-      ALLOW_FALLBACK
-      OUT_TYPE
-      _asciichat_lto_linker_type
-      OUT_ERROR
-      _asciichat_lto_linker_err)
+    cmake_utils_select_lto_linker(_asciichat_lto_linker_ok MIXED_LINK ALLOW_FALLBACK OUT_TYPE _asciichat_lto_linker_type
+                                  OUT_ERROR _asciichat_lto_linker_err)
     if(_asciichat_lto_linker_ok)
       set(_asciichat_saved_try_compile_type "${CMAKE_TRY_COMPILE_TARGET_TYPE}")
       set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
       check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR)
       if(_asciichat_saved_try_compile_type)
-        set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_asciichat_saved_try_compile_type}"
-        )
+        set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_asciichat_saved_try_compile_type}")
       else()
         unset(CMAKE_TRY_COMPILE_TARGET_TYPE)
       endif()
       if(IPO_SUPPORTED)
-        set(ASCIICHAT_ENABLE_IPO TRUE
-            CACHE INTERNAL "Enable IPO for release builds" FORCE)
+        set(ASCIICHAT_ENABLE_IPO TRUE CACHE INTERNAL "Enable IPO for release builds" FORCE)
         asciichat_resolve_effective_linker()
         message(
           STATUS
             "Interprocedural optimization ${BoldGreen}enabled${ColorReset} for ${CMAKE_BUILD_TYPE} builds (linker: ${CMAKE_LINKER_TYPE})"
         )
       else()
-        message(
-          STATUS
-            "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${IPO_ERROR}"
-        )
+        message(STATUS "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${IPO_ERROR}")
       endif()
     else()
-      message(
-        STATUS
-          "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${_asciichat_lto_linker_err}"
-      )
+      message(STATUS "Interprocedural optimization ${BoldYellow}disabled${ColorReset}: ${_asciichat_lto_linker_err}")
     endif()
   else()
-    set(ASCIICHAT_ENABLE_IPO FALSE
-        CACHE
-          INTERNAL "Disable IPO when musl or explicit opt-out is active" FORCE)
+    set(ASCIICHAT_ENABLE_IPO FALSE CACHE INTERNAL "Disable IPO when musl or explicit opt-out is active" FORCE)
   endif()
 endif()
 
@@ -290,23 +242,14 @@ version_setup_targets()
 # Homebrew formulas will override this with their own prefix during installation
 # (e.g., /opt/homebrew for ARM Mac, /usr/local for Intel Mac)
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
-  message(
-    STATUS
-      "Install prefix: ${BoldCyan}${CMAKE_INSTALL_PREFIX}${ColorReset} (default)"
-  )
+  message(STATUS "Install prefix: ${BoldCyan}${CMAKE_INSTALL_PREFIX}${ColorReset} (default)")
 endif()
 
 # =============================================================================
 # Generate paths.h with baked-in install prefix
 # =============================================================================
-configure_file(
-  "${CMAKE_SOURCE_DIR}/include/ascii-chat/paths.h.in"
-  "${CMAKE_BINARY_DIR}/generated/paths.h"
-  @ONLY)
-message(
-  STATUS
-    "Generated paths.h with ASCIICHAT_INSTALL_PREFIX=${BoldYellow}${CMAKE_INSTALL_PREFIX}${ColorReset}"
-)
+configure_file("${CMAKE_SOURCE_DIR}/include/ascii-chat/paths.h.in" "${CMAKE_BINARY_DIR}/generated/paths.h" @ONLY)
+message(STATUS "Generated paths.h with ASCIICHAT_INSTALL_PREFIX=${BoldYellow}${CMAKE_INSTALL_PREFIX}${ColorReset}")
 
 include(${PROJECT_SOURCE_DIR}/cmake/utils/SourceRoot.cmake)
 asciichat_configure_source_root("${PROJECT_SOURCE_DIR}" "${PROJECT_BINARY_DIR}")
@@ -351,19 +294,8 @@ include(${CMAKE_SOURCE_DIR}/cmake/platform/Sanitizers.cmake)
 
 if(ASCIICHAT_BENCHMARK_SUBBUILD)
   if(
-    NOT
-    BUILD_TESTS
-    OR
-    CMAKE_CONFIGURATION_TYPES
-    OR
-    NOT
-    CMAKE_BUILD_TYPE
-    STREQUAL
-    "Release"
-    OR
-    ASCIICHAT_ENABLE_SANITIZERS
-    OR
-    ASCIICHAT_ENABLE_COVERAGE)
+    NOT BUILD_TESTS OR CMAKE_CONFIGURATION_TYPES OR NOT CMAKE_BUILD_TYPE STREQUAL "Release" OR
+    ASCIICHAT_ENABLE_SANITIZERS OR ASCIICHAT_ENABLE_COVERAGE)
     message(
       FATAL_ERROR
         "Benchmarks require a single-config Release test build with sanitizers and coverage disabled. Build the benchmark-tests target from the regular test build."
@@ -372,13 +304,8 @@ if(ASCIICHAT_BENCHMARK_SUBBUILD)
   foreach(kind C CXX EXE_LINKER SHARED_LINKER)
     foreach(suffix "" _RELEASE)
       set(flag_variable "CMAKE_${kind}_FLAGS${suffix}")
-      if(
-        "${${flag_variable}}" MATCHES
-        "[-/]fsanitize=|--coverage|-fprofile-(instr-generate|arcs)|-ftest-coverage"
-      )
-        message(
-          FATAL_ERROR
-            "${flag_variable} adds instrumentation to the benchmark build")
+      if("${${flag_variable}}" MATCHES "[-/]fsanitize=|--coverage|-fprofile-(instr-generate|arcs)|-ftest-coverage")
+        message(FATAL_ERROR "${flag_variable} adds instrumentation to the benchmark build")
       endif()
     endforeach()
   endforeach()
@@ -486,27 +413,16 @@ file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated/embedded")
 # Process template to substitute version variables (consistent for debug and
 # release)
 string(SUBSTRING "${PROJECT_VERSION_DATE}" 0 4 COPYRIGHT_YEAR_END)
-set(MANPAGE_TEMPLATE_SOURCE "${CMAKE_SOURCE_DIR}/share/man/man1/ascii-chat.1.in"
-)
-set(MANPAGE_TEMPLATE_CONFIGURED
-    "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1.in")
+set(MANPAGE_TEMPLATE_SOURCE "${CMAKE_SOURCE_DIR}/share/man/man1/ascii-chat.1.in")
+set(MANPAGE_TEMPLATE_CONFIGURED "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1.in")
 set(MANPAGE_TEMPLATE_EMBEDDED "${CMAKE_BINARY_DIR}/generated/data/man1.c")
 
 # Step 1: Configure template at build time (before embedding)
 add_custom_command(
   OUTPUT "${MANPAGE_TEMPLATE_CONFIGURED}"
-  COMMAND
-    ${CMAKE_COMMAND}
-    -D
-    "PROJECT_VERSION=${PROJECT_VERSION}"
-    -D
-    "PROJECT_VERSION_DATE=${PROJECT_VERSION_DATE}"
-    -D
-    "SOURCE_DIR=${CMAKE_SOURCE_DIR}"
-    -D
-    "BINARY_DIR=${CMAKE_BINARY_DIR}"
-    -P
-    "${CMAKE_SOURCE_DIR}/cmake/utils/ConfigureTemplate.cmake"
+  COMMAND ${CMAKE_COMMAND} -D "PROJECT_VERSION=${PROJECT_VERSION}" -D "PROJECT_VERSION_DATE=${PROJECT_VERSION_DATE}" -D
+          "SOURCE_DIR=${CMAKE_SOURCE_DIR}" -D "BINARY_DIR=${CMAKE_BINARY_DIR}" -P
+          "${CMAKE_SOURCE_DIR}/cmake/utils/ConfigureTemplate.cmake"
   DEPENDS "${MANPAGE_TEMPLATE_SOURCE}"
   COMMENT "Configuring man page template"
   VERBATIM)
@@ -514,16 +430,8 @@ add_custom_command(
 # Step 2: Embed configured template using existing EmbedTextFile.cmake
 add_custom_command(
   OUTPUT "${MANPAGE_TEMPLATE_EMBEDDED}"
-  COMMAND
-    ${CMAKE_COMMAND}
-    -D
-    "INPUT_FILE=${MANPAGE_TEMPLATE_CONFIGURED}"
-    -D
-    "OUTPUT_FILE=${MANPAGE_TEMPLATE_EMBEDDED}"
-    -D
-    "VARIABLE_NAME=embedded_manpage_template"
-    -P
-    "${CMAKE_SOURCE_DIR}/cmake/utils/EmbedTextFile.cmake"
+  COMMAND ${CMAKE_COMMAND} -D "INPUT_FILE=${MANPAGE_TEMPLATE_CONFIGURED}" -D "OUTPUT_FILE=${MANPAGE_TEMPLATE_EMBEDDED}"
+          -D "VARIABLE_NAME=embedded_manpage_template" -P "${CMAKE_SOURCE_DIR}/cmake/utils/EmbedTextFile.cmake"
   DEPENDS "${MANPAGE_TEMPLATE_CONFIGURED}"
   COMMENT "Embedding configured man page template"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
@@ -532,36 +440,26 @@ add_custom_command(
 # Add generated source directly to the options target.
 # The former catch-all core target has been split into focused
 # infrastructure modules; manpage embedding belongs to options.
-set_source_files_properties(
-  "${MANPAGE_TEMPLATE_EMBEDDED}"
-  PROPERTIES GENERATED TRUE)
+set_source_files_properties("${MANPAGE_TEMPLATE_EMBEDDED}" PROPERTIES GENERATED TRUE)
 target_sources(ascii-chat-options PRIVATE "${MANPAGE_TEMPLATE_EMBEDDED}")
 
 foreach(_package_manager HOMEBREW SCOOP AUR)
   if(ASCIICHAT_INSTALLED_BY_${_package_manager})
-    target_compile_definitions(
-      project-options
-      INTERFACE ASCIICHAT_INSTALLED_BY_${_package_manager}=1)
+    target_compile_definitions(project-options INTERFACE ASCIICHAT_INSTALLED_BY_${_package_manager}=1)
   endif()
 endforeach()
 
-set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast"
-    CACHE PATH "Recast source tree")
-include("${CMAKE_SOURCE_DIR}/deps/recast/Recast.cmake")
-if(RECAST_BACKEND STREQUAL "NATIVE")
-  # Recast is always a host-side tool. Build it through the shared host-tools
-  # provider for both glibc and musl; never add its executable to the target
-  # build graph.
-  include("${CMAKE_SOURCE_DIR}/cmake/dependencies/Recast.cmake")
+include("${CMAKE_SOURCE_DIR}/deps/recast/cmake/RecastHost.cmake")
+set(RECAST_MIN_VERSION "0.2.0")
+if(DEFINED ASCIICHAT_USE_INSTALLED_RECAST)
+  set(RECAST_USE_INSTALLED "${ASCIICHAT_USE_INSTALLED_RECAST}")
 endif()
-# Native recast_targets() calls must use the target dependency. The pinned
-# Recast.cmake rejects a non-existent RECAST_NATIVE_BINARY during configure,
-# even though the ExternalProject will create that file before compilation.
-if(TARGET recast-native AND NOT TARGET recast)
-  set(_asciichat_recast_native_binary "${RECAST_NATIVE_BINARY}")
-  set(RECAST_NATIVE_BINARY "" CACHE FILEPATH "Recast host executable" FORCE)
-  add_executable(recast ALIAS recast-native)
+if(ASCIICHAT_LLVM_DEV_ROOT)
+  set(RECAST_LLVM_DEV_ROOT "${ASCIICHAT_LLVM_DEV_ROOT}")
+elseif(DEFINED ENV{ASCIICHAT_LLVM_DEV_ROOT} AND NOT "$ENV{ASCIICHAT_LLVM_DEV_ROOT}" STREQUAL "")
+  set(RECAST_LLVM_DEV_ROOT "$ENV{ASCIICHAT_LLVM_DEV_ROOT}")
 endif()
+recast_prepare_host(BINARY_VARIABLE _asciichat_recast_native_binary)
 include(${CMAKE_SOURCE_DIR}/cmake/tooling/Panic.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/tooling/Query.cmake)
 ascii_panic_prepare()
@@ -582,14 +480,8 @@ endif()
 # project include/link settings before it captures commands for native sources;
 # the deferred pass below still covers targets declared later (notably tests).
 asciichat_finalize_project_settings()
-get_property(
-  _defer_root_targets
-  DIRECTORY "${CMAKE_SOURCE_DIR}"
-  PROPERTY BUILDSYSTEM_TARGETS)
-get_property(
-  _defer_src_targets
-  DIRECTORY "${CMAKE_SOURCE_DIR}/src"
-  PROPERTY BUILDSYSTEM_TARGETS)
+get_property(_defer_root_targets DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
+get_property(_defer_src_targets DIRECTORY "${CMAKE_SOURCE_DIR}/src" PROPERTY BUILDSYSTEM_TARGETS)
 set(_defer_targets "")
 foreach(_target IN LISTS _defer_root_targets _defer_src_targets)
   if(_target MATCHES "^ascii-chat(-|$)")
@@ -598,16 +490,7 @@ foreach(_target IN LISTS _defer_root_targets _defer_src_targets)
 endforeach()
 # Recast reads the same staged headers as the compiler. Both need the
 # external projects to install their headers before processing sources.
-foreach(
-  _dependency
-  IN
-  ITEMS
-  ffmpeg-build
-  openssl-build
-  rnp-build
-  libssh-build
-  libassuan-build
-  libgpg-error-build)
+foreach(_dependency IN ITEMS ffmpeg-build openssl-build rnp-build libssh-build libassuan-build libgpg-error-build)
   if(TARGET "${_dependency}")
     foreach(_target IN LISTS _defer_targets)
       add_dependencies("${_target}" "${_dependency}")
@@ -615,12 +498,9 @@ foreach(
   endif()
 endforeach()
 set(RECAST_SOURCE_HOOK ascii_panic_defer_source)
-get_target_property(_asciichat_sqlite_includes sqlite3
-                    INTERFACE_INCLUDE_DIRECTORIES)
-get_target_property(_asciichat_libflags_includes libflags
-                    INTERFACE_INCLUDE_DIRECTORIES)
-set(RECAST_EXTRA_INCLUDE_DIRS ${_asciichat_sqlite_includes}
-    ${_asciichat_libflags_includes})
+get_target_property(_asciichat_sqlite_includes sqlite3 INTERFACE_INCLUDE_DIRECTORIES)
+get_target_property(_asciichat_libflags_includes libflags INTERFACE_INCLUDE_DIRECTORIES)
+set(RECAST_EXTRA_INCLUDE_DIRS ${_asciichat_sqlite_includes} ${_asciichat_libflags_includes})
 recast_targets(${_defer_targets})
 unset(RECAST_SOURCE_HOOK)
 enable_testing()
@@ -635,13 +515,10 @@ ascii_query_finalize()
 # Optional Web Components
 # =============================================================================
 if(BUILD_WASM)
-  message(
-    STATUS "Web components ${BoldGreen}enabled${ColorReset} (BUILD_WASM=ON)")
-  set(EMSCRIPTEN_TOOLCHAIN_FILE
-      "${CMAKE_CURRENT_SOURCE_DIR}/cmake/toolchains/Emscripten.cmake")
+  message(STATUS "Web components ${BoldGreen}enabled${ColorReset} (BUILD_WASM=ON)")
+  set(EMSCRIPTEN_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/toolchains/Emscripten.cmake")
 else()
-  message(
-    STATUS "Web components ${BoldYellow}disabled${ColorReset} (BUILD_WASM=OFF)")
+  message(STATUS "Web components ${BoldYellow}disabled${ColorReset} (BUILD_WASM=OFF)")
 endif()
 
 # WASM build configuration
@@ -658,111 +535,31 @@ if(BUILD_WASM)
 
   if(EXISTS "${WASM_BUILD_DIR}/CMakeCache.txt")
     load_cache(
-      "${WASM_BUILD_DIR}"
-      READ_WITH_PREFIX
-        _WASM_ ASCIICHAT_MSYS2_ROOT ASCIICHAT_LIB_VERSION CMAKE_BUILD_TYPE
-        DEPENDENCY_CACHE_ROOT)
+      "${WASM_BUILD_DIR}" READ_WITH_PREFIX _WASM_ ASCIICHAT_MSYS2_ROOT ASCIICHAT_LIB_VERSION CMAKE_BUILD_TYPE
+                                           DEPENDENCY_CACHE_ROOT)
   endif()
   if(
-    NOT
-    EXISTS
-    "${WASM_CONFIG_STAMP}"
-    OR
-    NOT
-    "${ASCIICHAT_LIB_VERSION}"
-    STREQUAL
-    "${_WASM_ASCIICHAT_LIB_VERSION}"
-    OR
-    NOT
-    "${CMAKE_BUILD_TYPE}"
-    STREQUAL
-    "${_WASM_CMAKE_BUILD_TYPE}"
-    OR
-    NOT
-    "${DEPENDENCY_CACHE_ROOT}"
-    STREQUAL
-    "${_WASM_DEPENDENCY_CACHE_ROOT}"
-    OR
-    (ASCIICHAT_MSYS2_ROOT AND NOT "${ASCIICHAT_MSYS2_ROOT}" STREQUAL "${_WASM_ASCIICHAT_MSYS2_ROOT}")
-  )
+    NOT EXISTS "${WASM_CONFIG_STAMP}" OR NOT "${ASCIICHAT_LIB_VERSION}" STREQUAL "${_WASM_ASCIICHAT_LIB_VERSION}" OR NOT
+    "${CMAKE_BUILD_TYPE}" STREQUAL "${_WASM_CMAKE_BUILD_TYPE}" OR NOT "${DEPENDENCY_CACHE_ROOT}" STREQUAL
+    "${_WASM_DEPENDENCY_CACHE_ROOT}" OR
+    (ASCIICHAT_MSYS2_ROOT AND NOT "${ASCIICHAT_MSYS2_ROOT}" STREQUAL "${_WASM_ASCIICHAT_MSYS2_ROOT}"))
     message(STATUS "Configuring WASM targets with Emscripten toolchain")
     set(_asciichat_wasm_recast_binary "${RECAST_NATIVE_BINARY}")
     if(DEFINED _asciichat_recast_native_binary)
       set(_asciichat_wasm_recast_binary "${_asciichat_recast_native_binary}")
     endif()
-    # The WASM child validates RECAST_NATIVE_BINARY during its own
-    # configure. Build the host tool in an independent CMake tree: the
-    # parent has not generated its Ninja build files yet at this point.
+    # The WASM child validates RECAST_NATIVE_BINARY during its own configure.
     if(NOT EXISTS "${_asciichat_wasm_recast_binary}")
-      find_program(_asciichat_host_cxx NAMES clang++ c++ g++ REQUIRED)
-      set(_asciichat_wasm_recast_host_build
-          "${DEPENDENCY_CACHE_BUILD_DIR}/recast-wasm-host")
-      execute_process(
-        COMMAND
-          "${CMAKE_COMMAND}"
-          -S
-          "${CMAKE_SOURCE_DIR}/deps/recast"
-          -B
-          "${_asciichat_wasm_recast_host_build}"
-          -G
-          "${CMAKE_GENERATOR}"
-          "-DCMAKE_CXX_COMPILER=${_asciichat_host_cxx}"
-          "-DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}"
-          "-DRECAST_DEPS_CACHE_DIR=${DEPENDENCY_CACHE_ROOT}"
-          "-DRECAST_LLVM_DEV_ROOT=${ASCIICHAT_LLVM_DEV_ROOT}"
-          -DRECAST_BUILD_DOCS=OFF
-          -DBUILD_TESTING=OFF
-        RESULT_VARIABLE _asciichat_recast_configure_result
-        OUTPUT_VARIABLE _asciichat_recast_configure_output
-        ERROR_VARIABLE _asciichat_recast_configure_error)
-      if(NOT _asciichat_recast_configure_result EQUAL 0)
-        message(
-          FATAL_ERROR
-            "Native Recast host configure failed before WASM configure:\n"
-            "${_asciichat_recast_configure_output}\n${_asciichat_recast_configure_error}"
-        )
-      endif()
-      execute_process(
-        COMMAND
-          "${CMAKE_COMMAND}"
-          --build
-          "${_asciichat_wasm_recast_host_build}"
-          --target
-          recast
-          --config
-          "${CMAKE_BUILD_TYPE}"
-        RESULT_VARIABLE _asciichat_recast_build_result
-        OUTPUT_VARIABLE _asciichat_recast_build_output
-        ERROR_VARIABLE _asciichat_recast_build_error)
-      set(_asciichat_wasm_recast_binary
-          "${_asciichat_wasm_recast_host_build}/bin/recast${CMAKE_EXECUTABLE_SUFFIX}"
-      )
-      if(NOT _asciichat_recast_build_result EQUAL 0
-         OR NOT EXISTS "${_asciichat_wasm_recast_binary}")
-        message(
-          FATAL_ERROR
-            "Native Recast host build failed before WASM configure:\n"
-            "${_asciichat_recast_build_output}\n${_asciichat_recast_build_error}"
-        )
-      endif()
+      recast_prepare_host(BUILD_IMMEDIATELY BINARY_VARIABLE _asciichat_wasm_recast_binary)
     endif()
     set(WASM_CMAKE_ARGS
-        -G
-        "${CMAKE_GENERATOR}"
-        -B
-        "${WASM_BUILD_DIR}"
-        "${WASM_SOURCE_DIR}"
-        -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
-        -DCMAKE_TOOLCHAIN_FILE=${EMSCRIPTEN_TOOLCHAIN_FILE}
-        "-DASCIICHAT_RAPLACE_EXECUTABLE=${ASCIICHAT_RAPLACE_HOST}"
-        -DDEPENDENCY_CACHE_ROOT=${DEPENDENCY_CACHE_ROOT}
-        -DPARENT_CMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
-        -DASCIICHAT_LIB_VERSION=${ASCIICHAT_LIB_VERSION}
-        "-DRECAST_SOURCE_ROOT=${CMAKE_SOURCE_DIR}"
+        -G "${CMAKE_GENERATOR}" -B "${WASM_BUILD_DIR}" "${WASM_SOURCE_DIR}" -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+        -DCMAKE_TOOLCHAIN_FILE=${EMSCRIPTEN_TOOLCHAIN_FILE} "-DASCIICHAT_RAPLACE_EXECUTABLE=${ASCIICHAT_RAPLACE_HOST}"
+        -DDEPENDENCY_CACHE_ROOT=${DEPENDENCY_CACHE_ROOT} -DPARENT_CMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
+        -DASCIICHAT_LIB_VERSION=${ASCIICHAT_LIB_VERSION} "-DRECAST_SOURCE_ROOT=${CMAKE_SOURCE_DIR}"
         "-DRECAST_NATIVE_BINARY=${_asciichat_wasm_recast_binary}")
     if(ASCIICHAT_MSYS2_ROOT)
-      list(APPEND WASM_CMAKE_ARGS
-           "-DASCIICHAT_MSYS2_ROOT=${ASCIICHAT_MSYS2_ROOT}")
+      list(APPEND WASM_CMAKE_ARGS "-DASCIICHAT_MSYS2_ROOT=${ASCIICHAT_MSYS2_ROOT}")
     endif()
     execute_process(
       COMMAND ${CMAKE_COMMAND} ${WASM_CMAKE_ARGS}
@@ -777,9 +574,7 @@ if(BUILD_WASM)
 
     # Verify build.ninja was actually created
     if(NOT EXISTS "${WASM_BUILD_DIR}/build.ninja")
-      message(
-        FATAL_ERROR
-          "WASM configuration did not create build.ninja at ${WASM_BUILD_DIR}")
+      message(FATAL_ERROR "WASM configuration did not create build.ninja at ${WASM_BUILD_DIR}")
     endif()
 
     # Create stamp file to mark WASM as configured
@@ -801,34 +596,20 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/tests/CMakeLists.txt)
   endif()
   add_subdirectory(${CMAKE_SOURCE_DIR}/tests ${CMAKE_BINARY_DIR}/tests)
   if(BUILD_TESTS AND NOT EMSCRIPTEN AND NOT TARGET unit_tests)
-    message(
-      FATAL_ERROR
-        "BUILD_TESTS=ON but Catch2 did not register the required unit_tests target"
-    )
+    message(FATAL_ERROR "BUILD_TESTS=ON but Catch2 did not register the required unit_tests target")
   endif()
-  get_property(
-    _defer_test_targets
-    DIRECTORY "${CMAKE_SOURCE_DIR}/tests"
-    PROPERTY BUILDSYSTEM_TARGETS)
+  get_property(_defer_test_targets DIRECTORY "${CMAKE_SOURCE_DIR}/tests" PROPERTY BUILDSYSTEM_TARGETS)
   recast_targets(${_defer_test_targets})
 endif()
 
 # Explicit local telemetry probe; never built or run by the test suite.
 if(TARGET gotel)
-  add_executable(
-    ascii-chat-sql-diagnostics-probe
-    EXCLUDE_FROM_ALL spaniel/probe.c)
-  target_link_libraries(
-    ascii-chat-sql-diagnostics-probe
-    PRIVATE ascii-chat-static mimalloc sqlite3)
-  target_include_directories(
-    ascii-chat-sql-diagnostics-probe
-    PRIVATE ${CMAKE_BINARY_DIR}/generated)
+  add_executable(ascii-chat-sql-diagnostics-probe EXCLUDE_FROM_ALL spaniel/probe.c)
+  target_link_libraries(ascii-chat-sql-diagnostics-probe PRIVATE ascii-chat-static mimalloc sqlite3)
+  target_include_directories(ascii-chat-sql-diagnostics-probe PRIVATE ${CMAKE_BINARY_DIR}/generated)
   apply_sanitizers_to_target(ascii-chat-sql-diagnostics-probe)
   set_target_properties(
-    ascii-chat-sql-diagnostics-probe
-    PROPERTIES
-      LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    ascii-chat-sql-diagnostics-probe PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 endif()
 # Optional CTest dashboard integration
 if(ASCIICHAT_ENABLE_CTEST_DASHBOARD)

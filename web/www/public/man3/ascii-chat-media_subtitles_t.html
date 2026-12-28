@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>media_subtitles_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">media_subtitles_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">media_subtitles_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">media_subtitles_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            AVCodecContext * <b>codec</b>
+            <br />
+            AVFormatContext * <b>external</b>
+            <br />
+            AVIOContext * <b>external_io</b>
+            <br />
+            AVPacket * <b>external_packet</b>
+            <br />
+            <b>uint8_t</b> * <b>file</b>
+            <br />
+            size_t <b>file_size</b>
+            <br />
+            size_t <b>offset</b>
+            <br />
+            bool <b>external_eof</b>
+            <br />
+            int <b>stream_index</b>
+            <br />
+            <b>media_subtitle_cue_t</b> <b>cues</b> [32]
+            <br />
+            size_t <b>count</b>
+            <br />
+            char <b>prefetched</b> [512]
+            <br />
+            char <b>presented</b> [512]
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>99</b> of file
+          <b>media/ffmpeg_decoder.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="AVCodecContext*_media_subtitles_t::codec">
+            <a
+              class="permalink"
+              href="#AVCodecContext*_media_subtitles_t::codec"
+            >AVCodecContext* media_subtitles_t::codec</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>100</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_seek_to_timestamp()</b>,
+            <b>ffmpeg_decoder_select_remote_subtitles()</b>, and
+            <b>ffmpeg_decoder_select_subtitles()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_media_subtitles_t::count">
+            <a class="permalink" href="#size_t_media_subtitles_t::count"
+            >size_t media_subtitles_t::count</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>109</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_seek_to_timestamp()</b>, and
+            <b>ffmpeg_decoder_select_remote_subtitles()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>media_subtitle_cue_t</b> media_subtitles_t::cues[32]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>108</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="AVFormatContext*_media_subtitles_t::external">
+            <a
+              class="permalink"
+              href="#AVFormatContext*_media_subtitles_t::external"
+            >AVFormatContext* media_subtitles_t::external</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>101</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_seek_to_timestamp()</b>, and
+            <b>ffmpeg_decoder_select_remote_subtitles()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_media_subtitles_t::external_eof">
+            <a class="permalink" href="#bool_media_subtitles_t::external_eof"
+            >bool media_subtitles_t::external_eof</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>106</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_seek_to_timestamp()</b>, and
+            <b>ffmpeg_decoder_select_remote_subtitles()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="AVIOContext*_media_subtitles_t::external_io">
+            <a
+              class="permalink"
+              href="#AVIOContext*_media_subtitles_t::external_io"
+            >AVIOContext* media_subtitles_t::external_io</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>102</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_select_remote_subtitles()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="AVPacket*_media_subtitles_t::external_packet">
+            <a
+              class="permalink"
+              href="#AVPacket*_media_subtitles_t::external_packet"
+            >AVPacket* media_subtitles_t::external_packet</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>103</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_select_remote_subtitles()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b>* media_subtitles_t::file</h2>
+          <p class="Pp">
+            Definition at line <b>104</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_select_remote_subtitles()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_media_subtitles_t::file_size">
+            <a class="permalink" href="#size_t_media_subtitles_t::file_size"
+            >size_t media_subtitles_t::file_size</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>105</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_select_remote_subtitles()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_media_subtitles_t::offset">
+            <a class="permalink" href="#size_t_media_subtitles_t::offset"
+            >size_t media_subtitles_t::offset</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>105</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_media_subtitles_t::prefetched_512_">
+            <a class="permalink" href="#char_media_subtitles_t::prefetched_512_"
+            >char media_subtitles_t::prefetched[512]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>110</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_poll_video()</b>, and
+            <b>ffmpeg_decoder_seek_to_timestamp()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_media_subtitles_t::presented_512_">
+            <a class="permalink" href="#char_media_subtitles_t::presented_512_"
+            >char media_subtitles_t::presented[512]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>111</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_poll_video()</b>,
+            <b>ffmpeg_decoder_seek_to_timestamp()</b>, and
+            <b>ffmpeg_decoder_video_subtitle()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_media_subtitles_t::stream_index">
+            <a class="permalink" href="#int_media_subtitles_t::stream_index"
+            >int media_subtitles_t::stream_index</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>107</b> of file
+            <b>media/ffmpeg_decoder.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ffmpeg_decoder_seek_to_timestamp()</b>,
+            <b>ffmpeg_decoder_select_remote_subtitles()</b>, and
+            <b>ffmpeg_decoder_select_subtitles()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

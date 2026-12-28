@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>lldb_controller.h(3)</title>
   </head>
@@ -106,11 +78,17 @@
           <br />
           <p class="Pp">
             enum class <b>ascii_query::ProcessState</b> {
-            <b>ascii_query::Invalid</b>, <b>ascii_query::Running</b>,
-            <b>ascii_query::Stopped</b>, <b>ascii_query::Exited</b>,
-            <b>ascii_query::Crashed</b>, <b>ascii_query::Detached</b> }
+            <b>ascii_query::ProcessState::Invalid</b>,
+            <b>ascii_query::ProcessState::Running</b>,
+            <b>ascii_query::ProcessState::Stopped</b>,
+            <b>ascii_query::ProcessState::Exited</b>,
+            <b>ascii_query::ProcessState::Crashed</b>,
+            <b>ascii_query::ProcessState::Detached</b> }
             <br />
-            Process state enumeration.
+            This is the handoff point for ThreadInfo. Callers fill its members
+            before passing it on; consumers read the values during the operation
+            and return ownership only where the member contract explicitly says
+            they do.
             <br />
           </p>
         </section>
@@ -120,7 +98,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">LLDB process attachment and control wrapper.</p>
         <p class="Pp">
           This class wraps the LLDB SB API to provide process attachment,
           control, and variable inspection. It's designed for external debugging
@@ -143,7 +120,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

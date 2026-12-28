@@ -50,6 +50,14 @@
             <br />
             Resolve a local OpenPGP signing key and optionally get its agent
             keygrip.
+            <b>asciichat_error_t</b> <b>gpg_find_agent_key_in_armored</b> (const
+            char *armored_key, size_t armored_len, <b>uint8_t</b>
+            *public_key_out, char *keygrip_out, bool *found_in_local_db)
+            <br />
+            Find an Ed25519 signing key in armored OpenPGP data whose private
+            key is available in gpg-agent, or report if a matching key exists in
+            the local GnuPG database (GNUPGHOME / ~/.gnupg) and needs gpg-agent
+            / pinentry unlock.
             <br />
           </p>
         </section>
@@ -63,7 +71,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.16.125</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>packet_parsing(3)</title>
   </head>
@@ -71,18 +43,306 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>decoder.c</b>
+            <br />
+            file <b>packet.c</b>
+            <br />
+            &#x1F4E6; Packet protocol handler with CRC validation, encryption,
+            and compression file <b>parsing.c</b>
+            <br />
+            &#x1F4E1; Shared packet parsing utilities implementation file <b
+            >queue.c</b>
+            <br />
+            file <b>decoder.h</b>
+            <br />
+            file <b>parsing.h</b>
+            <br />
+            file <b>queue.h</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>packet_node</b>
+            <br />
+            struct <b>packet_queue</b>
+            <br />
+            For packet node, this is the live record that ties packet, next
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record. struct
+            <b>packet_decoder_t</b>
+            <br />
+            When code needs to work with packet decoder, it keeps <b
+            >header_used</b><b>,
+            </b><b>packet</b><b>, </b><b>used</b><b>, </b><b>size</b><b>
+              here instead of scattering it across globals. Initialization
+              establishes the handles and sizes; teardown must release any
+              allocation, lock, thread, or callback context recorded in those
+              fields. Callback borrows a complete header+payload until it
+              returns. It must copy any bytes it retains. An error is terminal:
+              reset before feeding a new connection.
+            </b> struct <b>queued_packet_t</b>
+            <br />
+            struct <b>packet_queue_config_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Macros">
             <a class="permalink" href="#Macros">Macros</a>
           </h2>
           <br />
           <p class="Pp">
-            #define <b>PACKET_MAX_FRAME_SIZE</b> (256 * 1024 * 1024)
+            #define <b>PACKET_MAX_FRAME_SIZE</b>
+            <b>PACKET_MAX_ASCII_FRAME_SIZE</b>
             <br />
             Maximum frame size (256MB) - prevents memory exhaustion attacks.
             #define
             <b>PACKET_MAX_DIMENSION</b> 32768
             <br />
-            Maximum frame dimension (32768x32768) - prevents overflow.
+            Maximum frame dimension (32768x32768) - prevents overflow. #define
+            <b>PACKET_MAX_ASCII_FRAME_SIZE</b> ((size_t)256 * 1024 * 1024)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>packet_node</b> <b>packet_node_t</b>
+            <br />
+            typedef <b>asciichat_error_t</b>(* <b>packet_decoder_fn</b>) (const
+            void *, size_t, void *)
+            <br />
+            typedef struct <b>packet_queue</b> <b>packet_queue_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>packet_queue_overflow_t</b> { <b>PACKET_QUEUE_REJECT</b>,
+            <b>PACKET_QUEUE_DROP_OLDEST</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>packet_decoder_reset</b> (<b>packet_decoder_t</b>
+            *decoder)
+            <br />
+            bool <b>packet_decoder_pending</b> (const <b>packet_decoder_t</b>
+            *decoder)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_decoder_feed</b> (<b
+            >packet_decoder_t</b>
+            *decoder, const void *data, size_t length, <b>packet_decoder_fn</b>
+            emit, void *arg)
+            <br />
+            void <b>protocol_version_packet_init</b> (<b
+            >protocol_version_packet_t</b>
+            *version, <b>uint8_t</b> supports_encryption)
+            <br />
+            Initialize a protocol version packet with the current wire version.
+            <b>packet_header_t</b> <b>packet_encrypted_header</b> (size_t
+            length)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_header_build</b> (<b
+            >packet_header_t</b>
+            *header, <b>packet_type_t</b> type, const socket_buffer_t *payload,
+            size_t count, <b>uint32_t</b> client_id)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_encode</b> (<b>packet_type_t</b>
+            type, const void *payload, size_t length, <b>uint32_t</b> client_id,
+            void *output, size_t capacity, size_t *written)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_validate</b> (const void *packet,
+            size_t length, size_t limit, <b>packet_header_t</b> *output)
+            <br />
+            <b>uint64_t</b> <b>packet_send_timeout_ns</b> (size_t packet_size)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_send</b> (<b>socket_t</b> sockfd,
+            <b>packet_type_t</b> type, const void *data, size_t len)
+            <br />
+            Send a packet with proper header and CRC32. <b>asciichat_error_t</b>
+            <b>packet_receive</b> (<b>socket_t</b> sockfd, <b>packet_type_t</b>
+            *type, void **data, size_t *len)
+            <br />
+            Receive a packet with proper header validation and CRC32 checking.
+            <b>asciichat_error_t</b> <b>send_packet_secure</b> (<b>socket_t</b>
+            sockfd,
+            <b>packet_type_t</b> type, const void *data, size_t len,
+            <b>crypto_context_t</b> *crypto_ctx)
+            <br />
+            Send a packet with encryption and compression support.
+            <b>packet_recv_result_t</b> <b>receive_packet_secure</b> (<b
+            >socket_t</b>
+            sockfd, void *crypto_ctx, bool enforce_encryption, <b
+            >packet_envelope_t</b>
+            *envelope)
+            <br />
+            Receive a packet with decryption and decompression support. int
+            <b>send_packet</b> (<b>socket_t</b> sockfd, <b>packet_type_t</b>
+            type, const void *data, size_t len)
+            <br />
+            Send a basic packet without encryption. int <b>receive_packet</b>
+            (<b>socket_t</b> sockfd, <b>packet_type_t</b> *type, void **data,
+            size_t *len)
+            <br />
+            Receive a basic packet without encryption. int <b
+            >send_ping_packet</b>
+            (<b>socket_t</b> sockfd)
+            <br />
+            Send a ping packet. int <b>send_pong_packet</b> (<b>socket_t</b>
+            sockfd)
+            <br />
+            Send a pong packet. <b>asciichat_error_t</b> <b
+            >packet_decrypt_envelope</b>
+            (<b>packet_envelope_t</b> *envelope, void *crypto_ctx)
+            <br />
+            Send a clear console packet. <b>asciichat_error_t</b>
+            <b>packet_parse_envelope</b> (const void *wire, size_t length, void
+            *crypto_ctx, <b>packet_envelope_t</b> *out)
+            <br />
+            Parse one complete wire packet using the shared client receive path.
+            void
+            <b>packet_envelope_release</b> (<b>packet_envelope_t</b> *envelope)
+            <br />
+            size_t <b>packet_format_error_stack</b> (char *buffer, size_t size)
+            <br />
+            Format the current thread's error stack for transport to a peer.
+            <b>asciichat_error_t</b> <b>packet_send_error</b> (<b>socket_t</b>
+            sockfd, const <b>crypto_context_t</b> *crypto_ctx, <b
+            >asciichat_error_t</b>
+            error_code, const char *message)
+            <br />
+            Send an error packet with optional encryption context.
+            <b>asciichat_error_t</b> <b>packet_parse_error_message</b> (const
+            void *data, size_t len, <b>asciichat_error_t</b> *out_error_code,
+            char *message_buffer, size_t message_buffer_size, size_t
+            *out_message_length)
+            <br />
+            Parse an error packet payload into components. <b
+            >asciichat_error_t</b>
+            <b>packet_send_remote_log</b> (<b>socket_t</b> sockfd, const
+            <b>crypto_context_t</b> *crypto_ctx, <b>log_level_t</b> level,
+            <b>remote_log_direction_t</b> direction, <b>uint16_t</b> flags,
+            const char *message)
+            <br />
+            Send a remote log packet with optional encryption context.
+            <b>asciichat_error_t</b> <b>packet_parse_remote_log</b> (const void
+            *data, size_t len, <b>log_level_t</b> *out_level, <b
+            >remote_log_direction_t</b>
+            *out_direction, <b>uint16_t</b> *out_flags, char *message_buffer,
+            size_t message_buffer_size, size_t *out_message_length)
+            <br />
+            Parse a remote log packet payload into components. int
+            <b>send_protocol_version_packet</b> (<b>socket_t</b> sockfd, const
+            <b>protocol_version_packet_t</b> *version)
+            <br />
+            Send protocol version packet. int <b
+            >send_crypto_capabilities_packet</b>
+            (<b>socket_t</b> sockfd, const <b>crypto_capabilities_packet_t</b>
+            *caps)
+            <br />
+            Send crypto capabilities packet. int <b
+            >send_crypto_parameters_packet</b>
+            (<b>socket_t</b> sockfd, const <b>crypto_parameters_packet_t</b>
+            *params)
+            <br />
+            Send crypto parameters packet. <b>asciichat_error_t</b>
+            <b>av_send_audio_opus_batch</b> (<b>socket_t</b> sockfd, const
+            <b>uint8_t</b> *opus_data, size_t opus_size, const <b>uint16_t</b>
+            *frame_sizes, int sample_rate, int frame_duration, int frame_count,
+            <b>crypto_context_t</b> *crypto_ctx)
+            <br />
+            Send Opus-encoded audio batch packet with encryption support.
+            <b>asciichat_error_t</b> <b>send_image_frame_packet</b> (<b
+            >socket_t</b>
+            sockfd, const void *image_data, <b>uint16_t</b> <b>width</b>,
+            <b>uint16_t</b> <b>height</b>, <b>uint8_t</b> format)
+            <br />
+            Send image frame packet. <b>packet_recv_result_t</b>
+            <b>receive_packet_secure_with_timeout</b> (<b>socket_t</b> sockfd,
+            void *crypto_ctx, bool enforce_encryption, <b>packet_envelope_t</b>
+            *envelope,
+            <b>uint64_t</b> timeout_ns)
+            <br />
+            <b>packet_queue_t</b> * <b>packet_queue_create_config</b> (const
+            <b>packet_queue_config_t</b> *config)
+            <br />
+            <b>packet_queue_t</b> * <b>packet_queue_create</b> (size_t
+            max_packets)
+            <br />
+            void <b>packet_queue_free_packet</b> (<b>queued_packet_t</b>
+            *packet)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_queue_push_take</b> (<b
+            >packet_queue_t</b>
+            *queue, <b>packet_type_t</b> type, void **data, size_t length,
+            <b>uint32_t</b> client_id)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_queue_push_shared</b>
+            (<b>packet_queue_t</b> *queue, <b>packet_type_t</b> type, const void
+            *data, size_t length, <b>uint32_t</b> client_id)
+            <br />
+            <b>asciichat_error_t</b> <b>packet_queue_push_copy</b> (<b
+            >packet_queue_t</b>
+            *queue, <b>packet_type_t</b> type, const void *data, size_t length,
+            <b>uint32_t</b> client_id)
+            <br />
+            <b>queued_packet_t</b> * <b>packet_queue_try_dequeue</b>
+            (<b>packet_queue_t</b> *queue)
+            <br />
+            <b>queued_packet_t</b> * <b>packet_queue_dequeue</b> (<b
+            >packet_queue_t</b>
+            *queue)
+            <br />
+            void <b>packet_queue_clear</b> (<b>packet_queue_t</b> *queue)
+            <br />
+            void <b>packet_queue_stop</b> (<b>packet_queue_t</b> *queue)
+            <br />
+            void <b>packet_queue_destroy</b> (<b>packet_queue_t</b> *queue)
+            <br />
+            size_t <b>packet_queue_size</b> (<b>packet_queue_t</b> *queue)
+            <br />
+            bool <b>packet_queue_is_empty</b> (<b>packet_queue_t</b> *queue)
+            <br />
+            bool <b>packet_queue_is_full</b> (<b>packet_queue_t</b> *queue)
+            <br />
+            void <b>packet_queue_get_stats</b> (<b>packet_queue_t</b> *queue,
+            <b>uint64_t</b> *enqueued, <b>uint64_t</b> *dequeued, <b
+            >uint64_t</b>
+            *dropped)
+            <br />
+            bool <b>packet_queue_validate_packet</b> (const <b
+            >queued_packet_t</b>
+            *packet)
+            <br />
             <br />
           </p>
         </section>
@@ -96,22 +356,22 @@
             formats
             <br />
             char * <b>packet_decode_frame_data_malloc</b> (const char
-            *frame_data_ptr, size_t frame_data_len, <b>bool</b> is_compressed,
-            <b>uint32_t</b> original_size, <b>uint32_t</b> compressed_size)
+            *frame_data_ptr, size_t frame_data_len, bool is_compressed, <b
+            >uint32_t</b> original_size,
+            <b>uint32_t</b> compressed_size)
             <br />
             Decode frame data (malloc version for client handlers).
-            <b>asciichat_error_t</b>
-            <b>packet_decode_frame_data_buffer</b> (const char *frame_data_ptr,
-            size_t frame_data_len, <b>bool</b> is_compressed, void
-            *output_buffer, size_t output_size, <b>uint32_t</b> original_size,
+            <b>asciichat_error_t</b> <b>packet_decode_frame_data_buffer</b>
+            (const char *frame_data_ptr, size_t frame_data_len, bool
+            is_compressed, void *output_buffer, size_t output_size, <b
+            >uint32_t</b> original_size,
             <b>uint32_t</b> compressed_size)
             <br />
             Decode frame data (fixed buffer version for server handlers).
-            <b>asciichat_error_t</b>
-            <b>packet_decode_frame_data_workspace</b> (<b>buffer_workspace_t</b>
-            *workspace, const void *data, size_t length, <b>bool</b> compressed,
-            <b>uint32_t</b> original_size, <b>uint32_t</b>
-            compressed_size)
+            <b>asciichat_error_t</b> <b>packet_decode_frame_data_workspace</b>
+            (<b>buffer_workspace_t</b> *workspace, const void *data, size_t
+            length, bool compressed, <b>uint32_t</b> original_size, <b
+            >uint32_t</b> compressed_size)
             <br />
             <br />
           </p>
@@ -124,9 +384,9 @@
           <p class="Pp">
             Validation helpers for frame dimensions with overflow checking
             <br />
-            <b>asciichat_error_t</b> <b>packet_validate_frame_dimensions</b> (<b
-            >uint32_t</b>
-            width, <b>uint32_t</b> height, size_t *out_rgb_size)
+            <b>asciichat_error_t</b> <b>packet_validate_frame_dimensions</b>
+            (<b>uint32_t</b> <b>width</b>, <b>uint32_t</b> <b>height</b>, size_t
+            *out_rgb_size)
             <br />
             Validate frame dimensions and calculate RGB buffer size.
             <br />
@@ -141,10 +401,10 @@
             Helpers for parsing Opus audio batch packets
             <br />
             <b>asciichat_error_t</b> <b>packet_parse_opus_batch</b> (const void
-            *packet_data, size_t packet_len, const
-            <b>uint8_t</b> **out_opus_data, size_t *out_opus_size, const
-            <b>uint16_t</b> **out_frame_sizes, int *out_sample_rate, int
-            *out_frame_duration, int *out_frame_count)
+            *packet_data, size_t packet_len, const <b>uint8_t</b>
+            **out_opus_data, size_t *out_opus_size, const <b>uint16_t</b>
+            **out_frame_sizes, int *out_sample_rate, int *out_frame_duration,
+            int *out_frame_count)
             <br />
             Parse Opus audio batch packet header and extract frame data.
             <br />
@@ -157,9 +417,10 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          &#x1F4E1; Shared protocol parsing utilities for server and client
-          packet handlers
+          Shared packet parsing utilities to eliminate duplication between
+          server and client handlers
         </p>
+        <p class="Pp"></p>
         <p class="Pp">
           This module provides reusable utilities for parsing and validating
           protocol packets, used by both server (<b>src/server/protocol.c</b>)
@@ -203,7 +464,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="USAGE_PATTERNS:">
-          <a class="permalink" href="#USAGE_PATTERNS:">USAGE PATTERNS: </a>
+          <a class="permalink" href="#USAGE_PATTERNS:">USAGE PATTERNS:
+          </a>
         </h1>
         <p class="Pp">Server handlers use these for incoming client packets:</p>
         <p class="Pp"></p>
@@ -248,7 +510,8 @@ char *decoded = packet_decode_frame_data_malloc(
       </section>
       <section class="Sh">
         <h1 class="Sh" id="OVERFLOW_SAFETY:">
-          <a class="permalink" href="#OVERFLOW_SAFETY:">OVERFLOW SAFETY: </a>
+          <a class="permalink" href="#OVERFLOW_SAFETY:">OVERFLOW SAFETY:
+          </a>
         </h1>
         <p class="Pp">
           All integer calculations use <b>safe_size_mul()</b> and overflow
@@ -267,6 +530,30 @@ char *decoded = packet_decode_frame_data_malloc(
           >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_PACKET_MAX_ASCII_FRAME_SIZE___((size_t)256_*_1024_*_1024)"
+          >
+            <a
+              class="permalink"
+              href="#_define_PACKET_MAX_ASCII_FRAME_SIZE___((size_t)256_*_1024_*_1024)"
+            >#define PACKET_MAX_ASCII_FRAME_SIZE ((size_t)256 * 1024 * 1024)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b>Maximum
+              expanded ASCII frame. This is separate from video codec
+              limits.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>88</b> of file
+            <b>network/packet/parsing.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ClientSessionBinding::process()</b>.
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="_define_PACKET_MAX_DIMENSION___32768">
             <a class="permalink" href="#_define_PACKET_MAX_DIMENSION___32768"
             >#define PACKET_MAX_DIMENSION 32768</a>
@@ -275,10 +562,7 @@ char *decoded = packet_decode_frame_data_malloc(
             #include &lt;<b>lib/network/packet/parsing.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Maximum frame dimension (32768x32768) - prevents overflow.
-          </p>
-          <p class="Pp">
-            Definition at line <b>38</b> of file
+            Definition at line <b>44</b> of file
             <b>network/packet/parsing.c</b>.
           </p>
           <p class="Pp">
@@ -286,23 +570,18 @@ char *decoded = packet_decode_frame_data_malloc(
           </p>
         </section>
         <section class="Ss">
-          <h2
-            class="Ss"
-            id="_define_PACKET_MAX_FRAME_SIZE___(256_*_1024_*_1024)"
-          >
+          <h2 class="Ss" id="_define_PACKET_MAX_FRAME_SIZE___">
             <a
               class="permalink"
-              href="#_define_PACKET_MAX_FRAME_SIZE___(256_*_1024_*_1024)"
-            >#define PACKET_MAX_FRAME_SIZE (256 * 1024 * 1024)</a>
+              href="#_define_PACKET_MAX_FRAME_SIZE___"
+            >#define PACKET_MAX_FRAME_SIZE <b
+              >PACKET_MAX_ASCII_FRAME_SIZE</b></a>
           </h2>
           <p class="Pp">
             #include &lt;<b>lib/network/packet/parsing.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Maximum frame size (256MB) - prevents memory exhaustion attacks.
-          </p>
-          <p class="Pp">
-            Definition at line <b>32</b> of file
+            Definition at line <b>38</b> of file
             <b>network/packet/parsing.c</b>.
           </p>
           <p class="Pp">
@@ -312,25 +591,230 @@ char *decoded = packet_decode_frame_data_malloc(
         </section>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_">
+            <a class="permalink" href="#typedef_"
+            >typedef
+              <b>asciichat_error_t</b>(* packet_decoder_fn) (const void *,
+              size_t, void *)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/packet/decoder.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>35</b> of file
+            <b>network/packet/decoder.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>packet_node</b> <b>packet_node_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>packet_queue</b> <b>packet_queue_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/packet/queue.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>27</b> of file <b>queue.h</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="enum_">
+            <a class="permalink" href="#enum_">enum
+              <b>packet_queue_overflow_t</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/packet/queue.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="PACKET_QUEUE_REJECT">
+              <a class="permalink" href="#PACKET_QUEUE_REJECT"><b><i
+                  >PACKET_QUEUE_REJECT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="PACKET_QUEUE_DROP_OLDEST">
+              <a class="permalink" href="#PACKET_QUEUE_DROP_OLDEST"><b><i
+                  >PACKET_QUEUE_DROP_OLDEST
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">Definition at line <b>28</b> of file <b>queue.h</b>.</p>
+          <pre>28              {
+29   PACKET_QUEUE_REJECT,
+30   PACKET_QUEUE_DROP_OLDEST
+31 } packet_queue_overflow_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
           >Function Documentation</a>
         </h1>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b> packet_decode_frame_data_buffer (const char
-            * frame_data_ptr, size_t frame_data_len, <b>bool</b> is_compressed,
-            void * output_buffer, size_t output_size,
-            <b>uint32_t</b> original_size, <b>uint32_t</b> compressed_size)
+            <b>asciichat_error_t</b> av_send_audio_opus_batch (<b>socket_t</b>
+            sockfd, const <b>uint8_t</b> * opus_data, size_t opus_size, const <b
+            >uint16_t</b> * frame_sizes, int sample_rate, int frame_duration,
+            int frame_count, <b>crypto_context_t</b> * crypto_ctx)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
           </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>opus_data</i> Opus-encoded audio data buffer
+            <br />
+            <i>opus_size</i> Size of Opus-encoded data in bytes
+            <br />
+            <i>frame_sizes</i> Array of frame sizes (one per Opus frame)
+            <br />
+            <i>sample_rate</i> Sample rate in Hz (e.g., 48000)
+            <br />
+            <i>frame_duration</i> Frame duration in milliseconds (e.g., 20)
+            <br />
+            <i>frame_count</i> Number of Opus frames in batch
+            <br />
+            <i>crypto_ctx</i> Cryptographic context for encryption (NULL for
+            plaintext)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
           <p class="Pp">
-            Decode frame data (fixed buffer version for server handlers).
-            Decodes frame data into a pre-allocated fixed-size buffer. Used when
-            buffer allocation is managed separately (e.g., ring buffers).
+            Sends PACKET_TYPE_AUDIO_OPUS_BATCH with multiple Opus-encoded
+            frames. Opus provides better compression than raw audio (30-100
+            bytes per 20ms frame).
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Opus packets are NOT compressed again (already compressed by Opus
+            codec).
+            <p class="Pp"></p>
+            <p class="Pp">
+              Encryption is applied automatically when crypto_ctx is provided.
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>1233</b> of file <b>packet.c</b>.
+          </p>
+          <pre>1236                                                        {
+1237   if (!opus_data || opus_size == 0 || !frame_sizes || sample_rate &lt;= 0 ||
+1238       frame_duration &lt;= 0 || frame_count &lt;= 0) {
+1239     return SET_ERRNO(ERROR_INVALID_PARAM,
+1240                      &quot;Invalid Opus batch parameters: opus_data=%p, &quot;
+1241                      &quot;opus_size=%zu, frame_sizes=%p, sample_rate=%d, &quot;
+1242                      &quot;frame_duration=%d, frame_count=%d&quot;,
+1243                      (const void *)opus_data, opus_size,
+1244                      (const void *)frame_sizes, sample_rate, frame_duration,
+1245                      frame_count);
+1246   }
+1247
+1248   // Validate frame_count to prevent integer overflow in size calculations
+1249   // Max reasonable frames per batch: ~1 second of 10ms frames = 100 frames
+1250   if (frame_count &gt; 1000) {
+1251     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Too many Opus frames: %d (max 1000)&quot;,
+1252                      frame_count);
+1253   }
+1254
+1255   // Allocate buffer for header + frame sizes + encoded data
+1256   size_t header_size =
+1257       16; // sample_rate (4), frame_duration (4), frame_count (4), reserved (4)
+1258   size_t frame_sizes_bytes = (size_t)frame_count * sizeof(uint16_t);
+1259   size_t total_size;
+1260   if (checked_size_add(header_size + frame_sizes_bytes, opus_size,
+1261                        &amp;total_size) != ASCIICHAT_OK ||
+1262       total_size &gt; MAX_PACKET_SIZE)
+1263     return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Opus batch exceeds the packet limit&quot;);
+1264   void *packet_data = buffer_alloc(NULL, total_size);
+1265   if (!packet_data) {
+1266     return SET_ERRNO(
+1267         ERROR_MEMORY,
+1268         &quot;Failed to allocate buffer for Opus batch packet: %zu bytes&quot;,
+1269         total_size);
+1270   }
+1271
+1272   // Write header (network byte order for cross-platform compatibility)
+1273   uint8_t *buf = (uint8_t *)packet_data;
+1274   uint32_t sr = HOST_TO_NET_U32((uint32_t)sample_rate);
+1275   uint32_t fd = HOST_TO_NET_U32((uint32_t)frame_duration);
+1276   uint32_t fc = HOST_TO_NET_U32((uint32_t)frame_count);
+1277   memcpy(buf, &amp;sr, 4);
+1278   memcpy(buf + 4, &amp;fd, 4);
+1279   memcpy(buf + 8, &amp;fc, 4);
+1280   memset(buf + 12, 0, 4); // Reserved
+1281
+1282   // Write frame sizes array (convert each to network byte order)
+1283   uint16_t *frame_sizes_out = (uint16_t *)(buf + header_size);
+1284   for (int i = 0; i &lt; frame_count; i++) {
+1285     frame_sizes_out[i] = HOST_TO_NET_U16(frame_sizes[i]);
+1286   }
+1287
+1288   // Copy Opus data
+1289   memcpy(buf + header_size + frame_sizes_bytes, opus_data, opus_size);
+1290
+1291   // Send packet (with encryption support)
+1292   asciichat_error_t result =
+1293       send_packet_secure(sockfd, PACKET_TYPE_AUDIO_OPUS_BATCH, packet_data,
+1294                          total_size, crypto_ctx);
+1295
+1296   // Clean up
+1297   buffer_release(packet_data);
+1298
+1299   return result;
+1300 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>buffer_alloc()</b>,
+            <b>buffer_release</b>, <b>ERROR_INVALID_PARAM</b>, <b
+            >ERROR_MEMORY</b>,
+            <b>ERROR_NETWORK_SIZE</b>, <b>HOST_TO_NET_U16</b>, <b
+            >HOST_TO_NET_U32</b>,
+            <b>MAX_PACKET_SIZE</b>, <b>PACKET_TYPE_AUDIO_OPUS_BATCH</b>,
+            <b>send_packet_secure()</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_decode_frame_data_buffer (const char
+            * frame_data_ptr, size_t frame_data_len, bool is_compressed, void *
+            output_buffer, size_t output_size, <b>uint32_t</b> original_size,
+            <b>uint32_t</b> compressed_size)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/parsing.c</b>&gt;<b>Decodes frame
+              data into a pre-allocated fixed-size buffer. Used when buffer
+              allocation is managed separately (e.g., ring buffers).</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -365,85 +849,84 @@ char *decoded = packet_decode_frame_data_malloc(
             <b>packet_decode_frame_data_malloc()</b> For malloc version
           </div>
           <p class="Pp">
-            Definition at line <b>106</b> of file
+            Definition at line <b>124</b> of file
             <b>network/packet/parsing.c</b>.
           </p>
-          <pre>
-108                                                                             {
-109   if (!frame_data_ptr || !output_buffer) {
-110     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;NULL pointer in frame decode&quot;);
-111   }
-112
-113   if (output_size &lt; original_size) {
-114     return SET_ERRNO(ERROR_BUFFER_FULL, &quot;Output buffer too small: %zu &lt; %u&quot;, output_size, original_size);
-115   }
-116
-117   if (is_compressed) {
-118     // Validate compressed frame size
-119     if (frame_data_len != compressed_size) {
-120       return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Compressed frame size mismatch: expected %u, got %zu&quot;, compressed_size,
-121                        frame_data_len);
-122     }
-123
-124     // Decompress using compression API
-125     asciichat_error_t decompress_result =
-126         decompress_data_exact(frame_data_ptr, frame_data_len, output_buffer, original_size);
-127
-128     if (decompress_result != ASCIICHAT_OK) {
-129       return SET_ERRNO(ERROR_COMPRESSION, &quot;Decompression failed for expected size %u: %s&quot;, original_size,
-130                        asciichat_error_string(decompress_result));
-131     }
-132
-133     log_debug_every(US_PER_SEC_INT, &quot;Decompressed frame to buffer: %zu -&gt; %u bytes&quot;, frame_data_len, original_size);
-134   } else {
-135     // Uncompressed frame - validate size
-136     if (frame_data_len != original_size) {
-137       return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Uncompressed frame size mismatch: expected %u, got %zu&quot;, original_size,
-138                        frame_data_len);
-139     }
-140
-141     // Copy data to output buffer
-142     memcpy(output_buffer, frame_data_ptr, original_size);
-143   }
+          <pre>127                               {
+128   if (!frame_data_ptr || !output_buffer) {
+129     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;NULL pointer in frame decode&quot;);
+130   }
+131
+132   if (output_size &lt; original_size) {
+133     return SET_ERRNO(ERROR_BUFFER_FULL, &quot;Output buffer too small: %zu &lt; %u&quot;,
+134                      output_size, original_size);
+135   }
+136
+137   if (is_compressed) {
+138     // Validate compressed frame size
+139     if (frame_data_len != compressed_size) {
+140       return SET_ERRNO(ERROR_NETWORK_SIZE,
+141                        &quot;Compressed frame size mismatch: expected %u, got %zu&quot;,
+142                        compressed_size, frame_data_len);
+143     }
 144
-145   return ASCIICHAT_OK;
-146 }</pre>
+145     // Decompress using compression API
+146     asciichat_error_t decompress_result = decompress_data_exact(
+147         frame_data_ptr, frame_data_len, output_buffer, original_size);
+148
+149     if (decompress_result != ASCIICHAT_OK) {
+150       return SET_ERRNO(
+151           ERROR_COMPRESSION, &quot;Decompression failed for expected size %u: %s&quot;,
+152           original_size, asciichat_error_string(decompress_result));
+153     }
+154
+155     log_debug_every(US_PER_SEC_INT,
+156                     &quot;Decompressed frame to buffer: %zu -&gt; %u bytes&quot;,
+157                     frame_data_len, original_size);
+158   } else {
+159     // Uncompressed frame - validate size
+160     if (frame_data_len != original_size) {
+161       return SET_ERRNO(ERROR_NETWORK_SIZE,
+162                        &quot;Uncompressed frame size mismatch: expected %u, got %zu&quot;,
+163                        original_size, frame_data_len);
+164     }
+165
+166     // Copy data to output buffer
+167     memcpy(output_buffer, frame_data_ptr, original_size);
+168   }
+169
+170   return ASCIICHAT_OK;
+171 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_OK</b>, <b>decompress_data_exact()</b>,
             <b>ERROR_BUFFER_FULL</b>, <b>ERROR_COMPRESSION</b>,
             <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_SIZE</b>,
-            <b>log_debug_every</b>, <b>packet_decode_frame_data_buffer()</b>,
-            <b>SET_ERRNO</b>, and <b>US_PER_SEC_INT</b>.
+            <b>log_debug_every</b>, <b>SET_ERRNO</b>, and <b>US_PER_SEC_INT</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>packet_decode_frame_data_buffer()</b>, and
-            <b>packet_decode_frame_data_workspace()</b>.
+            Referenced by <b>packet_decode_frame_data_workspace()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2
             class="Ss"
-            id="char_*_packet_decode_frame_data_malloc_(const_char_*_frame_data_ptr,_size_t_frame_data_len,_"
+            id="char_*_packet_decode_frame_data_malloc_(const_char_*_frame_data_ptr,_size_t_frame_data_len,_bool_is_compressed,_"
           >
             <a
               class="permalink"
-              href="#char_*_packet_decode_frame_data_malloc_(const_char_*_frame_data_ptr,_size_t_frame_data_len,_"
+              href="#char_*_packet_decode_frame_data_malloc_(const_char_*_frame_data_ptr,_size_t_frame_data_len,_bool_is_compressed,_"
             >char * packet_decode_frame_data_malloc (const char *
-              frame_data_ptr, size_t frame_data_len, <b>bool</b> is_compressed,
-              <b>uint32_t</b> original_size, <b>uint32_t</b>
-              compressed_size)</a>
+              frame_data_ptr, size_t frame_data_len, bool is_compressed, <b
+              >uint32_t</b> original_size,
+              <b>uint32_t</b> compressed_size)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Decode frame data (malloc version for client handlers). Handles both
-            compressed (zstd) and uncompressed frame formats. Allocates buffer
-            using SAFE_MALLOC that caller must free. Validates sizes to prevent
-            memory exhaustion attacks.
+            #include &lt;<b>lib/network/packet/parsing.c</b>&gt;<b>Handles both
+              compressed (zstd) and uncompressed frame formats. Allocates buffer
+              using SAFE_MALLOC that caller must free. Validates sizes to
+              prevent memory exhaustion attacks.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">Frame formats supported:</p>
@@ -512,82 +995,711 @@ char *decoded = packet_decode_frame_data_malloc(
             <b>Owned Buffers</b> variant
           </div>
           <p class="Pp">
-            Definition at line <b>97</b> of file
+            Definition at line <b>110</b> of file
             <b>network/packet/parsing.c</b>.
           </p>
-          <pre>
-98                                                                 {
-99   uint64_t started = time_get_ns();
-100   char *result = decode_frame_data_malloc(data, length, compressed, original_size, compressed_size);
-101   stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE, time_get_ns() - started);
-102   stats_counter_add(stats_runtime_scope(), result ? STATS_COUNTER_FRAMES_DECODED : STATS_COUNTER_FRAMES_DROPPED, 1);
-103   return result;
-104 }</pre>
+          <pre>112                                                                 {
+113   uint64_t started = time_get_ns();
+114   char *result = decode_frame_data_malloc(data, length, compressed,
+115                                           original_size, compressed_size);
+116   stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE,
+117                         time_get_ns() - started);
+118   stats_counter_add(
+119       stats_runtime_scope(),
+120       result ? STATS_COUNTER_FRAMES_DECODED : STATS_COUNTER_FRAMES_DROPPED, 1);
+121   return result;
+122 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>packet_decode_frame_data_malloc()</b>,
-            <b>stats_counter_add()</b>, <b>STATS_COUNTER_FRAMES_DECODED</b>,
-            <b>STATS_COUNTER_FRAMES_DROPPED</b>, <b>STATS_DURATION_DECODE</b>,
-            <b>stats_duration_record()</b>, <b>stats_runtime_scope()</b>, and
-            <b>time_get_ns()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>packet_decode_frame_data_malloc()</b>.
+            References <b>stats_counter_add()</b>,
+            <b>STATS_COUNTER_FRAMES_DECODED</b>, <b
+            >STATS_COUNTER_FRAMES_DROPPED</b>,
+            <b>STATS_DURATION_DECODE</b>, <b>stats_duration_record()</b>, and
+            <b>stats_runtime_scope()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_decode_frame_data_workspace (<b
-            >buffer_workspace_t</b>
-            * workspace, const void * data, size_t length,
-            <b>bool</b> compressed, <b>uint32_t</b> original_size,
-            <b>uint32_t</b> compressed_size)
+            >buffer_workspace_t</b> * workspace, const void * data, size_t
+            length, bool compressed, <b>uint32_t</b> original_size, <b
+            >uint32_t</b>
+            compressed_size)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b>Decode into
+            #include &lt;<b>lib/network/packet/parsing.c</b>&gt;<b>Decode into
               caller-owned reusable storage, including a trailing NUL.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>148</b> of file
+            Definition at line <b>173</b> of file
             <b>network/packet/parsing.c</b>.
           </p>
-          <pre>
-150                                                                                {
-151   if (!workspace || original_size &gt; PACKET_MAX_FRAME_SIZE)
-152     return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Invalid decoded ASCII workspace size: %u&quot;, original_size);
-153   uint64_t started = time_get_ns();
-154   asciichat_error_t result = buffer_workspace_reserve(workspace, NULL, (size_t)original_size + 1);
-155   if (result == ASCIICHAT_OK)
-156     result = packet_decode_frame_data_buffer(data, length, compressed, workspace-&gt;data,
-157                                              buffer_capacity(workspace-&gt;data), original_size, compressed_size);
-158   if (result == ASCIICHAT_OK) {
-159     ((char *)workspace-&gt;data)[original_size] = '\0';
-160     workspace-&gt;length = original_size;
-161   }
-162   stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE, time_get_ns() - started);
-163   stats_counter_add(stats_runtime_scope(),
-164                     result == ASCIICHAT_OK ? STATS_COUNTER_FRAMES_DECODED : STATS_COUNTER_FRAMES_DROPPED, 1);
-165   return result;
-166 }</pre>
+          <pre>175                                                                        {
+176   if (!workspace || original_size &gt; PACKET_MAX_FRAME_SIZE)
+177     return SET_ERRNO(ERROR_NETWORK_SIZE,
+178                      &quot;Invalid decoded ASCII workspace size: %u&quot;, original_size);
+179   uint64_t started = time_get_ns();
+180   asciichat_error_t result =
+181       buffer_workspace_reserve(workspace, NULL, (size_t)original_size + 1);
+182   if (result == ASCIICHAT_OK)
+183     result = packet_decode_frame_data_buffer(
+184         data, length, compressed, workspace-&gt;data,
+185         buffer_capacity(workspace-&gt;data), original_size, compressed_size);
+186   if (result == ASCIICHAT_OK) {
+187     ((char *)workspace-&gt;data)[original_size] = '\0';
+188     workspace-&gt;length = original_size;
+189   }
+190   stats_duration_record(stats_runtime_scope(), STATS_DURATION_DECODE,
+191                         time_get_ns() - started);
+192   stats_counter_add(stats_runtime_scope(),
+193                     result == ASCIICHAT_OK ? STATS_COUNTER_FRAMES_DECODED
+194                                            : STATS_COUNTER_FRAMES_DROPPED,
+195                     1);
+196   return result;
+197 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_OK</b>, <b>buffer_capacity()</b>,
             <b>buffer_workspace_reserve()</b>, <b>buffer_workspace_t::data</b>,
             <b>ERROR_NETWORK_SIZE</b>, <b>buffer_workspace_t::length</b>,
-            <b>packet_decode_frame_data_buffer()</b>,
-            <b>packet_decode_frame_data_workspace()</b>,
-            <b>PACKET_MAX_FRAME_SIZE</b>, <b>SET_ERRNO</b>,
-            <b>stats_counter_add()</b>, <b>STATS_COUNTER_FRAMES_DECODED</b>,
-            <b>STATS_COUNTER_FRAMES_DROPPED</b>, <b>STATS_DURATION_DECODE</b>,
-            <b>stats_duration_record()</b>, <b>stats_runtime_scope()</b>, and
-            <b>time_get_ns()</b>.
+            <b>packet_decode_frame_data_buffer()</b>, <b
+            >PACKET_MAX_FRAME_SIZE</b>,
+            <b>SET_ERRNO</b>, <b>stats_counter_add()</b>,
+            <b>STATS_COUNTER_FRAMES_DECODED</b>, <b
+            >STATS_COUNTER_FRAMES_DROPPED</b>,
+            <b>STATS_DURATION_DECODE</b>, <b>stats_duration_record()</b>, and
+            <b>stats_runtime_scope()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_decoder_feed (<b
+            >packet_decoder_t</b> * decoder, const void * data, size_t length,
+            <b>packet_decoder_fn</b> emit, void * arg)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/decoder.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Referenced by <b>packet_decode_frame_data_workspace()</b>.
+            Definition at line <b>29</b> of file
+            <b>network/packet/decoder.c</b>.
           </p>
+          <pre>31                                                                          {
+32   if (!decoder || (!data &amp;&amp; length) || !emit || decoder-&gt;failed)
+33     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid packet decoder input&quot;);
+34   const uint8_t *input = data;
+35   while (length) {
+36     if (decoder-&gt;header_used &lt; sizeof(packet_header_t)) {
+37       size_t take = MIN(length, sizeof(packet_header_t) - decoder-&gt;header_used);
+38       memcpy(decoder-&gt;header + decoder-&gt;header_used, input, take);
+39       decoder-&gt;header_used += take;
+40       input += take;
+41       length -= take;
+42       if (decoder-&gt;header_used != sizeof(packet_header_t))
+43         break;
+44       packet_header_t header;
+45       memcpy(&amp;header, decoder-&gt;header, sizeof(header));
+46       size_t payload = NET_TO_HOST_U32(header.length);
+47       size_t type_limit =
+48           packet_type_max_payload((packet_type_t)NET_TO_HOST_U16(header.type));
+49       size_t limit = decoder-&gt;max_payload
+50                          ? MIN(decoder-&gt;max_payload, type_limit)
+51                          : type_limit;
+52       if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC || payload &gt; limit) {
+53         decoder-&gt;failed = true;
+54         return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+55                          &quot;Invalid incremental packet header&quot;);
+56       }
+57       decoder-&gt;size = sizeof(header) + payload;
+58       buffer_workspace_t workspace = {.data = decoder-&gt;packet};
+59       if (buffer_workspace_reserve(&amp;workspace, NULL, decoder-&gt;size) !=
+60           ASCIICHAT_OK) {
+61         decoder-&gt;failed = true;
+62         return SET_ERRNO(ERROR_MEMORY,
+63                          &quot;Incremental packet exceeds buffer budget&quot;);
+64       }
+65       decoder-&gt;packet = workspace.data;
+66       memcpy(decoder-&gt;packet, &amp;header, sizeof(header));
+67       decoder-&gt;used = sizeof(header);
+68     }
+69     size_t take = MIN(length, decoder-&gt;size - decoder-&gt;used);
+70     if (take)
+71       memcpy(decoder-&gt;packet + decoder-&gt;used, input, take);
+72     decoder-&gt;used += take;
+73     input += take;
+74     length -= take;
+75     if (decoder-&gt;used != decoder-&gt;size)
+76       break;
+77     asciichat_error_t result = packet_validate(decoder-&gt;packet, decoder-&gt;size,
+78                                                decoder-&gt;max_payload, NULL);
+79     if (result == ASCIICHAT_OK)
+80       result = emit(decoder-&gt;packet, decoder-&gt;size, arg);
+81     // The callback borrows this storage; retain it for the next framed packet.
+82     decoder-&gt;header_used = decoder-&gt;used = decoder-&gt;size = 0;
+83     if (result != ASCIICHAT_OK) {
+84       decoder-&gt;failed = true;
+85       return result;
+86     }
+87   }
+88   return ASCIICHAT_OK;
+89 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>buffer_workspace_reserve()</b>,
+            <b>buffer_workspace_t::data</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_MEMORY</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>packet_decoder_t::failed</b>, <b>packet_decoder_t::header</b>,
+            <b>packet_decoder_t::header_used</b>, <b
+            >packet_decoder_t::max_payload</b>,
+            <b>MIN</b>, <b>NET_TO_HOST_U16</b>, <b>NET_TO_HOST_U32</b>,
+            <b>NET_TO_HOST_U64</b>, <b>packet_decoder_t::packet</b>,
+            <b>PACKET_MAGIC</b>, <b>packet_validate()</b>, <b>SET_ERRNO</b>,
+            <b>packet_decoder_t::size</b>, and <b>packet_decoder_t::used</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_stream_read()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_packet_decoder_pending_(const_">
+            <a class="permalink" href="#bool_packet_decoder_pending_(const_"
+            >bool packet_decoder_pending (const <b>packet_decoder_t</b> *
+              decoder)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/decoder.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>25</b> of file
+            <b>network/packet/decoder.c</b>.
+          </p>
+          <pre>25                                                              {
+26   return decoder &amp;&amp; decoder-&gt;header_used != 0;
+27 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>packet_decoder_t::header_used</b>.</p>
+          <p class="Pp">Referenced by <b>quic_stream_finish()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_packet_decoder_reset_(">
+            <a class="permalink" href="#void_packet_decoder_reset_("
+            >void packet_decoder_reset (<b>packet_decoder_t</b> * decoder)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/decoder.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>18</b> of file
+            <b>network/packet/decoder.c</b>.
+          </p>
+          <pre>18                                                      {
+19   if (decoder) {
+20     buffer_release(decoder-&gt;packet);
+21     memset(decoder, 0, sizeof(*decoder));
+22   }
+23 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>buffer_release</b>, and
+            <b>packet_decoder_t::packet</b>.
+          </p>
+          <p class="Pp">Referenced by <b>quic_stream_reset()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_decrypt_envelope (<b
+            >packet_envelope_t</b> * envelope, void * crypto_ctx)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Decrypt a
+              PACKET_TYPE_ENCRYPTED envelope and extract inner packet.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>sockfd</i> Socket file descriptor</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Decrypt a PACKET_TYPE_ENCRYPTED envelope and extract inner packet
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Shared decryption logic for both TCP (receive_packet_secure) and
+            non-socket (WebRTC) transports. Decrypts PACKET_TYPE_ENCRYPTED
+            envelopes and updates the envelope with the inner packet type and
+            data.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>envelope</i> Packet envelope to decrypt (will be modified if
+            encrypted)
+            <br />
+            <i>crypto_ctx</i> Crypto context for decryption (required if
+            envelope is encrypted)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>792</b> of file <b>packet.c</b>.
+          </p>
+          <pre>793                                                             {
+794   if (!envelope) {
+795     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid envelope&quot;);
+796   }
+797
+798   // Only decrypt if this is an encrypted packet
+799   if (envelope-&gt;type != PACKET_TYPE_ENCRYPTED) {
+800     return ASCIICHAT_OK; // Not encrypted, nothing to do
+801   }
+802
+803   if (!crypto_ctx) {
+804     return SET_ERRNO(ERROR_CRYPTO,
+805                      &quot;Received encrypted packet but no crypto context&quot;);
+806   }
+807
+808   uint8_t *plaintext = NULL;
+809   size_t plaintext_length = 0;
+810   bool consumed = false;
+811   asciichat_error_t result = acip_security_decrypt(
+812       crypto_ctx, CRYPTO_RECORD_ANY_CHANNEL, CRYPTO_RECORD_RELIABLE,
+813       envelope-&gt;data, envelope-&gt;len, &amp;plaintext, &amp;plaintext_length, NULL,
+814       &amp;consumed);
+815   if (result != ASCIICHAT_OK)
+816     return result;
+817   if (!plaintext || plaintext_length &lt; sizeof(packet_header_t)) {
+818     buffer_release(plaintext);
+819     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+820                      &quot;Decrypted packet is smaller than its header&quot;);
+821   }
+822
+823   packet_header_t header;
+824   memcpy(&amp;header, plaintext, sizeof(header));
+825   // Keep the decrypted buffer separate from the received ciphertext buffer.
+826   // Transport implementations may share or recycle their receive allocation;
+827   // overwriting it here makes the lifetime and capacity metadata ambiguous.
+828   // The envelope owns one plaintext allocation after this point.
+829   void *received_buffer = envelope-&gt;allocated_buffer;
+830   if (received_buffer &amp;&amp; received_buffer != plaintext) {
+831     if (buffer_is_unique(received_buffer))
+832       sodium_memzero(received_buffer, buffer_capacity(received_buffer));
+833     buffer_release(received_buffer);
+834   }
+835   envelope-&gt;type = NET_TO_HOST_U16(header.type);
+836   envelope-&gt;data = plaintext + sizeof(header);
+837   envelope-&gt;len = plaintext_length - sizeof(header);
+838   envelope-&gt;allocated_buffer = plaintext;
+839   envelope-&gt;allocated_size = buffer_capacity(plaintext);
+840   envelope-&gt;was_encrypted = true;
+841   envelope-&gt;consumed = consumed;
+842   return ASCIICHAT_OK;
+843 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_security_decrypt()</b>, <b>ASCIICHAT_OK</b>,
+            <b>buffer_capacity()</b>, <b>buffer_is_unique()</b>, <b
+            >buffer_release</b>,
+            <b>CRYPTO_RECORD_ANY_CHANNEL</b>, <b>CRYPTO_RECORD_RELIABLE</b>,
+            <b>ERROR_CRYPTO</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>NET_TO_HOST_U16</b>,
+            <b>PACKET_TYPE_ENCRYPTED</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>packet_parse_envelope()</b>, and
+            <b>receive_packet_secure_with_timeout()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_encode (<b>packet_type_t</b>
+            type, const void * payload, size_t length, <b>uint32_t</b>
+            client_id, void * output, size_t capacity, size_t * written)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>94</b> of file <b>packet.c</b>.
+          </p>
+          <pre>96                                                                   {
+97   if (!output || !written)
+98     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing packet output&quot;);
+99   *written = 0;
+100   if (capacity &lt; sizeof(packet_header_t) ||
+101       length &gt; capacity - sizeof(packet_header_t))
+102     return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Packet output is too small&quot;);
+103   socket_buffer_t slice = {payload, length};
+104   packet_header_t header;
+105   asciichat_error_t result =
+106       packet_header_build(&amp;header, type, &amp;slice, 1, client_id);
+107   if (result != ASCIICHAT_OK)
+108     return result;
+109   if (length)
+110     memmove((uint8_t *)output + sizeof(header), payload, length);
+111   memcpy(output, &amp;header, sizeof(header));
+112   *written = sizeof(header) + length;
+113   return ASCIICHAT_OK;
+114 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_SIZE</b>, <b>packet_header_build()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_rekey_encode()</b>, and
+            <b>browser_client_send_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>packet_header_t</b> packet_encrypted_header (size_t length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Shared ACIP
+              wire codec. Headers are returned in network byte order. Build the
+              canonical v3 encrypted envelope header that is authenticated as
+              AAD.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>55</b> of file <b>packet.c</b>.
+          </p>
+          <pre>55                                                        {
+56   return (packet_header_t){.magic = HOST_TO_NET_U64(PACKET_MAGIC),
+57                            .type = HOST_TO_NET_U16(PACKET_TYPE_ENCRYPTED),
+58                            .length = HOST_TO_NET_U32((uint32_t)length),
+59                            .crc32 = 0,
+60                            .client_id = 0};
+61 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>HOST_TO_NET_U16</b>, <b>HOST_TO_NET_U32</b>,
+            <b>HOST_TO_NET_U64</b>, <b>PACKET_MAGIC</b>, and
+            <b>PACKET_TYPE_ENCRYPTED</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_packet_encrypt()</b>,
+            <b>packet_header_build()</b>, and <b>packet_validate()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_packet_envelope_release_(">
+            <a class="permalink" href="#void_packet_envelope_release_("
+            >void packet_envelope_release (<b>packet_envelope_t</b> *
+              envelope)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Wipe and
+              release an envelope allocation, then clear the envelope.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>873</b> of file <b>packet.c</b>.
+          </p>
+          <pre>873                                                           {
+874   if (!envelope)
+875     return;
+876   if (envelope-&gt;allocated_buffer) {
+877     if (buffer_is_unique(envelope-&gt;allocated_buffer))
+878       sodium_memzero(envelope-&gt;allocated_buffer,
+879                      buffer_capacity(envelope-&gt;allocated_buffer));
+880     buffer_release(envelope-&gt;allocated_buffer);
+881   }
+882   *envelope = (packet_envelope_t){0};
+883 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>buffer_capacity()</b>, <b>buffer_is_unique()</b>, and
+            <b>buffer_release</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_client_receive_and_dispatch()</b>,
+            <b>acip_client_session_process_wire()</b>,
+            <b>acip_server_receive_and_dispatch()</b>,
+            <b>browser_client_receive_packet()</b>, and
+            <b>packet_parse_envelope()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="size_t_packet_format_error_stack_(char_*_buffer,_size_t_size)"
+          >
+            <a
+              class="permalink"
+              href="#size_t_packet_format_error_stack_(char_*_buffer,_size_t_size)"
+            >size_t packet_format_error_stack (char * buffer, size_t size)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>buffer</i> Destination buffer
+            <br />
+            <i>size</i> Destination buffer size
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Number of bytes written, excluding the null terminator
+          </div>
+          <p class="Pp">
+            Definition at line <b>885</b> of file <b>packet.c</b>.
+          </p>
+          <pre>885                                                             {
+886   if (!buffer || size == 0)
+887     return 0;
+888   buffer[0] = '\0';
+889   asciichat_error_context_t frames[ASCIICHAT_ERRNO_MAX_DEPTH];
+890   size_t frame_count =
+891       errno_snapshot(thread_current_id(), frames, ASCIICHAT_ERRNO_MAX_DEPTH)
+892           .copied;
+893   size_t offset = 0;
+894   for (size_t i = 0; i &lt; frame_count &amp;&amp; offset &lt; size - 1; ++i) {
+895     const asciichat_error_context_t *frame = &amp;frames[i];
+896     const char *file =
+897         extract_project_relative_path(frame-&gt;file, ASCIICHAT_OWNED_SOURCE_DIRS);
+898 #ifdef NDEBUG
+899     int written =
+900         snprintf(buffer + offset, size - offset, &quot;%s%s (%s:%d in %s())&quot;,
+901                  i ? &quot;\n&quot; : &quot;&quot;, frame-&gt;context_message, file, frame-&gt;line,
+902                  frame-&gt;function ? frame-&gt;function : &quot;&lt;unknown&gt;&quot;);
+903 #else
+904     int written = snprintf(buffer + offset, size - offset,
+905                            &quot;%s%s (%s:%d in %s())\tfull-path=%s&quot;, i ? &quot;\n&quot; : &quot;&quot;,
+906                            frame-&gt;context_message, file, frame-&gt;line,
+907                            frame-&gt;function ? frame-&gt;function : &quot;&lt;unknown&gt;&quot;,
+908                            frame-&gt;file ? frame-&gt;file : &quot;&quot;);
+909 #endif
+910     if (written &lt; 0)
+911       break;
+912     size_t available = size - offset;
+913     offset += (size_t)written &lt; available ? (size_t)written : available - 1;
+914   }
+915   return offset;
+916 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_MAX_DEPTH</b>,
+            <b>asciichat_error_context_t::context_message</b>,
+            <b>asciichat_errno_snapshot_t::copied</b>, <b>errno_snapshot()</b>,
+            <b>extract_project_relative_path()</b>,
+            <b>asciichat_error_context_t::file</b>,
+            <b>asciichat_error_context_t::function</b>, and
+            <b>asciichat_error_context_t::line</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_header_build (<b>packet_header_t</b>
+            * header, <b>packet_type_t</b> type, const socket_buffer_t *
+            payload, size_t count, <b>uint32_t</b> client_id)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>63</b> of file <b>packet.c</b>.
+          </p>
+          <pre>66                                                                         {
+67   if (!header || (!payload &amp;&amp; count) || count &gt; SOCKET_IOV_MAX)
+68     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid packet header arguments&quot;);
+69   size_t length = 0;
+70   uint32_t crc = 0;
+71   for (size_t i = 0; i &lt; count; ++i) {
+72     if ((!payload[i].data &amp;&amp; payload[i].len) ||
+73         payload[i].len &gt; packet_type_max_payload(type) - length)
+74       return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Invalid packet payload size&quot;);
+75     length += payload[i].len;
+76     if (type != PACKET_TYPE_ENCRYPTED)
+77       crc = asciichat_crc32_update(crc, payload[i].data, payload[i].len);
+78   }
+79   if (type == PACKET_TYPE_ENCRYPTED) {
+80     if (client_id != 0)
+81       return SET_ERRNO(ERROR_INVALID_PARAM,
+82                        &quot;Encrypted packet client ID must be zero&quot;);
+83     *header = packet_encrypted_header(length);
+84     return ASCIICHAT_OK;
+85   }
+86   *header = (packet_header_t){.magic = HOST_TO_NET_U64(PACKET_MAGIC),
+87                               .type = HOST_TO_NET_U16(type),
+88                               .length = HOST_TO_NET_U32((uint32_t)length),
+89                               .crc32 = HOST_TO_NET_U32(crc),
+90                               .client_id = HOST_TO_NET_U32(client_id)};
+91   return ASCIICHAT_OK;
+92 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_crc32_update()</b>, <b>ASCIICHAT_OK</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_SIZE</b>,
+            <b>HOST_TO_NET_U16</b>, <b>HOST_TO_NET_U32</b>, <b
+            >HOST_TO_NET_U64</b>,
+            <b>packet_encrypted_header()</b>, <b>PACKET_MAGIC</b>,
+            <b>PACKET_TYPE_ENCRYPTED</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>packet_encode()</b>, <b>packet_send()</b>,
+            <b>packet_send_via_transportv()</b>, and <b
+            >send_packet_secure()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_parse_envelope (const void * wire,
+            size_t length, void * crypto_ctx, <b>packet_envelope_t</b> * out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Copies the
+              wire packet into an owned buffer, validates it, and decrypts an
+              encrypted envelope through the shared ACIP security
+              implementation. The caller owns
+            </b>out-&gt;allocated_buffer<b>
+              and must release it with buffer_release.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>845</b> of file <b>packet.c</b>.
+          </p>
+          <pre>847                                                                 {
+848   if (!wire || !out || length &lt; sizeof(packet_header_t) ||
+849       length - sizeof(packet_header_t) &gt; MAX_PACKET_SIZE)
+850     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid packet envelope input&quot;);
+851   *out = (packet_envelope_t){0};
+852   packet_header_t wire_header;
+853   asciichat_error_t result = packet_validate(wire, length, 0, &amp;wire_header);
+854   if (result != ASCIICHAT_OK)
+855     return result;
+856   void *owned = buffer_alloc(NULL, length);
+857   if (!owned)
+858     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate packet envelope&quot;);
+859   memcpy(owned, wire, length);
+860   packet_header_t header = wire_header;
+861   out-&gt;type = NET_TO_HOST_U16(header.type);
+862   out-&gt;data = (uint8_t *)owned + sizeof(header);
+863   out-&gt;len = length - sizeof(header);
+864   out-&gt;allocated_buffer = owned;
+865   out-&gt;allocated_size = length;
+866   result = packet_decrypt_envelope(out, crypto_ctx);
+867   if (result != ASCIICHAT_OK) {
+868     packet_envelope_release(out);
+869   }
+870   return result;
+871 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>packet_envelope_t::allocated_buffer</b>,
+            <b>packet_envelope_t::allocated_size</b>, <b>ASCIICHAT_OK</b>,
+            <b>buffer_alloc()</b>, <b>packet_envelope_t::data</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
+            <b>packet_envelope_t::len</b>, <b>MAX_PACKET_SIZE</b>,
+            <b>NET_TO_HOST_U16</b>, <b>packet_decrypt_envelope()</b>,
+            <b>packet_envelope_release()</b>, <b>packet_validate()</b>,
+            <b>SET_ERRNO</b>, and <b>packet_envelope_t::type</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_client_session_process_wire()</b>, and
+            <b>browser_client_receive_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_parse_error_message (const void *
+            data, size_t len, <b>asciichat_error_t</b> * out_error_code, char *
+            message_buffer, size_t message_buffer_size, size_t *
+            out_message_length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>data</i> Packet payload buffer
+            <br />
+            <i>len</i> Payload length in bytes
+            <br />
+            <i>out_error_code</i> Output pointer for <b>asciichat_error_t</b>
+            value (must not be NULL)
+            <br />
+            <i>message_buffer</i> Destination buffer for message string (must
+            not be NULL)
+            <br />
+            <i>message_buffer_size</i> Size of destination buffer in bytes (must
+            be &gt; 0)
+            <br />
+            <i>out_message_length</i> Optional output for message length
+            reported by sender
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>976</b> of file <b>packet.c</b>.
+          </p>
+          <pre>980                                                                          {
+981   if (!data || len &lt; sizeof(error_packet_t) || !out_error_code ||
+982       !message_buffer || message_buffer_size == 0) {
+983     return SET_ERRNO(ERROR_INVALID_PARAM,
+984                      &quot;Invalid parameters: data=%p len=%zu out_error_code=%p &quot;
+985                      &quot;message_buffer=%p buffer_size=%zu&quot;,
+986                      data, len, out_error_code, message_buffer,
+987                      message_buffer_size);
+988   }
+989
+990   const error_packet_t *packet = (const error_packet_t *)data;
+991   uint32_t raw_error_code = NET_TO_HOST_U32(packet-&gt;error_code);
+992   uint32_t raw_message_length = NET_TO_HOST_U32(packet-&gt;message_length);
+993
+994   if (raw_message_length &gt; MAX_ERROR_MESSAGE_LENGTH) {
+995     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+996                      &quot;Error message length too large: %u&quot;, raw_message_length);
+997   }
+998
+999   size_t total_required = sizeof(error_packet_t) + (size_t)raw_message_length;
+1000   if (total_required &gt; len) {
+1001     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+1002                      &quot;Error packet truncated: expected %zu bytes, have %zu&quot;,
+1003                      total_required, len);
+1004   }
+1005
+1006   const uint8_t *message_bytes = (const uint8_t *)data + sizeof(error_packet_t);
+1007   size_t copy_len = raw_message_length;
+1008   if (copy_len &gt;= message_buffer_size) {
+1009     copy_len = message_buffer_size - 1;
+1010   }
+1011
+1012   if (copy_len &gt; 0) {
+1013     memcpy(message_buffer, message_bytes, copy_len);
+1014   }
+1015   message_buffer[copy_len] = '\0';
+1016
+1017   if (out_message_length) {
+1018     *out_message_length = raw_message_length;
+1019   }
+1020
+1021   *out_error_code = (asciichat_error_t)raw_error_code;
+1022   return ASCIICHAT_OK;
+1023 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>error_packet_t::error_code</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>MAX_ERROR_MESSAGE_LENGTH</b>, <b
+            >error_packet_t::message_length</b>,
+            <b>NET_TO_HOST_U32</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>network_error_decode()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
@@ -598,15 +1710,11 @@ char *decoded = packet_decode_frame_data_malloc(
             int * out_frame_count)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Parse Opus audio batch packet header and extract frame data. Parses
-            PACKET_TYPE_AUDIO_OPUS_BATCH packet and extracts metadata and Opus
-            data. The Opus data and frame_sizes pointers point into the
-            packet_data buffer (NOT copied), so packet_data must remain valid
-            while using these outputs.
+            #include &lt;<b>lib/network/packet/parsing.c</b>&gt;<b>Parses
+              PACKET_TYPE_AUDIO_OPUS_BATCH packet and extracts metadata and Opus
+              data. The Opus data and frame_sizes pointers point into the
+              packet_data buffer (NOT copied), so packet_data must remain valid
+              while using these outputs.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">Packet format:</p>
@@ -671,89 +1779,1225 @@ char *decoded = packet_decode_frame_data_malloc(
             out_frame_sizes
           </div>
           <p class="Pp">
-            Definition at line <b>211</b> of file
+            Definition at line <b>253</b> of file
             <b>network/packet/parsing.c</b>.
           </p>
-          <pre>
-213                                                                                          {
-214   if (!packet_data || !out_opus_data || !out_opus_size || !out_frame_sizes || !out_sample_rate || !out_frame_duration ||
-215       !out_frame_count) {
-216     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;NULL parameter in Opus batch parsing&quot;);
-217   }
-218
-219   // Verify minimum packet size (16-byte header: sample_rate + frame_duration + frame_count + reserved)
-220   const size_t header_size = 16;
-221   if (packet_len &lt; header_size) {
-222     // DEBUG: Log first few bytes of corrupted packet to understand what's happening
-223     char hex_buf[NETWORK_PACKET_PARSING_HEX_BUFFER_SIZE];
-224     size_t bytes_to_show = (packet_len &lt; 32) ? packet_len : 32;
-225     for (size_t i = 0; i &lt; bytes_to_show; i++) {
-226       snprintf(hex_buf + i * 2, 3, &quot;%02x&quot;, ((uint8_t *)packet_data)[i]);
-227     }
-228     hex_buf[bytes_to_show * 2] = '\0';
-229     log_error(&quot;&#x2605; OPUS_BATCH_RCV_DEBUG: packet_len=%zu, expected_min=%zu, first_bytes=%s&quot;, packet_len, header_size,
-230               hex_buf);
-231     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Opus batch packet too small: %zu &lt; %zu&quot;, packet_len, header_size);
-232   }
-233
-234   // Parse header (convert from network byte order)
-235   const uint8_t *buf = (const uint8_t *)packet_data;
-236   uint32_t sr, fd, fc;
-237   memcpy(&amp;sr, buf, 4);
-238   memcpy(&amp;fd, buf + 4, 4);
-239   memcpy(&amp;fc, buf + 8, 4);
-240   *out_sample_rate = (int)NET_TO_HOST_U32(sr);
-241   *out_frame_duration = (int)NET_TO_HOST_U32(fd);
-242   int frame_count = (int)NET_TO_HOST_U32(fc);
-243   *out_frame_count = frame_count;
-244
-245   // Validate frame count to prevent overflow
-246   if (frame_count &lt; 0 || frame_count &gt; 1000) {
-247     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Invalid Opus frame count: %d (must be 0-1000)&quot;, frame_count);
-248   }
-249
-250   // Extract frame sizes array (after 16-byte header)
-251   size_t frame_sizes_bytes = (size_t)frame_count * sizeof(uint16_t);
-252   if (packet_len &lt; header_size + frame_sizes_bytes) {
-253     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Opus batch packet too small for frame sizes: %zu &lt; %zu&quot;, packet_len,
-254                      header_size + frame_sizes_bytes);
-255   }
-256   // NOTE: Frame sizes are in network byte order - caller must use NET_TO_HOST_U16() when reading
-257   *out_frame_sizes = (const uint16_t *)(buf + header_size);
-258
-259   // Extract Opus data (after header + frame sizes)
-260   *out_opus_data = buf + header_size + frame_sizes_bytes;
-261   *out_opus_size = packet_len - header_size - frame_sizes_bytes;
+          <pre>256                                                                        {
+257   if (!packet_data || !out_opus_data || !out_opus_size || !out_frame_sizes ||
+258       !out_sample_rate || !out_frame_duration || !out_frame_count) {
+259     return SET_ERRNO(ERROR_INVALID_PARAM,
+260                      &quot;NULL parameter in Opus batch parsing&quot;);
+261   }
 262
-263   return ASCIICHAT_OK;
-264 }</pre>
+263   // Verify minimum packet size (16-byte header: sample_rate + frame_duration +
+264   // frame_count + reserved)
+265   const size_t header_size = 16;
+266   if (packet_len &lt; header_size) {
+267     // DEBUG: Log first few bytes of corrupted packet to understand what's
+268     // happening
+269     char hex_buf[NETWORK_PACKET_PARSING_HEX_BUFFER_SIZE];
+270     size_t bytes_to_show = (packet_len &lt; 32) ? packet_len : 32;
+271     for (size_t i = 0; i &lt; bytes_to_show; i++) {
+272       snprintf(hex_buf + i * 2, 3, &quot;%02x&quot;, ((uint8_t *)packet_data)[i]);
+273     }
+274     hex_buf[bytes_to_show * 2] = '\0';
+275     log_error(&quot;&#x2605; OPUS_BATCH_RCV_DEBUG: packet_len=%zu, expected_min=%zu, &quot;
+276               &quot;first_bytes=%s&quot;,
+277               packet_len, header_size, hex_buf);
+278     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+279                      &quot;Opus batch packet too small: %zu &lt; %zu&quot;, packet_len,
+280                      header_size);
+281   }
+282
+283   // Parse header (convert from network byte order)
+284   const uint8_t *buf = (const uint8_t *)packet_data;
+285   uint32_t sr, fd, fc;
+286   memcpy(&amp;sr, buf, 4);
+287   memcpy(&amp;fd, buf + 4, 4);
+288   memcpy(&amp;fc, buf + 8, 4);
+289   *out_sample_rate = (int)NET_TO_HOST_U32(sr);
+290   *out_frame_duration = (int)NET_TO_HOST_U32(fd);
+291   int frame_count = (int)NET_TO_HOST_U32(fc);
+292   *out_frame_count = frame_count;
+293
+294   // Validate frame count to prevent overflow
+295   if (frame_count &lt; 0 || frame_count &gt; 1000) {
+296     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+297                      &quot;Invalid Opus frame count: %d (must be 0-1000)&quot;,
+298                      frame_count);
+299   }
+300
+301   // Extract frame sizes array (after 16-byte header)
+302   size_t frame_sizes_bytes = (size_t)frame_count * sizeof(uint16_t);
+303   if (packet_len &lt; header_size + frame_sizes_bytes) {
+304     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+305                      &quot;Opus batch packet too small for frame sizes: %zu &lt; %zu&quot;,
+306                      packet_len, header_size + frame_sizes_bytes);
+307   }
+308   // NOTE: Frame sizes are in network byte order - caller must use
+309   // NET_TO_HOST_U16() when reading
+310   *out_frame_sizes = (const uint16_t *)(buf + header_size);
+311
+312   // Extract Opus data (after header + frame sizes)
+313   *out_opus_data = buf + header_size + frame_sizes_bytes;
+314   *out_opus_size = packet_len - header_size - frame_sizes_bytes;
+315
+316   return ASCIICHAT_OK;
+317 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>ERROR_NETWORK_PROTOCOL</b>, <b>log_error</b>,
-            <b>NET_TO_HOST_U32</b>,
-            <b>NETWORK_PACKET_PARSING_HEX_BUFFER_SIZE</b>,
-            <b>packet_parse_opus_batch()</b>, and <b>SET_ERRNO</b>.
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>log_error</b>, <b
+            >NET_TO_HOST_U32</b>,
+            <b>NETWORK_PACKET_PARSING_HEX_BUFFER_SIZE</b>, and <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>handle_audio_opus_batch_packet()</b>, and
-            <b>packet_parse_opus_batch()</b>.
+            Referenced by <b>handle_audio_opus_batch_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_parse_remote_log (const void * data,
+            size_t len, <b>log_level_t</b> * out_level,
+            <b>remote_log_direction_t</b> * out_direction, <b>uint16_t</b> *
+            out_flags, char * message_buffer, size_t message_buffer_size, size_t
+            * out_message_length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>data</i> Packet payload buffer
+            <br />
+            <i>len</i> Payload length in bytes
+            <br />
+            <i>out_level</i> Output pointer for log level (must not be NULL)
+            <br />
+            <i>out_direction</i> Output pointer for direction (must not be NULL)
+            <br />
+            <i>out_flags</i> Output pointer for flags (must not be NULL)
+            <br />
+            <i>message_buffer</i> Destination buffer for message string (must
+            not be NULL)
+            <br />
+            <i>message_buffer_size</i> Size of destination buffer in bytes (must
+            be &gt; 0)
+            <br />
+            <i>out_message_length</i> Optional output for message length
+            reported by sender
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>1092</b> of file <b>packet.c</b>.
+          </p>
+          <pre>1098                                                                       {
+1099   if (!data || len &lt; sizeof(remote_log_packet_t) || !out_level ||
+1100       !out_direction || !out_flags || !message_buffer ||
+1101       message_buffer_size == 0) {
+1102     return SET_ERRNO(ERROR_INVALID_PARAM,
+1103                      &quot;Invalid parameters: data=%p len=%zu out_level=%p &quot;
+1104                      &quot;out_direction=%p out_flags=%p buffer=%p size=%zu&quot;,
+1105                      data, len, out_level, out_direction, out_flags,
+1106                      message_buffer, message_buffer_size);
+1107   }
+1108
+1109   const remote_log_packet_t *packet = (const remote_log_packet_t *)data;
+1110   uint8_t raw_level = packet-&gt;log_level;
+1111   if (raw_level &gt; LOG_FATAL) {
+1112     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Invalid remote log level: %u&quot;,
+1113                      raw_level);
+1114   }
+1115   *out_level = (log_level_t)raw_level;
+1116
+1117   uint8_t raw_direction = packet-&gt;direction;
+1118   if (raw_direction &gt; REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER) {
+1119     raw_direction = REMOTE_LOG_DIRECTION_UNKNOWN;
+1120   }
+1121   *out_direction = (remote_log_direction_t)raw_direction;
+1122
+1123   uint16_t raw_flags = NET_TO_HOST_U16(packet-&gt;flags);
+1124   *out_flags = raw_flags;
+1125
+1126   uint32_t raw_message_length = NET_TO_HOST_U32(packet-&gt;message_length);
+1127   if (raw_message_length &gt; MAX_REMOTE_LOG_MESSAGE_LENGTH) {
+1128     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+1129                      &quot;Remote log message length too large: %u&quot;,
+1130                      raw_message_length);
+1131   }
+1132
+1133   size_t total_required =
+1134       sizeof(remote_log_packet_t) + (size_t)raw_message_length;
+1135   if (total_required &gt; len) {
+1136     return SET_ERRNO(
+1137         ERROR_NETWORK_PROTOCOL,
+1138         &quot;Remote log packet truncated: expected %zu bytes, have %zu&quot;,
+1139         total_required, len);
+1140   }
+1141
+1142   const uint8_t *message_bytes =
+1143       (const uint8_t *)data + sizeof(remote_log_packet_t);
+1144   size_t copy_len = raw_message_length;
+1145   if (copy_len &gt;= message_buffer_size) {
+1146     copy_len = message_buffer_size - 1;
+1147   }
+1148
+1149   if (copy_len &gt; 0) {
+1150     memcpy(message_buffer, message_bytes, copy_len);
+1151   }
+1152   message_buffer[copy_len] = '\0';
+1153
+1154   if (out_message_length) {
+1155     *out_message_length = raw_message_length;
+1156   }
+1157
+1158   return ASCIICHAT_OK;
+1159 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>remote_log_packet_t::direction</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>remote_log_packet_t::flags</b>,
+            <b>LOG_FATAL</b>, <b>remote_log_packet_t::log_level</b>,
+            <b>MAX_REMOTE_LOG_MESSAGE_LENGTH</b>,
+            <b>remote_log_packet_t::message_length</b>, <b>NET_TO_HOST_U16</b>,
+            <b>NET_TO_HOST_U32</b>, <b
+            >REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER</b>,
+            <b>REMOTE_LOG_DIRECTION_UNKNOWN</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>handle_remote_log_packet_from_client()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_packet_queue_clear_(">
+            <a class="permalink" href="#void_packet_queue_clear_("
+            >void packet_queue_clear (<b>packet_queue_t</b> * queue)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>222</b> of file <b>queue.c</b>.
+          </p>
+          <pre>222                                                {
+223   if (!queue)
+224     return;
+225   mutex_lock(&amp;queue-&gt;mutex);
+226   packet_node_t *node;
+227   while ((node = pop_locked(queue)))
+228     packet_queue_free_packet(&amp;node-&gt;packet);
+229   mutex_unlock(&amp;queue-&gt;mutex);
+230 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>packet_queue::mutex</b>, <b>packet_node::packet</b>,
+            and <b>packet_queue_free_packet()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_queue_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>packet_queue_t</b> * packet_queue_create (size_t max_packets)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b>Defaults: 16
+              MiB byte limit and rejection on overflow. Zero packet count
+              disables only the item limit, never the byte limit or memory
+              budget.</b>
+          </p>
+          <p class="Pp">Definition at line <b>75</b> of file <b>queue.c</b>.</p>
+          <pre>75                                                         {
+76   packet_queue_config_t config = {max_packets, 20 * 1024 * 1024,
+77                                   PACKET_QUEUE_REJECT};
+78   return packet_queue_create_config(&amp;config);
+79 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>packet_queue_create_config()</b>, and
+            <b>PACKET_QUEUE_REJECT</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>packet_queue_t</b> * packet_queue_create_config (const
+            <b>packet_queue_config_t</b> * config)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>50</b> of file <b>queue.c</b>.</p>
+          <pre>50                                                                 {
+51   if (!config || !config-&gt;max_bytes ||
+52       (config-&gt;overflow != PACKET_QUEUE_REJECT &amp;&amp;
+53        config-&gt;overflow != PACKET_QUEUE_DROP_OLDEST)) {
+54     SET_ERRNO(ERROR_INVALID_PARAM,
+55               &quot;Queue needs a byte limit and a valid overflow policy&quot;);
+56     return NULL;
+57   }
+58   SAFE_CALLOC_DEFER_FREE(queue, 1, sizeof(packet_queue_t), packet_queue_t *);
+59   queue-&gt;config = *config;
+60   if (mutex_init(&amp;queue-&gt;mutex, &quot;packet_queue&quot;) != 0) {
+61     return NULL;
+62   }
+63   defer_named(queue_mutex, mutex_destroy(&amp;queue-&gt;mutex));
+64   buffer_domain_config_t memory = {64 * 1024 * 1024, 8 * 1024 * 1024,
+65                                    5000000000ULL, false};
+66   if (buffer_domain_create(&amp;memory, &amp;queue-&gt;domain) != ASCIICHAT_OK) {
+67     return NULL;
+68   }
+69   defer_cancel(queue_mutex);
+70   packet_queue_t *result = queue;
+71   queue = NULL;
+72   return result;
+73 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>buffer_domain_create()</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>packet_queue_config_t::max_bytes</b>,
+            <b>packet_queue_config_t::overflow</b>, <b
+            >PACKET_QUEUE_DROP_OLDEST</b>,
+            <b>PACKET_QUEUE_REJECT</b>, <b>SAFE_CALLOC_DEFER_FREE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_queue_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>queued_packet_t</b> * packet_queue_dequeue (<b>packet_queue_t</b>
+            * queue)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>218</b> of file <b>queue.c</b>.
+          </p>
+          <pre>218                                                              {
+219   return packet_queue_try_dequeue(queue);
+220 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>packet_queue_try_dequeue()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_packet_queue_destroy_(">
+            <a class="permalink" href="#void_packet_queue_destroy_("
+            >void packet_queue_destroy (<b>packet_queue_t</b> * queue)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b>Join queue
+              users before destruction. Dequeued packets may outlive the
+              queue.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>240</b> of file <b>queue.c</b>.
+          </p>
+          <pre>240                                                  {
+241   if (!queue)
+242     return;
+243   packet_queue_stop(queue);
+244   packet_queue_clear(queue);
+245   buffer_domain_close(&amp;queue-&gt;domain);
+246   mutex_destroy(&amp;queue-&gt;mutex);
+247   SAFE_FREE(queue);
+248 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>buffer_domain_close()</b>,
+            <b>packet_queue::domain</b>, <b>packet_queue::mutex</b>,
+            <b>packet_queue_clear()</b>, <b>packet_queue_stop()</b>, and
+            <b>SAFE_FREE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_packet_queue_free_packet_(">
+            <a class="permalink" href="#void_packet_queue_free_packet_("
+            >void packet_queue_free_packet (<b>queued_packet_t</b> * packet)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>95</b> of file <b>queue.c</b>.</p>
+          <pre>95                                                        {
+96   if (!packet)
+97     return;
+98   buffer_release(packet-&gt;data);
+99   /* packet is the first member of the owning node allocation. */
+100   buffer_release(packet);
+101 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>buffer_release</b>, and
+            <b>queued_packet_t::data</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>packet_queue_clear()</b>, and
+            <b>packet_queue_try_dequeue()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_packet_queue_get_stats_(">
+            <a class="permalink" href="#void_packet_queue_get_stats_("
+            >void packet_queue_get_stats (<b>packet_queue_t</b> * queue, <b
+              >uint64_t</b> * enqueued, <b>uint64_t</b> * dequeued, <b
+              >uint64_t</b> * dropped)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>274</b> of file <b>queue.c</b>.
+          </p>
+          <pre>275                                                                    {
+276   if (!queue)
+277     return;
+278   mutex_lock(&amp;queue-&gt;mutex);
+279   if (enqueued)
+280     *enqueued = queue-&gt;enqueued;
+281   if (dequeued)
+282     *dequeued = queue-&gt;dequeued;
+283   if (dropped)
+284     *dropped = queue-&gt;dropped;
+285   mutex_unlock(&amp;queue-&gt;mutex);
+286 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>packet_queue::dequeued</b>,
+            <b>packet_queue::dropped</b>, <b>packet_queue::enqueued</b>, and
+            <b>packet_queue::mutex</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_packet_queue_is_empty_(">
+            <a class="permalink" href="#bool_packet_queue_is_empty_("
+            >bool packet_queue_is_empty (<b>packet_queue_t</b> * queue)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>259</b> of file <b>queue.c</b>.
+          </p>
+          <pre>259                                                   {
+260   return packet_queue_size(queue) == 0;
+261 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>packet_queue_size()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_packet_queue_is_full_(">
+            <a class="permalink" href="#bool_packet_queue_is_full_("
+            >bool packet_queue_is_full (<b>packet_queue_t</b> * queue)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>263</b> of file <b>queue.c</b>.
+          </p>
+          <pre>263                                                  {
+264   if (!queue)
+265     return false;
+266   mutex_lock(&amp;queue-&gt;mutex);
+267   bool full = (queue-&gt;config.max_packets &amp;&amp;
+268                queue-&gt;count &gt;= queue-&gt;config.max_packets) ||
+269               queue-&gt;bytes &gt;= queue-&gt;config.max_bytes;
+270   mutex_unlock(&amp;queue-&gt;mutex);
+271   return full;
+272 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>packet_queue::bytes</b>,
+            <b>packet_queue::config</b>, <b>packet_queue::count</b>,
+            <b>packet_queue_config_t::max_bytes</b>,
+            <b>packet_queue_config_t::max_packets</b>, and
+            <b>packet_queue::mutex</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_queue_push_copy (<b
+            >packet_queue_t</b> * queue, <b>packet_type_t</b> type, const void *
+            data, size_t length, <b>uint32_t</b> client_id)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b>Copy a borrowed
+              view into queue-owned storage.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>185</b> of file <b>queue.c</b>.
+          </p>
+          <pre>187                                                                             {
+188   if (!queue || (length &amp;&amp; !data) || length &gt; queue-&gt;config.max_bytes)
+189     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid packet copy&quot;);
+190   void *copy = NULL;
+191   if (length) {
+192     copy = buffer_alloc(queue-&gt;domain, length);
+193     if (!copy)
+194       return SET_ERRNO(ERROR_MEMORY, &quot;Cannot copy packet within memory budget&quot;);
+195     memcpy(copy, data, length);
+196   }
+197   asciichat_error_t result =
+198       packet_queue_push_take(queue, type, &amp;copy, length, client_id);
+199   buffer_release(copy);
+200   return result;
+201 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>buffer_alloc()</b>, <b>buffer_release</b>,
+            <b>packet_queue::config</b>, <b>packet_queue::domain</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
+            <b>packet_queue_config_t::max_bytes</b>, <b
+            >packet_queue_push_take()</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_queue_push_shared (<b
+            >packet_queue_t</b> * queue, <b>packet_type_t</b> type, const void *
+            data, size_t length, <b>uint32_t</b> client_id)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b>Queue a shared
+              immutable buffer, retaining an independent reference.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>170</b> of file <b>queue.c</b>.
+          </p>
+          <pre>172                                                                               {
+173   if (length &gt; buffer_capacity(data))
+174     return SET_ERRNO(ERROR_INVALID_PARAM,
+175                      &quot;Shared packet exceeds buffer capacity&quot;);
+176   const void *shared = buffer_share(data);
+177   if (data &amp;&amp; !shared)
+178     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Cannot share packet buffer&quot;);
+179   asciichat_error_t result = push(queue, type, shared, length, client_id);
+180   if (result != ASCIICHAT_OK)
+181     buffer_release(shared);
+182   return result;
+183 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>buffer_capacity()</b>,
+            <b>buffer_release</b>, <b>buffer_share()</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_queue_push_take (<b
+            >packet_queue_t</b> * queue, <b>packet_type_t</b> type, void **
+            data, size_t length, <b>uint32_t</b> client_id)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b>On success,
+              transfers the owning buffer pointer and clears *data. On any
+              error, the caller retains ownership and *data is unchanged.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>159</b> of file <b>queue.c</b>.
+          </p>
+          <pre>161                                                                             {
+162   if (!data || (length &amp;&amp; !*data) || length &gt; buffer_capacity(*data))
+163     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid owned packet buffer&quot;);
+164   asciichat_error_t result = push(queue, type, *data, length, client_id);
+165   if (result == ASCIICHAT_OK)
+166     *data = NULL;
+167   return result;
+168 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>buffer_capacity()</b>,
+            <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_queue_push_copy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_packet_queue_size_(">
+            <a class="permalink" href="#size_t_packet_queue_size_("
+            >size_t packet_queue_size (<b>packet_queue_t</b> * queue)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>250</b> of file <b>queue.c</b>.
+          </p>
+          <pre>250                                                 {
+251   if (!queue)
+252     return 0;
+253   mutex_lock(&amp;queue-&gt;mutex);
+254   size_t count = queue-&gt;count;
+255   mutex_unlock(&amp;queue-&gt;mutex);
+256   return count;
+257 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>packet_queue::count</b>, and
+            <b>packet_queue::mutex</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_queue_is_empty()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_packet_queue_stop_(">
+            <a class="permalink" href="#void_packet_queue_stop_("
+            >void packet_queue_stop (<b>packet_queue_t</b> * queue)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>232</b> of file <b>queue.c</b>.
+          </p>
+          <pre>232                                               {
+233   if (!queue)
+234     return;
+235   mutex_lock(&amp;queue-&gt;mutex);
+236   queue-&gt;stopped = true;
+237   mutex_unlock(&amp;queue-&gt;mutex);
+238 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>packet_queue::mutex</b>, and
+            <b>packet_queue::stopped</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_queue_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>queued_packet_t</b> * packet_queue_try_dequeue (<b
+            >packet_queue_t</b> * queue)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>203</b> of file <b>queue.c</b>.
+          </p>
+          <pre>203                                                                  {
+204   if (!queue)
+205     return NULL;
+206   mutex_lock(&amp;queue-&gt;mutex);
+207   packet_node_t *node = queue-&gt;stopped ? NULL : pop_locked(queue);
+208   if (node)
+209     queue-&gt;dequeued++;
+210   mutex_unlock(&amp;queue-&gt;mutex);
+211   if (node &amp;&amp; !packet_queue_validate_packet(&amp;node-&gt;packet)) {
+212     packet_queue_free_packet(&amp;node-&gt;packet);
+213     return NULL;
+214   }
+215   return node ? &amp;node-&gt;packet : NULL;
+216 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>packet_queue::dequeued</b>,
+            <b>packet_queue::mutex</b>, <b>packet_node::packet</b>,
+            <b>packet_queue_free_packet()</b>, <b
+            >packet_queue_validate_packet()</b>, and <b
+            >packet_queue::stopped</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_queue_dequeue()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_packet_queue_validate_packet_(const_">
+            <a
+              class="permalink"
+              href="#bool_packet_queue_validate_packet_(const_"
+            >bool packet_queue_validate_packet (const <b>queued_packet_t</b> *
+              packet)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/queue.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>288</b> of file <b>queue.c</b>.
+          </p>
+          <pre>288                                                                  {
+289   return packet &amp;&amp; NET_TO_HOST_U64(packet-&gt;header.magic) == PACKET_MAGIC &amp;&amp;
+290          NET_TO_HOST_U16(packet-&gt;header.type) &gt; 0 &amp;&amp;
+291          NET_TO_HOST_U16(packet-&gt;header.type) &lt;= 10000 &amp;&amp;
+292          NET_TO_HOST_U32(packet-&gt;header.length) == packet-&gt;data_len &amp;&amp;
+293          (!packet-&gt;data_len ||
+294           (packet-&gt;data &amp;&amp;
+295            NET_TO_HOST_U32(packet-&gt;header.crc32) ==
+296                asciichat_crc32(packet-&gt;data, packet-&gt;data_len)));
+297 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_crc32</b>, <b>packet_header_t::crc32</b>,
+            <b>queued_packet_t::data</b>, <b>queued_packet_t::data_len</b>,
+            <b>queued_packet_t::header</b>, <b>packet_header_t::length</b>,
+            <b>packet_header_t::magic</b>, <b>NET_TO_HOST_U16</b>,
+            <b>NET_TO_HOST_U32</b>, <b>NET_TO_HOST_U64</b>, <b>PACKET_MAGIC</b>,
+            and
+            <b>packet_header_t::type</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_queue_try_dequeue()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_receive (<b>socket_t</b> sockfd,
+            <b>packet_type_t</b> * type, void ** data, size_t * len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Receive a
+              packet with header validation and CRC32 checking.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>type</i> Output: packet type
+            <br />
+            <i>data</i> Output: packet data (allocated by caller, freed by
+            caller)
+            <br />
+            <i>len</i> Output: data length
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>501</b> of file <b>packet.c</b>.
+          </p>
+          <pre>502                                                            {
+503   if (sockfd == INVALID_SOCKET_VALUE) {
+504     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid socket descriptor&quot;);
+505   }
+506   if (!type || !data || !len) {
+507     return SET_ERRNO(ERROR_INVALID_PARAM,
+508                      &quot;Invalid parameters: type=%p, data=%p, len=%p&quot;, type, data,
+509                      len);
+510   }
+511
+512   // Read packet header into memory from network socket
+513   packet_header_t header;
+514   uint64_t header_timeout_ns = RECV_TIMEOUT * NS_PER_SEC_INT;
+515   ssize_t received =
+516       recv_with_timeout(sockfd, &amp;header, sizeof(header), header_timeout_ns);
+517   if (received &lt; 0) {
+518     // Error context is already set by recv_with_timeout
+519     return ERROR_NETWORK;
+520   }
+521   if ((size_t)received != sizeof(header)) {
+522     if (received == 0) {
+523       log_warn(&quot;Connection closed while reading packet header&quot;);
+524       return SET_ERRNO(ERROR_NETWORK,
+525                        &quot;Connection closed by peer while reading packet header&quot;);
+526     }
+527
+528     return SET_ERRNO(ERROR_NETWORK,
+529                      &quot;Partial packet header received: %zd/%zu bytes&quot;, received,
+530                      sizeof(header));
+531   }
+532
+533   // Validate packet header
+534   uint16_t pkt_type = 0;
+535   uint32_t pkt_len = 0;
+536   uint32_t expected_crc = 0;
+537   if (packet_validate_header(&amp;header, &amp;pkt_type, &amp;pkt_len, &amp;expected_crc) !=
+538       ASCIICHAT_OK) {
+539     // Error context is already set by packet_validate_header
+540     return ERROR_NETWORK_PROTOCOL;
+541   }
+542
+543   // Allocate buffer for payload
+544   void *payload = NULL;
+545   defer_named(release_payload, buffer_release(payload));
+546   if (pkt_len &gt; 0) {
+547     payload = buffer_alloc(packet_is_handshake_type(pkt_type) ||
+548                                    pkt_type == PACKET_TYPE_ERROR_MESSAGE
+549                                ? buffer_control_domain()
+550                                : NULL,
+551                            pkt_len);
+552     if (!payload)
+553       return SET_ERRNO(ERROR_MEMORY, &quot;Packet payload exceeds buffer budget&quot;);
+554
+555     // Use adaptive timeout for large packets
+556     uint64_t recv_timeout = packet_send_timeout_ns(pkt_len);
+557     received = recv_with_timeout(sockfd, payload, pkt_len, recv_timeout);
+558     if (received &lt; 0) {
+559       return SET_ERRNO_SYS(ERROR_NETWORK, &quot;Failed to receive packet payload&quot;);
+560     }
+561     if (received != (ssize_t)pkt_len) {
+562       return SET_ERRNO(ERROR_NETWORK,
+563                        &quot;Partial packet payload received: %zd/%u bytes&quot;,
+564                        received, pkt_len);
+565     }
+566
+567     // Validate CRC32
+568     if (pkt_type != PACKET_TYPE_ENCRYPTED &amp;&amp;
+569         packet_validate_crc32(payload, pkt_len, expected_crc) != ASCIICHAT_OK) {
+570       // Error context is already set by packet_validate_crc32
+571       return ERROR_NETWORK_PROTOCOL;
+572     }
+573   }
+574
+575   // Return results
+576   *type = (packet_type_t)pkt_type;
+577   *data = payload;
+578   defer_cancel(release_payload);
+579   *len = pkt_len;
+580
+581   return ASCIICHAT_OK;
+582 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>buffer_alloc()</b>,
+            <b>buffer_control_domain()</b>, <b>buffer_release</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>, <b
+            >ERROR_NETWORK</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>log_warn</b>, <b
+            >NS_PER_SEC_INT</b>,
+            <b>packet_send_timeout_ns()</b>, <b>PACKET_TYPE_ENCRYPTED</b>,
+            <b>PACKET_TYPE_ERROR_MESSAGE</b>, <b>RECV_TIMEOUT</b>,
+            <b>recv_with_timeout()</b>, <b>SET_ERRNO</b>, and <b
+            >SET_ERRNO_SYS</b>.
+          </p>
+          <p class="Pp">Referenced by <b>receive_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_send (<b>socket_t</b> sockfd,
+            <b>packet_type_t</b> type, const void * data, size_t len)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Send a packet
+              with header and CRC32 checksum.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>type</i> Packet type
+            <br />
+            <i>data</i> Packet data
+            <br />
+            <i>len</i> Data length
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>458</b> of file <b>packet.c</b>.
+          </p>
+          <pre>459                                                             {
+460   if (sockfd == INVALID_SOCKET_VALUE) {
+461     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid socket descriptor&quot;);
+462   }
+463
+464   if (len &gt; MAX_PACKET_SIZE) {
+465     return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Packet too large: %zu &gt; %zu&quot;, len,
+466                      MAX_PACKET_SIZE);
+467   }
+468
+469   if (len &amp;&amp; !data)
+470     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing packet payload&quot;);
+471   packet_header_t header;
+472   const socket_buffer_t payload = {data, len};
+473   asciichat_error_t result = packet_header_build(&amp;header, type, &amp;payload, 1, 0);
+474   if (result != ASCIICHAT_OK)
+475     return result;
+476
+477   // Calculate timeout based on packet size (in nanoseconds)
+478   uint64_t timeout = packet_send_timeout_ns(len);
+479
+480   socket_buffer_t slices[] = {{&amp;header, sizeof(header)}, {data, len}};
+481   result = socket_sendv_all(sockfd, slices, 2, timeout);
+482   if (result != ASCIICHAT_OK)
+483     return result;
+484
+485 #ifdef DEBUG_NETWORK
+486   log_debug_every(US_PER_SEC_INT, &quot;Sent packet type=%d, len=%zu, errno=%d (%s)&quot;,
+487                   type, len, errno, SAFE_STRERROR(errno));
+488 #endif
+489
+490   return 0;
+491 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_SIZE</b>, <b>log_debug_every</b>, <b
+            >MAX_PACKET_SIZE</b>,
+            <b>packet_header_build()</b>, <b>packet_send_timeout_ns()</b>,
+            <b>SAFE_STRERROR</b>, <b>SET_ERRNO</b>, and <b>US_PER_SEC_INT</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>packet_send_error()</b>,
+            <b>packet_send_remote_log()</b>, <b>send_image_frame_packet()</b>,
+            <b>send_packet()</b>, and <b>send_packet_secure()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_send_error (<b>socket_t</b>
+            sockfd, const <b>crypto_context_t</b> * crypto_ctx, <b
+            >asciichat_error_t</b>
+            error_code, const char * message)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>crypto_ctx</i> Crypto context for encryption (NULL or not ready
+            sends plaintext)
+            <br />
+            <i>error_code</i> Error code from <b>asciichat_error_t</b>
+            enumeration
+            <br />
+            <i>message</i> Legacy argument; fixed public text is sent for the
+            allowlisted error code
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            When the crypto context is ready, the packet is encrypted
+            automatically. During the handshake (or when encryption is
+            disabled), the packet is sent in plaintext so protocol errors can be
+            delivered before encryption is active.
+          </p>
+          <p class="Pp">
+            Definition at line <b>918</b> of file <b>packet.c</b>.
+          </p>
+          <pre>921                                                          {
+922   if (sockfd == INVALID_SOCKET_VALUE) {
+923     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid socket descriptor&quot;);
+924   }
+925
+926   error_code = network_error_public_code(error_code);
+927   // This packet is valid before peer authentication, so use only the public
+928   // error description rather than contextual errno data.
+929   (void)message;
+930   message = asciichat_error_string(error_code);
+931
+932   size_t message_len = strnlen(message, MAX_ERROR_MESSAGE_LENGTH);
+933   if (message_len == MAX_ERROR_MESSAGE_LENGTH) {
+934     log_warn(&quot;Error message truncated to %zu bytes&quot;,
+935              (size_t)MAX_ERROR_MESSAGE_LENGTH);
+936   }
+937
+938   size_t payload_len = sizeof(error_packet_t) + message_len;
+939   uint8_t *payload = SAFE_MALLOC(payload_len, uint8_t *);
+940   if (!payload) {
+941     return SET_ERRNO(ERROR_MEMORY,
+942                      &quot;Failed to allocate %zu bytes for error packet&quot;,
+943                      payload_len);
+944   }
+945
+946   error_packet_t *packet = (error_packet_t *)payload;
+947   packet-&gt;error_code = HOST_TO_NET_U32((uint32_t)error_code);
+948   packet-&gt;message_length = HOST_TO_NET_U32((uint32_t)message_len);
+949
+950   if (message_len &gt; 0) {
+951     memcpy(payload + sizeof(error_packet_t), message, message_len);
+952   }
+953
+954   bool encryption_ready =
+955       crypto_ctx &amp;&amp; crypto_ctx-&gt;encrypt_data &amp;&amp; crypto_is_ready(crypto_ctx);
+956   asciichat_error_t send_result;
+957
+958   if (encryption_ready) {
+959     send_result =
+960         send_packet_secure(sockfd, PACKET_TYPE_ERROR_MESSAGE, payload,
+961                            payload_len, (crypto_context_t *)crypto_ctx);
+962   } else {
+963     send_result =
+964         packet_send(sockfd, PACKET_TYPE_ERROR_MESSAGE, payload, payload_len);
+965   }
+966   SAFE_FREE(payload);
+967
+968   if (send_result != ASCIICHAT_OK) {
+969     return SET_ERRNO(ERROR_NETWORK, &quot;Failed to send error packet: %s&quot;,
+970                      asciichat_error_string(send_result));
+971   }
+972
+973   return ASCIICHAT_OK;
+974 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>crypto_is_ready()</b>,
+            <b>crypto_context_t::encrypt_data</b>, <b
+            >error_packet_t::error_code</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>, <b
+            >ERROR_NETWORK</b>,
+            <b>HOST_TO_NET_U32</b>, <b>log_warn</b>, <b
+            >MAX_ERROR_MESSAGE_LENGTH</b>,
+            <b>error_packet_t::message_length</b>, <b
+            >network_error_public_code()</b>,
+            <b>packet_send()</b>, <b>PACKET_TYPE_ERROR_MESSAGE</b>, <b
+            >SAFE_FREE</b>,
+            <b>SAFE_MALLOC</b>, <b>send_packet_secure()</b>, and <b
+            >SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_send_remote_log (<b>socket_t</b>
+            sockfd, const <b>crypto_context_t</b> * crypto_ctx, <b
+            >log_level_t</b> level,
+            <b>remote_log_direction_t</b> direction, <b>uint16_t</b> flags,
+            const char * message)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>crypto_ctx</i> Crypto context for encryption (NULL or not ready
+            sends plaintext)
+            <br />
+            <i>level</i> Log level to transmit
+            <br />
+            <i>direction</i> Direction flag (REMOTE_LOG_DIRECTION_*)
+            <br />
+            <i>flags</i> Additional flags (REMOTE_LOG_FLAG_*)
+            <br />
+            <i>message</i> Log message text
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>1025</b> of file <b>packet.c</b>.
+          </p>
+          <pre>1029                                                                               {
+1030   if (sockfd == INVALID_SOCKET_VALUE) {
+1031     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid socket descriptor&quot;);
+1032   }
+1033
+1034   if (level &lt; LOG_DEV || level &gt; LOG_FATAL) {
+1035     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid log level: %d&quot;, level);
+1036   }
+1037
+1038   const char *safe_message = message ? message : &quot;&quot;;
+1039   bool truncated = false;
+1040   size_t message_len = strnlen(safe_message, MAX_REMOTE_LOG_MESSAGE_LENGTH);
+1041   if (message_len == MAX_REMOTE_LOG_MESSAGE_LENGTH &amp;&amp;
+1042       safe_message[message_len] != '\0') {
+1043     truncated = true;
+1044   }
+1045
+1046   size_t payload_len = sizeof(remote_log_packet_t) + message_len;
+1047   uint8_t *payload = SAFE_MALLOC(payload_len, uint8_t *);
+1048   if (!payload) {
+1049     return SET_ERRNO(ERROR_MEMORY,
+1050                      &quot;Failed to allocate %zu bytes for remote log packet&quot;,
+1051                      payload_len);
+1052   }
+1053
+1054   remote_log_packet_t *packet = (remote_log_packet_t *)payload;
+1055   packet-&gt;log_level = (uint8_t)level;
+1056   packet-&gt;direction = (uint8_t)direction;
+1057   uint16_t final_flags = flags;
+1058   if (truncated) {
+1059     final_flags |= REMOTE_LOG_FLAG_TRUNCATED;
+1060   }
+1061   packet-&gt;flags = HOST_TO_NET_U16(final_flags);
+1062   packet-&gt;message_length = HOST_TO_NET_U32((uint32_t)message_len);
+1063
+1064   if (message_len &gt; 0) {
+1065     memcpy(payload + sizeof(remote_log_packet_t), safe_message, message_len);
+1066   }
+1067
+1068   bool encryption_ready =
+1069       crypto_ctx &amp;&amp; crypto_ctx-&gt;encrypt_data &amp;&amp; crypto_is_ready(crypto_ctx);
+1070   asciichat_error_t send_result;
+1071
+1072   if (encryption_ready) {
+1073     int secure_result =
+1074         send_packet_secure(sockfd, PACKET_TYPE_REMOTE_LOG, payload, payload_len,
+1075                            (crypto_context_t *)crypto_ctx);
+1076     send_result = secure_result == 0 ? ASCIICHAT_OK : ERROR_NETWORK;
+1077   } else {
+1078     send_result =
+1079         packet_send(sockfd, PACKET_TYPE_REMOTE_LOG, payload, payload_len);
+1080   }
+1081
+1082   SAFE_FREE(payload);
+1083
+1084   if (send_result != ASCIICHAT_OK) {
+1085     return SET_ERRNO(ERROR_NETWORK, &quot;Failed to send remote log packet: %d&quot;,
+1086                      send_result);
+1087   }
+1088
+1089   return ASCIICHAT_OK;
+1090 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>crypto_is_ready()</b>,
+            <b>remote_log_packet_t::direction</b>,
+            <b>crypto_context_t::encrypt_data</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_MEMORY</b>, <b>ERROR_NETWORK</b>,
+            <b>remote_log_packet_t::flags</b>, <b>HOST_TO_NET_U16</b>,
+            <b>HOST_TO_NET_U32</b>, <b>LOG_FATAL</b>,
+            <b>remote_log_packet_t::log_level</b>, <b
+            >MAX_REMOTE_LOG_MESSAGE_LENGTH</b>,
+            <b>remote_log_packet_t::message_length</b>, <b>packet_send()</b>,
+            <b>PACKET_TYPE_REMOTE_LOG</b>, <b>REMOTE_LOG_FLAG_TRUNCATED</b>,
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b>send_packet_secure()</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint64_t</b> packet_send_timeout_ns (size_t packet_size)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Calculate
+              timeout based on packet size Large packets need more time to
+              transmit reliably</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Returns timeout in nanoseconds for use with send/recv APIs
+          </div>
+          <p class="Pp">
+            Definition at line <b>160</b> of file <b>packet.c</b>.
+          </p>
+          <pre>160                                                     {
+161   uint64_t base_timeout = SEND_TIMEOUT * NS_PER_SEC_INT;
+162
+163   // For large packets, increase timeout proportionally
+164   if (packet_size &gt; LARGE_PACKET_THRESHOLD) {
+165     // Add extra timeout per MB above the threshold
+166     uint64_t extra_timeout =
+167         (uint64_t)(((double)packet_size - LARGE_PACKET_THRESHOLD) / 1000000.0 *
+168                    LARGE_PACKET_EXTRA_TIMEOUT_PER_MB) +
+169         NS_PER_MS_INT;
+170     uint64_t total_timeout = base_timeout + extra_timeout;
+171
+172     // Ensure client timeout is longer than server's RECV_TIMEOUT (30s) to
+173     // prevent deadlock Add 10 seconds buffer to account for server processing
+174     // delays
+175     if (total_timeout &lt; MIN_CLIENT_TIMEOUT) {
+176       total_timeout = MIN_CLIENT_TIMEOUT;
+177     }
+178
+179     // Cap at maximum timeout
+180     return (total_timeout &gt; MAX_CLIENT_TIMEOUT) ? MAX_CLIENT_TIMEOUT
+181                                                 : total_timeout;
+182   }
+183
+184   return base_timeout;
+185 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>LARGE_PACKET_EXTRA_TIMEOUT_PER_MB</b>,
+            <b>LARGE_PACKET_THRESHOLD</b>, <b>MAX_CLIENT_TIMEOUT</b>,
+            <b>MIN_CLIENT_TIMEOUT</b>, <b>NS_PER_MS_INT</b>, <b
+            >NS_PER_SEC_INT</b>, and
+            <b>SEND_TIMEOUT</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>packet_receive()</b>, <b>packet_send()</b>,
+            <b>receive_packet_secure_with_timeout()</b>, and
+            <b>send_packet_secure()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> packet_validate (const void * packet,
+            size_t length, size_t limit, <b>packet_header_t</b> * header)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Validate
+              exactly one complete packet, including the empty-payload checksum.
+              A zero limit uses MAX_PACKET_SIZE. The optional header output is a
+              copy.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>116</b> of file <b>packet.c</b>.
+          </p>
+          <pre>117                                                                          {
+118   if (!packet || length &lt; sizeof(packet_header_t))
+119     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Incomplete packet header&quot;);
+120   packet_header_t header;
+121   memcpy(&amp;header, packet, sizeof(header));
+122   size_t payload = length - sizeof(header);
+123   if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC ||
+124       NET_TO_HOST_U32(header.length) != payload ||
+125       payload &gt;
+126           (limit ? MIN(limit, packet_type_max_payload(
+127                                   (packet_type_t)NET_TO_HOST_U16(header.type)))
+128                  : packet_type_max_payload(
+129                        (packet_type_t)NET_TO_HOST_U16(header.type))))
+130     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Invalid packet framing or size&quot;);
+131   if (NET_TO_HOST_U16(header.type) == PACKET_TYPE_ENCRYPTED) {
+132     const packet_header_t canonical = packet_encrypted_header(payload);
+133     if (memcmp(&amp;header, &amp;canonical, sizeof(header)) != 0)
+134       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+135                        &quot;Invalid encrypted packet header&quot;);
+136   } else if (asciichat_crc32((const uint8_t *)packet + sizeof(header),
+137                              payload) != NET_TO_HOST_U32(header.crc32)) {
+138     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Packet CRC mismatch&quot;);
+139   }
+140   if (output)
+141     *output = header;
+142   return ASCIICHAT_OK;
+143 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_crc32</b>, <b>ASCIICHAT_OK</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>MIN</b>, <b>NET_TO_HOST_U16</b>,
+            <b>NET_TO_HOST_U32</b>, <b>NET_TO_HOST_U64</b>,
+            <b>packet_encrypted_header()</b>, <b>PACKET_MAGIC</b>,
+            <b>PACKET_TYPE_ENCRYPTED</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_packet_open_sequence()</b>,
+            <b>acip_security_open()</b>, <b>acip_security_rekey_receive()</b>,
+            <b>browser_client_receive_packet()</b>, <b
+            >browser_session_receive()</b>,
+            <b>packet_decoder_feed()</b>, <b>packet_parse_envelope()</b>, and
+            <b>receive_packet_secure_with_timeout()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>asciichat_error_t</b> packet_validate_frame_dimensions (<b
-            >uint32_t</b>
-            width, <b>uint32_t</b> height, size_t * out_rgb_size)
+            >uint32_t</b> width, <b>uint32_t</b> height, size_t * out_rgb_size)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/packet/parsing.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Validate frame dimensions and calculate RGB buffer size. Performs
-            comprehensive validation of frame dimensions:
+            #include &lt;<b>lib/network/packet/parsing.c</b>&gt;<b>Performs
+              comprehensive validation of frame dimensions:</b>
           </p>
           <dl class="Bl-tag">
             <dt>1.</dt>
@@ -800,61 +3044,783 @@ char *decoded = packet_decode_frame_data_malloc(
             <p class="Pp">Used by both server and client frame handlers</p>
           </div>
           <p class="Pp">
-            Definition at line <b>168</b> of file
+            Definition at line <b>199</b> of file
             <b>network/packet/parsing.c</b>.
           </p>
-          <pre>
-168                                                                                                           {
-169   if (!out_rgb_size) {
-170     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;out_rgb_size pointer is NULL&quot;);
-171   }
-172
-173   // Check dimensions are non-zero
-174   if (width == 0 || height == 0) {
-175     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Frame dimensions cannot be zero: %ux%u&quot;, width, height);
-176   }
-177
-178   // Check dimensions are within reasonable bounds
-179   if (width &gt; PACKET_MAX_DIMENSION || height &gt; PACKET_MAX_DIMENSION) {
-180     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Frame dimensions exceed maximum: %ux%u (max %u)&quot;, width, height,
-181                      PACKET_MAX_DIMENSION);
-182   }
-183
-184   // Calculate RGB buffer size with overflow checking (width * height * 3 bytes per pixel)
-185   size_t pixel_count = 0;
-186   if (safe_size_mul(width, height, &amp;pixel_count) != 0) {
-187     return SET_ERRNO(ERROR_MEMORY, &quot;Frame dimension multiplication overflow: %u * %u&quot;, width, height);
-188   }
-189
-190   size_t rgb_size = 0;
-191   if (safe_size_mul(pixel_count, 3, &amp;rgb_size) != 0) {
-192     return SET_ERRNO(ERROR_MEMORY, &quot;RGB buffer size overflow: %zu * 3&quot;, pixel_count);
-193   }
-194
-195   // Validate final buffer size against maximum
-196   if (rgb_size &gt; PACKET_MAX_FRAME_SIZE) {
-197     char size_str[NETWORK_PACKET_PARSING_SIZE_BUFFER_SIZE];
-198     format_bytes_pretty(rgb_size, size_str, sizeof(size_str));
-199     return SET_ERRNO(ERROR_MEMORY, &quot;Frame buffer size exceeds maximum: %s (max %d MB)&quot;, size_str,
-200                      PACKET_MAX_FRAME_SIZE / (1024 * 1024));
-201   }
-202
-203   *out_rgb_size = rgb_size;
-204   return ASCIICHAT_OK;
-205 }</pre>
+          <pre>201                                                                          {
+202   if (!out_rgb_size) {
+203     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;out_rgb_size pointer is NULL&quot;);
+204   }
+205
+206   // Check dimensions are non-zero
+207   if (width == 0 || height == 0) {
+208     return SET_ERRNO(ERROR_INVALID_STATE,
+209                      &quot;Frame dimensions cannot be zero: %ux%u&quot;, width, height);
+210   }
+211
+212   // Check dimensions are within reasonable bounds
+213   if (width &gt; PACKET_MAX_DIMENSION || height &gt; PACKET_MAX_DIMENSION) {
+214     return SET_ERRNO(ERROR_INVALID_STATE,
+215                      &quot;Frame dimensions exceed maximum: %ux%u (max %u)&quot;, width,
+216                      height, PACKET_MAX_DIMENSION);
+217   }
+218
+219   // Calculate RGB buffer size with overflow checking (width * height * 3 bytes
+220   // per pixel)
+221   size_t pixel_count = 0;
+222   if (safe_size_mul(width, height, &amp;pixel_count) != 0) {
+223     return SET_ERRNO(ERROR_MEMORY,
+224                      &quot;Frame dimension multiplication overflow: %u * %u&quot;, width,
+225                      height);
+226   }
+227
+228   size_t rgb_size = 0;
+229   if (safe_size_mul(pixel_count, 3, &amp;rgb_size) != 0) {
+230     return SET_ERRNO(ERROR_MEMORY, &quot;RGB buffer size overflow: %zu * 3&quot;,
+231                      pixel_count);
+232   }
+233
+234   // Validate final buffer size against maximum
+235   if (rgb_size &gt; PACKET_MAX_FRAME_SIZE) {
+236     char size_str[NETWORK_PACKET_PARSING_SIZE_BUFFER_SIZE];
+237     format_bytes_pretty(rgb_size, size_str, sizeof(size_str));
+238     return SET_ERRNO(ERROR_MEMORY,
+239                      &quot;Frame buffer size exceeds maximum: %s (max %zu MB)&quot;,
+240                      size_str, PACKET_MAX_FRAME_SIZE / (1024 * 1024));
+241   }
+242
+243   *out_rgb_size = rgb_size;
+244   return ASCIICHAT_OK;
+245 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
             <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEMORY</b>,
-            <b>format_bytes_pretty()</b>,
-            <b>NETWORK_PACKET_PARSING_SIZE_BUFFER_SIZE</b>,
-            <b>PACKET_MAX_DIMENSION</b>, <b>PACKET_MAX_FRAME_SIZE</b>,
-            <b>packet_validate_frame_dimensions()</b>, <b>safe_size_mul</b>, and
-            <b>SET_ERRNO</b>.
+            <b>format_bytes_pretty()</b>, <b>height</b>,
+            <b>NETWORK_PACKET_PARSING_SIZE_BUFFER_SIZE</b>, <b
+            >PACKET_MAX_DIMENSION</b>,
+            <b>PACKET_MAX_FRAME_SIZE</b>, <b>safe_size_mul</b>, <b
+            >SET_ERRNO</b>, and
+            <b>width</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_protocol_version_packet_init_(">
+            <a class="permalink" href="#void_protocol_version_packet_init_("
+            >void protocol_version_packet_init (<b>protocol_version_packet_t</b>
+              * version,
+              <b>uint8_t</b> supports_encryption)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>version</i> Packet to initialize.
+            <br />
+            <i>supports_encryption</i> ACIP encryption/authentication capability
+            mask.
+          </div>
+          <p class="Pp">
+            Definition at line <b>44</b> of file <b>packet.c</b>.
+          </p>
+          <pre>45                                                                {
+46   if (!version)
+47     return;
+48   memset(version, 0, sizeof(*version));
+49   version-&gt;protocol_version = HOST_TO_NET_U16(PROTOCOL_VERSION_MAJOR);
+50   version-&gt;protocol_revision = HOST_TO_NET_U16(PROTOCOL_VERSION_MINOR);
+51   version-&gt;protocol_patch = HOST_TO_NET_U16(PROTOCOL_VERSION_PATCH);
+52   version-&gt;supports_encryption = supports_encryption;
+53 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>HOST_TO_NET_U16</b>,
+            <b>protocol_version_packet_t::protocol_patch</b>,
+            <b>protocol_version_packet_t::protocol_revision</b>,
+            <b>protocol_version_packet_t::protocol_version</b>, and
+            <b>protocol_version_packet_t::supports_encryption</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>packet_validate_frame_dimensions()</b>.
+            Referenced by <b>acds_handshake_begin()</b>, and
+            <b>acip_security_start()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_receive_packet_(">
+            <a class="permalink" href="#int_receive_packet_("
+            >int receive_packet (<b>socket_t</b> sockfd, <b>packet_type_t</b> *
+              type, void ** data, size_t * len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>type</i> Output: packet type
+            <br />
+            <i>data</i> Output: packet data
+            <br />
+            <i>len</i> Output: data length
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>745</b> of file <b>packet.c</b>.
+          </p>
+          <pre>746                                 {
+747   asciichat_error_t result = packet_receive(sockfd, type, data, len);
+748   return result == ASCIICHAT_OK ? 0 : -1;
+749 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, and <b>packet_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>packet_recv_result_t</b> receive_packet_secure (<b>socket_t</b>
+            sockfd, void * crypto_ctx, bool enforce_encryption,
+            <b>packet_envelope_t</b> * envelope)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>crypto_ctx</i> Crypto context for decryption
+            <br />
+            <i>enforce_encryption</i> Whether to require encryption
+            <br />
+            <i>envelope</i> Output: received packet envelope
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Packet receive result</div>
+          <p class="Pp">
+            Definition at line <b>709</b> of file <b>packet.c</b>.
+          </p>
+          <pre>711                                                                         {
+712   return receive_packet_secure_with_timeout(sockfd, crypto_ctx,
+713                                             enforce_encryption, envelope,
+714                                             RECV_TIMEOUT * NS_PER_SEC_INT);
+715 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>NS_PER_SEC_INT</b>,
+            <b>receive_packet_secure_with_timeout()</b>, and <b
+            >RECV_TIMEOUT</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>packet_recv_result_t</b> receive_packet_secure_with_timeout (<b
+            >socket_t</b> sockfd, void * crypto_ctx, bool enforce_encryption,
+            <b>packet_envelope_t</b> * envelope, <b>uint64_t</b> timeout_ns)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1374</b> of file <b>packet.c</b>.
+          </p>
+          <pre>1376                                                       {
+1377   if (!envelope) {
+1378     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing packet envelope&quot;);
+1379     return PACKET_RECV_ERROR;
+1380   }
+1381   *envelope = (packet_envelope_t){0};
+1382   packet_header_t header;
+1383   ssize_t received =
+1384       recv_with_timeout(sockfd, &amp;header, sizeof(header), timeout_ns);
+1385   if (!received)
+1386     return PACKET_RECV_EOF;
+1387   if (received != (ssize_t)sizeof(header))
+1388     return PACKET_RECV_ERROR;
+1389   size_t payload_length = NET_TO_HOST_U32(header.length);
+1390   if (NET_TO_HOST_U64(header.magic) != PACKET_MAGIC ||
+1391       payload_length &gt; MAX_PACKET_SIZE) {
+1392     SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Invalid packet header&quot;);
+1393     return PACKET_RECV_ERROR;
+1394   }
+1395   size_t length = sizeof(header) + payload_length;
+1396   uint8_t *packet = buffer_alloc(NULL, length);
+1397   if (!packet) {
+1398     SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate received packet&quot;);
+1399     return PACKET_RECV_ERROR;
+1400   }
+1401   memcpy(packet, &amp;header, sizeof(header));
+1402   if (payload_length &amp;&amp;
+1403       recv_with_timeout(
+1404           sockfd, packet + sizeof(header), payload_length,
+1405           MAX(timeout_ns, packet_send_timeout_ns(payload_length))) !=
+1406           (ssize_t)payload_length) {
+1407     buffer_release(packet);
+1408     // The header has already been consumed, so even an idle payload timeout
+1409     // leaves the byte stream out of sync and must close the connection.
+1410     SET_ERRNO(ERROR_NETWORK,
+1411               &quot;Incomplete packet payload after receiving header&quot;);
+1412     return PACKET_RECV_ERROR;
+1413   }
+1414   asciichat_error_t result =
+1415       packet_validate(packet, length, MAX_PACKET_SIZE, NULL);
+1416   packet_type_t type = NET_TO_HOST_U16(header.type);
+1417   const crypto_context_t *crypto = crypto_ctx;
+1418   if (result == ASCIICHAT_OK &amp;&amp; enforce_encryption &amp;&amp;
+1419       type != PACKET_TYPE_ENCRYPTED &amp;&amp;
+1420       (!packet_is_initial_handshake_type(type) ||
+1421        (crypto &amp;&amp; crypto-&gt;handshake_complete)))
+1422     result = SET_ERRNO(ERROR_CRYPTO, &quot;Unencrypted packet in encrypted session&quot;);
+1423   if (result != ASCIICHAT_OK) {
+1424     buffer_release(packet);
+1425     return PACKET_RECV_ERROR;
+1426   }
+1427   *envelope = (packet_envelope_t){.type = type,
+1428                                   .data = packet,
+1429                                   .len = length,
+1430                                   .allocated_buffer = packet,
+1431                                   .allocated_size = length};
+1432   if (type == PACKET_TYPE_ENCRYPTED) {
+1433     envelope-&gt;data = packet + sizeof(header);
+1434     envelope-&gt;len = payload_length;
+1435     result = packet_decrypt_envelope(envelope, crypto_ctx);
+1436     if (result != ASCIICHAT_OK) {
+1437       buffer_release(envelope-&gt;allocated_buffer);
+1438       *envelope = (packet_envelope_t){0};
+1439       return PACKET_RECV_ERROR;
+1440     }
+1441   }
+1442   return PACKET_RECV_SUCCESS;
+1443 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>buffer_alloc()</b>,
+            <b>buffer_release</b>, <b>ERROR_CRYPTO</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_MEMORY</b>, <b>ERROR_NETWORK</b>, <b
+            >ERROR_NETWORK_PROTOCOL</b>,
+            <b>crypto_context_t::handshake_complete</b>, <b>MAX</b>,
+            <b>MAX_PACKET_SIZE</b>, <b>NET_TO_HOST_U16</b>, <b
+            >NET_TO_HOST_U32</b>,
+            <b>NET_TO_HOST_U64</b>, <b>packet_decrypt_envelope()</b>,
+            <b>PACKET_MAGIC</b>, <b>PACKET_RECV_EOF</b>, <b
+            >PACKET_RECV_ERROR</b>,
+            <b>PACKET_RECV_SUCCESS</b>, <b>packet_send_timeout_ns()</b>,
+            <b>PACKET_TYPE_ENCRYPTED</b>, <b>packet_validate()</b>,
+            <b>recv_with_timeout()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>receive_packet_secure()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_send_crypto_capabilities_packet_(">
+            <a class="permalink" href="#int_send_crypto_capabilities_packet_("
+            >int send_crypto_capabilities_packet (<b>socket_t</b> sockfd, const
+              <b>crypto_capabilities_packet_t</b> * caps)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>caps</i> Crypto capabilities packet
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>1183</b> of file <b>packet.c</b>.
+          </p>
+          <pre>1184                                                                               {
+1185   if (!caps) {
+1186     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters: caps=%p&quot;, caps);
+1187     return -1;
+1188   }
+1189   return send_packet(sockfd, PACKET_TYPE_CRYPTO_CAPABILITIES, caps,
+1190                      sizeof(*caps));
+1191 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>,
+            <b>PACKET_TYPE_CRYPTO_CAPABILITIES</b>, <b>send_packet()</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_send_crypto_parameters_packet_(">
+            <a class="permalink" href="#int_send_crypto_parameters_packet_("
+            >int send_crypto_parameters_packet (<b>socket_t</b> sockfd, const
+              <b>crypto_parameters_packet_t</b> * params)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>params</i> Crypto parameters packet
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>1199</b> of file <b>packet.c</b>.
+          </p>
+          <pre>1200                                                                             {
+1201   if (!params) {
+1202     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters: params=%p&quot;, params);
+1203     return -1;
+1204   }
+1205
+1206   // Create a copy and convert uint16_t fields to network byte order
+1207   crypto_parameters_packet_t net_params = *params;
+1208   log_debug(&quot;NETWORK_DEBUG: Before htons: kex=%u, auth=%u, sig=%u, secret=%u&quot;,
+1209             params-&gt;kex_public_key_size, params-&gt;auth_public_key_size,
+1210             params-&gt;signature_size, params-&gt;shared_secret_size);
+1211   net_params.kex_public_key_size = HOST_TO_NET_U16(params-&gt;kex_public_key_size);
+1212   net_params.auth_public_key_size =
+1213       HOST_TO_NET_U16(params-&gt;auth_public_key_size);
+1214   net_params.signature_size = HOST_TO_NET_U16(params-&gt;signature_size);
+1215   net_params.shared_secret_size = HOST_TO_NET_U16(params-&gt;shared_secret_size);
+1216   log_debug(&quot;NETWORK_DEBUG: After htons: kex=%u, auth=%u, sig=%u, secret=%u&quot;,
+1217             net_params.kex_public_key_size, net_params.auth_public_key_size,
+1218             net_params.signature_size, net_params.shared_secret_size);
+1219
+1220   return send_packet(sockfd, PACKET_TYPE_CRYPTO_PARAMETERS, &amp;net_params,
+1221                      sizeof(net_params));
+1222 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References
+            <b>crypto_parameters_packet_t::auth_public_key_size</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>HOST_TO_NET_U16</b>,
+            <b>crypto_parameters_packet_t::kex_public_key_size</b>, <b
+            >log_debug</b>,
+            <b>PACKET_TYPE_CRYPTO_PARAMETERS</b>, <b>send_packet()</b>,
+            <b>SET_ERRNO</b>, <b
+            >crypto_parameters_packet_t::shared_secret_size</b>, and
+            <b>crypto_parameters_packet_t::signature_size</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> send_image_frame_packet (<b>socket_t</b>
+            sockfd, const void * image_data, <b>uint16_t</b> width, <b
+            >uint16_t</b>
+            height, <b>uint8_t</b> format)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>image_data</i> Image pixel data buffer
+            <br />
+            <i>width</i> Image width in pixels
+            <br />
+            <i>height</i> Image height in pixels
+            <br />
+            <i>format</i> Pixel format (0=RGB24)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Sends PACKET_TYPE_IMAGE_FRAME with RGB image data. Used for
+            transmitting camera frames or video input.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Maximum dimensions: 4096x4096 pixels (~25MB per frame).
+            <p class="Pp"></p>
+            <p class="Pp">
+              Pixel data must be in RGB24 format (3 bytes per pixel).
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>1302</b> of file <b>packet.c</b>.
+          </p>
+          <pre>1305                                                           {
+1306   if (!image_data || width == 0 || height == 0) {
+1307     return SET_ERRNO(ERROR_INVALID_PARAM,
+1308                      &quot;Invalid parameters: image_data=%p, width=%u, height=%u&quot;,
+1309                      image_data, width, height);
+1310   }
+1311
+1312   // Raw uploads use the 2K video bound; encoded uploads have separate limits.
+1313   if (width &gt; MAX_RAW_VIDEO_WIDTH || height &gt; MAX_RAW_VIDEO_HEIGHT) {
+1314     return SET_ERRNO(ERROR_INVALID_PARAM,
+1315                      &quot;Image dimensions too large: %ux%u (max 2048x1080)&quot;, width,
+1316                      height);
+1317   }
+1318
+1319   // Create image frame packet
+1320   image_frame_packet_t packet;
+1321   packet.width = HOST_TO_NET_U32(width);
+1322   packet.height = HOST_TO_NET_U32(height);
+1323   packet.pixel_format = HOST_TO_NET_U32(format);
+1324   packet.compressed_size = 0;
+1325   packet.checksum = 0;
+1326   packet.timestamp = 0; // Will be set by receiver
+1327
+1328   // Calculate total packet size
+1329   // Cast to size_t before multiplication to prevent integer overflow
+1330   // Use overflow-checked multiplication
+1331   size_t width_times_height;
+1332   if (checked_size_mul((size_t)width, (size_t)height, &amp;width_times_height) !=
+1333       ASCIICHAT_OK) {
+1334     return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+1335                      &quot;Image dimensions too large: %d x %d&quot;, width, height);
+1336   }
+1337
+1338   size_t frame_size;
+1339   if (checked_size_mul(width_times_height, 3u, &amp;frame_size) != ASCIICHAT_OK) {
+1340     return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+1341                      &quot;Frame size overflow for RGB format&quot;);
+1342   }
+1343
+1344   size_t total_size;
+1345   if (checked_size_add(sizeof(image_frame_packet_t), frame_size, &amp;total_size) !=
+1346       ASCIICHAT_OK) {
+1347     return SET_ERRNO(ERROR_BUFFER_OVERFLOW, &quot;Total packet size overflow&quot;);
+1348   }
+1349
+1350   // Allocate buffer for complete packet
+1351   void *packet_data = buffer_alloc(NULL, total_size);
+1352   if (!packet_data) {
+1353     return SET_ERRNO(
+1354         ERROR_MEMORY,
+1355         &quot;Failed to allocate buffer for image frame packet: %zu bytes&quot;,
+1356         total_size);
+1357   }
+1358
+1359   // Copy packet header and image data
+1360   memcpy(packet_data, &amp;packet, sizeof(image_frame_packet_t));
+1361   memcpy((char *)packet_data + sizeof(image_frame_packet_t), image_data,
+1362          frame_size);
+1363
+1364   // Send packet
+1365   asciichat_error_t result =
+1366       packet_send(sockfd, PACKET_TYPE_IMAGE_FRAME, packet_data, total_size);
+1367
+1368   // Clean up
+1369   buffer_release(packet_data);
+1370
+1371   return result;
+1372 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>buffer_alloc()</b>,
+            <b>buffer_release</b>, <b>image_frame_packet_t::checksum</b>,
+            <b>image_frame_packet_t::compressed_size</b>, <b
+            >ERROR_BUFFER_OVERFLOW</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>, <b>height</b>,
+            <b>image_frame_packet_t::height</b>, <b>HOST_TO_NET_U32</b>,
+            <b>MAX_RAW_VIDEO_HEIGHT</b>, <b>MAX_RAW_VIDEO_WIDTH</b>,
+            <b>packet_send()</b>, <b>PACKET_TYPE_IMAGE_FRAME</b>,
+            <b>image_frame_packet_t::pixel_format</b>, <b>SET_ERRNO</b>,
+            <b>image_frame_packet_t::timestamp</b>, <b
+            >image_frame_packet_t::width</b>, and <b>width</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_send_packet_(">
+            <a class="permalink" href="#int_send_packet_("
+            >int send_packet (<b>socket_t</b> sockfd, <b>packet_type_t</b> type,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>type</i> Packet type
+            <br />
+            <i>data</i> Packet data
+            <br />
+            <i>len</i> Data length
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>731</b> of file <b>packet.c</b>.
+          </p>
+          <pre>732                             {
+733   asciichat_error_t result = packet_send(sockfd, type, data, len);
+734   return result == ASCIICHAT_OK ? 0 : -1;
+735 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, and <b>packet_send()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_server_send_error()</b>,
+            <b>send_crypto_capabilities_packet()</b>,
+            <b>send_crypto_parameters_packet()</b>, <b
+            >send_error_packet_message()</b>,
+            <b>send_ping_packet()</b>, <b>send_pong_packet()</b>, and
+            <b>send_protocol_version_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> send_packet_secure (<b>socket_t</b>
+            sockfd, <b>packet_type_t</b> type, const void * data, size_t len,
+            <b>crypto_context_t</b> * crypto_ctx)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>type</i> Packet type
+            <br />
+            <i>data</i> Packet data
+            <br />
+            <i>len</i> Data length
+            <br />
+            <i>crypto_ctx</i> Crypto context for encryption
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>599</b> of file <b>packet.c</b>.
+          </p>
+          <pre>601                                                                    {
+602   if (sockfd == INVALID_SOCKET_VALUE)
+603     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid packet socket&quot;);
+604   if (len &gt; MAX_PACKET_SIZE) {
+605     return SET_ERRNO(ERROR_NETWORK_SIZE, &quot;Packet too large: %zu &gt; %zu&quot;, len,
+606                      MAX_PACKET_SIZE);
+607   }
+608
+609   if (!data &amp;&amp; len &gt; 0) {
+610     return SET_ERRNO(ERROR_INVALID_PARAM,
+611                      &quot;Packet payload is NULL with nonzero length&quot;);
+612   }
+613
+614   // Handshake packets are ALWAYS sent unencrypted
+615   if (packet_is_initial_handshake_type(type)) {
+616     return packet_send(sockfd, type, data, len);
+617   }
+618
+619   // Apply compression if beneficial for large packets
+620   const void *final_data = data;
+621   size_t final_len = len;
+622   void *compressed_data = NULL;
+623
+624   // Skip compression for pre-compressed data (Opus audio) or if --no-compress
+625   // flag is set
+626   bool should_skip_compression =
+627       packet_is_precompressed(type) || GET_OPTION(no_compress);
+628   if (!should_skip_compression &amp;&amp; len &gt; COMPRESSION_MIN_SIZE &amp;&amp;
+629       should_compress(len, len)) {
+630     void *temp_compressed = NULL;
+631     size_t compressed_size = 0;
+632
+633     // Use configured compression level from options (default: 1 for fastest
+634     // compression)
+635     int compression_level =
+636         (GET_OPTION(compression_level) &gt; 0) ? GET_OPTION(compression_level) : 1;
+637     asciichat_error_t compress_result = compress_data(
+638         data, len, &amp;temp_compressed, &amp;compressed_size, compression_level);
+639     if (compress_result == ASCIICHAT_OK) {
+640       double ratio = (double)compressed_size / (double)len;
+641       if (ratio &lt; COMPRESSION_RATIO_THRESHOLD) {
+642         final_data = temp_compressed;
+643         final_len = compressed_size;
+644         compressed_data = temp_compressed;
+645         log_debug_every(US_PER_SEC_INT,
+646                         &quot;Compressed packet: %zu -&gt; %zu bytes (%.1f%%)&quot;, len,
+647                         compressed_size, ratio * 100.0);
+648       } else {
+649         buffer_release(temp_compressed);
+650       }
+651     }
+652   }
+653
+654   // If no crypto context or crypto not ready, send unencrypted
+655   bool ready = crypto_ctx ? crypto_is_ready(crypto_ctx) : false;
+656   if (!crypto_ctx || !ready || !crypto_ctx-&gt;encrypt_data) {
+657     log_warn_every(LOG_RATE_FAST,
+658                    &quot;CRYPTO_DEBUG: Sending packet type %d UNENCRYPTED &quot;
+659                    &quot;(crypto_ctx=%p, ready=%d)&quot;,
+660                    type, (void *)crypto_ctx, ready);
+661     asciichat_error_t result = packet_send(sockfd, type, final_data, final_len);
+662     if (compressed_data) {
+663       buffer_release(compressed_data);
+664     }
+665     if (result != ASCIICHAT_OK) {
+666       SET_ERRNO(ERROR_NETWORK, &quot;Failed to send packet: %s&quot;,
+667                 asciichat_error_string(result));
+668     }
+669     return result;
+670   }
+671
+672   socket_buffer_t payload = {final_data, final_len};
+673   packet_header_t header;
+674   asciichat_error_t result = packet_header_build(&amp;header, type, &amp;payload, 1, 0);
+675   socket_buffer_t slices[] = {{&amp;header, sizeof(header)}, payload};
+676   acip_packet_plan_t plan = {0};
+677   if (result == ASCIICHAT_OK)
+678     result = acip_packet_plan(crypto_ctx, slices, 2, &amp;plan);
+679   uint8_t *ciphertext = NULL;
+680   if (result == ASCIICHAT_OK) {
+681     ciphertext = buffer_alloc(plan.domain, plan.ciphertext_capacity);
+682     if (!ciphertext)
+683       result = SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate packet ciphertext&quot;);
+684   }
+685   if (result == ASCIICHAT_OK) {
+686     packet_header_t outer;
+687     size_t length = 0;
+688     result = acip_packet_encrypt(crypto_ctx, &amp;plan, plan.domain, ciphertext,
+689                                  plan.ciphertext_capacity, &amp;outer, &amp;length);
+690     if (result == ASCIICHAT_OK) {
+691       socket_buffer_t wire[] = {{&amp;outer, sizeof(outer)}, {ciphertext, length}};
+692       result = socket_sendv_all(sockfd, wire, 2,
+693                                 packet_send_timeout_ns(sizeof(outer) + length));
+694     }
+695   }
+696   buffer_release(ciphertext);
+697   buffer_release(compressed_data);
+698   return result;
+699 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_packet_encrypt()</b>,
+            <b>acip_packet_plan()</b>, <b>ASCIICHAT_OK</b>, <b
+            >buffer_alloc()</b>,
+            <b>buffer_release</b>, <b
+            >acip_packet_plan_t::ciphertext_capacity</b>,
+            <b>compress_data()</b>, <b>COMPRESSION_MIN_SIZE</b>,
+            <b>COMPRESSION_RATIO_THRESHOLD</b>, <b>crypto_is_ready()</b>,
+            <b>acip_packet_plan_t::domain</b>, <b
+            >crypto_context_t::encrypt_data</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>, <b
+            >ERROR_NETWORK</b>,
+            <b>ERROR_NETWORK_SIZE</b>, <b>GET_OPTION</b>, <b
+            >log_debug_every</b>,
+            <b>LOG_RATE_FAST</b>, <b>log_warn_every</b>, <b>MAX_PACKET_SIZE</b>,
+            <b>packet_header_build()</b>, <b>packet_send()</b>,
+            <b>packet_send_timeout_ns()</b>, <b>SET_ERRNO</b>, <b
+            >should_compress()</b>, and <b>US_PER_SEC_INT</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>av_send_audio_opus_batch()</b>,
+            <b>packet_send_error()</b>, and <b>packet_send_remote_log()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_send_ping_packet_(">
+            <a class="permalink" href="#int_send_ping_packet_("
+            >int send_ping_packet (<b>socket_t</b> sockfd)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Send a ping
+              packet (keepalive).</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>sockfd</i> Socket file descriptor</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>762</b> of file <b>packet.c</b>.
+          </p>
+          <pre>762                                       {
+763   return send_packet(sockfd, PACKET_TYPE_PING, NULL, 0);
+764 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>PACKET_TYPE_PING</b>, and <b>send_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_send_pong_packet_(">
+            <a class="permalink" href="#int_send_pong_packet_("
+            >int send_pong_packet (<b>socket_t</b> sockfd)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Send a pong
+              packet (keepalive response).</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>sockfd</i> Socket file descriptor</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>771</b> of file <b>packet.c</b>.
+          </p>
+          <pre>771                                       {
+772   return send_packet(sockfd, PACKET_TYPE_PONG, NULL, 0);
+773 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>PACKET_TYPE_PONG</b>, and <b>send_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_send_protocol_version_packet_(">
+            <a class="permalink" href="#int_send_protocol_version_packet_("
+            >int send_protocol_version_packet (<b>socket_t</b> sockfd, const
+              <b>protocol_version_packet_t</b> * version)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/packet/packet.c</b>&gt;<b>Send protocol
+              version negotiation packet.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>sockfd</i> Socket file descriptor
+            <br />
+            <i>version</i> Protocol version packet
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on success, -1 on error</div>
+          <p class="Pp">
+            Definition at line <b>1167</b> of file <b>packet.c</b>.
+          </p>
+          <pre>1168                                                                            {
+1169   if (!version) {
+1170     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters: version=%p&quot;, version);
+1171     return -1;
+1172   }
+1173   return send_packet(sockfd, PACKET_TYPE_PROTOCOL_VERSION, version,
+1174                      sizeof(*version));
+1175 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>,
+            <b>PACKET_TYPE_PROTOCOL_VERSION</b>, <b>send_packet()</b>, and
+            <b>SET_ERRNO</b>.
           </p>
         </section>
       </section>
@@ -867,7 +3833,7 @@ char *decoded = packet_decode_frame_data_malloc(
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

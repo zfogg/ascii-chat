@@ -135,6 +135,7 @@ public:
       return;
     ui_session_redraw(session_);
   }
+  bool overlayActive() const { return ui_session_overlay_active(session_); }
 
 private:
   ui_session *session_;
@@ -156,6 +157,7 @@ EMSCRIPTEN_BINDINGS(ascii_chat_session_ui) {
       .function("tick", &SessionUiBinding::tick)
       .function("clear", &SessionUiBinding::clear)
       .function("redraw", &SessionUiBinding::redraw)
+      .function("overlayActive", &SessionUiBinding::overlayActive)
       .class_function("setAudio", &SessionUiBinding::setAudio)
       .class_function("fps", &SessionUiBinding::fps)
       .class_function("volume", &SessionUiBinding::volume);

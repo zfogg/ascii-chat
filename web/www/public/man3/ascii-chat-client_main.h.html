@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>main.h(3)</title>
   </head>
@@ -95,11 +67,10 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">ascii-chat Client Mode Entry Point Header</p>
         <p class="Pp">
           This header exposes the client mode entry point for the unified binary
-          architecture. The unified binary dispatches to
-          <b>client_main()</b> when invoked as ascii-chat client.
+          architecture. The unified binary dispatches to <b>client_main()</b>
+          when invoked as ascii-chat client.
         </p>
         <p class="Pp"></p>
         <section class="Ss">
@@ -154,11 +125,11 @@
             >Implementation Notes</a>
           </h2>
           <p class="Pp">
-            The <b>client_main()</b> function is the original <b>main()</b> from
-            <b>src/client/main.c</b>, adapted to the new dispatcher pattern.
-            Common initialization (options parsing, logging setup, lock
-            debugging, --show-capabilities) now happens in
-            <b>src/main.c</b> before dispatch.
+            The <b>client_main()</b> function is the original <b>main()</b>
+            from <b>src/client/main.c</b>, adapted to the new dispatcher
+            pattern. Common initialization (options parsing, logging setup, lock
+            debugging, --show-capabilities) now happens in <b>src/main.c</b>
+            before dispatch.
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Author</b></p>
@@ -171,380 +142,6 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="int_client_main_(void_)">
-            <a class="permalink" href="#int_client_main_(void_)"
-            >int client_main (void )</a>
-          </h2>
-          <p class="Pp">
-            Client mode entry point for unified binary. This function implements
-            the complete client lifecycle including:
-          </p>
-          <ul class="Bl-bullet">
-            <li>
-              Client-specific subsystem initialization (display, capture, audio)
-            </li>
-            <li>
-              Server connection establishment with exponential backoff
-              reconnection
-            </li>
-            <li>
-              Main event loop coordinating connection state and thread lifecycle
-            </li>
-            <li>Media streaming (webcam frames and optional audio)</li>
-            <li>Frame display to terminal</li>
-            <li>Graceful shutdown and resource cleanup</li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Lifecycle_Overview">
-            <a class="permalink" href="#Lifecycle_Overview"
-            >Lifecycle Overview</a>
-          </h2>
-          <p class="Pp">The client follows this high-level state flow:</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>
-              <b>Initialize</b>: Set up display, capture, audio subsystems
-            </dd>
-            <dt>2.</dt>
-            <dd><b>Connect Loop</b>:</dd>
-            <dt>&#x2022;</dt>
-            <dd>Establish TCP connection to server</dd>
-            <dt>&#x2022;</dt>
-            <dd>Perform cryptographic handshake</dd>
-            <dt>&#x2022;</dt>
-            <dd>
-              Spawn worker threads (data reception, capture, keepalive, audio)
-            </dd>
-            <dt>&#x2022;</dt>
-            <dd>Monitor connection health</dd>
-            <dt>&#x2022;</dt>
-            <dd>Detect connection loss via thread exit or socket errors</dd>
-            <dt>3.</dt>
-            <dd><b>Cleanup</b>: Stop threads, close socket, reset terminal</dd>
-            <dt>4.</dt>
-            <dd>
-              <b>Reconnect</b>: Exponential backoff, retry (unless fatal auth
-              error)
-            </dd>
-            <dt>5.</dt>
-            <dd><b>Exit</b>: On user signal (SIGINT) or fatal error</dd>
-          </dl>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Connection_Failure_Handling">
-            <a class="permalink" href="#Connection_Failure_Handling"
-            >Connection Failure Handling</a>
-          </h2>
-          <p class="Pp"><b>Transient Errors</b> (retryable):</p>
-          <ul class="Bl-bullet">
-            <li>
-              Connection refused, timeout, DNS failure &#x2192; exponential
-              backoff retry
-            </li>
-            <li>Network temporarily unavailable &#x2192; wait and retry</li>
-          </ul>
-          <p class="Pp"><b>Fatal Errors</b> (no retry):</p>
-          <ul class="Bl-bullet">
-            <li>
-              Authentication failed (<b>CONNECTION_ERROR_AUTH_FAILED</b><b>)
-                &#x2192; exit immediately</b>
-            </li>
-            <li>
-              Host key verification failed (<b
-              >CONNECTION_ERROR_HOST_KEY_FAILED</b><b>) &#x2192; exit
-                immediately</b>
-            </li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Thread_Management">
-            <a class="permalink" href="#Thread_Management">Thread Management</a>
-          </h2>
-          <p class="Pp">
-            The client spawns several worker threads coordinated by the main
-            thread:
-          </p>
-          <ul class="Bl-bullet">
-            <li>
-              <b>Data Reception Thread</b>: Receives and processes server
-              packets
-            </li>
-            <li>
-              <b>Webcam Capture Thread</b>: Captures frames, transmits to server
-            </li>
-            <li>
-              <b>Ping/Keepalive Thread</b>: Sends periodic pings, detects
-              timeouts
-            </li>
-            <li>
-              <b>Audio Threads</b> (optional): Captures/plays audio with Opus
-              encoding
-            </li>
-          </ul>
-          <p class="Pp">
-            All threads check the global <b>g_should_exit</b><b>
-              flag and exit cleanly on shutdown. Main thread waits for all
-              threads to exit before reconnection or final cleanup.</b>
-          </p>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Options">
-            <a class="permalink" href="#Options">Options</a>
-          </h2>
-          <p class="Pp">
-            Options are already parsed by the main dispatcher (<b
-            >src/main.c</b>) before this function is called. They are available
-            via the global options API (GET_OPTION, etc.).
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">Key options affecting behavior:</p>
-          <ul class="Bl-bullet">
-            <li>opt_address: Server address or session string</li>
-            <li>opt_port: Server port (default 27224)</li>
-            <li>opt_audio_enabled: Enable audio capture/playback</li>
-            <li>opt_snapshot: Capture single frame and exit</li>
-            <li>opt_client_key, opt_server_key: SSH keys for authentication</li>
-          </ul>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            Exit code:
-            <ul class="Bl-bullet">
-              <li>0: Success (clean exit or snapshot completed)</li>
-              <li>1: Initialization/configuration error</li>
-              <li>2: Connection fatal error (auth failed)</li>
-              <li>130: Signal interrupt (SIGINT/Ctrl+C)</li>
-            </ul>
-          </div>
-          <p class="Pp"><b>Example</b></p>
-          <div class="Bd-indent">
-            <p class="Pp"></p>
-            <p class="Pp"></p>
-            <pre>
-# Invoked by dispatcher after options are parsed:
-ascii-chat client --address localhost --audio
-# Dispatcher (src/main.c) handles:
-# - Option parsing
-# - Log initialization
-# - Signal handler setup
-# Then calls client_main() which handles:
-# - Subsystem init (display, capture, audio)
-# - Connection loop with reconnection logic
-# - Thread coordination
-# - Graceful shutdown
-</pre>
-          </div>
-          <p class="Pp"><b>See also</b></p>
-          <div class="Bd-indent">
-            topic_client &quot;Client Architecture Overview&quot;
-            <p class="Pp"></p>
-            <p class="Pp">
-              topic_client_main &quot;Client Lifecycle Details&quot;
-            </p>
-            <p class="Pp"></p>
-            <p class="Pp">
-              topic_client_connection &quot;Connection Management&quot;
-            </p>
-            <p class="Pp"></p>
-            <p class="Pp">
-              topic_client_protocol &quot;Packet Processing&quot;
-            </p>
-          </div>
-          <p class="Pp">
-            Definition at line <b>613</b> of file <b>client/main.c</b>.
-          </p>
-          <pre>
-613                       {
-614   // Register cleanup function for graceful shutdown
-615   (void)atexit(shutdown_client);
-616
-617   // Register client interrupt callback (socket shutdown on SIGTERM/Ctrl+C)
-618   // Global signal handlers (SIGTERM, SIGPIPE, Ctrl+C) are set up in setup_signal_handlers() in src/main.c
-619   set_interrupt_callback(NULL); // Signal handlers publish application exit only.
-620
-621   /* ========================================================================
-622    * Client-Specific: LAN/Session Discovery
-623    * ========================================================================
-624    * This phase discovers the server to connect to via:
-625    * - LAN discovery (mDNS)
-626    * - Session string lookup (ACDS)
-627    * - Direct address/port
-628    */
-629
-630   // =========================================================================
-631   // Client-Specific: Server Address Resolution
-632   // =========================================================================
-633   // Client mode supports:
-634   // 1. Direct positional address/port - handled by options
-635   // 2. Interactive default LAN discovery or --scan - prepared after splash startup
-636   // 3. WebSocket URL (direct ws:// or wss:// connection string)
-637   //
-638   // Note: Session string discovery via ACDS is handled by discovery mode only.
-639   //       Client mode does NOT use ACDS or session strings.
-640
-641   const char *discovered_address = NULL;
-642   int discovered_port = 0;
-643
-644   // Check if user provided a WebSocket URL as the server address
-645   const options_t *opts_websocket = options_get();
-646   const char *provided_address = opts_websocket &amp;&amp; opts_websocket-&gt;address[0] != '\0' ? opts_websocket-&gt;address : NULL;
-647
-648   if (provided_address &amp;&amp; url_is_websocket(provided_address)) {
-649     // Direct WebSocket connection
-650     log_debug(&quot;Client: Direct WebSocket URL: %s&quot;, provided_address);
-651     discovered_address = provided_address;
-652     discovered_port = 0; // Port is embedded in the URL
-653   }
-654
-655   if (discovered_port &gt; 0) {
-656     log_debug(&quot;Client: discovered_address=%s, discovered_port=%d&quot;, discovered_address ? discovered_address : &quot;NULL&quot;,
-657               discovered_port);
-658   } else {
-659     log_debug(&quot;Client: discovered_address=%s&quot;, discovered_address ? discovered_address : &quot;NULL&quot;);
-660   }
-661
-662   // Store discovered address/port in session state for client_run() callback
-663   static char address_storage[BUFFER_SIZE_SMALL];
-664   if (discovered_address) {
-665     SAFE_STRNCPY(address_storage, discovered_address, sizeof(address_storage));
-666     g_client_session.discovered_address = address_storage;
-667     g_client_session.discovered_port = discovered_port;
-668   } else {
-669     const options_t *opts_fallback = options_get();
-670     if (opts_fallback &amp;&amp; opts_fallback-&gt;address[0] != '\0') {
-671       SAFE_STRNCPY(address_storage, opts_fallback-&gt;address, sizeof(address_storage));
-672       g_client_session.discovered_address = address_storage;
-673       g_client_session.discovered_port = opts_fallback-&gt;port;
-674     } else {
-675       g_client_session.discovered_address = &quot;localhost&quot;;
-676       g_client_session.discovered_port = 27224;
-677     }
-678   }
-679
-680   /* ========================================================================
-681    * Configure and Run Shared Client-Like Session Framework
-682    * ========================================================================
-683    * session_client_like_run() handles all shared initialization:
-684    * - Terminal output management (force stderr if piped)
-685    * - Keepawake system (platform sleep prevention)
-686    * - Splash screen lifecycle
-687    * - Media source selection (webcam, file, URL, test pattern)
-688    * - FPS probing for media files
-689    * - Audio initialization and lifecycle
-690    * - Display context creation
-691    * - Proper cleanup ordering (critical for PortAudio)
-692    *
-693    * Client mode provides:
-694    * - client_run() callback: connection loop, protocol startup, monitoring
-695    * - client_should_reconnect() callback: reconnection policy
-696    * - Reconnection configuration: attempts, delay, callbacks
-697    */
-698
-699   // Get reconnect attempts setting (-1 = unlimited, 0 = no retry, &gt;0 = retry N times)
-700   int reconnect_attempts = GET_OPTION(reconnect_attempts);
-701
-702   // Configure session_client_like with client-specific settings
-703   session_client_like_config_t config = {
-704       .run_fn = client_run,
-705       .prepare_fn = client_prepare_destination,
-706       .run_user_data = NULL,
-707       .kind = SESSION_CLIENT_LIKE_KIND_CLIENT,
-708       .discovery = NULL,
-709       .custom_should_exit = NULL,
-710       .exit_user_data = NULL,
-711       .keyboard_handler = NULL, // Client mode: server drives display
-712       .max_reconnect_attempts = reconnect_attempts,
-713       .should_reconnect_callback = client_should_reconnect,
-714       .reconnect_user_data = NULL,
-715       .reconnect_delay_ms = 1000,         // 1 second delay between reconnection attempts
-716       .print_newline_on_tty_exit = false, // Server/client manages cursor
-717   };
-718
-719   log_debug(&quot;About to call session_client_like_run() with %d attempts&quot;, reconnect_attempts);
-720   asciichat_error_t session_result = session_client_like_run(&amp;config);
-721   log_debug(&quot;session_client_like_run() returned %d&quot;, session_result);
-722
-723   // Cleanup session log buffer (used by splash screen in session_client_like)
-724   // NOTE: session_log_buffer_destroy() is already called in session_client_like_run()
-725   // during its cleanup phase, so we don't call it here to avoid double-destroy of mutex
-726
-727   log_debug(&quot;ascii-chat client shutting down&quot;);
-728
-729   // IMPORTANT: Stop worker threads and join them BEFORE memory report
-730   // atexit(shutdown_client) won't run if interrupted by SIGTERM, so call explicitly
-731   log_debug(&quot;About to call shutdown_client()&quot;);
-732   fflush(stderr);
-733   shutdown_client();
-734   log_debug(&quot;shutdown_client() returned&quot;);
-735   fflush(stderr);
-736
-737   // Cleanup remaining shared subsystems (buffer domain, platform, etc.)
-738   log_debug(&quot;About to call asciichat_shared_destroy()&quot;);
-739   asciichat_shared_destroy();
-740
-741   // Log final session statistics before exit
-742   // Note: Frame count is logged in client_connection_stop() if connection was established
-743   // This is a fallback in case the connection never started
-744   return session_result;
-745 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>options_state::address</b>,
-            <b>asciichat_shared_destroy()</b>, <b>BUFFER_SIZE_SMALL</b>,
-            <b>client_main()</b>, <b>GET_OPTION</b>, <b>log_debug</b>,
-            <b>options_get()</b>, <b>options_state::port</b>,
-            <b>SAFE_STRNCPY</b>, <b>SESSION_CLIENT_LIKE_KIND_CLIENT</b>,
-            <b>session_client_like_run()</b>, <b>set_interrupt_callback()</b>,
-            and <b>url_is_websocket()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>client_main()</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Variable_Documentation">
-          <a class="permalink" href="#Variable_Documentation"
-          >Variable Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="struct_">
-            <a class="permalink" href="#struct_"
-            >struct <b>webrtc_peer_manager</b>* g_peer_manager [extern]</a>
-          </h2>
-          <p class="Pp">
-            Global WebRTC peer manager for P2P connections. Global WebRTC peer
-            manager (legacy compatibility).
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Manages WebRTC peer connections for ACDS session participants.
-            Handles SDP/ICE exchange and DataChannel lifecycle for P2P ACIP
-            transport.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            NULL if WebRTC not initialized (TCP-only mode). Initialized when
-            joining/creating ACDS sessions with WebRTC transport.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">Global WebRTC peer manager for P2P connections.</p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Client mode no longer uses WebRTC, but protocol.c still references
-            this. Always NULL in client mode.
-          </p>
-          <p class="Pp">
-            Definition at line <b>144</b> of file <b>client/main.c</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -553,7 +150,7 @@ ascii-chat client --address localhost --audio
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

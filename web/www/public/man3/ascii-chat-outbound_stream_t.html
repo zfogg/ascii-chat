@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>outbound_stream_t(3)</title>
   </head>
@@ -74,6 +46,10 @@
             <br />
             <b>uint32_t</b> <b>stream</b>
             <br />
+            <b>uint64_t</b> <b>last_used_ns</b>
+            <br />
+            atomic_t <b>needs_keyframe</b>
+            <br />
             <br />
           </p>
         </section>
@@ -84,7 +60,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>29</b> of file <b>backpressure.c</b>.
+          Definition at line <b>45</b> of file <b>backpressure.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -93,16 +69,34 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> outbound_stream_t::last_used_ns</h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file <b>backpressure.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_outbound_stream_t::needs_keyframe">
+            <a
+              class="permalink"
+              href="#atomic_t_outbound_stream_t::needs_keyframe"
+            >atomic_t outbound_stream_t::needs_keyframe</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>49</b> of file <b>backpressure.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_outbound_needs_keyframe()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> outbound_stream_t::stream</h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>backpressure.c</b>.
+            Definition at line <b>47</b> of file <b>backpressure.c</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_outbound_needs_keyframe()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> outbound_stream_t::type</h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>backpressure.c</b>.
+            Definition at line <b>46</b> of file <b>backpressure.c</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_outbound_needs_keyframe()</b>.</p>
           <p class="Pp"></p>
@@ -117,7 +111,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

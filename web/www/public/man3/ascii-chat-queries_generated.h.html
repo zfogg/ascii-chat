@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>queries_generated.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">queries_generated.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">queries_generated.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">queries_generated.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>database_query</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef enum <b>database_query_id</b> <b>database_query_id_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>database_access</b> { <b>DATABASE_READ</b>,
+            <b>DATABASE_WRITE</b> }
+            <br />
+            enum <b>database_rows</b> { <b>DATABASE_ZERO</b>, <b
+            >DATABASE_ZERO_OR_ONE</b>,
+            <b>DATABASE_ONE</b>, <b>DATABASE_MANY</b> }
+            <br />
+            enum <b>database_query_id</b> { <b>DATABASE_QUERY_AddSessionKey</b>,
+            <b>DATABASE_QUERY_BackfillSessionIdentityKeys</b>,
+            <b>DATABASE_QUERY_BackfillSessionKeyPolicy</b>,
+            <b>DATABASE_QUERY_BeginHostTransportRefresh</b>,
+            <b>DATABASE_QUERY_BeginKeySet</b>, <b
+            >DATABASE_QUERY_BeginTransaction</b>,
+            <b>DATABASE_QUERY_ClearHost</b>,
+            <b>DATABASE_QUERY_CommitHostTransportRefresh</b>,
+            <b>DATABASE_QUERY_CommitKeySet</b>, <b
+            >DATABASE_QUERY_CommitTransaction</b>,
+            <b>DATABASE_QUERY_CountRateEvents</b>, <b
+            >DATABASE_QUERY_CountSessions</b>,
+            <b>DATABASE_QUERY_CountUniqueClients</b>,
+            <b>DATABASE_QUERY_CreateSession</b>,
+            <b>DATABASE_QUERY_DecrementParticipants</b>,
+            <b>DATABASE_QUERY_DeleteExpiredSessions</b>,
+            <b>DATABASE_QUERY_DeleteParticipant</b>,
+            <b>DATABASE_QUERY_DeleteRateEvents</b>, <b
+            >DATABASE_QUERY_DeleteSession</b>,
+            <b>DATABASE_QUERY_EnableForeignKeys</b>, <b
+            >DATABASE_QUERY_EnableWAL</b>,
+            <b>DATABASE_QUERY_FindExpiredSessions</b>,
+            <b>DATABASE_QUERY_GetMigrationState</b>,
+            <b>DATABASE_QUERY_GetParticipantCount</b>,
+            <b>DATABASE_QUERY_GetSessionById</b>,
+            <b>DATABASE_QUERY_GetSessionByString</b>,
+            <b>DATABASE_QUERY_GetSessionKeyPolicy</b>,
+            <b>DATABASE_QUERY_GetSessionKeys</b>,
+            <b>DATABASE_QUERY_GetSessionParticipants</b>,
+            <b>DATABASE_QUERY_GetSessionTransports</b>,
+            <b>DATABASE_QUERY_GetStatsSnapshot</b>,
+            <b>DATABASE_QUERY_HasLegacySessionKeys</b>,
+            <b>DATABASE_QUERY_ImportLegacySessionKeys</b>,
+            <b>DATABASE_QUERY_IncrementParticipants</b>,
+            <b>DATABASE_QUERY_InsertParticipant</b>,
+            <b>DATABASE_QUERY_InsertRateEvent</b>,
+            <b>DATABASE_QUERY_InsertSessionKeyPolicy</b>,
+            <b>DATABASE_QUERY_LookupSession</b>,
+            <b>DATABASE_QUERY_LookupSessionString</b>,
+            <b>DATABASE_QUERY_RevokeSessionKey</b>,
+            <b>DATABASE_QUERY_RollbackHostTransportRefresh</b>,
+            <b>DATABASE_QUERY_RollbackToKeySet</b>,
+            <b>DATABASE_QUERY_RollbackTransaction</b>,
+            <b>DATABASE_QUERY_SchemaClearTransportsTrigger</b>,
+            <b>DATABASE_QUERY_SchemaIdentityKeys</b>,
+            <b>DATABASE_QUERY_SchemaIdxParticipantsSession</b>,
+            <b>DATABASE_QUERY_SchemaIdxRateEvents</b>,
+            <b>DATABASE_QUERY_SchemaIdxSessionsActivity</b>,
+            <b>DATABASE_QUERY_SchemaIdxSessionsId</b>,
+            <b>DATABASE_QUERY_SchemaKeyPolicy</b>,
+            <b>DATABASE_QUERY_SchemaParticipants</b>,
+            <b>DATABASE_QUERY_SchemaRateEvents</b>,
+            <b>DATABASE_QUERY_SchemaSessionTransportHosts</b>,
+            <b>DATABASE_QUERY_SchemaSessionTransports</b>,
+            <b>DATABASE_QUERY_SchemaSessions</b>,
+            <b>DATABASE_QUERY_SetSessionInitiator</b>,
+            <b>DATABASE_QUERY_SetSessionTransportHost</b>,
+            <b>DATABASE_QUERY_SetSessionTransports</b>,
+            <b>DATABASE_QUERY_StartMigration</b>, <b
+            >DATABASE_QUERY_UpdateHost</b>,
+            <b>DATABASE_QUERY_VerifySessionKey</b>, <b>DATABASE_QUERY_COUNT</b>
+            }
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

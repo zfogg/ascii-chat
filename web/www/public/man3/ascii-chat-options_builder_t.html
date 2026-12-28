@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>options_builder_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">options_builder_t - Options builder.</p>
+        <p class="Pp">
+          options_builder_t - Immutable parsing tables produced from an options
+          builder.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -137,14 +112,18 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Options builder.</p>
+        <p class="Pp">
+          Mutable owner used to assemble option descriptors, dependencies, help
+          sections, and examples before building a config.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp">
           For incrementally constructing option configurations. Use builder
           functions to add options and dependencies, then build an immutable
           config.
         </p>
         <p class="Pp">
-          Definition at line <b>441</b> of file <b>builder.h</b>.
+          Definition at line <b>509</b> of file <b>builder.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -159,9 +138,8 @@
               href="#size_t_options_builder_t::custom_section_capacity"
             >size_t options_builder_t::custom_section_capacity</a>
           </h2>
-          <p class="Pp">Allocated capacity.</p>
           <p class="Pp">
-            Definition at line <b>468</b> of file <b>builder.h</b>.
+            Definition at line <b>538</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_builder_create()</b>.</p>
         </section>
@@ -170,9 +148,8 @@
             <b>custom_section_descriptor_t</b>*
             options_builder_t::custom_sections
           </h2>
-          <p class="Pp">Dynamic array of custom sections.</p>
           <p class="Pp">
-            Definition at line <b>466</b> of file <b>builder.h</b>.
+            Definition at line <b>536</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_add_custom_section()</b>,
@@ -184,9 +161,8 @@
           <h2 class="Ss">
             <b>option_dependency_t</b>* options_builder_t::dependencies
           </h2>
-          <p class="Pp">Dynamic array of dependencies.</p>
           <p class="Pp">
-            Definition at line <b>446</b> of file <b>builder.h</b>.
+            Definition at line <b>514</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ensure_dependency_capacity()</b>,
@@ -205,9 +181,8 @@
               href="#size_t_options_builder_t::dependency_capacity"
             >size_t options_builder_t::dependency_capacity</a>
           </h2>
-          <p class="Pp">Allocated capacity.</p>
           <p class="Pp">
-            Definition at line <b>448</b> of file <b>builder.h</b>.
+            Definition at line <b>516</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ensure_dependency_capacity()</b>, and
@@ -222,12 +197,12 @@
             >const char* options_builder_t::description</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>472</b> of file <b>builder.h</b>.
+            Definition at line <b>542</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_build()</b>,
-            <b>options_builder_create()</b>,
-            <b>options_builder_from_preset()</b>, and
+            <b>options_builder_create()</b>, <b
+            >options_builder_from_preset()</b>, and
             <b>options_preset_unified()</b>.
           </p>
         </section>
@@ -238,9 +213,8 @@
               href="#size_t_options_builder_t::descriptor_capacity"
             >size_t options_builder_t::descriptor_capacity</a>
           </h2>
-          <p class="Pp">Allocated capacity.</p>
           <p class="Pp">
-            Definition at line <b>444</b> of file <b>builder.h</b>.
+            Definition at line <b>512</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ensure_descriptor_capacity()</b>, and
@@ -251,14 +225,13 @@
           <h2 class="Ss">
             <b>option_descriptor_t</b>* options_builder_t::descriptors
           </h2>
-          <p class="Pp">Dynamic array of descriptors.</p>
           <p class="Pp">
-            Definition at line <b>442</b> of file <b>builder.h</b>.
+            Definition at line <b>510</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ensure_descriptor_capacity()</b>,
-            <b>options_builder_add_action()</b>,
-            <b>options_builder_add_bool()</b>,
+            <b>options_builder_add_action()</b>, <b
+            >options_builder_add_bool()</b>,
             <b>options_builder_add_callback()</b>,
             <b>options_builder_add_callback_optional()</b>,
             <b>options_builder_add_callback_with_metadata()</b>,
@@ -288,9 +261,8 @@
               href="#size_t_options_builder_t::example_capacity"
             >size_t options_builder_t::example_capacity</a>
           </h2>
-          <p class="Pp">Allocated capacity.</p>
           <p class="Pp">
-            Definition at line <b>460</b> of file <b>builder.h</b>.
+            Definition at line <b>529</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_builder_create()</b>.</p>
         </section>
@@ -298,9 +270,8 @@
           <h2 class="Ss">
             <b>example_descriptor_t</b>* options_builder_t::examples
           </h2>
-          <p class="Pp">Dynamic array of examples.</p>
           <p class="Pp">
-            Definition at line <b>458</b> of file <b>builder.h</b>.
+            Definition at line <b>527</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_add_example()</b>,
@@ -314,9 +285,8 @@
             <a class="permalink" href="#size_t_options_builder_t::mode_capacity"
             >size_t options_builder_t::mode_capacity</a>
           </h2>
-          <p class="Pp">Allocated capacity.</p>
           <p class="Pp">
-            Definition at line <b>464</b> of file <b>builder.h</b>.
+            Definition at line <b>533</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_builder_create()</b>.</p>
         </section>
@@ -324,9 +294,8 @@
           <h2 class="Ss">
             <b>help_mode_descriptor_t</b>* options_builder_t::modes
           </h2>
-          <p class="Pp">Dynamic array of modes.</p>
           <p class="Pp">
-            Definition at line <b>462</b> of file <b>builder.h</b>.
+            Definition at line <b>531</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_add_mode()</b>,
@@ -341,9 +310,8 @@
               href="#size_t_options_builder_t::num_custom_sections"
             >size_t options_builder_t::num_custom_sections</a>
           </h2>
-          <p class="Pp">Current count.</p>
           <p class="Pp">
-            Definition at line <b>467</b> of file <b>builder.h</b>.
+            Definition at line <b>537</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_add_custom_section()</b>,
@@ -357,9 +325,8 @@
               href="#size_t_options_builder_t::num_dependencies"
             >size_t options_builder_t::num_dependencies</a>
           </h2>
-          <p class="Pp">Current count.</p>
           <p class="Pp">
-            Definition at line <b>447</b> of file <b>builder.h</b>.
+            Definition at line <b>515</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ensure_dependency_capacity()</b>,
@@ -377,14 +344,13 @@
               href="#size_t_options_builder_t::num_descriptors"
             >size_t options_builder_t::num_descriptors</a>
           </h2>
-          <p class="Pp">Current count.</p>
           <p class="Pp">
-            Definition at line <b>443</b> of file <b>builder.h</b>.
+            Definition at line <b>511</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ensure_descriptor_capacity()</b>,
-            <b>options_builder_add_action()</b>,
-            <b>options_builder_add_bool()</b>,
+            <b>options_builder_add_action()</b>, <b
+            >options_builder_add_bool()</b>,
             <b>options_builder_add_callback()</b>,
             <b>options_builder_add_callback_optional()</b>,
             <b>options_builder_add_callback_with_metadata()</b>,
@@ -394,8 +360,8 @@
             <b>options_builder_add_int()</b>,
             <b>options_builder_add_int_with_metadata()</b>,
             <b>options_builder_add_string()</b>, <b>options_builder_build()</b>,
-            <b>options_builder_create()</b>,
-            <b>options_builder_mark_binary_only()</b>,
+            <b>options_builder_create()</b>, <b
+            >options_builder_mark_binary_only()</b>,
             <b>options_builder_set_arg_placeholder()</b>,
             <b>options_builder_set_mode_bitmask()</b>, and
             <b>options_builder_set_string_parser()</b>.
@@ -406,9 +372,8 @@
             <a class="permalink" href="#size_t_options_builder_t::num_examples"
             >size_t options_builder_t::num_examples</a>
           </h2>
-          <p class="Pp">Current count.</p>
           <p class="Pp">
-            Definition at line <b>459</b> of file <b>builder.h</b>.
+            Definition at line <b>528</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_add_example()</b>,
@@ -421,9 +386,8 @@
             <a class="permalink" href="#size_t_options_builder_t::num_modes"
             >size_t options_builder_t::num_modes</a>
           </h2>
-          <p class="Pp">Current count.</p>
           <p class="Pp">
-            Definition at line <b>463</b> of file <b>builder.h</b>.
+            Definition at line <b>532</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_add_mode()</b>,
@@ -441,11 +405,12 @@
             >size_t options_builder_t::num_owned_strings_builder</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>476</b> of file <b>builder.h</b>.
+            Definition at line <b>547</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>options_builder_build()</b>, and
-            <b>options_builder_create()</b>.
+            Referenced by <b>options_builder_build()</b>,
+            <b>options_builder_create()</b>, and <b
+            >options_builder_destroy()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -455,14 +420,14 @@
               href="#size_t_options_builder_t::num_positional_args"
             >size_t options_builder_t::num_positional_args</a>
           </h2>
-          <p class="Pp">Current count.</p>
           <p class="Pp">
-            Definition at line <b>451</b> of file <b>builder.h</b>.
+            Definition at line <b>520</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ensure_positional_arg_capacity()</b>,
-            <b>options_builder_add_positional()</b>,
-            <b>options_builder_build()</b>, and <b>options_builder_create()</b>.
+            <b>options_builder_add_positional()</b>, <b
+            >options_builder_build()</b>, and
+            <b>options_builder_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -472,9 +437,8 @@
               href="#size_t_options_builder_t::num_usage_lines"
             >size_t options_builder_t::num_usage_lines</a>
           </h2>
-          <p class="Pp">Current count.</p>
           <p class="Pp">
-            Definition at line <b>455</b> of file <b>builder.h</b>.
+            Definition at line <b>524</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_add_usage()</b>,
@@ -489,12 +453,12 @@
             >char** options_builder_t::owned_strings_builder</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>475</b> of file <b>builder.h</b>.
+            Definition at line <b>546</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_build()</b>,
-            <b>options_builder_create()</b>, and
-            <b>options_builder_destroy()</b>.
+            <b>options_builder_create()</b>, and <b
+            >options_builder_destroy()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -508,7 +472,7 @@
             >size_t options_builder_t::owned_strings_builder_capacity</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>477</b> of file <b>builder.h</b>.
+            Definition at line <b>548</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_build()</b>, and
@@ -522,9 +486,8 @@
               href="#size_t_options_builder_t::positional_arg_capacity"
             >size_t options_builder_t::positional_arg_capacity</a>
           </h2>
-          <p class="Pp">Allocated capacity.</p>
           <p class="Pp">
-            Definition at line <b>452</b> of file <b>builder.h</b>.
+            Definition at line <b>521</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ensure_positional_arg_capacity()</b>, and
@@ -536,15 +499,15 @@
             <b>positional_arg_descriptor_t</b>*
             options_builder_t::positional_args
           </h2>
-          <p class="Pp">Dynamic array of positional args.</p>
           <p class="Pp">
-            Definition at line <b>450</b> of file <b>builder.h</b>.
+            Definition at line <b>519</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ensure_positional_arg_capacity()</b>,
-            <b>options_builder_add_positional()</b>,
-            <b>options_builder_build()</b>, <b>options_builder_create()</b>, and
-            <b>options_builder_destroy()</b>.
+            <b>options_builder_add_positional()</b>, <b
+            >options_builder_build()</b>,
+            <b>options_builder_create()</b>, and <b
+            >options_builder_destroy()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -555,12 +518,12 @@
             >const char* options_builder_t::program_name</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>471</b> of file <b>builder.h</b>.
+            Definition at line <b>541</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_build()</b>,
-            <b>options_builder_create()</b>,
-            <b>options_builder_from_preset()</b>, and
+            <b>options_builder_create()</b>, <b
+            >options_builder_from_preset()</b>, and
             <b>options_preset_unified()</b>.
           </p>
         </section>
@@ -570,7 +533,7 @@
             >size_t options_builder_t::struct_size</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>470</b> of file <b>builder.h</b>.
+            Definition at line <b>540</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_build()</b>, and
@@ -584,9 +547,8 @@
               href="#size_t_options_builder_t::usage_line_capacity"
             >size_t options_builder_t::usage_line_capacity</a>
           </h2>
-          <p class="Pp">Allocated capacity.</p>
           <p class="Pp">
-            Definition at line <b>456</b> of file <b>builder.h</b>.
+            Definition at line <b>525</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_builder_create()</b>.</p>
         </section>
@@ -594,9 +556,8 @@
           <h2 class="Ss">
             <b>usage_descriptor_t</b>* options_builder_t::usage_lines
           </h2>
-          <p class="Pp">Dynamic array of usage lines.</p>
           <p class="Pp">
-            Definition at line <b>454</b> of file <b>builder.h</b>.
+            Definition at line <b>523</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_builder_add_usage()</b>,
@@ -615,7 +576,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

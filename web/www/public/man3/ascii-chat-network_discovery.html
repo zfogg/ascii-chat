@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>network_discovery(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">network_discovery(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">network_discovery(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">network_discovery - Service Discovery</p>
+        <p class="Pp">
+          <br />
+          - LAN service announcement and lookup.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>discovery.c</b>
+            <br />
+            Parallel mDNS and ACDS session discovery implementation. file <b
+            >mdns.c</b>
+            <br />
+            mDNS service discovery implementation for ascii-chat file <b
+            >discovery.h</b>
+            <br />
+            Parallel mDNS and ACDS session discovery. file <b>mdns.h</b>
+            <br />
+            mDNS (Multicast DNS) service discovery for ascii-chat
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>discovery_thread_state_t</b>
+            <br />
+            Context for ACDS discovery thread. struct <b>mdns_query_state_t</b>
+            <br />
+            Internal state for collecting discovered services. struct
+            <b>mdns_thread_context_t</b>
+            <br />
+            Context for mDNS discovery thread. struct <b
+            >acds_thread_context_t</b>
+            <br />
+            Context for ACDS discovery thread. struct <b>asciichat_mdns_t</b>
+            <br />
+            Owns one mDNS browse or advertisement session, including its socket,
+            event-loop registration, discovered. struct <b
+            >discovery_result_t</b>
+            <br />
+            Result from session discovery. struct <b>discovery_config_t</b>
+            <br />
+            Configuration for discovery session. struct <b
+            >asciichat_mdns_service_t</b>
+            <br />
+            Service information for advertisement. struct
+            <b>asciichat_mdns_discovery_t</b>
+            <br />
+            Service information for advertisement.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>NETWORK_MDNS_SERVICE_TYPE_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>NETWORK_MDNS_INSTANCE_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>NETWORK_MDNS_HOST_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>NETWORK_MDNS_QUERY_SERVICE_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>MDNS_MAX_TXT_RECORDS</b> 16
+            <br />
+            #define <b>NETWORK_MDNS_REGTYPE_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>NETWORK_MDNS_KEY_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>NETWORK_MDNS_INSTANCE_NAME_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>MDNS_DISCOVERY_CAPACITY</b> 64
+            <br />
+            #define <b>MDNS_BUFFER_SIZE</b> (4 * 1024)
+            <br />
+            mDNS packet buffer size (4KB should handle most service records)
+            #define
+            <b>NETWORK_MDNS_DISCOVERY_ERROR_MESSAGE_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>NETWORK_MDNS_NAME_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>NETWORK_MDNS_TYPE_BUFFER_SIZE</b> 256
+            <br />
+            #define <b>NETWORK_MDNS_IPV4_BUFFER_SIZE</b> 16
+            <br />
+            #define <b>NETWORK_MDNS_IPV6_BUFFER_SIZE</b> 46
+            <br />
+            #define <b>NETWORK_MDNS_TXT_BUFFER_SIZE</b> 512
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct asciichat_mdns_t <b>asciichat_mdns_t</b>
+            <br />
+            opaque mDNS context handle typedef void(*
+            <b>asciichat_mdns_discovery_callback_fn</b>) (const
+            <b>asciichat_mdns_discovery_t</b> *service, void *user_data)
+            <br />
+            This is the handoff point for asciichat mdns discovery. Callers fill
+            port, ttl before passing it on; consumers read the values during the
+            operation and return ownership only where the member contract
+            explicitly says they do.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>pubkey_to_hex</b> (const <b>uint8_t</b>
+            pubkey[<b>ED25519_PUBLIC_KEY_SIZE</b>], char hex_out[<b
+            >HEX_STRING_SIZE_32</b>])
+            <br />
+            Convert Ed25519 public key to hex string. <b>asciichat_error_t</b>
+            <b>hex_to_pubkey</b> (const char *hex_str, <b>uint8_t</b>
+            pubkey_out[<b>ED25519_PUBLIC_KEY_SIZE</b>])
+            <br />
+            Convert hex string to Ed25519 public key. <b>ui_mdns_server_t</b> *
+            <b>discovery_mdns_query</b> (int timeout_ms, int max_servers, bool
+            quiet, int *out_count)
+            <br />
+            Public mDNS query function used by both parallel discovery and TUI
+            wrapper. void <b>discovery_mdns_destroy</b> (<b>ui_mdns_server_t</b>
+            *servers)
+            <br />
+            Free memory from mDNS discovery results. void
+            <b>discovery_config_init_defaults</b> (<b>discovery_config_t</b>
+            *config)
+            <br />
+            Initialize discovery config with defaults. <b>asciichat_error_t</b>
+            <b>discover_session_parallel</b> (const char *session_string, const
+            <b>discovery_config_t</b> *config, <b>discovery_result_t</b>
+            *result)
+            <br />
+            Look up session in parallel on mDNS and ACDS. <b
+            >asciichat_mdns_t</b> *
+            <b>asciichat_mdns_init</b> (void)
+            <br />
+            Initialize mDNS context. void <b>asciichat_mdns_destroy</b>
+            (<b>asciichat_mdns_t</b> *mdns)
+            <br />
+            Shutdown mDNS context and cleanup. <b>asciichat_error_t</b>
+            <b>asciichat_mdns_advertise</b> (<b>asciichat_mdns_t</b> *mdns,
+            const
+            <b>asciichat_mdns_service_t</b> *service)
+            <br />
+            Advertise a service on the local network. <b>asciichat_error_t</b>
+            <b>asciichat_mdns_unadvertise</b> (<b>asciichat_mdns_t</b> *mdns,
+            const char *service_name)
+            <br />
+            Stop advertising a service. <b>asciichat_error_t</b>
+            <b>asciichat_mdns_query</b> (<b>asciichat_mdns_t</b> *mdns, const
+            char *service_type, <b>asciichat_mdns_discovery_callback_fn</b>
+            callback, void *user_data)
+            <br />
+            Query for services on the local network. <b>asciichat_error_t</b>
+            <b>asciichat_mdns_update</b> (<b>asciichat_mdns_t</b> *mdns, int
+            timeout_ms)
+            <br />
+            Process pending mDNS events (must be called regularly). int
+            <b>asciichat_mdns_get_socket</b> (<b>asciichat_mdns_t</b> *mdns)
+            <br />
+            Get the socket file descriptor for integration with select/poll.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MDNS_BUFFER_SIZE___(4_*_1024)">
+            <a class="permalink" href="#_define_MDNS_BUFFER_SIZE___(4_*_1024)"
+            >#define MDNS_BUFFER_SIZE (4 * 1024)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>239</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>asciichat_mdns_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MDNS_DISCOVERY_CAPACITY___64">
+            <a class="permalink" href="#_define_MDNS_DISCOVERY_CAPACITY___64"
+            >#define MDNS_DISCOVERY_CAPACITY 64</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>27</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MDNS_MAX_TXT_RECORDS___16">
+            <a class="permalink" href="#_define_MDNS_MAX_TXT_RECORDS___16"
+            >#define MDNS_MAX_TXT_RECORDS 16</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>21</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_NETWORK_MDNS_DISCOVERY_ERROR_MESSAGE_BUFFER_SIZE___256"
+          >
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_DISCOVERY_ERROR_MESSAGE_BUFFER_SIZE___256"
+            >#define NETWORK_MDNS_DISCOVERY_ERROR_MESSAGE_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/mdns/discovery.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>78</b> of file <b>discovery.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NETWORK_MDNS_HOST_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_HOST_BUFFER_SIZE___256"
+            >#define NETWORK_MDNS_HOST_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>19</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NETWORK_MDNS_INSTANCE_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_INSTANCE_BUFFER_SIZE___256"
+            >#define NETWORK_MDNS_INSTANCE_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>18</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_NETWORK_MDNS_INSTANCE_NAME_BUFFER_SIZE___64"
+          >
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_INSTANCE_NAME_BUFFER_SIZE___64"
+            >#define NETWORK_MDNS_INSTANCE_NAME_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>24</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NETWORK_MDNS_IPV4_BUFFER_SIZE___16">
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_IPV4_BUFFER_SIZE___16"
+            >#define NETWORK_MDNS_IPV4_BUFFER_SIZE 16</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/mdns/mdns.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>11</b> of file
+            <b>network/mdns/mdns.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NETWORK_MDNS_IPV6_BUFFER_SIZE___46">
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_IPV6_BUFFER_SIZE___46"
+            >#define NETWORK_MDNS_IPV6_BUFFER_SIZE 46</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/mdns/mdns.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>12</b> of file
+            <b>network/mdns/mdns.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NETWORK_MDNS_KEY_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_KEY_BUFFER_SIZE___256"
+            >#define NETWORK_MDNS_KEY_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>23</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>asciichat_mdns_advertise()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NETWORK_MDNS_NAME_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_NAME_BUFFER_SIZE___256"
+            >#define NETWORK_MDNS_NAME_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/mdns/mdns.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>9</b> of file
+            <b>network/mdns/mdns.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_NETWORK_MDNS_QUERY_SERVICE_BUFFER_SIZE___256"
+          >
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_QUERY_SERVICE_BUFFER_SIZE___256"
+            >#define NETWORK_MDNS_QUERY_SERVICE_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>20</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NETWORK_MDNS_REGTYPE_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_REGTYPE_BUFFER_SIZE___256"
+            >#define NETWORK_MDNS_REGTYPE_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>22</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>asciichat_mdns_advertise()</b>, and
+            <b>asciichat_mdns_query()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_NETWORK_MDNS_SERVICE_TYPE_BUFFER_SIZE___256"
+          >
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_SERVICE_TYPE_BUFFER_SIZE___256"
+            >#define NETWORK_MDNS_SERVICE_TYPE_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>17</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NETWORK_MDNS_TXT_BUFFER_SIZE___512">
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_TXT_BUFFER_SIZE___512"
+            >#define NETWORK_MDNS_TXT_BUFFER_SIZE 512</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/mdns/mdns.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>13</b> of file
+            <b>network/mdns/mdns.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_NETWORK_MDNS_TYPE_BUFFER_SIZE___256">
+            <a
+              class="permalink"
+              href="#_define_NETWORK_MDNS_TYPE_BUFFER_SIZE___256"
+            >#define NETWORK_MDNS_TYPE_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/mdns/mdns.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>10</b> of file
+            <b>network/mdns/mdns.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="typedef_void(*_asciichat_mdns_discovery_callback_fn)_(const_"
+          >
+            <a
+              class="permalink"
+              href="#typedef_void(*_asciichat_mdns_discovery_callback_fn)_(const_"
+            >typedef void(* asciichat_mdns_discovery_callback_fn) (const
+              <b>asciichat_mdns_discovery_t</b> *service, void *user_data)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/mdns/mdns.h</b>&gt;<b
+            >Callback for discovered services</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>service</i> Discovered service information
+            <br />
+            <i>user_data</i> User pointer passed to query
+          </div>
+          <p class="Pp">
+            Definition at line <b>128</b> of file
+            <b>network/mdns/mdns.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_struct_asciichat_mdns_t_asciichat_mdns_t">
+            <a
+              class="permalink"
+              href="#typedef_struct_asciichat_mdns_t_asciichat_mdns_t"
+            >typedef struct asciichat_mdns_t asciichat_mdns_t</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/mdns/mdns.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>73</b> of file
+            <b>network/mdns/mdns.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> asciichat_mdns_advertise (<b
+            >asciichat_mdns_t</b> * mdns, const <b>asciichat_mdns_service_t</b>
+            * service)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>mdns</i> mDNS context
+            <br />
+            <i>service</i> Service to advertise
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Copies service records; caller storage may be released after return.
+            One service is owned per context. Re-advertising replaces it after
+            joining its worker.
+          </div>
+          <p class="Pp">
+            Definition at line <b>359</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <pre>360                                                                   {
+361   if (!mdns || !service) {
+362     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;mDNS context or service is NULL&quot;);
+363   }
+364
+365   if (!service-&gt;name || !service-&gt;type || !service-&gt;host) {
+366     return SET_ERRNO(ERROR_INVALID_PARAM,
+367                      &quot;Service name, type, or host is NULL&quot;);
+368   }
+369
+370   log_debug(&quot;Advertising mDNS service: %s (%s:%d)&quot;, service-&gt;name,
+371             service-&gt;host, service-&gt;port);
+372
+373   if (!service-&gt;port || !service-&gt;name[0] || !service-&gt;type[0] ||
+374       !service-&gt;host[0] || service-&gt;txt_count &gt; 16 ||
+375       (service-&gt;txt_count &amp;&amp; !service-&gt;txt_records))
+376     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid mDNS service records&quot;);
+377   if (strlen(service-&gt;name) &gt; 55 || strlen(service-&gt;type) &gt; 180 ||
+378       strlen(service-&gt;host) &gt; 240)
+379     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;mDNS service name is too long&quot;);
+380   for (size_t i = 0; i &lt; service-&gt;txt_count; ++i)
+381     if (!service-&gt;txt_records[i] ||
+382         strlen(service-&gt;txt_records[i]) &gt;= sizeof(mdns-&gt;txt[i]))
+383       return SET_ERRNO(ERROR_INVALID_PARAM,
+384                        &quot;mDNS TXT record is missing or too long&quot;);
+385   mdns_stop_advertising(mdns);
+386 #ifdef __APPLE__
+387   TXTRecordRef txt_record;
+388   TXTRecordCreate(&amp;txt_record, 0, NULL);
+389   char regtype[NETWORK_MDNS_REGTYPE_BUFFER_SIZE];
+390   SAFE_STRNCPY(regtype, service-&gt;type, sizeof(regtype));
+391   char *local_suffix = strstr(regtype, &quot;.local&quot;);
+392   if (local_suffix)
+393     *local_suffix = '\0';
+394   size_t regtype_length = strlen(regtype);
+395   if (regtype_length &amp;&amp; regtype[regtype_length - 1] == '.')
+396     regtype[regtype_length - 1] = '\0';
+397   for (size_t i = 0; i &lt; service-&gt;txt_count; ++i) {
+398     const char *separator = strchr(service-&gt;txt_records[i], '=');
+399     size_t key_length = separator
+400                             ? (size_t)(separator - service-&gt;txt_records[i])
+401                             : strlen(service-&gt;txt_records[i]);
+402     if (!key_length || key_length &gt;= 256) {
+403       TXTRecordDeallocate(&amp;txt_record);
+404       return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid mDNS TXT record key&quot;);
+405     }
+406     char key[NETWORK_MDNS_KEY_BUFFER_SIZE];
+407     safe_snprintf(key, sizeof(key), &quot;%.*s&quot;, (int)key_length,
+408                   service-&gt;txt_records[i]);
+409     const void *value = separator ? separator + 1 : NULL;
+410     size_t value_length = separator ? strlen(separator + 1) : 0;
+411     if (value_length &gt; UINT8_MAX ||
+412         TXTRecordSetValue(&amp;txt_record, key, (uint8_t)value_length, value) !=
+413             kDNSServiceErr_NoError) {
+414       TXTRecordDeallocate(&amp;txt_record);
+415       return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid mDNS TXT record value&quot;);
+416     }
+417   }
+418   char instance_name[NETWORK_MDNS_INSTANCE_NAME_BUFFER_SIZE];
+419   safe_snprintf(instance_name, sizeof(instance_name), &quot;%s-%u&quot;, service-&gt;name,
+420                 service-&gt;port);
+421   DNSServiceErrorType error = DNSServiceRegister(
+422       &amp;mdns-&gt;dns_service_ref, 0, kDNSServiceInterfaceIndexAny, instance_name,
+423       regtype, NULL, NULL, htons(service-&gt;port),
+424       TXTRecordGetLength(&amp;txt_record), TXTRecordGetBytesPtr(&amp;txt_record), NULL,
+425       NULL);
+426   TXTRecordDeallocate(&amp;txt_record);
+427   if (error != kDNSServiceErr_NoError)
+428     return SET_ERRNO(ERROR_NETWORK,
+429                      &quot;Cannot register mDNS service with Bonjour (error %d)&quot;,
+430                      error);
+431   mdns-&gt;advertising = true;
+432   return ASCIICHAT_OK;
+433 #else
+434   mdns_socket_close(mdns-&gt;socket_fd);
+435   struct sockaddr_in listen_address = {.sin_family = AF_INET,
+436                                        .sin_port = htons(MDNS_PORT)};
+437   mdns-&gt;socket_fd = mdns_socket_open_ipv4(&amp;listen_address);
+438   if (mdns-&gt;socket_fd &lt; 0)
+439     return SET_ERRNO(ERROR_NETWORK_BIND,
+440                      &quot;Cannot listen for mDNS service queries&quot;);
+441   safe_snprintf(
+442       mdns-&gt;service_type, sizeof(mdns-&gt;service_type), &quot;%s%s&quot;, service-&gt;type,
+443       strstr(service-&gt;type, &quot;.local&quot;)
+444           ? (service-&gt;type[strlen(service-&gt;type) - 1] == '.' ? &quot;&quot; : &quot;.&quot;)
+445           : &quot;.local.&quot;);
+446   safe_snprintf(mdns-&gt;instance, sizeof(mdns-&gt;instance), &quot;%s-%u.%s&quot;,
+447                 service-&gt;name, service-&gt;port, mdns-&gt;service_type);
+448   safe_snprintf(
+449       mdns-&gt;host, sizeof(mdns-&gt;host), &quot;%s%s&quot;, service-&gt;host,
+450       strstr(service-&gt;host, &quot;.local&quot;)
+451           ? (service-&gt;host[strlen(service-&gt;host) - 1] == '.' ? &quot;&quot; : &quot;.&quot;)
+452           : &quot;.local.&quot;);
+453   mdns_string_t type = {mdns-&gt;service_type, strlen(mdns-&gt;service_type)};
+454   mdns_string_t instance = {mdns-&gt;instance, strlen(mdns-&gt;instance)};
+455   mdns-&gt;ptr = (mdns_record_t){
+456       .name = type, .type = MDNS_RECORDTYPE_PTR, .data.ptr.name = instance};
+457   mdns-&gt;additional[0] =
+458       (mdns_record_t){.name = instance,
+459                       .type = MDNS_RECORDTYPE_SRV,
+460                       .data.srv = {.name = {mdns-&gt;host, strlen(mdns-&gt;host)},
+461                                    .port = service-&gt;port}};
+462   mdns-&gt;additional_count = 1;
+463   asciichat_errno_scope_t route_scope = errno_checkpoint();
+464   socket_t route =
+465       socket_create(&quot;mdns_route&quot;, AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+466   if (route != INVALID_SOCKET_VALUE) {
+467     struct sockaddr_in multicast = {.sin_family = AF_INET,
+468                                     .sin_port = htons(MDNS_PORT),
+469                                     .sin_addr.s_addr = htonl(0xe00000fb)};
+470     struct sockaddr_in local = {0};
+471     socklen_t length = sizeof(local);
+472     if (socket_connect(route, (struct sockaddr *)&amp;multicast,
+473                        sizeof(multicast)) == 0 &amp;&amp;
+474         socket_getsockname(route, (struct sockaddr *)&amp;local, &amp;length) == 0)
+475       mdns-&gt;additional[mdns-&gt;additional_count++] =
+476           (mdns_record_t){.name = {mdns-&gt;host, strlen(mdns-&gt;host)},
+477                           .type = MDNS_RECORDTYPE_A,
+478                           .data.a.addr = local};
+479     socket_close(route);
+480   }
+481   errno_scope_end(route_scope, ASCIICHAT_ERRNO_DISMISSED);
+482   for (size_t i = 0; i &lt; service-&gt;txt_count; ++i) {
+483     SAFE_STRNCPY(mdns-&gt;txt[i], service-&gt;txt_records[i], sizeof(mdns-&gt;txt[i]));
+484     char *value = strchr(mdns-&gt;txt[i], '=');
+485     if (value)
+486       *value++ = '\0';
+487     mdns-&gt;additional[mdns-&gt;additional_count++] = (mdns_record_t){
+488         .name = instance,
+489         .type = MDNS_RECORDTYPE_TXT,
+490         .data.txt = {.key = {mdns-&gt;txt[i], strlen(mdns-&gt;txt[i])},
+491                      .value = {value, value ? strlen(value) : 0}}};
+492   }
+493   if (mdns_announce_multicast(mdns-&gt;socket_fd, mdns-&gt;buffer,
+494                               mdns-&gt;buffer_capacity, mdns-&gt;ptr, NULL, 0,
+495                               mdns-&gt;additional, mdns-&gt;additional_count) &lt; 0)
+496     return SET_ERRNO(ERROR_NETWORK, &quot;Cannot announce mDNS service&quot;);
+497   atomic_store(&amp;mdns-&gt;stop_advertising, false);
+498   if (platform_thread_create(&amp;mdns-&gt;advertiser, &quot;mdns_advertiser&quot;,
+499                              mdns_advertiser, mdns) != 0)
+500     return SET_ERRNO(ERROR_THREAD, &quot;Cannot start mDNS advertiser&quot;);
+501   mdns-&gt;advertising = true;
+502   return ASCIICHAT_OK;
+503 #endif
+504 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_mdns_t::additional</b>,
+            <b>asciichat_mdns_t::additional_count</b>,
+            <b>asciichat_mdns_t::advertiser</b>, <b
+            >asciichat_mdns_t::advertising</b>,
+            <b>ASCIICHAT_ERRNO_DISMISSED</b>, <b>ASCIICHAT_OK</b>,
+            <b>asciichat_mdns_t::buffer</b>, <b
+            >asciichat_mdns_t::buffer_capacity</b>,
+            <b>errno_checkpoint()</b>, <b>errno_scope_end()</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK</b>, <b
+            >ERROR_NETWORK_BIND</b>,
+            <b>ERROR_THREAD</b>, <b>asciichat_mdns_service_t::host</b>,
+            <b>asciichat_mdns_t::host</b>, <b>asciichat_mdns_t::instance</b>,
+            <b>log_debug</b>, <b>asciichat_mdns_service_t::name</b>,
+            <b>NETWORK_MDNS_INSTANCE_NAME_BUFFER_SIZE</b>,
+            <b>NETWORK_MDNS_KEY_BUFFER_SIZE</b>,
+            <b>NETWORK_MDNS_REGTYPE_BUFFER_SIZE</b>,
+            <b>asciichat_mdns_service_t::port</b>, <b>asciichat_mdns_t::ptr</b>,
+            <b>SAFE_STRNCPY</b>, <b>asciichat_mdns_t::service_type</b>,
+            <b>SET_ERRNO</b>, <b>socket_close()</b>, <b
+            >asciichat_mdns_t::socket_fd</b>,
+            <b>asciichat_mdns_t::stop_advertising</b>, <b
+            >asciichat_mdns_t::txt</b>,
+            <b>asciichat_mdns_service_t::txt_count</b>,
+            <b>asciichat_mdns_service_t::txt_records</b>, and
+            <b>asciichat_mdns_service_t::type</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_server_like_mdns_advertise()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_asciichat_mdns_destroy_(">
+            <a class="permalink" href="#void_asciichat_mdns_destroy_("
+            >void asciichat_mdns_destroy (<b>asciichat_mdns_t</b> * mdns)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>mdns</i> Context to cleanup</div>
+          <p class="Pp">
+            Definition at line <b>340</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <pre>340                                                     {
+341   if (!mdns) {
+342     return;
+343   }
+344
+345   mdns_stop_advertising(mdns);
+346 #ifdef __APPLE__
+347   bonjour_query_close(mdns);
+348 #endif
+349   if (mdns-&gt;socket_fd &gt;= 0) {
+350     mdns_socket_close(mdns-&gt;socket_fd);
+351   }
+352
+353   SAFE_FREE(mdns-&gt;buffer);
+354   SAFE_FREE(mdns);
+355   log_debug(&quot;mDNS context shutdown&quot;);
+356 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_mdns_t::buffer</b>, <b>log_debug</b>,
+            <b>SAFE_FREE</b>, and <b>asciichat_mdns_t::socket_fd</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>discovery_mdns_query()</b>, and
+            <b>session_server_like_run()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_asciichat_mdns_get_socket_(">
+            <a class="permalink" href="#int_asciichat_mdns_get_socket_("
+            >int asciichat_mdns_get_socket (<b>asciichat_mdns_t</b> * mdns)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>mdns</i> mDNS context</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Socket descriptor, or -1 on error</div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Useful for integrating mDNS into existing event loops
+          </div>
+          <p class="Pp">
+            Definition at line <b>805</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <pre>805                                                       {
+806   if (!mdns) {
+807     return -1;
+808   }
+809 #ifdef __APPLE__
+810   if (mdns-&gt;browser)
+811     return DNSServiceRefSockFD(mdns-&gt;browser);
+812 #endif
+813   return mdns-&gt;socket_fd;
+814 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>asciichat_mdns_t::socket_fd</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_mdns_t</b> * asciichat_mdns_init (void )
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Opaque mDNS context, or NULL on error</div>
+          <p class="Pp">
+            Definition at line <b>241</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <pre>241                                             {
+242   asciichat_mdns_t *mdns =
+243       SAFE_MALLOC(sizeof(asciichat_mdns_t), asciichat_mdns_t *);
+244   if (!mdns) {
+245     SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate mDNS context&quot;);
+246     return NULL;
+247   }
+248
+249   memset(mdns, 0, sizeof(asciichat_mdns_t));
+250
+251   /* Allocate I/O buffer for mDNS packets */
+252   mdns-&gt;buffer = SAFE_MALLOC(MDNS_BUFFER_SIZE, uint8_t *);
+253   if (!mdns-&gt;buffer) {
+254     SAFE_FREE(mdns);
+255     SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate mDNS buffer&quot;);
+256     return NULL;
+257   }
+258   mdns-&gt;buffer_capacity = MDNS_BUFFER_SIZE;
+259
+260   /* Open IPv4 mDNS socket */
+261   mdns-&gt;socket_fd = mdns_socket_open_ipv4(NULL);
+262   if (mdns-&gt;socket_fd &lt; 0) {
+263     SAFE_FREE(mdns-&gt;buffer);
+264     SAFE_FREE(mdns);
+265     SET_ERRNO(ERROR_NETWORK_BIND, &quot;Failed to open mDNS socket&quot;);
+266     return NULL;
+267   }
+268
+269   log_dev(&quot;mDNS context initialized (socket: %d, buffer: %zu bytes)&quot;,
+270           mdns-&gt;socket_fd, mdns-&gt;buffer_capacity);
+271
+272   // Register mDNS context for debugging
+273   NAMED_REGISTER_CONTEXT(mdns, &quot;asciichat_mdns&quot;, &quot;mdns_context&quot;, NULL);
+274
+275   return mdns;
+276 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_mdns_t::buffer</b>,
+            <b>asciichat_mdns_t::buffer_capacity</b>, <b>ERROR_MEMORY</b>,
+            <b>ERROR_NETWORK_BIND</b>, <b>log_dev</b>, <b>MDNS_BUFFER_SIZE</b>,
+            <b>NAMED_REGISTER_CONTEXT</b>, <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>,
+            <b>SET_ERRNO</b>, and <b>asciichat_mdns_t::socket_fd</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>discovery_mdns_query()</b>, and
+            <b>session_server_like_run()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> asciichat_mdns_query (<b
+            >asciichat_mdns_t</b> * mdns, const char * service_type,
+            <b>asciichat_mdns_discovery_callback_fn</b> callback, void *
+            user_data)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>mdns</i> mDNS context
+            <br />
+            <i>service_type</i> Service type to query (e.g.,
+            &quot;_ascii-chat._tcp.local&quot;)
+            <br />
+            <i>callback</i> Function to call for each discovered service
+            <br />
+            <i>user_data</i> User pointer passed to callback
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>691</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <pre>693                                       {
+694   if (!mdns || !service_type || !callback) {
+695     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid mDNS query parameters&quot;);
+696   }
+697   if (mdns-&gt;advertising)
+698     return SET_ERRNO(
+699         ERROR_INVALID_STATE,
+700         &quot;Use a separate mDNS context for discovery while advertising&quot;);
+701
+702   /* Validate service type is non-empty and has minimum length
+703    * Prevents underflow bug in mdns library when processing empty strings
+704    */
+705   size_t service_type_len = strlen(service_type);
+706   if (service_type_len == 0 || service_type_len &gt; 253) {
+707     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Service type cannot be empty&quot;);
+708   }
+709
+710   safe_snprintf(mdns-&gt;query_service, sizeof(mdns-&gt;query_service), &quot;%s%s&quot;,
+711                 service_type,
+712                 service_type[service_type_len - 1] == '.' ? &quot;&quot; : &quot;.&quot;);
+713   mdns-&gt;callback = callback;
+714   mdns-&gt;callback_data = user_data;
+715   mdns-&gt;discovered_count = 0;
+716
+717 #ifdef __APPLE__
+718   bonjour_query_close(mdns);
+719   char regtype[NETWORK_MDNS_REGTYPE_BUFFER_SIZE];
+720   SAFE_STRNCPY(regtype, service_type, sizeof(regtype));
+721   char *domain = strstr(regtype, &quot;.local&quot;);
+722   if (domain)
+723     *domain = '\0';
+724   size_t length = strlen(regtype);
+725   if (length &amp;&amp; regtype[length - 1] == '.')
+726     regtype[length - 1] = '\0';
+727   DNSServiceErrorType error =
+728       DNSServiceBrowse(&amp;mdns-&gt;browser, 0, kDNSServiceInterfaceIndexAny, regtype,
+729                        &quot;local.&quot;, bonjour_browsed, mdns);
+730   if (error != kDNSServiceErr_NoError)
+731     return SET_ERRNO(ERROR_NETWORK,
+732                      &quot;Cannot browse mDNS services with Bonjour (error %d)&quot;,
+733                      error);
+734   return ASCIICHAT_OK;
+735 #else
+736   // Use the standard mDNS port so responders multicast their answers. Some
+737   // system mDNS responders do not return QU answers to an ephemeral source
+738   // port, and multicast answers are also visible across all active adapters.
+739   mdns_socket_close(mdns-&gt;socket_fd);
+740   struct sockaddr_in listen_address = {.sin_family = AF_INET,
+741                                        .sin_port = htons(MDNS_PORT)};
+742   mdns-&gt;socket_fd = mdns_socket_open_ipv4(&amp;listen_address);
+743   if (mdns-&gt;socket_fd &lt; 0)
+744     return SET_ERRNO(ERROR_NETWORK_BIND,
+745                      &quot;Cannot listen for mDNS query responses&quot;);
+746
+747   log_info(&quot;Starting mDNS query for: %s&quot;, service_type);
+748
+749   /* Send PTR query for service type (one-shot query)
+750    * PTR query discovers all instances of a service type
+751    * mdns_query_send returns the query ID for response filtering
+752    */
+753   int query_id =
+754       mdns_send_query_all_interfaces(mdns, service_type, service_type_len);
+755
+756   if (query_id &lt; 0) {
+757     return SET_ERRNO(ERROR_NETWORK,
+758                      &quot;mDNS query send failed for %s (query_id=%d)&quot;,
+759                      service_type, query_id);
+760   }
+761
+762   mdns-&gt;query_id = (uint16_t)query_id;
+763   log_debug(&quot;mDNS query sent for service type: %s (query_id: %d)&quot;, service_type,
+764             query_id);
+765
+766   return ASCIICHAT_OK;
+767 #endif
+768 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_mdns_t::advertising</b>,
+            <b>ASCIICHAT_OK</b>, <b>asciichat_mdns_t::callback</b>,
+            <b>asciichat_mdns_t::callback_data</b>,
+            <b>asciichat_mdns_t::discovered_count</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>ERROR_NETWORK</b>, <b
+            >ERROR_NETWORK_BIND</b>,
+            <b>log_debug</b>, <b>log_info</b>, <b
+            >NETWORK_MDNS_REGTYPE_BUFFER_SIZE</b>,
+            <b>asciichat_mdns_t::query_id</b>, <b
+            >asciichat_mdns_t::query_service</b>,
+            <b>SAFE_STRNCPY</b>, <b>SET_ERRNO</b>, and
+            <b>asciichat_mdns_t::socket_fd</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_mdns_query()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> asciichat_mdns_unadvertise (<b
+            >asciichat_mdns_t</b> * mdns, const char * service_name)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>mdns</i> mDNS context
+            <br />
+            <i>service_name</i> Service instance name to unadvertise
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>506</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <pre>507                                                                        {
+508   if (!mdns || !service_name) {
+509     return SET_ERRNO(ERROR_INVALID_PARAM,
+510                      &quot;mDNS context or service name is NULL&quot;);
+511   }
+512
+513   log_info(&quot;Stopped advertising service: %s&quot;, service_name);
+514
+515   mdns_stop_advertising(mdns);
+516
+517   return ASCIICHAT_OK;
+518 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>log_info</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> asciichat_mdns_update (<b
+            >asciichat_mdns_t</b> * mdns, int timeout_ms)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/mdns.c</b>&gt;<b>This should be
+              called from the main event loop to:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>Send advertisement packets</li>
+            <li>Receive and parse query responses</li>
+            <li>Invoke discovery callbacks</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>mdns</i> mDNS context
+            <br />
+            <i>timeout_ms</i> Maximum time to block (0 = non-blocking)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>770</b> of file
+            <b>network/mdns/mdns.c</b>.
+          </p>
+          <pre>771                                                         {
+772   if (!mdns) {
+773     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;mDNS context is NULL&quot;);
+774   }
+775   if (mdns-&gt;advertising)
+776     return ASCIICHAT_OK;
+777
+778 #ifdef __APPLE__
+779   return bonjour_update(mdns, timeout_ms);
+780 #else
+781   /* Process incoming mDNS packets (responses from previous queries)
+782    * mdns_query_recv processes all records received since last call
+783    * The callback function (mdns_record_callback) is invoked for each record
+784    */
+785   struct pollfd fd = {.fd = mdns-&gt;socket_fd, .events = POLLIN};
+786   if (socket_poll(&amp;fd, 1, (int64_t)timeout_ms * NS_PER_MS_INT) &lt;= 0)
+787     return ASCIICHAT_OK;
+788   int num_records =
+789       mdns_query_recv(mdns-&gt;socket_fd, mdns-&gt;buffer, mdns-&gt;buffer_capacity,
+790                       mdns_record_callback, mdns, mdns-&gt;query_id);
+791
+792   if (num_records &lt; 0) {
+793     return SET_ERRNO(ERROR_NETWORK, &quot;Failed to receive mDNS query responses&quot;);
+794   }
+795
+796   if (num_records &gt; 0) {
+797     log_debug(&quot;Processed %d mDNS records&quot;, num_records);
+798   }
+799
+800   (void)timeout_ms;
+801   return ASCIICHAT_OK;
+802 #endif
+803 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_mdns_t::advertising</b>,
+            <b>ASCIICHAT_OK</b>, <b>asciichat_mdns_t::buffer</b>,
+            <b>asciichat_mdns_t::buffer_capacity</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK</b>, <b>log_debug</b>, <b>NS_PER_MS_INT</b>,
+            <b>asciichat_mdns_t::query_id</b>, <b>SET_ERRNO</b>,
+            <b>asciichat_mdns_t::socket_fd</b>, and <b>socket_poll()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_mdns_query()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> discover_session_parallel (const char *
+            session_string, const <b>discovery_config_t</b> * config,
+            <b>discovery_result_t</b> * result)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/discovery.c</b>&gt;<b>Spawns two
+              concurrent threads to search both mDNS (local LAN) and ACDS
+              (internet). Returns immediately when either finds the session,
+              cancelling the other search.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Verification Logic:</b></p>
+          <p class="Pp"></p>
+          <p class="Pp">If config-&gt;expected_pubkey is set:</p>
+          <ul class="Bl-bullet">
+            <li>
+              mDNS result: Verify TXT record contains matching host_pubkey
+            </li>
+            <li>
+              ACDS result: Verify SESSION_LOOKUP response contains matching
+              host_pubkey
+            </li>
+            <li>
+              If both find result: Verify they have same pubkey (cross-check)
+            </li>
+            <li>On mismatch: Return ERROR_CRYPTO_VERIFY_FAILED</li>
+          </ul>
+          <p class="Pp">
+            If config-&gt;expected_pubkey is NULL but config-&gt;insecure_mode
+            is true:
+          </p>
+          <ul class="Bl-bullet">
+            <li>Skip all verification, accept first result found</li>
+            <li>WARNING: Vulnerable to MITM attacks!</li>
+          </ul>
+          <p class="Pp">
+            If config-&gt;expected_pubkey is NULL and config-&gt;insecure_mode
+            is false:
+          </p>
+          <ul class="Bl-bullet">
+            <li>Search mDNS only (ACDS thread not started)</li>
+            <li>
+              Use TOFU (Trust On First Use): accept first mDNS result found
+            </li>
+          </ul>
+          <p class="Pp"><b>Thread Lifecycle:</b></p>
+          <p class="Pp"></p>
+          <ul class="Bl-bullet">
+            <li>Both threads start immediately</li>
+            <li>
+              Whichever completes first signals success via condition variable
+            </li>
+            <li>Other thread is joined (cleaned up)</li>
+            <li>Function returns with result</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>session_string</i> Session string to find (e.g.,
+            &quot;swift-river-mountain&quot;)
+            <br />
+            <i>config</i> Discovery configuration
+            <br />
+            <i>result</i> Discovery result (output)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This function BLOCKS until one discovery method succeeds or both
+            timeout
+            <p class="Pp"></p>
+            <p class="Pp">
+              Not thread-safe for concurrent calls - use only one discovery at a
+              time
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>590</b> of file <b>discovery.c</b>.
+          </p>
+          <pre>592                                                                         {
+593   if (!session_string || !config || !result) {
+594     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+595     return ERROR_INVALID_PARAM;
+596   }
+597
+598   // Validate session string format
+599   if (!is_session_string(session_string)) {
+600     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid session string format&quot;);
+601     return ERROR_INVALID_PARAM;
+602   }
+603
+604   memset(result, 0, sizeof(*result));
+605   log_info(&quot;Discovery: Looking up session '%s'&quot;, session_string);
+606
+607   // Initialize thread state
+608   discovery_thread_state_t state;
+609   memset(&amp;state, 0, sizeof(state));
+610   state.result = result;
+611   mutex_init(&amp;state.lock, &quot;mdns_resolve&quot;);
+612   cond_init(&amp;state.signal, &quot;mdns_signal&quot;);
+613
+614   // Determine which discovery methods to use
+615   bool use_mdns = true;
+616   bool use_acds = config-&gt;expected_pubkey != NULL || config-&gt;insecure_mode;
+617   if (config-&gt;insecure_mode &amp;&amp; !config-&gt;expected_pubkey)
+618     NOTICE(DANGER, &quot;DISCOVERY HOST VERIFICATION DISABLED&quot;,
+619            &quot;Insecure discovery is enabled without an expected host key.\n&quot;
+620            &quot;The discovered host identity cannot be verified; this is &quot;
+621            &quot;vulnerable to man-in-the-middle attacks.&quot;);
+622
+623   if (!use_acds) {
+624     log_debug(
+625         &quot;Discovery: mDNS-only mode (no --server-key and no --acds-insecure)&quot;);
+626   }
+627
+628   // Spawn mDNS thread
+629   platform_thread_t mdns_thread;
+630   thread_init(&amp;mdns_thread);
+631
+632   if (use_mdns) {
+633     mdns_thread_context_t *mdns_ctx =
+634         SAFE_MALLOC(sizeof(*mdns_ctx), mdns_thread_context_t *);
+635     if (!mdns_ctx) {
+636       SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate mDNS context&quot;);
+637       mutex_destroy(&amp;state.lock);
+638       cond_destroy(&amp;state.signal);
+639       return ERROR_MEMORY;
+640     }
+641
+642     mdns_ctx-&gt;session_string = session_string;
+643     mdns_ctx-&gt;state = &amp;state;
+644     mdns_ctx-&gt;expected_pubkey = config-&gt;expected_pubkey;
+645
+646     int thread_err =
+647         platform_thread_create(&amp;mdns_thread, &quot;mdns&quot;, mdns_thread_fn, mdns_ctx);
+648     if (thread_err != 0) {
+649       log_warn(&quot;Discovery: Failed to spawn mDNS thread&quot;);
+650       SAFE_FREE(mdns_ctx);
+651       use_mdns = false;
+652     }
+653   }
+654
+655   // Spawn ACDS thread
+656   platform_thread_t acds_thread;
+657   thread_init(&amp;acds_thread);
+658
+659   if (use_acds) {
+660     acds_thread_context_t *acds_ctx =
+661         SAFE_MALLOC(sizeof(*acds_ctx), acds_thread_context_t *);
+662     if (!acds_ctx) {
+663       SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate ACDS context&quot;);
+664       if (use_mdns &amp;&amp; thread_is_initialized(&amp;mdns_thread)) {
+665         thread_join(&amp;mdns_thread, NULL);
+666       }
+667       mutex_destroy(&amp;state.lock);
+668       cond_destroy(&amp;state.signal);
+669       return ERROR_MEMORY;
+670     }
+671
+672     acds_ctx-&gt;session_string = session_string;
+673     acds_ctx-&gt;state = &amp;state;
+674     acds_ctx-&gt;config = config;
+675
+676     int thread_err = platform_thread_create(&amp;acds_thread, &quot;acds_client&quot;,
+677                                             acds_thread_fn, acds_ctx);
+678     if (thread_err != 0) {
+679       log_warn(&quot;Discovery: Failed to spawn ACDS thread&quot;);
+680       SAFE_FREE(acds_ctx);
+681       use_acds = false;
+682     }
+683   }
+684
+685   // Wait for result (mDNS timeout 2s + ACDS timeout 5s max)
+686   uint32_t wait_timeout_ms = config-&gt;acds_timeout_ms + 1000;
+687   mutex_lock(&amp;state.lock);
+688   {
+689     uint32_t elapsed_ms = 0;
+690     while (!state.found &amp;&amp; elapsed_ms &lt; wait_timeout_ms) {
+691       // Check if both threads are done
+692       if (state.mdns_done &amp;&amp; state.acds_done) {
+693         break;
+694       }
+695
+696       // Wait with timeout
+697       cond_timedwait(&amp;state.signal, &amp;state.lock, 500 * NS_PER_MS_INT);
+698       elapsed_ms += 500;
+699     }
+700   }
+701   mutex_unlock(&amp;state.lock);
+702
+703   // Join threads
+704   if (use_mdns &amp;&amp; thread_is_initialized(&amp;mdns_thread)) {
+705     thread_join(&amp;mdns_thread, NULL);
+706   }
+707   if (use_acds &amp;&amp; thread_is_initialized(&amp;acds_thread)) {
+708     thread_join(&amp;acds_thread, NULL);
+709   }
+710
+711   // Cleanup
+712   mutex_destroy(&amp;state.lock);
+713   cond_destroy(&amp;state.signal);
+714
+715   // Check result
+716   if (!result-&gt;success) {
+717     SET_ERRNO(ERROR_NOT_FOUND, &quot;Session '%s' not found (mDNS/ACDS timeout)&quot;,
+718               session_string);
+719     return ERROR_NOT_FOUND;
+720   }
+721
+722   log_info(&quot;Discovery: Session '%s' discovered via %s&quot;, session_string,
+723            result-&gt;source == DISCOVERY_SOURCE_MDNS ? &quot;mDNS&quot; : &quot;ACDS&quot;);
+724
+725   return ASCIICHAT_OK;
+726 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>discovery_thread_state_t::acds_done</b>,
+            <b>discovery_config_t::acds_timeout_ms</b>, <b>ASCIICHAT_OK</b>,
+            <b>acds_thread_context_t::config</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_MEMORY</b>, <b>ERROR_NOT_FOUND</b>,
+            <b>discovery_config_t::expected_pubkey</b>,
+            <b>mdns_thread_context_t::expected_pubkey</b>,
+            <b>discovery_thread_state_t::found</b>,
+            <b>discovery_config_t::insecure_mode</b>, <b
+            >is_session_string()</b>,
+            <b>discovery_thread_state_t::lock</b>, <b>log_debug</b>, <b
+            >log_info</b>,
+            <b>log_warn</b>, <b>discovery_thread_state_t::mdns_done</b>, <b
+            >NOTICE</b>,
+            <b>NS_PER_MS_INT</b>, <b>discovery_thread_state_t::result</b>,
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>,
+            <b>acds_thread_context_t::session_string</b>,
+            <b>mdns_thread_context_t::session_string</b>, <b>SET_ERRNO</b>,
+            <b>discovery_thread_state_t::signal</b>, <b
+            >discovery_result_t::source</b>,
+            <b>acds_thread_context_t::state</b>, <b
+            >mdns_thread_context_t::state</b>, and <b
+            >discovery_result_t::success</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_discovery_config_init_defaults_(">
+            <a class="permalink" href="#void_discovery_config_init_defaults_("
+            >void discovery_config_init_defaults (<b>discovery_config_t</b> *
+              config)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/discovery.c</b>&gt;<b>Sets sensible
+              defaults:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              ACDS server: localhost:27225 (debug), discovery.ascii-chat.com
+              (release)
+            </li>
+            <li>Timeouts: mdns=2000ms, acds=5000ms</li>
+            <li>Verification: None (expected_pubkey=NULL)</li>
+            <li>Insecure mode: false</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>config</i> Configuration to initialize</div>
+          <p class="Pp">
+            Definition at line <b>566</b> of file <b>discovery.c</b>.
+          </p>
+          <pre>566                                                                 {
+567   if (!config)
+568     return;
+569
+570   memset(config, 0, sizeof(*config));
+571
+572   // Check if debug or release build
+573 #ifdef NDEBUG
+574   // Release: use internet ACDS
+575   SAFE_STRNCPY(config-&gt;acds_server, &quot;discovery.ascii-chat.com&quot;,
+576                sizeof(config-&gt;acds_server) - 1);
+577 #else
+578   // Debug: use local ACDS
+579   SAFE_STRNCPY(config-&gt;acds_server, &quot;127.0.0.1&quot;,
+580                sizeof(config-&gt;acds_server) - 1);
+581 #endif
+582
+583   config-&gt;acds_port = OPT_ACDS_PORT_INT_DEFAULT;
+584   config-&gt;mdns_timeout_ms = 2 * MS_PER_SEC_INT;
+585   config-&gt;acds_timeout_ms = 5 * MS_PER_SEC_INT;
+586   config-&gt;insecure_mode = false;
+587   config-&gt;expected_pubkey = NULL;
+588 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>discovery_config_t::acds_port</b>,
+            <b>discovery_config_t::acds_server</b>,
+            <b>discovery_config_t::acds_timeout_ms</b>,
+            <b>discovery_config_t::expected_pubkey</b>,
+            <b>discovery_config_t::insecure_mode</b>,
+            <b>discovery_config_t::mdns_timeout_ms</b>, <b>MS_PER_SEC_INT</b>,
+            and
+            <b>SAFE_STRNCPY</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_discovery_mdns_destroy_(">
+            <a class="permalink" href="#void_discovery_mdns_destroy_("
+            >void discovery_mdns_destroy (<b>ui_mdns_server_t</b> * servers)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/discovery.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>313</b> of file <b>discovery.c</b>.
+          </p>
+          <pre>313 { SAFE_FREE(servers); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>SAFE_FREE</b>.</p>
+          <p class="Pp">Referenced by <b>ui_mdns_free_results()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>ui_mdns_server_t</b> * discovery_mdns_query (int timeout_ms, int
+            max_servers, bool quiet, int * out_count)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/discovery.c</b>&gt;<b>Discover
+              ascii-chat servers on local network via mDNS.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>timeout_ms</i> Query timeout in milliseconds
+            <br />
+            <i>max_servers</i> Maximum servers to discover
+            <br />
+            <i>quiet</i> If true, suppresses progress messages
+            <br />
+            <i>out_count</i> Output: number of servers discovered
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Array of discovered servers, or NULL on error. Use
+            <b>discovery_mdns_destroy()</b> to free.
+          </div>
+          <p class="Pp">
+            Queries for mDNS _ascii-chat._tcp services and returns discovered
+            servers. This is the core discovery function used by both:
+          </p>
+          <ul class="Bl-bullet">
+            <li>Parallel discovery threads (discover_session_parallel)</li>
+            <li>TUI wrapper (lan_discovery_query)</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>timeout_ms</i> Query timeout in milliseconds (default: 2000)
+            <br />
+            <i>max_servers</i> Maximum servers to discover (default: 20)
+            <br />
+            <i>quiet</i> If true, suppresses progress messages
+            <br />
+            <i>out_count</i> Output: number of servers discovered
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Array of discovered servers, or NULL on error. Use
+            <b>discovery_mdns_destroy()</b> to free.
+          </div>
+          <p class="Pp">
+            Definition at line <b>211</b> of file <b>discovery.c</b>.
+          </p>
+          <pre>212                                                                    {
+213   if (!out_count) {
+214     SET_ERRNO(ERROR_INVALID_PARAM, &quot;out_count pointer is NULL&quot;);
+215     return NULL;
+216   }
+217
+218   *out_count = 0;
+219
+220   // Apply defaults
+221   if (timeout_ms &lt;= 0) {
+222     timeout_ms = 2 * MS_PER_SEC_INT;
+223   }
+224   if (max_servers &lt;= 0) {
+225     max_servers = 20;
+226   }
+227
+228   // Allocate state for collecting servers
+229   mdns_query_state_t state;
+230   memset(&amp;state, 0, sizeof(state));
+231   state.capacity = max_servers;
+232   state.timeout_ms = timeout_ms;
+233   state.start_time_ms = (int64_t)time_ns_to_ms(time_get_ns());
+234
+235   // Allocate server array
+236   state.servers = SAFE_MALLOC((size_t)state.capacity * sizeof(ui_mdns_server_t),
+237                               ui_mdns_server_t *);
+238   if (!state.servers) {
+239     SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate mDNS discovery server array&quot;);
+240     return NULL;
+241   }
+242   memset(state.servers, 0, state.capacity * sizeof(ui_mdns_server_t));
+243
+244   if (!quiet) {
+245     log_info(&quot;mDNS: Searching for ascii-chat servers on local network &quot;
+246              &quot;(timeout: %dms)&quot;,
+247              state.timeout_ms);
+248     printf(&quot;&#x1F50D; Searching for ascii-chat servers on LAN...\n&quot;);
+249   }
+250
+251   // Discovery is retried in the live picker; failures remain in logs.
+252   asciichat_errno_scope_t query_scope = errno_scope_begin();
+253   bool previous_notifications = errno_notifications_suppress(true);
+254   // Initialize mDNS
+255   asciichat_mdns_t *mdns = asciichat_mdns_init();
+256   if (!mdns) {
+257     log_warn(&quot;mDNS: Failed to initialize mDNS - discovery unavailable&quot;);
+258     errno_notifications_suppress(previous_notifications);
+259     errno_scope_end(query_scope, ASCIICHAT_ERRNO_HANDLED);
+260     return state.servers;
+261   }
+262
+263   // Start mDNS query for _ascii-chat._tcp services
+264   asciichat_error_t query_result = asciichat_mdns_query(
+265       mdns, &quot;_ascii-chat._tcp.local&quot;, discovery_mdns_callback, &amp;state);
+266
+267   if (query_result != ASCIICHAT_OK) {
+268     log_info(&quot;mDNS: Query failed - no servers found via service discovery&quot;);
+269     asciichat_mdns_destroy(mdns);
+270     errno_notifications_suppress(previous_notifications);
+271     errno_scope_end(query_scope, ASCIICHAT_ERRNO_HANDLED);
+272     return state.servers;
+273   }
+274
+275   // Poll for responses until timeout
+276   int64_t deadline = state.start_time_ms + state.timeout_ms;
+277   while (!state.query_complete &amp;&amp;
+278          (int64_t)time_ns_to_ms(time_get_ns()) &lt; deadline) {
+279     int poll_timeout = (int)(deadline - (int64_t)time_ns_to_ms(time_get_ns()));
+280     if (poll_timeout &lt; 0) {
+281       poll_timeout = 0;
+282     }
+283     if (poll_timeout &gt; 100) {
+284       poll_timeout = 100; // Check every 100ms
+285     }
+286     if (asciichat_mdns_update(mdns, poll_timeout) != ASCIICHAT_OK)
+287       break;
+288   }
+289
+290   // Cleanup mDNS
+291   asciichat_mdns_destroy(mdns);
+292   errno_notifications_suppress(previous_notifications);
+293   errno_scope_end(query_scope, ASCIICHAT_ERRNO_HANDLED);
+294
+295   if (!quiet) {
+296     if (state.count &gt; 0) {
+297       printf(&quot;&#x2705; Found %d ascii-chat server%s on LAN\n&quot;, state.count,
+298              state.count == 1 ? &quot;&quot; : &quot;s&quot;);
+299       log_info(&quot;mDNS: Found %d server(s)&quot;, state.count);
+300     } else {
+301       printf(&quot;&#x274C; No ascii-chat servers found on LAN\n&quot;);
+302       log_info(&quot;mDNS: No servers found&quot;);
+303     }
+304   }
+305
+306   *out_count = state.count;
+307   return state.servers;
+308 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_HANDLED</b>,
+            <b>asciichat_mdns_destroy()</b>, <b>asciichat_mdns_init()</b>,
+            <b>asciichat_mdns_query()</b>, <b>asciichat_mdns_update()</b>,
+            <b>ASCIICHAT_OK</b>, <b>mdns_query_state_t::capacity</b>,
+            <b>mdns_query_state_t::count</b>, <b
+            >errno_notifications_suppress()</b>,
+            <b>errno_scope_begin()</b>, <b>errno_scope_end()</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>, <b>log_info</b>,
+            <b>log_warn</b>, <b>MS_PER_SEC_INT</b>,
+            <b>mdns_query_state_t::query_complete</b>, <b>SAFE_MALLOC</b>,
+            <b>mdns_query_state_t::servers</b>, <b>SET_ERRNO</b>,
+            <b>mdns_query_state_t::start_time_ms</b>, and
+            <b>mdns_query_state_t::timeout_ms</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_mdns_query()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> hex_to_pubkey (const char * hex_str,
+            <b>uint8_t</b> pubkey_out[ED25519_PUBLIC_KEY_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/discovery.c</b>&gt;<b>Converts
+              64-character hex string to 32-byte binary pubkey.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>hex_str</i> Hex string (64 characters)
+            <br />
+            <i>pubkey_out</i> Output binary pubkey (32 bytes)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_PARAM if invalid hex
+          </div>
+          <p class="Pp">
+            Definition at line <b>74</b> of file <b>discovery.c</b>.
+          </p>
+          <pre>75                                                                              {
+76   if (!hex_str || !pubkey_out) {
+77     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid hex_str or pubkey_out pointer&quot;);
+78     return ERROR_INVALID_PARAM;
+79   }
+80
+81   if (strlen(hex_str) != 64) {
+82     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Hex string must be exactly 64 characters&quot;);
+83     return ERROR_INVALID_PARAM;
+84   }
+85
+86   for (int i = 0; i &lt; 32; i++) {
+87     char hex_byte[3];
+88     hex_byte[0] = hex_str[i * 2];
+89     hex_byte[1] = hex_str[i * 2 + 1];
+90     hex_byte[2] = '\0';
+91
+92     if (!isxdigit(hex_byte[0]) || !isxdigit(hex_byte[1])) {
+93       SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid hex character in string&quot;);
+94       return ERROR_INVALID_PARAM;
+95     }
+96
+97     pubkey_out[i] = (uint8_t)strtol(hex_byte, NULL, 16);
+98   }
+99
+100   return ASCIICHAT_OK;
+101 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_pubkey_to_hex_(const_">
+            <a class="permalink" href="#void_pubkey_to_hex_(const_"
+            >void pubkey_to_hex (const <b>uint8_t</b>
+              pubkey[ED25519_PUBLIC_KEY_SIZE], char
+              hex_out[HEX_STRING_SIZE_32])</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/mdns/discovery.c</b>&gt;<b>Converts
+              32-byte binary pubkey to lowercase hex (64 characters).</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>pubkey</i> Binary public key (32 bytes)
+            <br />
+            <i>hex_out</i> Output hex string buffer (must be at least 65 bytes)
+          </div>
+          <p class="Pp">
+            Definition at line <b>64</b> of file <b>discovery.c</b>.
+          </p>
+          <pre>65                                                      {
+66   if (!pubkey || !hex_out)
+67     return;
+68   for (int i = 0; i &lt; 32; i++) {
+69     safe_snprintf(hex_out + (i * 2), 3, &quot;%02x&quot;, pubkey[i]);
+70   }
+71   hex_out[64] = '\0';
+72 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ED25519_PUBLIC_KEY_SIZE</b>, and
+            <b>HEX_STRING_SIZE_32</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

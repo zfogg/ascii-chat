@@ -16,8 +16,7 @@ function(configure_msvc_pre_project)
   # Keep the application and static third-party libraries on the same CRT.
   # The x64-windows-static dependency graph uses the static CRT, so use /MT
   # for every native MSVC configuration as well.
-  set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded
-      CACHE STRING "MSVC runtime library" FORCE)
+  set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded CACHE STRING "MSVC runtime library" FORCE)
   # Native cl.exe rejects the generated PCH path form used by the project's
   # cross-compiler PCH helper. MSVC builds remain fully supported without it.
   set(ASCIICHAT_USE_PCH OFF CACHE BOOL "Use precompiled headers" FORCE)
@@ -25,25 +24,14 @@ function(configure_msvc_pre_project)
   # emits MSB8027 when independent sources share a basename (for example
   # several network/server.c files). Compile MSVC sources individually so
   # the generator preserves their distinct paths.
-  set(ASCIICHAT_ENABLE_UNITY_BUILDS OFF
-      CACHE BOOL "Disable unity builds for MSVC source-path correctness" FORCE)
+  set(ASCIICHAT_ENABLE_UNITY_BUILDS OFF CACHE BOOL "Disable unity builds for MSVC source-path correctness" FORCE)
   find_program(
-    _vswhere vswhere
-    PATHS
-      "$ENV{ProgramFiles}/Microsoft Visual Studio/Installer"
-      "C:/Program Files (x86)/Microsoft Visual Studio/Installer")
+    _vswhere vswhere PATHS "$ENV{ProgramFiles}/Microsoft Visual Studio/Installer"
+                           "C:/Program Files (x86)/Microsoft Visual Studio/Installer")
   if(_vswhere)
     execute_process(
-      COMMAND
-        "${_vswhere}"
-        -latest
-        -products
-        *
-        -requires
-        Microsoft.VisualStudio.Component.VC.Tools.x86.x64
-        -property
-        installationPath
-      OUTPUT_VARIABLE _vs_root OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+      COMMAND "${_vswhere}" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property
+              installationPath OUTPUT_VARIABLE _vs_root OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
   endif()
   file(
     GLOB _cl_candidates
@@ -59,10 +47,7 @@ function(configure_msvc_pre_project)
     list(SORT _cl_candidates COMPARE NATURAL ORDER DESCENDING)
     list(GET _cl_candidates 0 _cl)
   else()
-    message(
-      FATAL_ERROR
-        "MSVC was selected but cl.exe was not found. Install the Visual C++ workload."
-    )
+    message(FATAL_ERROR "MSVC was selected but cl.exe was not found. Install the Visual C++ workload.")
   endif()
   get_filename_component(_msvc_bin "${_cl}" DIRECTORY)
   get_filename_component(_msvc_host "${_msvc_bin}" DIRECTORY)
@@ -75,12 +60,10 @@ function(configure_msvc_pre_project)
   find_file(_link link.exe PATHS "${_msvc_bin}" NO_DEFAULT_PATH REQUIRED)
   find_file(_lib lib.exe PATHS "${_msvc_bin}" NO_DEFAULT_PATH REQUIRED)
   find_file(_dumpbin dumpbin.exe PATHS "${_msvc_bin}" NO_DEFAULT_PATH REQUIRED)
-  if(NOT CMAKE_C_COMPILER
-     OR (CMAKE_C_COMPILER MATCHES "^cl([.]exe)?$" AND NOT _requested_cl))
+  if(NOT CMAKE_C_COMPILER OR (CMAKE_C_COMPILER MATCHES "^cl([.]exe)?$" AND NOT _requested_cl))
     set(CMAKE_C_COMPILER "${_cl}" CACHE FILEPATH "MSVC C compiler" FORCE)
   endif()
-  if(NOT CMAKE_CXX_COMPILER
-     OR (CMAKE_CXX_COMPILER MATCHES "^cl([.]exe)?$" AND NOT _requested_cl))
+  if(NOT CMAKE_CXX_COMPILER OR (CMAKE_CXX_COMPILER MATCHES "^cl([.]exe)?$" AND NOT _requested_cl))
     set(CMAKE_CXX_COMPILER "${_cl}" CACHE FILEPATH "MSVC C++ compiler" FORCE)
   endif()
   # CMake's stock MSVC Debug flags add /RTC1, which conflicts with the
@@ -88,24 +71,16 @@ function(configure_msvc_pre_project)
   set(CMAKE_C_FLAGS_DEBUG "/Od" CACHE STRING "MSVC Debug C flags" FORCE)
   set(CMAKE_CXX_FLAGS_DEBUG "/Od" CACHE STRING "MSVC Debug C++ flags" FORCE)
   set(GOTEL_CXX_STANDARD 23 CACHE STRING "C++ standard for gotel" FORCE)
-  set(ASCIICHAT_MSVC_LINK_EXECUTABLE "${_link}"
-      CACHE FILEPATH "MSVC linker" FORCE)
-  set(ASCIICHAT_MSVC_LIB_EXECUTABLE "${_lib}"
-      CACHE FILEPATH "MSVC librarian" FORCE)
-  set(ASCIICHAT_MSVC_DUMPBIN_EXECUTABLE "${_dumpbin}"
-      CACHE FILEPATH "MSVC dumpbin" FORCE)
+  set(ASCIICHAT_MSVC_LINK_EXECUTABLE "${_link}" CACHE FILEPATH "MSVC linker" FORCE)
+  set(ASCIICHAT_MSVC_LIB_EXECUTABLE "${_lib}" CACHE FILEPATH "MSVC librarian" FORCE)
+  set(ASCIICHAT_MSVC_DUMPBIN_EXECUTABLE "${_dumpbin}" CACHE FILEPATH "MSVC dumpbin" FORCE)
   # CMake's Ninja MSVC rules need the SDK environment. vcvarsall supplies it.
   set(_vcvarsall "${_vs_install}/VC/Auxiliary/Build/vcvarsall.bat")
   if(NOT EXISTS "${_vcvarsall}")
-    message(
-      FATAL_ERROR
-        "MSVC installation was found, but vcvarsall.bat is missing: ${_vcvarsall}"
-    )
+    message(FATAL_ERROR "MSVC installation was found, but vcvarsall.bat is missing: ${_vcvarsall}")
   endif()
-  file(GLOB _kits_lib
-       "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/${_msvc_target_arch}")
-  file(GLOB _kits_ucrt
-       "C:/Program Files (x86)/Windows Kits/10/Lib/*/ucrt/${_msvc_target_arch}")
+  file(GLOB _kits_lib "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/${_msvc_target_arch}")
+  file(GLOB _kits_ucrt "C:/Program Files (x86)/Windows Kits/10/Lib/*/ucrt/${_msvc_target_arch}")
   file(GLOB _kits_include "C:/Program Files (x86)/Windows Kits/10/Include/*")
   list(SORT _kits_lib COMPARE NATURAL ORDER DESCENDING)
   list(SORT _kits_ucrt COMPARE NATURAL ORDER DESCENDING)
@@ -118,16 +93,10 @@ function(configure_msvc_pre_project)
       "${_msvc_version}/include;${_vs_install}/VC/Auxiliary/VS/include;${_kit_include}/ucrt;${_kit_include}/um;${_kit_include}/shared;${_kit_include}/winrt;${_kit_include}/cppwinrt"
   )
   set(ASCIICHAT_MSVC_INCLUDE_DIRS
-      "${_msvc_version}/include"
-      "${_vs_install}/VC/Auxiliary/VS/include"
-      "${_kit_include}/ucrt"
-      "${_kit_include}/um"
-      "${_kit_include}/shared"
-      "${_kit_include}/winrt"
-      "${_kit_include}/cppwinrt"
+      "${_msvc_version}/include" "${_vs_install}/VC/Auxiliary/VS/include" "${_kit_include}/ucrt" "${_kit_include}/um"
+      "${_kit_include}/shared" "${_kit_include}/winrt" "${_kit_include}/cppwinrt"
       CACHE INTERNAL "MSVC and Windows SDK include directories")
-  set(ASCIICHAT_MSVC_LIBRARY_DIRS
-      "${_msvc_version}/lib/${_msvc_target_arch}" "${_kit_ucrt}" "${_kit_um}"
+  set(ASCIICHAT_MSVC_LIBRARY_DIRS "${_msvc_version}/lib/${_msvc_target_arch}" "${_kit_ucrt}" "${_kit_um}"
       CACHE INTERNAL "MSVC and Windows SDK library directories")
   message(STATUS "Using MSVC toolchain: ${CMAKE_C_COMPILER}")
 endfunction()
@@ -161,10 +130,8 @@ function(configure_msvc_post_project)
     string(APPEND CMAKE_C_FLAGS " /experimental:c11atomics")
   endif()
   if(NOT CMAKE_CXX_FLAGS MATCHES "MsvcCompat.h")
-    string(APPEND CMAKE_C_FLAGS
-           " /FI\"${CMAKE_SOURCE_DIR}/cmake/compilers/MsvcCompat.h\"")
-    string(APPEND CMAKE_CXX_FLAGS
-           " /FI\"${CMAKE_SOURCE_DIR}/cmake/compilers/MsvcCompat.h\"")
+    string(APPEND CMAKE_C_FLAGS " /FI\"${CMAKE_SOURCE_DIR}/cmake/compilers/MsvcCompat.h\"")
+    string(APPEND CMAKE_CXX_FLAGS " /FI\"${CMAKE_SOURCE_DIR}/cmake/compilers/MsvcCompat.h\"")
   endif()
   if(NOT CMAKE_CXX_FLAGS MATCHES "Zc:__cplusplus")
     string(APPEND CMAKE_CXX_FLAGS " /Zc:__cplusplus")
@@ -176,12 +143,8 @@ function(configure_msvc_post_project)
     string(APPEND CMAKE_CXX_FLAGS " /utf-8")
   endif()
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS}" CACHE STRING "C compiler flags" FORCE)
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}"
-      CACHE STRING "CXX compiler flags" FORCE)
-  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS}"
-      CACHE STRING "Executable linker flags" FORCE)
-  set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS}"
-      CACHE STRING "Shared linker flags" FORCE)
-  set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS}"
-      CACHE STRING "Module linker flags" FORCE)
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}" CACHE STRING "CXX compiler flags" FORCE)
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS}" CACHE STRING "Executable linker flags" FORCE)
+  set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS}" CACHE STRING "Shared linker flags" FORCE)
+  set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS}" CACHE STRING "Module linker flags" FORCE)
 endfunction()

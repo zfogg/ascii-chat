@@ -10,21 +10,8 @@ function(asciichat_build_aec3)
   # including Windows cross builds where the host processor is misleading.
   set(ASCIICHAT_TARGET_ARM64 OFF)
   if(
-    CMAKE_SYSTEM_PROCESSOR
-    MATCHES
-    "^(ARM64|arm64|aarch64|AARCH64)$"
-    OR
-    VCPKG_TARGET_TRIPLET
-    MATCHES
-    "^arm64-"
-    OR
-    CMAKE_C_COMPILER_TARGET
-    MATCHES
-    "^(aarch64|arm64)"
-    OR
-    CMAKE_OSX_ARCHITECTURES
-    STREQUAL
-    "arm64")
+    CMAKE_SYSTEM_PROCESSOR MATCHES "^(ARM64|arm64|aarch64|AARCH64)$" OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-" OR
+    CMAKE_C_COMPILER_TARGET MATCHES "^(aarch64|arm64)" OR CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
     set(ASCIICHAT_TARGET_ARM64 ON)
   endif()
   # AEC3 exposes component libraries embedded in the public library. Keep
@@ -32,20 +19,13 @@ function(asciichat_build_aec3)
   # already select BUILD_SHARED_LIBS=OFF at the preset level.
   set(CMAKE_CXX_STANDARD 17)
   dependency_cache_declare(
-    webrtc_aec3
-    BINARY_DIR
-    "${DEPENDENCY_CACHE_BUILD_DIR}/webrtc-aec3"
-    URL
+    webrtc_aec3 BINARY_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/webrtc-aec3" URL
     https://github.com/zhixingheyixsh/webrtc_AEC3/archive/c1dbdb9924f59d9b3c09189673286665d55f6a5e.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP
-    TRUE)
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
   # Populate without adding the project. Its CMake files must be patched first.
   fetchcontent_getproperties(webrtc_aec3)
   if(TARGET AudioProcess OR TARGET aec3 OR TARGET api OR TARGET base)
-    message(
-      FATAL_ERROR
-        "AEC3 targets already exist; ascii-chat must patch AEC3 before it is added"
-    )
+    message(FATAL_ERROR "AEC3 targets already exist; ascii-chat must patch AEC3 before it is added")
   endif()
   if(NOT webrtc_aec3_POPULATED)
     cmake_policy(PUSH)
@@ -56,21 +36,16 @@ function(asciichat_build_aec3)
     cmake_policy(POP)
   endif()
   set(WEBRTC_AEC3_SOURCE_DIR "${webrtc_aec3_SOURCE_DIR}")
-  include(
-    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-webrtc-aec3-cmake.cmake")
+  include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-webrtc-aec3-cmake.cmake")
   if(MSVC)
     # Older cached AEC3 source trees may already contain the upstream
     # GNU-only flag edits from an earlier configure. Remove those source
     # edits before adding the subproject so cl.exe sees only native flags.
     file(READ "${WEBRTC_AEC3_SOURCE_DIR}/CMakeLists.txt" _aec3_cmake)
     set(_aec3_cmake_original "${_aec3_cmake}")
-    string(
-      REPLACE "set(CMAKE_CXX_FLAGS \"\${CMAKE_CXX_FLAGS} -fvisibility=hidden\")"
-      "" _aec3_cmake "${_aec3_cmake}")
-    string(REPLACE "set(CMAKE_CXX_FLAGS \"\${CMAKE_CXX_FLAGS} -std=c++17\")" ""
-           _aec3_cmake "${_aec3_cmake}")
-    string(REPLACE "add_compile_options(-w)  # Suppress all warnings" ""
-           _aec3_cmake "${_aec3_cmake}")
+    string(REPLACE "set(CMAKE_CXX_FLAGS \"\${CMAKE_CXX_FLAGS} -fvisibility=hidden\")" "" _aec3_cmake "${_aec3_cmake}")
+    string(REPLACE "set(CMAKE_CXX_FLAGS \"\${CMAKE_CXX_FLAGS} -std=c++17\")" "" _aec3_cmake "${_aec3_cmake}")
+    string(REPLACE "add_compile_options(-w)  # Suppress all warnings" "" _aec3_cmake "${_aec3_cmake}")
     if(NOT _aec3_cmake STREQUAL _aec3_cmake_original)
       file(WRITE "${WEBRTC_AEC3_SOURCE_DIR}/CMakeLists.txt" "${_aec3_cmake}")
     endif()
@@ -80,14 +55,12 @@ function(asciichat_build_aec3)
     # ELF's -fPIC even for clang-cl/GNU-style Clang targeting Windows.
     file(READ "${WEBRTC_AEC3_SOURCE_DIR}/CMakeLists.txt" _aec3_cmake)
     set(_aec3_cmake_original "${_aec3_cmake}")
+    string(REPLACE "set(CMAKE_POSITION_INDEPENDENT_CODE ON)" "set(CMAKE_POSITION_INDEPENDENT_CODE OFF)" _aec3_cmake
+           "${_aec3_cmake}")
     string(
-      REPLACE "set(CMAKE_POSITION_INDEPENDENT_CODE ON)"
-      "set(CMAKE_POSITION_INDEPENDENT_CODE OFF)" _aec3_cmake "${_aec3_cmake}")
-    string(
-      REPLACE
-      "set(CMAKE_CXX_FLAGS \"\${CMAKE_CXX_FLAGS} -fvisibility=hidden -fPIC -pthread -std=c++17\")"
-      "set(CMAKE_CXX_FLAGS \"\${CMAKE_CXX_FLAGS} -fvisibility=hidden -pthread -std=c++17\")"
-      _aec3_cmake "${_aec3_cmake}")
+      REPLACE "set(CMAKE_CXX_FLAGS \"\${CMAKE_CXX_FLAGS} -fvisibility=hidden -fPIC -pthread -std=c++17\")"
+      "set(CMAKE_CXX_FLAGS \"\${CMAKE_CXX_FLAGS} -fvisibility=hidden -pthread -std=c++17\")" _aec3_cmake
+      "${_aec3_cmake}")
     if(NOT _aec3_cmake STREQUAL _aec3_cmake_original)
       file(WRITE "${WEBRTC_AEC3_SOURCE_DIR}/CMakeLists.txt" "${_aec3_cmake}")
     endif()
@@ -98,11 +71,9 @@ function(asciichat_build_aec3)
     # WebRTC's legacy debugger thread-name fallback. Use the native
     # Windows 10 thread-description API when it is available instead;
     # resolve it dynamically so older Windows SDKs remain buildable.
-    set(_aec3_thread_types
-        "${WEBRTC_AEC3_SOURCE_DIR}/base/rtc_base/platform_thread_types.cc")
+    set(_aec3_thread_types "${WEBRTC_AEC3_SOURCE_DIR}/base/rtc_base/platform_thread_types.cc")
     file(READ "${_aec3_thread_types}" _aec3_thread_types_source)
-    string(FIND "${_aec3_thread_types_source}"
-           "ascii-chat MinGW thread description" _aec3_mingw_patch)
+    string(FIND "${_aec3_thread_types_source}" "ascii-chat MinGW thread description" _aec3_mingw_patch)
     if(_aec3_mingw_patch EQUAL -1)
       string(
         REPLACE
@@ -146,8 +117,7 @@ function(asciichat_build_aec3)
   file(SHA256 "${_aec3_project}/CMakeLists.txt" _aec3_project_hash)
   if(WIN32 AND NOT MINGW)
     foreach(_language C CXX)
-      if(NOT "${CMAKE_${_language}_FLAGS}" MATCHES
-         "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")
+      if(NOT "${CMAKE_${_language}_FLAGS}" MATCHES "(^|[ \t])[-/]D_CRT_SECURE_NO_WARNINGS([= \t]|$)")
         string(APPEND CMAKE_${_language}_FLAGS " -D_CRT_SECURE_NO_WARNINGS")
       endif()
     endforeach()
@@ -205,17 +175,12 @@ function(asciichat_build_aec3)
   list(REMOVE_DUPLICATES _aec3_forward_vars)
   foreach(_variable IN LISTS _aec3_forward_vars)
     if(DEFINED ${_variable} AND NOT "${${_variable}}" STREQUAL "")
-      string(
-        APPEND _aec3_cache_text
-        "set(${_variable} [==[${${_variable}}]==] CACHE STRING \"\" FORCE)\n")
+      string(APPEND _aec3_cache_text "set(${_variable} [==[${${_variable}}]==] CACHE STRING \"\" FORCE)\n")
     endif()
   endforeach()
   if(CMAKE_CROSSCOMPILING AND NOT CMAKE_TOOLCHAIN_FILE)
-    string(
-      APPEND _aec3_cache_text
-      "set(CMAKE_SYSTEM_NAME [==[${CMAKE_SYSTEM_NAME}]==] CACHE STRING \"\" FORCE)\n"
-      "set(CMAKE_SYSTEM_PROCESSOR [==[${CMAKE_SYSTEM_PROCESSOR}]==] CACHE STRING \"\" FORCE)\n"
-    )
+    string(APPEND _aec3_cache_text "set(CMAKE_SYSTEM_NAME [==[${CMAKE_SYSTEM_NAME}]==] CACHE STRING \"\" FORCE)\n"
+           "set(CMAKE_SYSTEM_PROCESSOR [==[${CMAKE_SYSTEM_PROCESSOR}]==] CACHE STRING \"\" FORCE)\n")
   endif()
   if(EXISTS "${_aec3_init}")
     file(READ "${_aec3_init}" _aec3_old_cache_text)
@@ -227,27 +192,21 @@ function(asciichat_build_aec3)
   endif()
   set(_aec3_archives)
   foreach(_target IN ITEMS AudioProcess aec3 api base)
-    set(_archive
-        "${_aec3_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_target}${CMAKE_STATIC_LIBRARY_SUFFIX}"
-    )
+    set(_archive "${_aec3_binary}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}${_target}${CMAKE_STATIC_LIBRARY_SUFFIX}")
     list(APPEND _aec3_archives "${_archive}")
     add_library(${_target} STATIC IMPORTED GLOBAL)
     set_target_properties(${_target} PROPERTIES IMPORTED_LOCATION "${_archive}")
   endforeach()
+  string(JOIN "|" _aec3_byproducts_pipe ${_aec3_archives})
   add_custom_target(
     webrtc-aec3-build
-    COMMAND
-      "${CMAKE_COMMAND}"
-      "-DCACHED_DEPENDENCY_SOURCE=${_aec3_project}"
-      "-DCACHED_DEPENDENCY_BUILD=${_aec3_binary}"
-      "-DCACHED_DEPENDENCY_GENERATOR=${CMAKE_GENERATOR}"
-      "-DCACHED_DEPENDENCY_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
-      "-DCACHED_DEPENDENCY_GENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
-      "-DCACHED_DEPENDENCY_INIT=${_aec3_init}"
-      "-DCACHED_DEPENDENCY_TARGET=webrtc-aec3-cache"
-      "-DCACHED_DEPENDENCY_CONFIG=${CMAKE_BUILD_TYPE}"
-      -P
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/BuildCachedDependency.cmake"
+    COMMAND "${CMAKE_COMMAND}" "-DCACHED_DEPENDENCY_SOURCE=${_aec3_project}" "-DCACHED_DEPENDENCY_BUILD=${_aec3_binary}"
+            "-DCACHED_DEPENDENCY_GENERATOR=${CMAKE_GENERATOR}"
+            "-DCACHED_DEPENDENCY_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+            "-DCACHED_DEPENDENCY_GENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}" "-DCACHED_DEPENDENCY_INIT=${_aec3_init}"
+            "-DCACHED_DEPENDENCY_TARGET=webrtc-aec3-cache" "-DCACHED_DEPENDENCY_CONFIG=${CMAKE_BUILD_TYPE}"
+            "-DCACHED_DEPENDENCY_BYPRODUCTS=${_aec3_byproducts_pipe}" -P
+            "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/BuildCachedDependency.cmake"
     BYPRODUCTS ${_aec3_archives}
     COMMENT "Checking cached WebRTC audio processing build"
     VERBATIM)
@@ -255,15 +214,11 @@ function(asciichat_build_aec3)
     add_dependencies(${_target} webrtc-aec3-build)
   endforeach()
   target_include_directories(
-    AudioProcess
-    INTERFACE
-      "${WEBRTC_AEC3_SOURCE_DIR}" "${WEBRTC_AEC3_SOURCE_DIR}/base"
-      "${WEBRTC_AEC3_SOURCE_DIR}/base/abseil" "${WEBRTC_AEC3_SOURCE_DIR}/api"
-      "${WEBRTC_AEC3_SOURCE_DIR}/audio_processing/include")
+    AudioProcess INTERFACE "${WEBRTC_AEC3_SOURCE_DIR}" "${WEBRTC_AEC3_SOURCE_DIR}/base"
+                           "${WEBRTC_AEC3_SOURCE_DIR}/base/abseil" "${WEBRTC_AEC3_SOURCE_DIR}/api"
+                           "${WEBRTC_AEC3_SOURCE_DIR}/audio_processing/include")
   if(WIN32)
-    target_compile_definitions(
-      AudioProcess
-      INTERFACE WEBRTC_WIN NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_compile_definitions(AudioProcess INTERFACE WEBRTC_WIN NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(base INTERFACE winmm)
   else()
     target_compile_definitions(AudioProcess INTERFACE WEBRTC_POSIX)
@@ -271,9 +226,7 @@ function(asciichat_build_aec3)
   target_link_libraries(AudioProcess INTERFACE aec3 api base)
   target_link_libraries(api INTERFACE aec3)
   target_link_libraries(aec3 INTERFACE api AudioProcess)
-  set_target_properties(
-    AudioProcess aec3 api
-    PROPERTIES LINK_INTERFACE_MULTIPLICITY 3)
+  set_target_properties(AudioProcess aec3 api PROPERTIES LINK_INTERFACE_MULTIPLICITY 3)
   set(WEBRTC_AEC3_SOURCE_DIR "${WEBRTC_AEC3_SOURCE_DIR}" PARENT_SCOPE)
 
 endfunction()
@@ -283,18 +236,12 @@ if(NOT TARGET webrtc-aec3)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # These archives reference one another. Rescan the group until all
     # symbols resolve, including when the consumer is a shared library.
-    target_link_libraries(
-      webrtc-aec3
-      INTERFACE "$<LINK_GROUP:RESCAN,AudioProcess,aec3,api,base>" abseil)
+    target_link_libraries(webrtc-aec3 INTERFACE "$<LINK_GROUP:RESCAN,AudioProcess,aec3,api,base>" abseil)
   else()
-    target_link_libraries(
-      webrtc-aec3
-      INTERFACE AudioProcess aec3 api base abseil)
+    target_link_libraries(webrtc-aec3 INTERFACE AudioProcess aec3 api base abseil)
   endif()
   target_include_directories(
-    webrtc-aec3
-    INTERFACE
-      "${WEBRTC_AEC3_SOURCE_DIR}" "${WEBRTC_AEC3_SOURCE_DIR}/base"
-      "${WEBRTC_AEC3_SOURCE_DIR}/base/abseil" "${WEBRTC_AEC3_SOURCE_DIR}/api"
-      "${WEBRTC_AEC3_SOURCE_DIR}/audio_processing/include")
+    webrtc-aec3 INTERFACE "${WEBRTC_AEC3_SOURCE_DIR}" "${WEBRTC_AEC3_SOURCE_DIR}/base"
+                          "${WEBRTC_AEC3_SOURCE_DIR}/base/abseil" "${WEBRTC_AEC3_SOURCE_DIR}/api"
+                          "${WEBRTC_AEC3_SOURCE_DIR}/audio_processing/include")
 endif()

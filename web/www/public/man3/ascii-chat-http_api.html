@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_api(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_api(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_api(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_api - HTTP API Server</p>
+        <p class="Pp">
+          <br />
+          - HTTP image conversion routes, request handling, and render job
+          lifecycle.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>main.c</b>
+            <br />
+            file <b>main.h</b>
+            <br />
+            file <b>http_renderer.c</b>
+            <br />
+            file <b>http_renderer.h</b>
+            <br />
+            file <b>http_renderer_process.c</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>api_server_t</b>
+            <br />
+            struct <b>api_render_job</b>
+            <br />
+            struct <b>http_renderer</b>
+            <br />
+            struct <b>http_render_frame_t</b>
+            <br />
+            struct <b>http_render_source_t</b>
+            <br />
+            struct <b>http_render_options_t</b>
+            <br />
+            struct <b>http_render_request_t</b>
+            <br />
+            struct <b>http_render_result_t</b>
+            <br />
+            struct <b>http_renderer_config_t</b>
+            <br />
+            struct <b>http_renderer_process_request_t</b>
+            <br />
+            struct <b>http_renderer_process_result_t</b>
+            <br />
+            struct <b>http_renderer_job</b>
+            <br />
+            struct <b>render_worker_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>MCP_RENDER_ENV_CAPACITY</b> 16
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>api_render_job</b> <b>api_render_job_t</b>
+            <br />
+            typedef struct <b>http_renderer</b> <b>http_renderer_t</b>
+            <br />
+            typedef struct <b>http_renderer_job</b> <b>http_renderer_job_t</b>
+            <br />
+            typedef void(* <b>http_renderer_job_fn</b>) (void *context, atomic_t
+            *cancelled)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>http_render_source_type_t</b> {
+            <b>HTTP_RENDER_SOURCE_UPLOAD</b>, <b>HTTP_RENDER_SOURCE_FILE</b>,
+            <b>HTTP_RENDER_SOURCE_URL</b>, <b>HTTP_RENDER_SOURCE_WEBCAM</b>,
+            <b>HTTP_RENDER_SOURCE_VISUALIZATION</b> }
+            <br />
+            enum <b>http_render_output_type_t</b> { <b
+            >HTTP_RENDER_OUTPUT_TEXT</b>,
+            <b>HTTP_RENDER_OUTPUT_JSON</b>, <b>HTTP_RENDER_OUTPUT_HTML</b>,
+            <b>HTTP_RENDER_OUTPUT_FILE</b>, <b>HTTP_RENDER_OUTPUT_FILES</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int <b>api_server_main</b> (void)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_job_start</b>
+            (<b>http_renderer_job_t</b> *job, const char *name,
+            <b>http_renderer_job_fn</b> execute, void *context)
+            <br />
+            void <b>http_renderer_job_cancel</b> (<b>http_renderer_job_t</b>
+            *job)
+            <br />
+            bool <b>http_renderer_job_is_done</b> (const <b
+            >http_renderer_job_t</b> *job)
+            <br />
+            void <b>http_renderer_job_join</b> (<b>http_renderer_job_t</b> *job)
+            <br />
+            void <b>http_renderer_job_reset</b> (<b>http_renderer_job_t</b>
+            *job)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_init</b> (<b
+            >http_renderer_t</b>
+            **out, const <b>http_renderer_config_t</b> *config)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_submit</b> (<b
+            >http_renderer_t</b>
+            *renderer, const <b>http_render_request_t</b> *request, void
+            *user_data,
+            <b>http_renderer_job_t</b> **out_job)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_cancel</b>
+            (<b>http_renderer_job_t</b> *job)
+            <br />
+            void <b>http_renderer_job_wait</b> (<b>http_renderer_job_t</b> *job)
+            <br />
+            void <b>http_renderer_reap</b> (<b>http_renderer_t</b> *renderer,
+            bool all)
+            <br />
+            void <b>http_renderer_stop</b> (<b>http_renderer_t</b> *renderer)
+            <br />
+            void <b>http_renderer_destroy</b> (<b>http_renderer_t</b>
+            **renderer)
+            <br />
+            void <b>http_render_request_init</b> (<b>http_render_request_t</b>
+            *request)
+            <br />
+            void <b>http_render_result_destroy</b> (<b>http_render_result_t</b>
+            *result)
+            <br />
+            <b>asciichat_error_t</b> <b>http_render_result_add_text_frame</b>
+            (<b>http_render_result_t</b> *result, const char *text, size_t
+            length,
+            <b>uint64_t</b> timestamp_ms)
+            <br />
+            <b>asciichat_error_t</b> <b>http_render_result_add_file_frame</b>
+            (<b>http_render_result_t</b> *result, const char *path, <b
+            >uint64_t</b>
+            timestamp_ms)
+            <br />
+            <b>asciichat_error_t</b> <b>http_renderer_render_file</b> (const
+            char *path, const <b>http_render_request_t</b> *request, <b
+            >http_render_result_t</b>
+            *result, atomic_t *cancelled)
+            <br />
+            void <b>http_renderer_process</b> (<b
+            >http_renderer_process_request_t</b>
+            *request, atomic_t *cancelled, <b>http_renderer_process_result_t</b>
+            *result)
+            <br />
+            void <b>http_renderer_process_result_destroy</b>
+            (<b>http_renderer_process_result_t</b> *result)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          The api-server mode provides GET /health for service status and POST
+          /convert for ASCII rendering. Conversion accepts a raw image body or a
+          multipart upload. The route translates request options into a render
+          job and writes the result through the shared HTTP transport.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The conversion route lives in src/api-server/. The shared renderer in
+          src/common/http_renderer* provides job submission, cancellation, and
+          result ownership for this mode and the <b>MCP Rendering Server</b>.
+          The portable request and response interfaces are in
+          include/ascii-chat/network/http/server/. See <b>QUIC and
+            WebTransport</b>
+          for the HTTP/3 transport.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The Networking options --http-upload-limit,
+          --http-renderer-max-output, and --http-renderer-max-frames set the
+          request-body, render-output, and per-job frame limits. The defaults
+          are 512 MiB, 1 GB, and 36,000 frames. Byte sizes accept decimal
+          fractions and SI or IEC units, for example 0.5MB, 1.2GiB, or 1024
+          bytes.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MCP_RENDER_ENV_CAPACITY___16">
+            <a class="permalink" href="#_define_MCP_RENDER_ENV_CAPACITY___16"
+            >#define MCP_RENDER_ENV_CAPACITY 16</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer_process.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>12</b> of file
+            <b>http_renderer_process.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_process()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>api_render_job</b> <b>api_render_job_t</b>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/api-server/main.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>api-server/main.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="typedef_void(*_http_renderer_job_fn)_(void_*context,_atomic_t_*cancelled)"
+          >
+            <a
+              class="permalink"
+              href="#typedef_void(*_http_renderer_job_fn)_(void_*context,_atomic_t_*cancelled)"
+            >typedef void(* http_renderer_job_fn) (void *context, atomic_t
+              *cancelled)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>141</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_renderer_job</b>
+            <b>http_renderer_job_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>93</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>http_renderer</b> <b>http_renderer_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>92</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>http_render_output_type_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="HTTP_RENDER_OUTPUT_TEXT">
+              <a class="permalink" href="#HTTP_RENDER_OUTPUT_TEXT"><b><i
+                  >HTTP_RENDER_OUTPUT_TEXT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_RENDER_OUTPUT_JSON">
+              <a class="permalink" href="#HTTP_RENDER_OUTPUT_JSON"><b><i
+                  >HTTP_RENDER_OUTPUT_JSON
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_RENDER_OUTPUT_HTML">
+              <a class="permalink" href="#HTTP_RENDER_OUTPUT_HTML"><b><i
+                  >HTTP_RENDER_OUTPUT_HTML
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_RENDER_OUTPUT_FILE">
+              <a class="permalink" href="#HTTP_RENDER_OUTPUT_FILE"><b><i
+                  >HTTP_RENDER_OUTPUT_FILE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_RENDER_OUTPUT_FILES">
+              <a class="permalink" href="#HTTP_RENDER_OUTPUT_FILES"><b><i
+                  >HTTP_RENDER_OUTPUT_FILES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>35</b> of file <b>http_renderer.h</b>.
+          </p>
+          <pre>35              {
+36   HTTP_RENDER_OUTPUT_TEXT,
+37   HTTP_RENDER_OUTPUT_JSON,
+38   HTTP_RENDER_OUTPUT_HTML,
+39   HTTP_RENDER_OUTPUT_FILE,
+40   HTTP_RENDER_OUTPUT_FILES
+41 } http_render_output_type_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>http_render_source_type_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="HTTP_RENDER_SOURCE_UPLOAD">
+              <a class="permalink" href="#HTTP_RENDER_SOURCE_UPLOAD"><b><i
+                  >HTTP_RENDER_SOURCE_UPLOAD
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_RENDER_SOURCE_FILE">
+              <a class="permalink" href="#HTTP_RENDER_SOURCE_FILE"><b><i
+                  >HTTP_RENDER_SOURCE_FILE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_RENDER_SOURCE_URL">
+              <a class="permalink" href="#HTTP_RENDER_SOURCE_URL"><b><i
+                  >HTTP_RENDER_SOURCE_URL
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_RENDER_SOURCE_WEBCAM">
+              <a class="permalink" href="#HTTP_RENDER_SOURCE_WEBCAM"><b><i
+                  >HTTP_RENDER_SOURCE_WEBCAM
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HTTP_RENDER_SOURCE_VISUALIZATION">
+              <a class="permalink" href="#HTTP_RENDER_SOURCE_VISUALIZATION"><b
+                ><i>HTTP_RENDER_SOURCE_VISUALIZATION
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>http_renderer.h</b>.
+          </p>
+          <pre>28              {
+29   HTTP_RENDER_SOURCE_UPLOAD,
+30   HTTP_RENDER_SOURCE_FILE,
+31   HTTP_RENDER_SOURCE_URL,
+32   HTTP_RENDER_SOURCE_WEBCAM,
+33   HTTP_RENDER_SOURCE_VISUALIZATION
+34 } http_render_source_type_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_api_server_main_(void_)">
+            <a class="permalink" href="#int_api_server_main_(void_)"
+            >int api_server_main (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/api-server/main.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>553</b> of file
+            <b>api-server/main.c</b>.
+          </p>
+          <pre>553                           {
+554   http_server_t *server = NULL;
+555   api_server_t api = {0};
+556   quic_endpoint_t *http3_endpoint = NULL;
+557   quic_endpoint_t *http3_endpoint6 = NULL;
+558   const char *tls_cert = GET_OPTION(tls_cert);
+559   const char *tls_key = GET_OPTION(tls_key);
+560   const char *tls_password = GET_OPTION(tls_key_password);
+561   if (!tls_cert || !*tls_cert)
+562     tls_cert = NULL;
+563   if (!tls_key || !*tls_key)
+564     tls_key = NULL;
+565   if (!tls_password || !*tls_password)
+566     tls_password = NULL;
+567   http_server_config_t config = {
+568       .bind_address = GET_OPTION(address),
+569       .bind_address6 = GET_OPTION(address6),
+570       .port = (uint16_t)GET_OPTION(port),
+571       .enable_http1 = true,
+572       .enable_http2 = true,
+573       .enable_http3 = false,
+574       .tls_cert_path = tls_cert,
+575       .tls_key_path = tls_key,
+576       .tls_key_password = tls_password,
+577       .max_connections = (size_t)GET_OPTION(max_clients),
+578       .max_request_body_bytes = GET_OPTION(http_upload_limit)
+579                                     ? GET_OPTION(http_upload_limit)
+580                                     : HTTP_UPLOAD_LIMIT_DEFAULT,
+581       .max_response_body_bytes = GET_OPTION(http_renderer_max_output),
+582       .on_request = api_request,
+583       .on_wakeup = api_wakeup};
+584   if (!config.max_connections)
+585     config.max_connections = 1;
+586   asciichat_error_t err = ASCIICHAT_OK;
+587   http_renderer_config_t renderer_config = {
+588       .max_jobs = (unsigned)config.max_connections,
+589       .max_input_bytes = config.max_request_body_bytes,
+590       .max_output_bytes = config.max_response_body_bytes,
+591       .timeout_ms = HTTP_RENDERER_TIMEOUT_MS_DEFAULT,
+592       .restricted = true,
+593       .on_complete = api_render_complete,
+594       .on_error = api_render_error,
+595       .user_data = &amp;api};
+596   err = http_renderer_init(&amp;api.renderer, &amp;renderer_config);
+597   if (err != ASCIICHAT_OK)
+598     return err;
+599   config.on_request = api_request;
+600   config.user_data = &amp;api;
+601   err = http_server_init(&amp;server, &amp;config);
+602   if (err != ASCIICHAT_OK) {
+603     LOG_ERRNO_IF_SET(&quot;API HTTP server initialization failed&quot;);
+604     http_renderer_destroy(&amp;api.renderer);
+605     return err;
+606   }
+607   api.http = server;
+608   if (tls_cert &amp;&amp; tls_key) {
+609     struct sockaddr_storage bind_address;
+610     socklen_t bind_length = 0;
+611     err = parse_numeric_socket_address(GET_OPTION(address),
+612                                        (uint16_t)GET_OPTION(port),
+613                                        &amp;bind_address, &amp;bind_length);
+614     if (err == ASCIICHAT_OK) {
+615       quic_config_t quic_config = {.alpn = &quot;h3&quot;,
+616                                    .certificate_file = tls_cert,
+617                                    .private_key_file = tls_key,
+618                                    .private_key_password = tls_password,
+619                                    .enable_http3 = true,
+620                                    .http_server = server};
+621       err =
+622           quic_endpoint_open((const struct sockaddr *)&amp;bind_address,
+623                              bind_length, true, &amp;quic_config, &amp;http3_endpoint);
+624       if (err == ASCIICHAT_OK &amp;&amp; *GET_OPTION(address6)) {
+625         struct sockaddr_storage bind_address6;
+626         socklen_t bind_length6 = 0;
+627         err = parse_numeric_socket_address(GET_OPTION(address6),
+628                                            (uint16_t)GET_OPTION(port),
+629                                            &amp;bind_address6, &amp;bind_length6);
+630         if (err == ASCIICHAT_OK)
+631           err = quic_endpoint_open((const struct sockaddr *)&amp;bind_address6,
+632                                    bind_length6, true, &amp;quic_config,
+633                                    &amp;http3_endpoint6);
+634       }
+635     }
+636     if (err != ASCIICHAT_OK) {
+637       LOG_ERRNO_IF_SET(&quot;API HTTP/3 listener initialization failed&quot;);
+638       http_server_destroy(&amp;server);
+639       http_renderer_destroy(&amp;api.renderer);
+640       return err;
+641     }
+642   }
+643   err = http_server_start(server);
+644   if (err != ASCIICHAT_OK) {
+645     LOG_ERRNO_IF_SET(&quot;API HTTP server start failed&quot;);
+646     if (http3_endpoint) {
+647       (void)quic_endpoint_stop(http3_endpoint);
+648       (void)quic_endpoint_destroy(&amp;http3_endpoint);
+649     }
+650     if (http3_endpoint6) {
+651       (void)quic_endpoint_stop(http3_endpoint6);
+652       (void)quic_endpoint_destroy(&amp;http3_endpoint6);
+653     }
+654     http_server_destroy(&amp;server);
+655     http_renderer_destroy(&amp;api.renderer);
+656     return err;
+657   }
+658   platform_systemd_notify_status(&quot;API HTTP listener started&quot;);
+659   platform_systemd_notify_ready();
+660   windows_service_ready();
+661   while (!APP_CALLBACK_BOOL(should_exit))
+662     uv_sleep(16);
+663   http_server_stop(server);
+664   if (http3_endpoint) {
+665     (void)quic_endpoint_stop(http3_endpoint);
+666     (void)quic_endpoint_destroy(&amp;http3_endpoint);
+667   }
+668   if (http3_endpoint6) {
+669     (void)quic_endpoint_stop(http3_endpoint6);
+670     (void)quic_endpoint_destroy(&amp;http3_endpoint6);
+671   }
+672   http_renderer_destroy(&amp;api.renderer);
+673   api_discard_jobs(&amp;api);
+674   http_server_destroy(&amp;server);
+675   return ASCIICHAT_OK;
+676 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>APP_CALLBACK_BOOL</b>, <b>ASCIICHAT_OK</b>,
+            <b>GET_OPTION</b>, <b>api_server_t::http</b>,
+            <b>http_renderer_destroy()</b>, <b>http_renderer_init()</b>,
+            <b>http_server_destroy()</b>, <b>http_server_init()</b>,
+            <b>http_server_start()</b>, <b>http_server_stop()</b>,
+            <b>LOG_ERRNO_IF_SET</b>, <b
+            >http_server_config_t::max_connections</b>,
+            <b>http_server_config_t::max_request_body_bytes</b>,
+            <b>http_server_config_t::max_response_body_bytes</b>,
+            <b>http_server_config_t::on_request</b>,
+            <b>parse_numeric_socket_address()</b>, <b
+            >quic_endpoint_destroy()</b>,
+            <b>quic_endpoint_open()</b>, <b>quic_endpoint_stop()</b>,
+            <b>api_server_t::renderer</b>, <b>should_exit()</b>,
+            <b>http_server_config_t::user_data</b>, and
+            <b>windows_service_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_render_request_init_(">
+            <a class="permalink" href="#void_http_render_request_init_("
+            >void http_render_request_init (<b>http_render_request_t</b> *
+              request)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>248</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>248                                                               {
+249   if (!request)
+250     return;
+251   memset(request, 0, sizeof(*request));
+252   request-&gt;source.type = HTTP_RENDER_SOURCE_UPLOAD;
+253   request-&gt;output_type = HTTP_RENDER_OUTPUT_TEXT;
+254 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>HTTP_RENDER_OUTPUT_TEXT</b>,
+            <b>HTTP_RENDER_SOURCE_UPLOAD</b>, <b
+            >http_render_request_t::output_type</b>,
+            <b>http_render_request_t::source</b>, and
+            <b>http_render_source_t::type</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_render_result_add_file_frame (<b
+            >http_render_result_t</b> * result, const char * path, <b
+            >uint64_t</b>
+            timestamp_ms)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>319</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>320                                                                            {
+321   if (!result || !path || !*path)
+322     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid file frame&quot;);
+323   asciichat_error_t err = http_render_result_reserve_frame(result);
+324   if (err != ASCIICHAT_OK)
+325     return err;
+326   http_render_frame_t *frame = &amp;result-&gt;frames[result-&gt;frame_count++];
+327   size_t length = strlen(path) + 1;
+328   frame-&gt;path = SAFE_MALLOC(length, char *);
+329   memcpy(frame-&gt;path, path, length);
+330   frame-&gt;timestamp_ms = timestamp_ms;
+331   return ASCIICHAT_OK;
+332 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>http_render_result_t::frame_count</b>,
+            <b>http_render_result_t::frames</b>, <b
+            >http_render_frame_t::path</b>,
+            <b>SAFE_MALLOC</b>, <b>SET_ERRNO</b>, and
+            <b>http_render_frame_t::timestamp_ms</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_render_result_add_text_frame (<b
+            >http_render_result_t</b> * result, const char * text, size_t
+            length,
+            <b>uint64_t</b> timestamp_ms)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>301</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>303                                                          {
+304   if (!result || (!text &amp;&amp; length))
+305     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid text frame&quot;);
+306   asciichat_error_t err = http_render_result_reserve_frame(result);
+307   if (err != ASCIICHAT_OK)
+308     return err;
+309   http_render_frame_t *frame = &amp;result-&gt;frames[result-&gt;frame_count++];
+310   frame-&gt;text = SAFE_MALLOC(length + 1, char *);
+311   SAFE_MEMCPY(frame-&gt;text, length + 1, text, length);
+312   frame-&gt;text[length] = '\0';
+313   frame-&gt;text_length = length;
+314   frame-&gt;timestamp_ms = timestamp_ms;
+315   return ASCIICHAT_OK;
+316 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>http_render_result_t::frame_count</b>,
+            <b>http_render_result_t::frames</b>, <b>SAFE_MALLOC</b>, <b
+            >SAFE_MEMCPY</b>,
+            <b>SET_ERRNO</b>, <b>http_render_frame_t::text</b>,
+            <b>http_render_frame_t::text_length</b>, and
+            <b>http_render_frame_t::timestamp_ms</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>http_renderer_render_file()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_render_result_destroy_(">
+            <a class="permalink" href="#void_http_render_result_destroy_("
+            >void http_render_result_destroy (<b>http_render_result_t</b> *
+              result)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>256</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>256                                                               {
+257   if (!result)
+258     return;
+259   SAFE_FREE(result-&gt;ascii);
+260   for (size_t i = 0; i &lt; result-&gt;frame_count; ++i) {
+261     SAFE_FREE(result-&gt;frames[i].text);
+262     SAFE_FREE(result-&gt;frames[i].path);
+263   }
+264   SAFE_FREE(result-&gt;frames);
+265   result-&gt;frame_count = 0;
+266   result-&gt;frame_capacity = 0;
+267   result-&gt;ascii_length = 0;
+268   result-&gt;output_path[0] = '\0';
+269   result-&gt;mime_type[0] = '\0';
+270 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_render_result_t::ascii</b>,
+            <b>http_render_result_t::ascii_length</b>,
+            <b>http_render_result_t::frame_capacity</b>,
+            <b>http_render_result_t::frame_count</b>,
+            <b>http_render_result_t::frames</b>, <b
+            >http_render_result_t::mime_type</b>,
+            <b>http_render_result_t::output_path</b>, <b
+            >http_render_frame_t::path</b>,
+            <b>SAFE_FREE</b>, and <b>http_render_frame_t::text</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_reap()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_renderer_cancel (<b
+            >http_renderer_job_t</b> * job)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>191</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>191                                                                  {
+192   if (!job || !job-&gt;renderer)
+193     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP renderer job&quot;);
+194   http_renderer_job_cancel(job);
+195   return ASCIICHAT_OK;
+196 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>http_renderer_job_cancel()</b>, <b
+            >http_renderer_job::renderer</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_renderer_destroy_(">
+            <a class="permalink" href="#void_http_renderer_destroy_("
+            >void http_renderer_destroy (<b>http_renderer_t</b> ** renderer)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>238</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>238                                                        {
+239   if (!renderer || !*renderer)
+240     return;
+241   http_renderer_stop(*renderer);
+242   http_renderer_reap(*renderer, true);
+243   mutex_destroy(&amp;(*renderer)-&gt;lock);
+244   SAFE_FREE(*renderer);
+245 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_renderer_reap()</b>,
+            <b>http_renderer_stop()</b>, and <b>SAFE_FREE</b>.
+          </p>
+          <p class="Pp">Referenced by <b>api_server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_renderer_init (<b>http_renderer_t</b>
+            ** out, const <b>http_renderer_config_t</b> * config)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>130</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>131                                                                            {
+132   if (!out || !config)
+133     return SET_ERRNO(ERROR_INVALID_PARAM,
+134                      &quot;Missing HTTP renderer configuration&quot;);
+135   *out = NULL;
+136   http_renderer_t *renderer =
+137       SAFE_CALLOC(1, sizeof(*renderer), http_renderer_t *);
+138   renderer-&gt;config = *config;
+139   if (!renderer-&gt;config.max_jobs)
+140     renderer-&gt;config.max_jobs = 1;
+141   if (!renderer-&gt;config.max_output_bytes)
+142     renderer-&gt;config.max_output_bytes = HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
+143   if (mutex_init(&amp;renderer-&gt;lock, &quot;http_renderer&quot;) != 0) {
+144     SAFE_FREE(renderer);
+145     return SET_ERRNO(ERROR_THREAD, &quot;Cannot initialize HTTP renderer lock&quot;);
+146   }
+147   *out = renderer;
+148   return ASCIICHAT_OK;
+149 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>http_renderer::config</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_THREAD</b>, <b
+            >http_renderer::lock</b>,
+            <b>http_renderer_config_t::max_jobs</b>,
+            <b>http_renderer_config_t::max_output_bytes</b>, <b>SAFE_CALLOC</b>,
+            <b>SAFE_FREE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>api_server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_renderer_job_cancel_(">
+            <a class="permalink" href="#void_http_renderer_job_cancel_("
+            >void http_renderer_job_cancel (<b>http_renderer_job_t</b> *
+              job)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>77</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>77                                                         {
+78   if (job &amp;&amp; job-&gt;started)
+79     atomic_store_bool(&amp;job-&gt;cancelled, true);
+80 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_renderer_job::cancelled</b>, and
+            <b>http_renderer_job::started</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_cancel()</b>,
+            <b>http_renderer_stop()</b>, <b>mcp_dispatch()</b>, <b
+            >mcp_http_run()</b>,
+            <b>mcp_server_main()</b>, and <b>mcp_stdio_run()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_renderer_job_is_done_(const_">
+            <a class="permalink" href="#bool_http_renderer_job_is_done_(const_"
+            >bool http_renderer_job_is_done (const <b>http_renderer_job_t</b> *
+              job)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>82</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>82                                                                {
+83   return job &amp;&amp; job-&gt;started &amp;&amp; atomic_load_bool((atomic_t *)&amp;job-&gt;done);
+84 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_renderer_job::done</b>, and
+            <b>http_renderer_job::started</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_reap()</b>, and
+            <b>mcp_jobs_reap()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_renderer_job_join_(">
+            <a class="permalink" href="#void_http_renderer_job_join_("
+            >void http_renderer_job_join (<b>http_renderer_job_t</b> * job)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>86</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>86                                                       {
+87   if (job &amp;&amp; job-&gt;started) {
+88     thread_join(&amp;job-&gt;thread, NULL);
+89     job-&gt;started = false;
+90   }
+91 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_renderer_job::started</b>, and
+            <b>http_renderer_job::thread</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_job_reset()</b>,
+            <b>http_renderer_job_wait()</b>, <b>http_renderer_reap()</b>, and
+            <b>mcp_jobs_reap()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_renderer_job_reset_(">
+            <a class="permalink" href="#void_http_renderer_job_reset_("
+            >void http_renderer_job_reset (<b>http_renderer_job_t</b> * job)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>93</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>93                                                        {
+94   if (job) {
+95     http_renderer_job_join(job);
+96     memset(job, 0, sizeof(*job));
+97   }
+98 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>http_renderer_job_join()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_renderer_job_start (<b
+            >http_renderer_job_t</b> * job, const char * name,
+            <b>http_renderer_job_fn</b> execute, void * context)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>59</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>62                                                          {
+63   if (!job || !execute || job-&gt;started)
+64     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Renderer job is already active&quot;);
+65   memset(job, 0, sizeof(*job));
+66   job-&gt;execute = execute;
+67   job-&gt;context = context;
+68   atomic_store_bool(&amp;job-&gt;cancelled, false);
+69   atomic_store_bool(&amp;job-&gt;done, false);
+70   if (platform_thread_create(&amp;job-&gt;thread, name ? name : &quot;http-render&quot;,
+71                              http_renderer_job_main, job))
+72     return SET_ERRNO(ERROR_THREAD, &quot;Cannot start renderer job&quot;);
+73   job-&gt;started = true;
+74   return ASCIICHAT_OK;
+75 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>http_renderer_job::cancelled</b>, <b
+            >http_renderer_job::context</b>,
+            <b>http_renderer_job::done</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>ERROR_THREAD</b>, <b>http_renderer_job::execute</b>, <b
+            >SET_ERRNO</b>,
+            <b>http_renderer_job::started</b>, and <b
+            >http_renderer_job::thread</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_dispatch()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_renderer_job_wait_(">
+            <a class="permalink" href="#void_http_renderer_job_wait_("
+            >void http_renderer_job_wait (<b>http_renderer_job_t</b> * job)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>198</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>198                                                       {
+199   http_renderer_job_join(job);
+200 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>http_renderer_job_join()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_renderer_process_(">
+            <a class="permalink" href="#void_http_renderer_process_("
+            >void http_renderer_process (<b>http_renderer_process_request_t</b>
+              * request, atomic_t * cancelled, <b
+              >http_renderer_process_result_t</b> * result)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>131</b> of file
+            <b>http_renderer_process.c</b>.
+          </p>
+          <pre>133                                                                    {
+134   memset(result, 0, sizeof(*result));
+135   if (r-&gt;output_type != HTTP_RENDER_OUTPUT_TEXT &amp;&amp;
+136       r-&gt;output_type != HTTP_RENDER_OUTPUT_FILE) {
+137     SAFE_STRNCPY(result-&gt;error, &quot;Renderer output must select text or files&quot;,
+138                  sizeof(result-&gt;error));
+139     return;
+140   }
+141   render_worker_t w = {.cancelled = cancelled,
+142                        .result = result,
+143                        .started = time_get_ns(),
+144                        .text_limit = HTTP_RENDERER_MAX_TEXT_OUTPUT_DEFAULT,
+145                        .timeout = r-&gt;timeout_ms};
+146   if (r-&gt;max_output_bytes &amp;&amp; r-&gt;max_output_bytes &lt; w.text_limit)
+147     w.text_limit = r-&gt;max_output_bytes;
+148   if (r-&gt;output_type == HTTP_RENDER_OUTPUT_TEXT)
+149     result-&gt;text = SAFE_CALLOC(w.text_limit + 1, 1, char *);
+150   if (uv_loop_init(&amp;w.loop)) {
+151     SAFE_STRNCPY(result-&gt;error, &quot;Cannot initialize renderer event loop&quot;,
+152                  sizeof(result-&gt;error));
+153     return;
+154   }
+155   uv_pipe_init(&amp;w.loop, &amp;w.output, 0);
+156   uv_pipe_init(&amp;w.loop, &amp;w.errors, 0);
+157   uv_timer_init(&amp;w.loop, &amp;w.timer);
+158   w.output.data = w.errors.data = w.timer.data = w.process.data = &amp;w;
+159   uv_stdio_container_t streams[3] = {0};
+160   streams[0].flags = UV_IGNORE;
+161   streams[1].flags = (uv_stdio_flags)((unsigned int)UV_CREATE_PIPE |
+162                                       (unsigned int)UV_WRITABLE_PIPE);
+163   streams[1].data.stream = (uv_stream_t *)&amp;w.output;
+164   streams[2].flags = (uv_stdio_flags)((unsigned int)UV_CREATE_PIPE |
+165                                       (unsigned int)UV_WRITABLE_PIPE);
+166   streams[2].data.stream = (uv_stream_t *)&amp;w.errors;
+167   // Only runtime essentials are inherited; user config, ASCII_CHAT_* and
+168   // credentials are excluded.
+169   const char *keys[] = {
+170       &quot;PATH&quot;,    &quot;SystemRoot&quot;, &quot;WINDIR&quot;,          &quot;TEMP&quot;,
+171       &quot;TMP&quot;,     &quot;TMPDIR&quot;,     &quot;LD_LIBRARY_PATH&quot;, &quot;DYLD_LIBRARY_PATH&quot;,
+172       &quot;TESTING&quot;, NULL};
+173   char *env[MCP_RENDER_ENV_CAPACITY] = {0};
+174   size_t ne = 0;
+175   for (size_t i = 0; keys[i]; ++i) {
+176     const char *v = platform_getenv(keys[i]);
+177     if (v) {
+178       size_t n = strlen(keys[i]) + strlen(v) + 2;
+179       env[ne] = SAFE_MALLOC(n, char *);
+180       SAFE_SNPRINTF(env[ne], n, &quot;%s=%s&quot;, keys[i], v);
+181       ++ne;
+182     }
+183   }
+184   // The private staging directory provides an isolated home for media
+185   // libraries.
+186   if (r-&gt;stage_dir[0]) {
+187     size_t n = strlen(r-&gt;stage_dir) + sizeof(&quot;HOME=&quot;);
+188     env[ne] = SAFE_MALLOC(n, char *);
+189     SAFE_SNPRINTF(env[ne], n, &quot;HOME=%s&quot;, r-&gt;stage_dir);
+190     ++ne;
+191   }
+192   env[ne++] = platform_strdup(&quot;ASCII_CHAT_MCP_WORKER=1&quot;);
+193   char frame_limit[96];
+194   SAFE_SNPRINTF(
+195       frame_limit, sizeof(frame_limit), &quot;ASCII_CHAT_RENDER_FRAME_LIMIT=%zu&quot;,
+196       r-&gt;max_frames ? r-&gt;max_frames : HTTP_RENDERER_MAX_FRAMES_DEFAULT);
+197   env[ne++] = platform_strdup(frame_limit);
+198   env[ne++] = platform_strdup(&quot;ASCII_CHAT_OTEL_ENABLED_TELEMETRY=none&quot;);
+199   if (r-&gt;capture_webcam)
+200     env[ne++] = platform_strdup(&quot;ASCII_CHAT_MCP_WEBCAM=1&quot;);
+201   uv_process_options_t opts = {.exit_cb = exited,
+202                                .file = r-&gt;argv[0],
+203                                .args = r-&gt;argv,
+204                                .env = env,
+205                                .stdio_count = 3,
+206                                .stdio = streams};
+207   int rc = uv_spawn(&amp;w.loop, &amp;w.process, &amp;opts);
+208   for (size_t i = 0; i &lt; ne; ++i)
+209     SAFE_FREE(env[i]);
+210   if (rc) {
+211     SAFE_SNPRINTF(result-&gt;error, sizeof(result-&gt;error),
+212                   &quot;Cannot start renderer: %s&quot;, uv_strerror(rc));
+213     uv_close((uv_handle_t *)&amp;w.output, NULL);
+214     uv_close((uv_handle_t *)&amp;w.errors, NULL);
+215     uv_close((uv_handle_t *)&amp;w.timer, NULL);
+216   } else {
+217     uv_read_start((uv_stream_t *)&amp;w.output, allocate, read_output);
+218     uv_read_start((uv_stream_t *)&amp;w.errors, allocate, read_output);
+219     uv_timer_start(&amp;w.timer, tick, 20, 20);
+220   }
+221   uv_run(&amp;w.loop, UV_RUN_DEFAULT);
+222   uv_loop_close(&amp;w.loop);
+223   result-&gt;elapsed_ms = (time_get_ns() - w.started) / 1000000;
+224   if (rc || w.failed)
+225     return;
+226   result-&gt;error[0] = '\0';
+227   if (!result-&gt;length &amp;&amp; !r-&gt;stage_file[0]) {
+228     SAFE_STRNCPY(result-&gt;error, &quot;Renderer returned no ASCII art&quot;,
+229                  sizeof(result-&gt;error));
+230     return;
+231   }
+232   if (r-&gt;stage_file[0]) {
+233     uv_fs_t fs;
+234     int e = uv_fs_stat(NULL, &amp;fs, r-&gt;stage_file, NULL);
+235     uint64_t size = e == 0 ? fs.statbuf.st_size : 0;
+236     uv_fs_req_cleanup(&amp;fs);
+237     if (!size) {
+238       SAFE_STRNCPY(result-&gt;error, &quot;Renderer did not create an output file&quot;,
+239                    sizeof(result-&gt;error));
+240       return;
+241     }
+242     size_t limit = r-&gt;max_output_bytes ? r-&gt;max_output_bytes
+243                                        : HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
+244     if (size &gt; limit) {
+245       SAFE_STRNCPY(result-&gt;error,
+246                    &quot;Rendered file exceeds the configured output limit&quot;,
+247                    sizeof(result-&gt;error));
+248       return;
+249     }
+250     if (r-&gt;inline_base64) {
+251       if (size &gt; HTTP_RENDERER_MAX_INLINE_OUTPUT_DEFAULT / 4 * 3) {
+252         SAFE_STRNCPY(result-&gt;error,
+253                      &quot;Base64 output exceeds 0.5 MB. Request file output for &quot;
+254                      &quot;larger renders.&quot;,
+255                      sizeof(result-&gt;error));
+256         return;
+257       }
+258       FILE *input = platform_fopen(&quot;mcp-base64-output&quot;, r-&gt;stage_file, &quot;rb&quot;);
+259       if (!input) {
+260         SAFE_STRNCPY(result-&gt;error, &quot;Cannot open the rendered output&quot;,
+261                      sizeof(result-&gt;error));
+262         return;
+263       }
+264       size_t length = (size_t)size;
+265       unsigned char *bytes = SAFE_MALLOC(length, unsigned char *);
+266       size_t read = fread(bytes, 1, length, input);
+267       int closed = fclose(input);
+268       if (read != length || closed) {
+269         SAFE_FREE(bytes);
+270         SAFE_STRNCPY(result-&gt;error, &quot;Cannot read the rendered output&quot;,
+271                      sizeof(result-&gt;error));
+272         return;
+273       }
+274       size_t encoded =
+275           sodium_base64_ENCODED_LEN(length, sodium_base64_VARIANT_ORIGINAL);
+276       result-&gt;base64 = SAFE_MALLOC(encoded, char *);
+277       sodium_bin2base64(result-&gt;base64, encoded, bytes, length,
+278                         sodium_base64_VARIANT_ORIGINAL);
+279       SAFE_FREE(bytes);
+280       result-&gt;length = encoded - 1;
+281       SAFE_STRNCPY(result-&gt;mime_type, r-&gt;mime_type, sizeof(result-&gt;mime_type));
+282       return;
+283     }
+284     // Hard-link publication is atomic and fails if any file/symlink already
+285     // owns the destination. Staging beside the destination keeps this on the
+286     // same filesystem.
+287     e = uv_fs_link(NULL, &amp;fs, r-&gt;stage_file, r-&gt;output_path, NULL);
+288     uv_fs_req_cleanup(&amp;fs);
+289     if (e) {
+290       SAFE_SNPRINTF(result-&gt;error, sizeof(result-&gt;error),
+291                     &quot;Cannot save without replacing an existing file: %s&quot;,
+292                     uv_strerror(e));
+293       return;
+294     }
+295     SAFE_STRNCPY(result-&gt;output_path, r-&gt;output_path,
+296                  sizeof(result-&gt;output_path));
+297   }
+298   http_render_result_t frames = {0};
+299   if (result-&gt;text &amp;&amp; result-&gt;length)
+300     (void)http_render_result_add_text_frame(&amp;frames, result-&gt;text,
+301                                             result-&gt;length, 0);
+302   result-&gt;frames = frames.frames;
+303   result-&gt;frame_count = frames.frame_count;
+304 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_renderer_process_request_t::argv</b>,
+            <b>http_renderer_process_result_t::base64</b>,
+            <b>http_renderer_process_request_t::capture_webcam</b>,
+            <b>http_renderer_process_result_t::elapsed_ms</b>,
+            <b>http_renderer_process_result_t::error</b>,
+            <b>render_worker_t::errors</b>, <b>render_worker_t::failed</b>,
+            <b>http_render_result_t::frame_count</b>,
+            <b>http_renderer_process_result_t::frame_count</b>,
+            <b>http_render_result_t::frames</b>,
+            <b>http_renderer_process_result_t::frames</b>,
+            <b>HTTP_RENDER_OUTPUT_FILE</b>, <b>HTTP_RENDER_OUTPUT_TEXT</b>,
+            <b>http_render_result_add_text_frame()</b>,
+            <b>http_renderer_process_request_t::inline_base64</b>,
+            <b>http_renderer_process_result_t::length</b>, <b
+            >render_worker_t::loop</b>,
+            <b>http_renderer_process_request_t::max_frames</b>,
+            <b>http_renderer_process_request_t::max_output_bytes</b>,
+            <b>MCP_RENDER_ENV_CAPACITY</b>,
+            <b>http_renderer_process_request_t::mime_type</b>,
+            <b>http_renderer_process_result_t::mime_type</b>,
+            <b>render_worker_t::output</b>,
+            <b>http_renderer_process_request_t::output_path</b>,
+            <b>http_renderer_process_result_t::output_path</b>,
+            <b>http_renderer_process_request_t::output_type</b>,
+            <b>platform_fopen()</b>, <b>platform_getenv()</b>, <b
+            >platform_strdup()</b>,
+            <b>render_worker_t::process</b>, <b>SAFE_CALLOC</b>, <b
+            >SAFE_FREE</b>,
+            <b>SAFE_MALLOC</b>, <b>SAFE_SNPRINTF</b>, <b>SAFE_STRNCPY</b>,
+            <b>http_renderer_process_request_t::stage_dir</b>,
+            <b>http_renderer_process_request_t::stage_file</b>,
+            <b>render_worker_t::started</b>,
+            <b>http_renderer_process_result_t::text</b>,
+            <b>render_worker_t::text_limit</b>,
+            <b>http_renderer_process_request_t::timeout_ms</b>, and
+            <b>render_worker_t::timer</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_renderer_process_result_destroy_(">
+            <a
+              class="permalink"
+              href="#void_http_renderer_process_result_destroy_("
+            >void http_renderer_process_result_destroy (<b
+              >http_renderer_process_result_t</b> * result)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>306</b> of file
+            <b>http_renderer_process.c</b>.
+          </p>
+          <pre>307                                             {
+308   if (!result)
+309     return;
+310   for (size_t i = 0; i &lt; result-&gt;frame_count; ++i) {
+311     SAFE_FREE(result-&gt;frames[i].text);
+312     SAFE_FREE(result-&gt;frames[i].path);
+313   }
+314   SAFE_FREE(result-&gt;frames);
+315   SAFE_FREE(result-&gt;text);
+316   SAFE_FREE(result-&gt;base64);
+317   memset(result, 0, sizeof(*result));
+318 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_renderer_process_result_t::base64</b>,
+            <b>http_renderer_process_result_t::frame_count</b>,
+            <b>http_renderer_process_result_t::frames</b>,
+            <b>http_render_frame_t::path</b>, <b>SAFE_FREE</b>,
+            <b>http_render_frame_t::text</b>, and
+            <b>http_renderer_process_result_t::text</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_renderer_reap_(">
+            <a class="permalink" href="#void_http_renderer_reap_("
+            >void http_renderer_reap (<b>http_renderer_t</b> * renderer, bool
+              all)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>202</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>202                                                              {
+203   if (!renderer)
+204     return;
+205   for (;;) {
+206     mutex_lock(&amp;renderer-&gt;lock);
+207     http_renderer_job_t **link = &amp;renderer-&gt;jobs;
+208     http_renderer_job_t *job = NULL;
+209     while (*link) {
+210       if (all ||
+211           ((*link)-&gt;user_data == NULL &amp;&amp; http_renderer_job_is_done(*link))) {
+212         job = *link;
+213         *link = job-&gt;next;
+214         --renderer-&gt;active_jobs;
+215         break;
+216       }
+217       link = &amp;(*link)-&gt;next;
+218     }
+219     mutex_unlock(&amp;renderer-&gt;lock);
+220     if (!job)
+221       return;
+222     http_renderer_job_join(job);
+223     http_render_result_destroy(&amp;job-&gt;result);
+224     SAFE_FREE(job);
+225   }
+226 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_renderer::active_jobs</b>,
+            <b>http_render_result_destroy()</b>, <b
+            >http_renderer_job_is_done()</b>,
+            <b>http_renderer_job_join()</b>, <b>http_renderer::jobs</b>,
+            <b>http_renderer::lock</b>, <b>http_renderer_job::next</b>,
+            <b>http_renderer_job::result</b>, and <b>SAFE_FREE</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_renderer_render_file (const char *
+            path, const <b>http_render_request_t</b> * request,
+            <b>http_render_result_t</b> * result, atomic_t * cancelled)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>395</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>397                                                                              {
+398   if (!path || !request || !result)
+399     return SET_ERRNO(ERROR_INVALID_PARAM,
+400                      &quot;HTTP render requires a source path, request, and result&quot;);
+401   memset(result, 0, sizeof(*result));
+402   uint64_t started = time_get_ns();
+403   ffmpeg_decoder_t *decoder = ffmpeg_decoder_create_interruptible(
+404       path, http_renderer_cancel_requested, cancelled);
+405   if (!decoder)
+406     return SET_ERRNO(ERROR_MEDIA_INIT, &quot;Cannot decode uploaded image&quot;);
+407   defer(ffmpeg_decoder_destroy(decoder));
+408   if (ffmpeg_decoder_start_prefetch(decoder) != ASCIICHAT_OK)
+409     return SET_ERRNO(ERROR_MEDIA_INIT, &quot;Cannot start image decoder&quot;);
+410   uint64_t deadline =
+411       started + (request-&gt;timeout_ms ? request-&gt;timeout_ms
+412                                      : HTTP_RENDERER_TIMEOUT_MS_DEFAULT) *
+413                     NS_PER_MS_INT;
+414   size_t total = 0;
+415   size_t limit = request-&gt;max_output_bytes ? request-&gt;max_output_bytes
+416                                            : HTTP_RENDERER_MAX_OUTPUT_DEFAULT;
+417   result-&gt;max_frames = request-&gt;max_frames ? request-&gt;max_frames
+418                                            : HTTP_RENDERER_MAX_FRAMES_DEFAULT;
+419   while (result-&gt;frame_count &lt; result-&gt;max_frames) {
+420     if (cancelled &amp;&amp; atomic_load_bool(cancelled)) {
+421       result-&gt;cancelled = true;
+422       return SET_ERRNO(ERROR_INVALID_STATE, &quot;HTTP image render cancelled&quot;);
+423     }
+424     if (time_get_ns() &gt;= deadline) {
+425       result-&gt;timed_out = true;
+426       return SET_ERRNO(ERROR_MEDIA_DECODE, &quot;Image decoding timed out&quot;);
+427     }
+428     // The decoder retains ownership and recycles the frame after the next
+429     // successful poll. Render it before asking the decoder for another frame.
+430     image_t *image = NULL;
+431     asciichat_error_context_t failure = {0};
+432     ffmpeg_frame_status_t status =
+433         ffmpeg_decoder_poll_video(decoder, &amp;image, &amp;failure);
+434     if (status == FFMPEG_FRAME_WAITING) {
+435       platform_sleep_ms(1);
+436       continue;
+437     }
+438     if (status == FFMPEG_FRAME_EOF)
+439       break;
+440     if (status == FFMPEG_FRAME_FAILED || !image) {
+441       if (failure.code != ASCIICHAT_OK)
+442         errno_import(&amp;failure);
+443       return SET_ERRNO(ERROR_MEDIA_INIT, &quot;Video frame decoding failed&quot;);
+444     }
+445     if (image-&gt;w &gt; 8192 || image-&gt;h &gt; 8192)
+446       return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+447                        &quot;Decoded image dimensions exceed the configured limit&quot;);
+448     char *ascii = http_renderer_render_image(image, request);
+449     if (!ascii)
+450       return SET_ERRNO(ERROR_MEDIA_INIT, &quot;Cannot convert image to ASCII&quot;);
+451     defer(SAFE_FREE(ascii));
+452     size_t length = strlen(ascii);
+453     if (length &gt; limit - total)
+454       return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+455                        &quot;Rendered output exceeds the configured limit&quot;);
+456     if (http_render_result_add_text_frame(
+457             result, ascii, length, (time_get_ns() - started) / 1000000) !=
+458         ASCIICHAT_OK)
+459       return SET_ERRNO(ERROR_BUFFER_OVERFLOW, &quot;Cannot store rendered frame&quot;);
+460     if (!result-&gt;ascii) {
+461       result-&gt;ascii = SAFE_MALLOC(length + 1, char *);
+462       SAFE_MEMCPY(result-&gt;ascii, length + 1, ascii, length + 1);
+463       result-&gt;ascii_length = length;
+464     }
+465     total += length;
+466   }
+467   result-&gt;elapsed_ms = (time_get_ns() - started) / 1000000;
+468   return result-&gt;frame_count
+469              ? ASCIICHAT_OK
+470              : SET_ERRNO(ERROR_MEDIA_INIT, &quot;Renderer returned no frames&quot;);
+471 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_render_result_t::ascii</b>,
+            <b>http_render_result_t::ascii_length</b>, <b>ASCIICHAT_OK</b>,
+            <b>http_render_result_t::cancelled</b>,
+            <b>asciichat_error_context_t::code</b>,
+            <b>http_render_result_t::elapsed_ms</b>, <b>errno_import()</b>,
+            <b>ERROR_BUFFER_OVERFLOW</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>ERROR_MEDIA_DECODE</b>,
+            <b>ERROR_MEDIA_INIT</b>, <b
+            >ffmpeg_decoder_create_interruptible()</b>,
+            <b>ffmpeg_decoder_destroy()</b>, <b>ffmpeg_decoder_poll_video()</b>,
+            <b>ffmpeg_decoder_start_prefetch()</b>, <b>FFMPEG_FRAME_EOF</b>,
+            <b>FFMPEG_FRAME_FAILED</b>, <b>FFMPEG_FRAME_WAITING</b>,
+            <b>http_render_result_t::frame_count</b>, <b>image::h</b>,
+            <b>http_render_result_add_text_frame()</b>,
+            <b>http_render_request_t::max_frames</b>,
+            <b>http_render_result_t::max_frames</b>,
+            <b>http_render_request_t::max_output_bytes</b>, <b
+            >NS_PER_MS_INT</b>,
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b>SAFE_MEMCPY</b>, <b
+            >SET_ERRNO</b>,
+            <b>http_render_result_t::timed_out</b>,
+            <b>http_render_request_t::timeout_ms</b>, and <b>image::w</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_http_renderer_stop_(">
+            <a class="permalink" href="#void_http_renderer_stop_("
+            >void http_renderer_stop (<b>http_renderer_t</b> * renderer)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>228</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>228                                                    {
+229   if (!renderer)
+230     return;
+231   mutex_lock(&amp;renderer-&gt;lock);
+232   renderer-&gt;stopping = true;
+233   for (http_renderer_job_t *job = renderer-&gt;jobs; job; job = job-&gt;next)
+234     http_renderer_job_cancel(job);
+235   mutex_unlock(&amp;renderer-&gt;lock);
+236 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_renderer_job_cancel()</b>,
+            <b>http_renderer::jobs</b>, <b>http_renderer::lock</b>,
+            <b>http_renderer_job::next</b>, and <b>http_renderer::stopping</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_renderer_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> http_renderer_submit (<b
+            >http_renderer_t</b> * renderer, const <b>http_render_request_t</b>
+            * request, void * user_data, <b>http_renderer_job_t</b> ** out_job)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/common/http_renderer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>151</b> of file <b>http_renderer.c</b>.
+          </p>
+          <pre>154                                                                       {
+155   if (!renderer || !request || !out_job)
+156     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid HTTP renderer submission&quot;);
+157   *out_job = NULL;
+158   mutex_lock(&amp;renderer-&gt;lock);
+159   if (renderer-&gt;stopping ||
+160       renderer-&gt;active_jobs &gt;= renderer-&gt;config.max_jobs) {
+161     mutex_unlock(&amp;renderer-&gt;lock);
+162     return SET_ERRNO(ERROR_BUFFER_FULL,
+163                      &quot;HTTP renderer has no available job capacity&quot;);
+164   }
+165   http_renderer_job_t *job =
+166       SAFE_CALLOC(1, sizeof(*job), http_renderer_job_t *);
+167   job-&gt;renderer = renderer;
+168   job-&gt;request = *request;
+169   job-&gt;user_data = user_data;
+170   if (!job-&gt;request.timeout_ms)
+171     job-&gt;request.timeout_ms = renderer-&gt;config.timeout_ms;
+172   if (!job-&gt;request.max_output_bytes)
+173     job-&gt;request.max_output_bytes = renderer-&gt;config.max_output_bytes;
+174   atomic_store_bool(&amp;job-&gt;cancelled, false);
+175   atomic_store_bool(&amp;job-&gt;done, false);
+176   if (platform_thread_create(&amp;job-&gt;thread, &quot;http-render&quot;,
+177                              http_renderer_job_main, job)) {
+178     SAFE_FREE(job);
+179     mutex_unlock(&amp;renderer-&gt;lock);
+180     return SET_ERRNO(ERROR_THREAD, &quot;Cannot start HTTP renderer job&quot;);
+181   }
+182   job-&gt;started = true;
+183   job-&gt;next = renderer-&gt;jobs;
+184   renderer-&gt;jobs = job;
+185   ++renderer-&gt;active_jobs;
+186   mutex_unlock(&amp;renderer-&gt;lock);
+187   *out_job = job;
+188   return ASCIICHAT_OK;
+189 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>http_renderer::active_jobs</b>, <b>ASCIICHAT_OK</b>,
+            <b>http_renderer_job::cancelled</b>, <b>http_renderer::config</b>,
+            <b>http_renderer_job::done</b>, <b>ERROR_BUFFER_FULL</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_THREAD</b>, <b
+            >http_renderer::jobs</b>,
+            <b>http_renderer::lock</b>, <b>http_renderer_config_t::max_jobs</b>,
+            <b>http_render_request_t::max_output_bytes</b>,
+            <b>http_renderer_config_t::max_output_bytes</b>,
+            <b>http_renderer_job::next</b>, <b>http_renderer_job::renderer</b>,
+            <b>http_renderer_job::request</b>, <b>SAFE_CALLOC</b>, <b
+            >SAFE_FREE</b>,
+            <b>SET_ERRNO</b>, <b>http_renderer_job::started</b>,
+            <b>http_renderer::stopping</b>, <b>http_renderer_job::thread</b>,
+            <b>http_render_request_t::timeout_ms</b>,
+            <b>http_renderer_config_t::timeout_ms</b>, and
+            <b>http_renderer_job::user_data</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

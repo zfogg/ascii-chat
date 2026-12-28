@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>asciichat_error_context_t(3)</title>
   </head>
@@ -83,8 +55,8 @@
             <br />
             <b>uint64_t</b> <b>timestamp</b>
             <br />
-            Microseconds since epoch, for logs. <b>uint64_t</b>
-            <b>created_ns</b>
+            Microseconds since epoch, for logs. <b>uint64_t</b> <b
+            >created_ns</b>
             <br />
             Monotonic time, for age. <b>uint64_t</b> <b>error_id</b>
             <br />
@@ -98,13 +70,13 @@
             <br />
             int <b>wsa_error</b>
             <br />
-            <b>backtrace_t</b> <b>backtrace</b>
+            backtrace_t <b>backtrace</b>
             <br />
-            <b>bool</b> <b>has_system_error</b>
+            bool <b>has_system_error</b>
             <br />
-            <b>bool</b> <b>has_wsa_error</b>
+            bool <b>has_wsa_error</b>
             <br />
-            <b>bool</b> <b>message_truncated</b>
+            bool <b>message_truncated</b>
             <br />
             <br />
           </p>
@@ -122,7 +94,7 @@
           no destroy call is needed.
         </p>
         <p class="Pp">
-          Definition at line <b>49</b> of file <b>asciichat_errno.h</b>.
+          Definition at line <b>54</b> of file <b>asciichat_errno.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -131,11 +103,14 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>backtrace_t</b> asciichat_error_context_t::backtrace
+          <h2 class="Ss" id="backtrace_t_asciichat_error_context_t::backtrace">
+            <a
+              class="permalink"
+              href="#backtrace_t_asciichat_error_context_t::backtrace"
+            >backtrace_t asciichat_error_context_t::backtrace</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>63</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>68</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">Referenced by <b>errno_import()</b>.</p>
         </section>
@@ -144,10 +119,11 @@
             <b>uint64_t</b> asciichat_error_context_t::cause_id
           </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>63</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>errno_import()</b>, and <b>errno_print_chain()</b>.
+            Referenced by <b>errno_import()</b>, and
+            <b>errno_print_chain()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -155,15 +131,18 @@
             <b>asciichat_error_t</b> asciichat_error_context_t::code
           </h2>
           <p class="Pp">
-            Definition at line <b>50</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>55</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_outbound_submitv()</b>,
-            <b>action_completions()</b>, <b>capture_init()</b>,
-            <b>errno_import()</b>, <b>ffmpeg_decoder_poll_video()</b>,
+            Referenced by <b>action_completions()</b>,
+            <b>browser_error_code()</b>, <b>capture_init()</b>, <b
+            >errno_import()</b>,
+            <b>ffmpeg_decoder_poll_video()</b>, <b
+            >http_renderer_render_file()</b>,
             <b>log_net_message()</b>, <b>options_config_validate()</b>,
             <b>session_capture_create()</b>, <b>session_pipeline_destroy()</b>,
-            <b>session_render_loop()</b>, and <b>wasm_error_code()</b>.
+            and
+            <b>session_render_loop()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -177,28 +156,30 @@
             >char asciichat_error_context_t::context_message[1024]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>54</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>59</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>action_create_config()</b>,
-            <b>action_create_manpage()</b>,
-            <b>client_get_crypto_error_message()</b>, <b>main()</b>,
-            <b>mcp_dispatch()</b>, <b>media_source_create_interruptible()</b>,
+            Referenced by <b>action_create_config_with_format()</b>,
+            <b>browser_client_get_crypto_error_message()</b>,
+            <b>browser_error_message()</b>, <b>browser_session_error()</b>,
+            <b>client_get_crypto_error_message()</b>, <b>mcp_dispatch()</b>,
+            <b>media_source_create_interruptible()</b>,
+            <b>MirrorSessionBinding::MirrorSessionBinding()</b>,
             <b>packet_format_error_stack()</b>, <b>parse_log_file()</b>,
-            <b>peer_crypto_error()</b>, <b>session_display_create()</b>,
+            <b>BrowserSessionBinding::process()</b>,
+            <b>MirrorFrameBinding::processFrame()</b>,
+            <b>DiscoveryBinding::result()</b>, <b>session_display_create()</b>,
             <b>session_display_init_render_file()</b>,
-            <b>session_frame_validate_contract()</b>,
-            <b>session_handle_keyboard_input()</b>, and
-            <b>wasm_error_message()</b>.
+            <b>session_frame_validate_contract()</b>, and
+            <b>session_handle_keyboard_input()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> asciichat_error_context_t::created_ns
           </h2>
-          <p class="Pp">Monotonic time, for age.</p>
           <p class="Pp">
-            Definition at line <b>56</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>61</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">Referenced by <b>errno_import()</b>.</p>
         </section>
@@ -207,12 +188,13 @@
             <b>uint64_t</b> asciichat_error_context_t::error_id
           </h2>
           <p class="Pp">
-            Definition at line <b>57</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>62</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>errno_clear_if_current()</b>,
             <b>errno_import()</b>, <b>errno_title_snapshot()</b>,
-            <b>ui_errno_stacks_handle_key()</b>, and
+            <b>KeyParserBinding::parse()</b>, <b
+            >ui_errno_stacks_handle_key()</b>, and
             <b>ui_error_popup_render()</b>.
           </p>
         </section>
@@ -224,11 +206,12 @@
             >const char* asciichat_error_context_t::file</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>51</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>56</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>packet_format_error_stack()</b>,
-            <b>wasm_error_file()</b>, and <b>wasm_error_full_file()</b>.
+            Referenced by <b>browser_error_file()</b>,
+            <b>browser_error_full_file()</b>, and
+            <b>packet_format_error_stack()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -239,11 +222,11 @@
             >const char* asciichat_error_context_t::function</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>53</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>58</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>packet_format_error_stack()</b>, and
-            <b>wasm_error_function()</b>.
+            Referenced by <b>browser_error_function()</b>, and
+            <b>packet_format_error_stack()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -251,27 +234,34 @@
             <b>uint64_t</b> asciichat_error_context_t::generation
           </h2>
           <p class="Pp">
-            Definition at line <b>60</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>65</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>errno_title_snapshot()</b>, and
+            Referenced by <b>errno_title_snapshot()</b>,
+            <b>KeyParserBinding::parse()</b>, and
             <b>ui_errno_stacks_handle_key()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> asciichat_error_context_t::has_system_error
+          <h2 class="Ss" id="bool_asciichat_error_context_t::has_system_error">
+            <a
+              class="permalink"
+              href="#bool_asciichat_error_context_t::has_system_error"
+            >bool asciichat_error_context_t::has_system_error</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>64</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>69</b> of file <b>asciichat_errno.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> asciichat_error_context_t::has_wsa_error
+          <h2 class="Ss" id="bool_asciichat_error_context_t::has_wsa_error">
+            <a
+              class="permalink"
+              href="#bool_asciichat_error_context_t::has_wsa_error"
+            >bool asciichat_error_context_t::has_wsa_error</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>65</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>70</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">Referenced by <b>errno_has_wsa_error()</b>.</p>
         </section>
@@ -281,19 +271,22 @@
             >int asciichat_error_context_t::line</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>52</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>57</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>packet_format_error_stack()</b>, and
-            <b>wasm_error_line()</b>.
+            Referenced by <b>browser_error_line()</b>, and
+            <b>packet_format_error_stack()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> asciichat_error_context_t::message_truncated
+          <h2 class="Ss" id="bool_asciichat_error_context_t::message_truncated">
+            <a
+              class="permalink"
+              href="#bool_asciichat_error_context_t::message_truncated"
+            >bool asciichat_error_context_t::message_truncated</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>66</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>71</b> of file <b>asciichat_errno.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -304,7 +297,7 @@
             >int asciichat_error_context_t::system_errno</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>66</b> of file <b>asciichat_errno.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -312,20 +305,20 @@
             <b>uint64_t</b> asciichat_error_context_t::thread_id
           </h2>
           <p class="Pp">
-            Definition at line <b>59</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>64</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>errno_import()</b>, <b>errno_title_snapshot()</b>,
-            and <b>ui_errno_stacks_handle_key()</b>.
+            Referenced by <b>errno_import()</b>,
+            <b>errno_title_snapshot()</b>, and <b
+            >ui_errno_stacks_handle_key()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> asciichat_error_context_t::timestamp
           </h2>
-          <p class="Pp">Microseconds since epoch, for logs.</p>
           <p class="Pp">
-            Definition at line <b>55</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>60</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">Referenced by <b>errno_import()</b>.</p>
         </section>
@@ -337,7 +330,7 @@
             >int asciichat_error_context_t::wsa_error</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>62</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>67</b> of file <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -351,7 +344,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>errno_tui_row_t(3)</title>
   </head>
@@ -80,7 +52,7 @@
             <br />
             <b>asciichat_errno_outcome_t</b> <b>outcome</b>
             <br />
-            <b>bool</b> <b>historical</b>
+            bool <b>historical</b>
             <br />
             <br />
           </p>
@@ -92,7 +64,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>49</b> of file <b>errno_stacks.c</b>.
+          Definition at line <b>61</b> of file <b>errno_stacks.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -105,25 +77,28 @@
             <b>asciichat_error_context_t</b> errno_tui_row_t::context
           </h2>
           <p class="Pp">
-            Definition at line <b>50</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>62</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> errno_tui_row_t::group_id</h2>
           <p class="Pp">
-            Definition at line <b>52</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>64</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> errno_tui_row_t::group_timestamp</h2>
           <p class="Pp">
-            Definition at line <b>53</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>65</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> errno_tui_row_t::historical</h2>
+          <h2 class="Ss" id="bool_errno_tui_row_t::historical">
+            <a class="permalink" href="#bool_errno_tui_row_t::historical"
+            >bool errno_tui_row_t::historical</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>55</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>67</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -131,13 +106,13 @@
             <b>asciichat_errno_outcome_t</b> errno_tui_row_t::outcome
           </h2>
           <p class="Pp">
-            Definition at line <b>54</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>66</b> of file <b>errno_stacks.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> errno_tui_row_t::resolved_ns</h2>
           <p class="Pp">
-            Definition at line <b>51</b> of file <b>errno_stacks.c</b>.
+            Definition at line <b>63</b> of file <b>errno_stacks.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -151,7 +126,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

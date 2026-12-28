@@ -164,6 +164,9 @@ def pytest_configure(config):
     os.environ["ASCII_CHAT_OTEL_ENABLED_TELEMETRY"] = "none"
     os.environ["ASCII_CHAT_DISABLE_FIRST_USE"] = "1"
     if sys.platform == "darwin":
+        asan_runtime = os.environ.get("ASCIICHAT_ASAN_RUNTIME_LIBRARY")
+        if asan_runtime and Path(asan_runtime).is_file():
+            os.environ.setdefault("DYLD_INSERT_LIBRARIES", asan_runtime)
         llvm_cxx_dir = "/usr/local/opt/llvm/lib/c++"
         if Path(llvm_cxx_dir).is_dir():
             existing = os.environ.get("DYLD_FALLBACK_LIBRARY_PATH", "")
@@ -370,7 +373,6 @@ def server_factory(ascii_chat_test):
             str(websocket),
             "--webrtc-bind-address",
             "127.0.0.1",
-            "--webrtc",
             "--status-screen=false",
         ]
         return running(

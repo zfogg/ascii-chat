@@ -1,0 +1,3979 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>consensus(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">consensus(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">consensus(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">consensus - Session Consensus</p>
+        <p class="Pp">
+          <br />
+          - Peer state, host selection, election, and handoff.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>coordinator.c</b>
+            <br />
+            Ring consensus coordinator implementation. file <b>election.c</b>
+            <br />
+            Deterministic election algorithm. file <b>handoff.c</b>
+            <br />
+            file <b>metrics.c</b>
+            <br />
+            Ring consensus metrics collection and wire protocol implementation.
+            file
+            <b>state.c</b>
+            <br />
+            Ring consensus state machine implementation. file <b>topology.c</b>
+            <br />
+            Ring topology implementation. file <b>coordinator.h</b>
+            <br />
+            Ring consensus coordinator orchestration. file <b>election.h</b>
+            <br />
+            Deterministic host election algorithm. file <b>handoff.h</b>
+            <br />
+            file <b>metrics.h</b>
+            <br />
+            Ring consensus metrics collection and wire protocol. file <b
+            >state.h</b>
+            <br />
+            Ring consensus state machine. file <b>topology.h</b>
+            <br />
+            Ring topology management.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>consensus_coordinator</b>
+            <br />
+            Coordinates consensus work for a session: it tracks the participant
+            topology, election state, callbacks, and messages waiting to be
+            processed. The session owns the coordinator and tears down its
+            queues and synchronization objects with it. struct <b
+            >consensus_metrics_collection</b>
+            <br />
+            Growable collection of participant-quality measurements. <b
+            >metrics</b><b>,
+            </b><b>count</b><b>, and </b><b>capacity</b><b>
+              form the pointer/length/capacity trio; the consensus owner grows
+              and frees the array, while readers use it only during its valid
+              snapshot window.
+            </b> struct
+            <b>election_result_t</b>
+            <br />
+            Election result storage. struct <b>consensus_state</b>
+            <br />
+            State machine instance. struct <b>consensus_topology</b>
+            <br />
+            Ring topology for consensus participants. struct
+            <b>consensus_handoff_message_t</b>
+            <br />
+            struct <b>consensus_handoff_peer_t</b>
+            <br />
+            consensus handoff message is intentionally a small, concrete record.
+            Fields such as kind, generation, <b>sequence</b><b>, </b><b
+            >upload_kbps</b><b>
+              give callers the identity and current value they need. It is
+              normally borrowed from, or owned by, the surrounding
+              subsystem&#x2014;not independently managed.
+            </b> struct <b>consensus_handoff_t</b>
+            <br />
+            struct <b>participant_metrics_t</b>
+            <br />
+            Network quality metrics for a single participant.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define
+            <b>NETWORK_CONSENSUS_COORDINATOR_COORDINATOR_NAME_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>CONSENSUS_ROUND_INTERVAL_NS</b>
+            <br />
+            #define <b>CONSENSUS_COLLECTION_DEADLINE_NS</b> (30ULL *
+            <b>NS_PER_SEC_INT</b>) /* 30 seconds */
+            <br />
+            #define <b>CONSENSUS_METRICS_INITIAL_CAPACITY</b> 10
+            <br />
+            #define <b>CONSENSUS_HANDOFF_PACKET</b> <b
+            >PACKET_TYPE_CONSENSUS_HANDOFF</b>
+            <br />
+            #define <b>CONSENSUS_HANDOFF_VERSION</b> 1
+            <br />
+            #define <b>CONSENSUS_HANDOFF_HEADER</b> 64
+            <br />
+            #define <b>CONSENSUS_HANDOFF_PROBE_BYTES</b> 65536
+            <br />
+            #define <b>CONSENSUS_HANDOFF_FRESH_MS</b> 15000
+            <br />
+            #define <b>CONSENSUS_HANDOFF_PREPARE_MS</b> 5000
+            <br />
+            #define <b>CONSENSUS_HANDOFF_RECOVERY_MS</b> 15000
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>consensus_coordinator</b>
+            <b>consensus_coordinator_t</b>
+            <br />
+            Coordinates consensus work for a session: it tracks the participant
+            topology, election state, callbacks, and messages waiting to be
+            processed. The session owns the coordinator and tears down its
+            queues and synchronization objects with it. typedef struct <b
+            >consensus_metrics_collection</b>
+            <b>consensus_metrics_collection_t</b>
+            <br />
+            Growable collection of participant-quality measurements. metrics,
+            count, and capacity form the pointer/length/capacity trio; the
+            consensus owner grows and frees the array, while readers use it only
+            during its valid snapshot window. typedef struct <b
+            >consensus_state</b> <b>consensus_state_t</b>
+            <br />
+            State machine instance. typedef struct <b>consensus_topology</b>
+            <b>consensus_topology_t</b>
+            <br />
+            Ring topology for consensus participants. typedef <b
+            >asciichat_error_t</b>(*
+            <b>consensus_election_func_t</b>) (void *context, <b
+            >consensus_state_t</b>
+            *state)
+            <br />
+            Election callback function type. typedef struct <b
+            >consensus_coordinator</b>
+            <b>consensus_coordinator_t</b>
+            <br />
+            Opaque consensus coordinator handle. typedef <b
+            >asciichat_error_t</b>(*
+            <b>consensus_metrics_provider_fn</b>) (void *, const <b
+            >uint8_t</b>[16],
+            <b>participant_metrics_t</b> *)
+            <br />
+            typedef struct <b>consensus_metrics_collection</b>
+            <b>consensus_metrics_collection_t</b>
+            <br />
+            Opaque metrics collection handle. typedef struct <b
+            >consensus_state</b>
+            <b>consensus_state_t</b>
+            <br />
+            Opaque consensus state machine handle. typedef struct
+            <b>consensus_topology</b> <b>consensus_topology_t</b>
+            <br />
+            Opaque ring topology handle.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>consensus_handoff_kind_t</b> { <b>HANDOFF_SAMPLE_START</b>
+            = 1, <b>HANDOFF_SAMPLE_DATA</b>, <b>HANDOFF_PREPARE</b>,
+            <b>HANDOFF_READY</b>, <b>HANDOFF_PLAN</b>, <b>HANDOFF_COMMIT</b>,
+            <b>HANDOFF_REJECT</b>, <b>HANDOFF_FAILED</b>, <b
+            >HANDOFF_SAMPLE_ACK</b> }
+            <br />
+            enum <b>consensus_state_machine_t</b> { <b>CONSENSUS_STATE_IDLE</b>
+            = 0,
+            <b>CONSENSUS_STATE_COLLECTION_START</b>, <b
+            >CONSENSUS_STATE_COLLECTING</b> = 2, <b
+            >CONSENSUS_STATE_COLLECTION_COMPLETE</b> = 3,
+            <b>CONSENSUS_STATE_ELECTION_START</b> = 4, <b
+            >CONSENSUS_STATE_ELECTING</b> = 5, <b
+            >CONSENSUS_STATE_ELECTION_COMPLETE</b> = 6,
+            <b>CONSENSUS_STATE_FAILED</b> = 7 }
+            <br />
+            State machine lifecycle states.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>consensus_coordinator_create</b>
+            (const <b>uint8_t</b> my_id[<b>SESSION_ID_SIZE</b>], const
+            <b>consensus_topology_t</b> *topology, <b
+            >consensus_election_func_t</b>
+            election_func, void *election_context, <b
+            >consensus_coordinator_t</b>
+            **out_coordinator)
+            <br />
+            Initialize coordinator with given parameters. void
+            <b>consensus_coordinator_destroy</b> (<b>consensus_coordinator_t</b>
+            *coordinator)
+            <br />
+            Clean up coordinator resources. <b>asciichat_error_t</b>
+            <b>consensus_coordinator_process</b> (<b>consensus_coordinator_t</b>
+            *coordinator, <b>uint32_t</b> timeout_ms)
+            <br />
+            Main orchestration loop. <b>asciichat_error_t</b>
+            <b>consensus_coordinator_on_ring_members</b> (<b
+            >consensus_coordinator_t</b>
+            *coordinator, const <b>consensus_topology_t</b> *new_topology)
+            <br />
+            Update ring topology when participants change. <b
+            >asciichat_error_t</b>
+            <b>consensus_coordinator_on_collection_start</b>
+            (<b>consensus_coordinator_t</b> *coordinator, <b>uint32_t</b>
+            round_id,
+            <b>uint64_t</b> deadline_ns)
+            <br />
+            Handle STATS_COLLECTION_START packet. <b>asciichat_error_t</b>
+            <b>consensus_coordinator_on_stats_update</b> (<b
+            >consensus_coordinator_t</b>
+            *coordinator, const <b>uint8_t</b> sender_id[<b
+            >SESSION_ID_SIZE</b>], const
+            <b>participant_metrics_t</b> *metrics, <b>uint8_t</b> num_metrics)
+            <br />
+            Handle STATS_UPDATE packet. <b>asciichat_error_t</b>
+            <b>consensus_coordinator_on_election_result</b>
+            (<b>consensus_coordinator_t</b> *coordinator, const <b>uint8_t</b>
+            host_id[<b>SESSION_ID_SIZE</b>], const <b>uint8_t</b>
+            backup_id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Handle ELECTION_RESULT packet. <b>asciichat_error_t</b>
+            <b>consensus_coordinator_get_current_host</b> (const
+            <b>consensus_coordinator_t</b> *coordinator, <b>uint8_t</b>
+            out_host_id[<b>SESSION_ID_SIZE</b>], <b>uint8_t</b>
+            out_backup_id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Get currently elected host. <b>consensus_state_machine_t</b>
+            <b>consensus_coordinator_get_state</b> (const <b
+            >consensus_coordinator_t</b>
+            *coordinator)
+            <br />
+            Get current coordinator state. <b>uint64_t</b>
+            <b>consensus_coordinator_time_until_next_round</b> (const
+            <b>consensus_coordinator_t</b> *coordinator)
+            <br />
+            Get time until next round. int <b
+            >consensus_coordinator_get_metrics_count</b>
+            (const <b>consensus_coordinator_t</b> *coordinator)
+            <br />
+            Get count of metrics in current round. void
+            <b>consensus_coordinator_set_metrics_provider</b>
+            (<b>consensus_coordinator_t</b> *coordinator,
+            <b>consensus_metrics_provider_fn</b> provider, void *context)
+            <br />
+            <b>uint32_t</b> <b>consensus_election_compute_score</b> (const
+            <b>participant_metrics_t</b> *metrics)
+            <br />
+            Compute deterministic score for a participant. <b
+            >asciichat_error_t</b>
+            <b>consensus_election_choose_hosts</b> (const <b
+            >participant_metrics_t</b>
+            *metrics, int num_metrics, int *out_best_index, int
+            *out_backup_index)
+            <br />
+            Elect best and backup host from metrics. <b>asciichat_error_t</b>
+            <b>consensus_election_verify</b> (const <b>participant_metrics_t</b>
+            *metrics, int num_metrics, const <b>uint8_t</b>
+            announced_host_id[<b>SESSION_ID_SIZE</b>], const <b>uint8_t</b>
+            announced_backup_id[<b>SESSION_ID_SIZE</b>], bool *out_valid)
+            <br />
+            Verify election result matches expected scores. <b
+            >asciichat_error_t</b>
+            <b>consensus_handoff_decode</b> (const void *data, size_t length,
+            <b>consensus_handoff_message_t</b> *m)
+            <br />
+            void <b>consensus_handoff_encode</b> (const <b
+            >consensus_handoff_message_t</b>
+            *m, <b>uint8_t</b> out[<b>CONSENSUS_HANDOFF_HEADER</b>])
+            <br />
+            void <b>consensus_handoff_init</b> (<b>consensus_handoff_t</b> *s,
+            const
+            <b>uint8_t</b> session[<b>SESSION_ID_SIZE</b>], const <b>uint8_t</b>
+            host[<b>SESSION_ID_SIZE</b>])
+            <br />
+            <b>asciichat_error_t</b> <b>consensus_handoff_join</b>
+            (<b>consensus_handoff_t</b> *s, const <b>uint8_t</b>
+            id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            void <b>consensus_handoff_leave</b> (<b>consensus_handoff_t</b> *s,
+            const
+            <b>uint8_t</b> id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            void <b>consensus_handoff_host_lost</b> (<b>consensus_handoff_t</b>
+            *s, const
+            <b>uint8_t</b> host[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Record loss of the incumbent, ignoring delayed reports about old
+            hosts. The caller authenticates the reporter before the next tick
+            starts recovery.
+            <b>asciichat_error_t</b> <b>consensus_handoff_receive</b>
+            (<b>consensus_handoff_t</b> *s, const <b
+            >consensus_handoff_message_t</b> *m, size_t length, <b>uint64_t</b>
+            now)
+            <br />
+            Accept a member's probe or preparation reply using receiver-clock
+            time. Probe metadata becomes eligible only with a matched, timely
+            body. Preparation replies must match the current generation, round,
+            and selected successor. bool <b>consensus_handoff_tick</b> (<b
+            >consensus_handoff_t</b> *s,
+            <b>uint64_t</b> now, <b>consensus_handoff_message_t</b> *a)
+            <br />
+            Advance measured successor selection and bounded host-loss recovery.
+            Fresh eligible peers prepare within five seconds; all recovery
+            attempts share one 15-second budget. Only a fresh prepared peer can
+            commit, and failure is terminal. <b>asciichat_error_t</b> <b
+            >consensus_metrics_measure</b> (const
+            <b>uint8_t</b> my_id[<b>SESSION_ID_SIZE</b>], <b
+            >participant_metrics_t</b>
+            *out_metrics)
+            <br />
+            Measure participant network quality metrics. <b
+            >asciichat_error_t</b>
+            <b>consensus_metrics_to_wire</b> (const <b>participant_metrics_t</b>
+            *metrics, <b>participant_metrics_t</b> *out_wire)
+            <br />
+            Serialize metrics to wire format with network byte order.
+            <b>asciichat_error_t</b> <b>consensus_metrics_from_wire</b> (const
+            <b>participant_metrics_t</b> *wire_metrics, <b
+            >participant_metrics_t</b>
+            *out_metrics)
+            <br />
+            Deserialize metrics from wire format. <b>asciichat_error_t</b>
+            <b>consensus_metrics_collection_create</b>
+            (<b>consensus_metrics_collection_t</b> **out_collection)
+            <br />
+            Create empty metrics collection. <b>asciichat_error_t</b>
+            <b>consensus_metrics_collection_add</b>
+            (<b>consensus_metrics_collection_t</b> *collection, const
+            <b>participant_metrics_t</b> *metrics)
+            <br />
+            Add metrics to collection. <b>asciichat_error_t</b>
+            <b>consensus_metrics_collection_get</b> (const
+            <b>consensus_metrics_collection_t</b> *collection, const
+            <b>participant_metrics_t</b> **out_metrics, int *out_count)
+            <br />
+            Get all accumulated metrics. void <b
+            >consensus_metrics_collection_destroy</b>
+            (<b>consensus_metrics_collection_t</b> *collection)
+            <br />
+            Destroy metrics collection. <b>asciichat_error_t</b>
+            <b>consensus_state_create</b> (const <b>uint8_t</b>
+            my_id[<b>SESSION_ID_SIZE</b>], const <b>consensus_topology_t</b>
+            *topology,
+            <b>consensus_state_t</b> **out_state)
+            <br />
+            Initialize state machine with topology. void <b
+            >consensus_state_destroy</b>
+            (<b>consensus_state_t</b> *state)
+            <br />
+            Destroy state machine and free resources. <b>asciichat_error_t</b>
+            <b>consensus_state_start_collection</b> (<b>consensus_state_t</b>
+            *state)
+            <br />
+            Transition to COLLECTION_START state. <b>asciichat_error_t</b>
+            <b>consensus_state_add_metrics</b> (<b>consensus_state_t</b> *state,
+            const
+            <b>participant_metrics_t</b> *metrics)
+            <br />
+            Add collected metrics from a participant. <b>asciichat_error_t</b>
+            <b>consensus_state_collection_complete</b> (<b>consensus_state_t</b>
+            *state)
+            <br />
+            Transition to COLLECTION_COMPLETE state. <b>asciichat_error_t</b>
+            <b>consensus_state_compute_election</b> (<b>consensus_state_t</b>
+            *state)
+            <br />
+            Run election algorithm and transition to ELECTION_COMPLETE.
+            <b>asciichat_error_t</b> <b>consensus_state_store_election</b>
+            (<b>consensus_state_t</b> *state, int best_idx, int backup_idx)
+            <br />
+            <b>asciichat_error_t</b> <b>consensus_state_reset_to_idle</b>
+            (<b>consensus_state_t</b> *state)
+            <br />
+            Transition back to IDLE from ELECTION_COMPLETE.
+            <b>consensus_state_machine_t</b> <b
+            >consensus_state_get_current_state</b>
+            (const <b>consensus_state_t</b> *state)
+            <br />
+            Get current state machine state. <b>asciichat_error_t</b>
+            <b>consensus_state_get_elected_host</b> (const <b
+            >consensus_state_t</b>
+            *state, <b>uint8_t</b> out_host_id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Get elected host ID from last election. <b>asciichat_error_t</b>
+            <b>consensus_state_get_elected_backup</b> (const <b
+            >consensus_state_t</b>
+            *state, <b>uint8_t</b> out_backup_id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Get elected backup host ID from last election. bool
+            <b>consensus_state_is_leader</b> (const <b>consensus_state_t</b>
+            *state)
+            <br />
+            Check if we are the elected leader for this round. int
+            <b>consensus_state_get_metrics_count</b> (const <b
+            >consensus_state_t</b>
+            *state)
+            <br />
+            Get count of metrics collected in current round. <b
+            >asciichat_error_t</b>
+            <b>consensus_state_get_metric_at</b> (const <b>consensus_state_t</b>
+            *state, int index, <b>participant_metrics_t</b> *out_metrics)
+            <br />
+            Get collected metrics at index. <b>asciichat_error_t</b>
+            <b>consensus_topology_create</b> (const <b>uint8_t</b>
+            participant_ids[<b>MAX_SESSION_PARTICIPANTS</b>][<b
+            >SESSION_ID_SIZE</b>], int num_participants, const <b>uint8_t</b>
+            my_id[<b>SESSION_ID_SIZE</b>],
+            <b>consensus_topology_t</b> **out_topology)
+            <br />
+            Create new ring topology from participant list. void
+            <b>consensus_topology_destroy</b> (<b>consensus_topology_t</b>
+            *topology)
+            <br />
+            Destroy topology. int <b>consensus_topology_get_position</b> (const
+            <b>consensus_topology_t</b> *topology)
+            <br />
+            Get my position in ring (0 = first). bool <b
+            >consensus_topology_am_leader</b>
+            (const <b>consensus_topology_t</b> *topology)
+            <br />
+            Check if I am the ring leader (last position). <b
+            >asciichat_error_t</b>
+            <b>consensus_topology_get_next</b> (const <b
+            >consensus_topology_t</b>
+            *topology, <b>uint8_t</b> out_id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Get next participant ID in ring. <b>asciichat_error_t</b>
+            <b>consensus_topology_get_prev</b> (const <b
+            >consensus_topology_t</b>
+            *topology, <b>uint8_t</b> out_id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Get previous participant ID in ring. <b>asciichat_error_t</b>
+            <b>consensus_topology_get_leader</b> (const <b
+            >consensus_topology_t</b>
+            *topology, <b>uint8_t</b> out_id[<b>SESSION_ID_SIZE</b>])
+            <br />
+            Get ring leader ID (last participant). <b>asciichat_error_t</b>
+            <b>consensus_topology_get_all</b> (const <b>consensus_topology_t</b>
+            *topology, <b>uint8_t</b>
+            out_ids[<b>MAX_SESSION_PARTICIPANTS</b>][<b>SESSION_ID_SIZE</b>],
+            int *out_count)
+            <br />
+            Get all participant IDs in ring order. void <b
+            >consensus_handoff_encode</b>
+            (const <b>consensus_handoff_message_t</b> *message, <b>uint8_t</b>
+            out[64])
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_CONSENSUS_COLLECTION_DEADLINE_NS_____(30ULL_*_"
+          >
+            <a
+              class="permalink"
+              href="#_define_CONSENSUS_COLLECTION_DEADLINE_NS_____(30ULL_*_"
+            >#define CONSENSUS_COLLECTION_DEADLINE_NS (30ULL * <b
+              >NS_PER_SEC_INT</b>) /* 30 seconds */</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>30</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>30                                 */
+31 #define CONSENSUS_COLLECTION_DEADLINE_NS                                       \</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_FRESH_MS___15000">
+            <a
+              class="permalink"
+              href="#_define_CONSENSUS_HANDOFF_FRESH_MS___15000"
+            >#define CONSENSUS_HANDOFF_FRESH_MS 15000</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/handoff.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>handoff.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>consensus_handoff_tick()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_HEADER___64">
+            <a class="permalink" href="#_define_CONSENSUS_HANDOFF_HEADER___64"
+            >#define CONSENSUS_HANDOFF_HEADER 64</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/handoff.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>handoff.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_main()</b>,
+            <b>consensus_handoff_decode()</b>, <b
+            >consensus_handoff_encode()</b>,
+            <b>consensus_handoff_encode()</b>, and
+            <b>consensus_handoff_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_PACKET___">
+            <a
+              class="permalink"
+              href="#_define_CONSENSUS_HANDOFF_PACKET___"
+            >#define CONSENSUS_HANDOFF_PACKET <b
+              >PACKET_TYPE_CONSENSUS_HANDOFF</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/handoff.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>25</b> of file <b>handoff.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_PREPARE_MS___5000">
+            <a
+              class="permalink"
+              href="#_define_CONSENSUS_HANDOFF_PREPARE_MS___5000"
+            >#define CONSENSUS_HANDOFF_PREPARE_MS 5000</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/handoff.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>30</b> of file <b>handoff.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>consensus_handoff_tick()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_PROBE_BYTES___65536">
+            <a
+              class="permalink"
+              href="#_define_CONSENSUS_HANDOFF_PROBE_BYTES___65536"
+            >#define CONSENSUS_HANDOFF_PROBE_BYTES 65536</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/handoff.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>handoff.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_main()</b>,
+            <b>consensus_handoff_decode()</b>, and
+            <b>consensus_handoff_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_RECOVERY_MS___15000">
+            <a
+              class="permalink"
+              href="#_define_CONSENSUS_HANDOFF_RECOVERY_MS___15000"
+            >#define CONSENSUS_HANDOFF_RECOVERY_MS 15000</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/handoff.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>handoff.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>consensus_handoff_tick()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONSENSUS_HANDOFF_VERSION___1">
+            <a class="permalink" href="#_define_CONSENSUS_HANDOFF_VERSION___1"
+            >#define CONSENSUS_HANDOFF_VERSION 1</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/handoff.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>26</b> of file <b>handoff.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_handoff_decode()</b>, and
+            <b>consensus_handoff_encode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONSENSUS_METRICS_INITIAL_CAPACITY___10">
+            <a
+              class="permalink"
+              href="#_define_CONSENSUS_METRICS_INITIAL_CAPACITY___10"
+            >#define CONSENSUS_METRICS_INITIAL_CAPACITY 10</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/metrics.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>13</b> of file <b>metrics.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_metrics_collection_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONSENSUS_ROUND_INTERVAL_NS">
+            <a class="permalink" href="#_define_CONSENSUS_ROUND_INTERVAL_NS"
+            >#define CONSENSUS_ROUND_INTERVAL_NS</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  (5ULL * 60 * NS_PER_SEC_INT) /* 5 minutes                                    \
+<br/>
+                                */</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>28 #define CONSENSUS_ROUND_INTERVAL_NS                                            \
+29   (5ULL * 60 * NS_PER_SEC_INT) /* 5 minutes                                    \</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by
+            <b>consensus_coordinator_time_until_next_round()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_NETWORK_CONSENSUS_COORDINATOR_COORDINATOR_NAME_BUFFER_SIZE___64"
+          >
+            <a
+              class="permalink"
+              href="#_define_NETWORK_CONSENSUS_COORDINATOR_COORDINATOR_NAME_BUFFER_SIZE___64"
+            >#define NETWORK_CONSENSUS_COORDINATOR_COORDINATOR_NAME_BUFFER_SIZE
+              64</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>13</b> of file <b>coordinator.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>consensus_coordinator_create()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>consensus_coordinator</b>
+            <b>consensus_coordinator_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/coordinator.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>coordinator.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>consensus_coordinator</b>
+            <b>consensus_coordinator_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b
+            >Coordinates consensus work for a session: it tracks the participant
+              topology, election state, callbacks, and messages waiting to be
+              processed. The session owns the coordinator and tears down its
+              queues and synchronization objects with it.</b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef <b>asciichat_error_t</b>(* consensus_election_func_t) (void
+            *context, <b>consensus_state_t</b> *state)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/coordinator.h</b>&gt;<b>Called
+              by coordinator when election needs to be computed by leader. The
+              callback can run the deterministic election algorithm.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>context</i> Application context (passed to create)
+            <br />
+            <i>state</i> State machine with collected metrics
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>coordinator.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>consensus_metrics_collection</b>
+            <b>consensus_metrics_collection_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/metrics.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>66</b> of file <b>metrics.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>consensus_metrics_collection</b>
+            <b>consensus_metrics_collection_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/metrics.c</b>&gt;<b>Metrics
+              collection structure for participant quality measurements</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Dynamic array storing network quality metrics for all participants
+            in a consensus session.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef <b>asciichat_error_t</b>(* consensus_metrics_provider_fn)
+            (void *, const <b>uint8_t</b>[16], <b>participant_metrics_t</b> *)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/coordinator.h</b>&gt;<b
+            >Session-owned observations; this callback must not perform blocking
+              I/O.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>217</b> of file <b>coordinator.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>consensus_state</b>
+            <b>consensus_state_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/state.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">Definition at line <b>43</b> of file <b>state.h</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>consensus_state</b>
+            <b>consensus_state_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b></b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>consensus_topology</b>
+            <b>consensus_topology_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/topology.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>topology.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>consensus_topology</b>
+            <b>consensus_topology_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/topology.c</b>&gt;<b>Ring
+              topology for consensus participants</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Maintains a sorted list of participant IDs for ring-based consensus
+            algorithms and leader election.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>consensus_handoff_kind_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/handoff.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="HANDOFF_SAMPLE_START">
+              <a class="permalink" href="#HANDOFF_SAMPLE_START"><b><i
+                  >HANDOFF_SAMPLE_START
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HANDOFF_SAMPLE_DATA">
+              <a class="permalink" href="#HANDOFF_SAMPLE_DATA"><b><i
+                  >HANDOFF_SAMPLE_DATA
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HANDOFF_PREPARE">
+              <a class="permalink" href="#HANDOFF_PREPARE"><b><i>HANDOFF_PREPARE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HANDOFF_READY">
+              <a class="permalink" href="#HANDOFF_READY"><b><i>HANDOFF_READY
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HANDOFF_PLAN">
+              <a class="permalink" href="#HANDOFF_PLAN"><b><i>HANDOFF_PLAN
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HANDOFF_COMMIT">
+              <a class="permalink" href="#HANDOFF_COMMIT"><b><i>HANDOFF_COMMIT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HANDOFF_REJECT">
+              <a class="permalink" href="#HANDOFF_REJECT"><b><i>HANDOFF_REJECT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HANDOFF_FAILED">
+              <a class="permalink" href="#HANDOFF_FAILED"><b><i>HANDOFF_FAILED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="HANDOFF_SAMPLE_ACK">
+              <a class="permalink" href="#HANDOFF_SAMPLE_ACK"><b><i
+                  >HANDOFF_SAMPLE_ACK
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>33</b> of file <b>handoff.h</b>.
+          </p>
+          <pre>33              {
+34   HANDOFF_SAMPLE_START = 1,
+35   HANDOFF_SAMPLE_DATA,
+36   HANDOFF_PREPARE,
+37   HANDOFF_READY,
+38   HANDOFF_PLAN,
+39   HANDOFF_COMMIT,
+40   HANDOFF_REJECT,
+41   HANDOFF_FAILED,
+42   HANDOFF_SAMPLE_ACK
+43 } consensus_handoff_kind_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>consensus_state_machine_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/state.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="CONSENSUS_STATE_IDLE">
+              <a class="permalink" href="#CONSENSUS_STATE_IDLE"><b><i
+                  >CONSENSUS_STATE_IDLE
+                  </i></b></a>
+            </dt>
+            <dd>Waiting for round to start</dd>
+            <dt id="CONSENSUS_STATE_COLLECTION_START">
+              <a class="permalink" href="#CONSENSUS_STATE_COLLECTION_START"><b
+                ><i>CONSENSUS_STATE_COLLECTION_START
+                  </i></b></a>
+            </dt>
+            <dd>Round started, prepare collection</dd>
+            <dt id="CONSENSUS_STATE_COLLECTING">
+              <a class="permalink" href="#CONSENSUS_STATE_COLLECTING"><b><i
+                  >CONSENSUS_STATE_COLLECTING
+                  </i></b></a>
+            </dt>
+            <dd>Collecting metrics</dd>
+            <dt id="CONSENSUS_STATE_COLLECTION_COMPLETE">
+              <a
+                class="permalink"
+                href="#CONSENSUS_STATE_COLLECTION_COMPLETE"
+              ><b><i>CONSENSUS_STATE_COLLECTION_COMPLETE
+                  </i></b></a>
+            </dt>
+            <dd>All metrics received</dd>
+            <dt id="CONSENSUS_STATE_ELECTION_START">
+              <a class="permalink" href="#CONSENSUS_STATE_ELECTION_START"><b><i
+                  >CONSENSUS_STATE_ELECTION_START
+                  </i></b></a>
+            </dt>
+            <dd>Preparing election (leader only)</dd>
+            <dt id="CONSENSUS_STATE_ELECTING">
+              <a class="permalink" href="#CONSENSUS_STATE_ELECTING"><b><i
+                  >CONSENSUS_STATE_ELECTING
+                  </i></b></a>
+            </dt>
+            <dd>Running election algorithm</dd>
+            <dt id="CONSENSUS_STATE_ELECTION_COMPLETE">
+              <a class="permalink" href="#CONSENSUS_STATE_ELECTION_COMPLETE"><b
+                ><i>CONSENSUS_STATE_ELECTION_COMPLETE
+                  </i></b></a>
+            </dt>
+            <dd>Election result computed</dd>
+            <dt id="CONSENSUS_STATE_FAILED">
+              <a class="permalink" href="#CONSENSUS_STATE_FAILED"><b><i
+                  >CONSENSUS_STATE_FAILED
+                  </i></b></a>
+            </dt>
+            <dd>Error state</dd>
+          </dl>
+          <p class="Pp">Definition at line <b>28</b> of file <b>state.h</b>.</p>
+          <pre>28              {
+29   CONSENSUS_STATE_IDLE = 0,
+30   CONSENSUS_STATE_COLLECTION_START =
+31       1,
+32   CONSENSUS_STATE_COLLECTING = 2,
+33   CONSENSUS_STATE_COLLECTION_COMPLETE = 3,
+34   CONSENSUS_STATE_ELECTION_START = 4,
+35   CONSENSUS_STATE_ELECTING = 5,
+36   CONSENSUS_STATE_ELECTION_COMPLETE = 6,
+37   CONSENSUS_STATE_FAILED = 7
+38 } consensus_state_machine_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_coordinator_create (const
+            <b>uint8_t</b> my_id[SESSION_ID_SIZE], const <b
+            >consensus_topology_t</b> * topology, <b
+            >consensus_election_func_t</b> election_func, void *
+            election_context, <b>consensus_coordinator_t</b> ** out_coordinator)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b
+            >Initialize ring consensus coordinator.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Creates a new coordinator for managing consensus rounds. The
+            coordinator will automatically schedule rounds every 5 minutes.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>my_id</i> My 16-byte UUID
+            <br />
+            <i>topology</i> Topology handle (not owned, must remain valid during
+            coordinator lifetime)
+            <br />
+            <i>election_func</i> Callback to run election algorithm (leader
+            only)
+            <br />
+            <i>election_context</i> Application context passed to election_func
+            <br />
+            <i>out_coordinator</i> Output coordinator handle (caller must
+            destroy)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>66</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>70                                                {
+71   if (!my_id || !topology || !election_func || !out_coordinator) {
+72     return SET_ERRNO(ERROR_INVALID_PARAM,
+73                      &quot;Invalid parameter: my_id=%p, topology=%p, &quot;
+74                      &quot;election_func=%p, out_coordinator=%p&quot;,
+75                      (const void *)my_id, (const void *)topology,
+76                      (const void *)election_func,
+77                      (const void *)out_coordinator);
+78   }
+79
+80   consensus_coordinator_t *coordinator =
+81       SAFE_MALLOC(sizeof(consensus_coordinator_t), consensus_coordinator_t *);
+82   if (!coordinator) {
+83     return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate coordinator&quot;);
+84   }
+85
+86   defer_named(release_coordinator, SAFE_FREE(coordinator));
+87   memset(coordinator, 0, sizeof(*coordinator));
+88   memcpy(coordinator-&gt;my_id, my_id, SESSION_ID_SIZE);
+89   coordinator-&gt;topology = topology;
+90   coordinator-&gt;election_func = election_func;
+91   coordinator-&gt;election_context = election_context;
+92
+93   /* Initialize state machine */
+94   asciichat_error_t err =
+95       consensus_state_create(my_id, topology, &amp;coordinator-&gt;state);
+96   if (err != ASCIICHAT_OK) {
+97     return err;
+98   }
+99
+100   /* Initialize round scheduling */
+101   coordinator-&gt;last_round_start_ns = time_get_ns();
+102   coordinator-&gt;next_round_id = 1;
+103   coordinator-&gt;has_stored_result = false;
+104
+105   /* Register coordinator with named registry */
+106   char coordinator_name
+107       [NETWORK_CONSENSUS_COORDINATOR_COORDINATOR_NAME_BUFFER_SIZE];
+108   snprintf(coordinator_name, sizeof(coordinator_name),
+109            &quot;consensus_coordinator:node_%u&quot;, my_id[0]);
+110   NAMED_REGISTER(coordinator, coordinator_name, &quot;consensus_coordinator_t&quot;,
+111                  &quot;0x%tx&quot;, NULL);
+112
+113   /* Register child state with coordinator as parent */
+114   NAMED_REGISTER(coordinator-&gt;state, &quot;state&quot;, &quot;consensus_state_t&quot;, &quot;0x%tx&quot;,
+115                  (uintptr_t)(const void *)(coordinator));
+116
+117   log_debug(&quot;Coordinator created for node %u, first round in 5 minutes&quot;,
+118             my_id[0]);
+119
+120   *out_coordinator = coordinator;
+121   defer_cancel(release_coordinator);
+122   return ASCIICHAT_OK;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>consensus_state_create()</b>,
+            <b>consensus_coordinator::election_context</b>,
+            <b>consensus_coordinator::election_func</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_MEMORY</b>, <b
+            >consensus_coordinator::has_stored_result</b>,
+            <b>consensus_coordinator::last_round_start_ns</b>, <b>log_debug</b>,
+            <b>consensus_coordinator::my_id</b>, <b>NAMED_REGISTER</b>,
+            <b>NETWORK_CONSENSUS_COORDINATOR_COORDINATOR_NAME_BUFFER_SIZE</b>,
+            <b>consensus_coordinator::next_round_id</b>, <b>SAFE_FREE</b>,
+            <b>SAFE_MALLOC</b>, <b>SESSION_ID_SIZE</b>, <b>SET_ERRNO</b>,
+            <b>consensus_coordinator::state</b>, and
+            <b>consensus_coordinator::topology</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_consensus_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_consensus_coordinator_destroy_(">
+            <a class="permalink" href="#void_consensus_coordinator_destroy_("
+            >void consensus_coordinator_destroy (<b>consensus_coordinator_t</b>
+              * coordinator)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b
+            >Destroy coordinator and free resources.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>coordinator</i> Coordinator handle (safe to pass NULL)
+          </div>
+          <p class="Pp">
+            Definition at line <b>127</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>128                                                                          {
+129   if (!coordinator) {
+130     return;
+131   }
+132   consensus_state_destroy(coordinator-&gt;state);
+133   SAFE_FREE(coordinator);</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_state_destroy()</b>, <b>SAFE_FREE</b>, and
+            <b>consensus_coordinator::state</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_consensus_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_coordinator_get_current_host
+            (const <b>consensus_coordinator_t</b> * coordinator, <b>uint8_t</b>
+            out_host_id[SESSION_ID_SIZE], <b>uint8_t</b>
+            out_backup_id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b
+            >Retrieves the host and backup elected in the most recent successful
+              round. If no round has completed yet, returns stored previous
+              result if available, or an error if no result exists.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>coordinator</i> Coordinator handle
+            <br />
+            <i>out_host_id</i> Output 16-byte host UUID (caller provides buffer)
+            <br />
+            <i>out_backup_id</i> Output 16-byte backup UUID (caller provides
+            buffer)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>451</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>455                                             {
+456   if (!coordinator || !out_host_id || !out_backup_id) {
+457     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameter&quot;);
+458   }
+459
+460   /* Try to get from current state first */
+461   consensus_state_machine_t current_state =
+462       consensus_state_get_current_state(coordinator-&gt;state);
+463   if (current_state == CONSENSUS_STATE_ELECTION_COMPLETE) {
+464     asciichat_error_t err =
+465         consensus_state_get_elected_host(coordinator-&gt;state, out_host_id);
+466     if (err == ASCIICHAT_OK) {
+467       err =
+468           consensus_state_get_elected_backup(coordinator-&gt;state, out_backup_id);
+469     }
+470     if (err == ASCIICHAT_OK) {
+471       return ASCIICHAT_OK;
+472     }
+473   }
+474
+475   /* Fall back to stored result */
+476   if (coordinator-&gt;has_stored_result) {
+477     memcpy(out_host_id, coordinator-&gt;stored_host_id, SESSION_ID_SIZE);
+478     memcpy(out_backup_id, coordinator-&gt;stored_backup_id, SESSION_ID_SIZE);
+479     return ASCIICHAT_OK;
+480   }
+481
+482   return SET_ERRNO(ERROR_INVALID_STATE, &quot;No election result available&quot;);</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>CONSENSUS_STATE_ELECTION_COMPLETE</b>,
+            <b>consensus_state_get_current_state()</b>,
+            <b>consensus_state_get_elected_backup()</b>,
+            <b>consensus_state_get_elected_host()</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b
+            >consensus_coordinator::has_stored_result</b>,
+            <b>SESSION_ID_SIZE</b>, <b>SET_ERRNO</b>,
+            <b>consensus_coordinator::state</b>,
+            <b>consensus_coordinator::stored_backup_id</b>, and
+            <b>consensus_coordinator::stored_host_id</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_consensus_get_elected_host()</b>, and
+            <b>session_consensus_is_ready()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_consensus_coordinator_get_metrics_count_(const_"
+          >
+            <a
+              class="permalink"
+              href="#int_consensus_coordinator_get_metrics_count_(const_"
+            >int consensus_coordinator_get_metrics_count (const <b
+              >consensus_coordinator_t</b>
+              * coordinator)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b>Get
+              count of metrics collected in current round.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Used for testing and monitoring. Returns the number of metrics
+            currently collected in the state machine.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>coordinator</i> Coordinator handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Number of metrics collected, or -1 if invalid
+          </div>
+          <p class="Pp">
+            Definition at line <b>518</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>520                                                 {
+521   if (!coordinator || !coordinator-&gt;state) {
+522     return -1;
+523   }
+524   return consensus_state_get_metrics_count(coordinator-&gt;state);</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_state_get_metrics_count()</b>, and
+            <b>consensus_coordinator::state</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_consensus_get_metrics_count()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>consensus_state_machine_t</b> consensus_coordinator_get_state
+            (const <b>consensus_coordinator_t</b> * coordinator)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>coordinator</i> Coordinator handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Current state from internal state machine</div>
+          <p class="Pp">
+            Definition at line <b>488</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>489                                                                             {
+490   if (!coordinator || !coordinator-&gt;state) {
+491     return CONSENSUS_STATE_FAILED;
+492   }
+493   return consensus_state_get_current_state(coordinator-&gt;state);</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CONSENSUS_STATE_FAILED</b>,
+            <b>consensus_state_get_current_state()</b>, and
+            <b>consensus_coordinator::state</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_consensus_get_state()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>
+            consensus_coordinator_on_collection_start (<b
+            >consensus_coordinator_t</b> * coordinator, <b>uint32_t</b>
+            round_id, <b>uint64_t</b> deadline_ns)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b>Called
+              when receiving a collection start message from the previous ring
+              member. Prepares to collect metrics and transitions state
+              machine.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>coordinator</i> Coordinator handle
+            <br />
+            <i>round_id</i> Collection round ID
+            <br />
+            <i>deadline_ns</i> Unix nanosecond deadline for this round
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>346</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>349                                                                 {
+350   if (!coordinator) {
+351     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Coordinator is NULL&quot;);
+352   }
+353
+354   consensus_state_machine_t current_state =
+355       consensus_state_get_current_state(coordinator-&gt;state);
+356   if (current_state != CONSENSUS_STATE_IDLE) {
+357     return SET_ERRNO(ERROR_INVALID_STATE,
+358                      &quot;Cannot start collection, state is %d&quot;, current_state);
+359   }
+360
+361   /* Start collection */
+362   asciichat_error_t err = consensus_state_start_collection(coordinator-&gt;state);
+363   if (err != ASCIICHAT_OK) {
+364     return err;
+365   }
+366
+367   coordinator-&gt;next_round_id = round_id;
+368   coordinator-&gt;collection_deadline_ns = deadline_ns;
+369
+370   /* Measure and add our metrics */
+371   err = measure_and_add_metrics(coordinator);
+372   if (err != ASCIICHAT_OK) {
+373     log_warn(&quot;Failed to measure metrics: %d&quot;, err);
+374   }
+375
+376   uint64_t now_ns = time_get_ns();
+377   log_dev(&quot;Collection started: round_id=%u, deadline in %u seconds&quot;, round_id,
+378           (unsigned int)((deadline_ns &gt; now_ns ? deadline_ns - now_ns : 0) /
+379                          NS_PER_SEC_INT));
+380
+381   return ASCIICHAT_OK;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_coordinator::collection_deadline_ns</b>,
+            <b>consensus_state_get_current_state()</b>, <b
+            >CONSENSUS_STATE_IDLE</b>,
+            <b>consensus_state_start_collection()</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>log_dev</b>, <b>log_warn</b>,
+            <b>consensus_coordinator::next_round_id</b>, <b>NS_PER_SEC_INT</b>,
+            <b>SET_ERRNO</b>, and <b>consensus_coordinator::state</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_consensus_on_collection_start()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_coordinator_on_election_result
+            (<b>consensus_coordinator_t</b> * coordinator, const <b>uint8_t</b>
+            host_id[SESSION_ID_SIZE], const <b>uint8_t</b>
+            backup_id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b>Called
+              when election result is received from leader. Verifies the
+              election, stores the elected host/backup, and stores for
+              fallback.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>coordinator</i> Coordinator handle
+            <br />
+            <i>host_id</i> Elected host UUID
+            <br />
+            <i>backup_id</i> Elected backup UUID
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>419</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>423                                               {
+424   if (!coordinator || !host_id || !backup_id) {
+425     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameter&quot;);
+426   }
+427
+428   /* Store the elected host and backup */
+429   memcpy(coordinator-&gt;stored_host_id, host_id, SESSION_ID_SIZE);
+430   memcpy(coordinator-&gt;stored_backup_id, backup_id, SESSION_ID_SIZE);
+431   coordinator-&gt;has_stored_result = true;
+432
+433   log_info(&quot;Election result received: host=%u, backup=%u&quot;, host_id[0],
+434            backup_id[0]);
+435
+436   /* Transition state back to IDLE */
+437   consensus_state_machine_t current_state =
+438       consensus_state_get_current_state(coordinator-&gt;state);
+439   if (current_state == CONSENSUS_STATE_ELECTION_COMPLETE) {
+440     asciichat_error_t err = consensus_state_reset_to_idle(coordinator-&gt;state);
+441     if (err != ASCIICHAT_OK) {
+442       log_warn(&quot;Failed to reset state to IDLE: %d&quot;, err);
+443     }
+444   }
+445
+446   return ASCIICHAT_OK;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>CONSENSUS_STATE_ELECTION_COMPLETE</b>,
+            <b>consensus_state_get_current_state()</b>,
+            <b>consensus_state_reset_to_idle()</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>consensus_coordinator::has_stored_result</b>, <b>log_info</b>,
+            <b>log_warn</b>, <b>SESSION_ID_SIZE</b>, <b>SET_ERRNO</b>,
+            <b>consensus_coordinator::state</b>,
+            <b>consensus_coordinator::stored_backup_id</b>, and
+            <b>consensus_coordinator::stored_host_id</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_consensus_on_election_result()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_coordinator_on_ring_members (<b
+            >consensus_coordinator_t</b> * coordinator, const
+            <b>consensus_topology_t</b> * new_topology)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b>Called
+              when the ring topology changes (participants join/leave). Updates
+              internal topology reference and resets any in-progress round.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>coordinator</i> Coordinator handle
+            <br />
+            <i>new_topology</i> New topology handle (not owned, must remain
+            valid)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>316</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>319                                               {
+320   if (!coordinator || !new_topology) {
+321     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameter&quot;);
+322   }
+323
+324   /* State also borrows the topology while idle. Build a complete replacement
+325    * before publishing either pointer so a rejected update leaves both valid. */
+326   consensus_state_t *replacement = NULL;
+327   asciichat_error_t err =
+328       consensus_state_create(coordinator-&gt;my_id, new_topology, &amp;replacement);
+329   if (err != ASCIICHAT_OK)
+330     return err;
+331   consensus_state_machine_t current_state =
+332       consensus_state_get_current_state(coordinator-&gt;state);
+333   if (current_state != CONSENSUS_STATE_IDLE)
+334     log_warn(&quot;Ring topology changed during round, resetting state&quot;);
+335   consensus_state_destroy(coordinator-&gt;state);
+336   coordinator-&gt;state = replacement;
+337   coordinator-&gt;topology = new_topology;
+338
+339   log_info(&quot;Ring topology updated&quot;);
+340   return ASCIICHAT_OK;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>consensus_state_create()</b>,
+            <b>consensus_state_destroy()</b>,
+            <b>consensus_state_get_current_state()</b>, <b
+            >CONSENSUS_STATE_IDLE</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>log_info</b>, <b>log_warn</b>,
+            <b>consensus_coordinator::my_id</b>, <b>SET_ERRNO</b>,
+            <b>consensus_coordinator::state</b>, and
+            <b>consensus_coordinator::topology</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_consensus_set_topology()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_coordinator_on_stats_update (<b
+            >consensus_coordinator_t</b> * coordinator, const <b>uint8_t</b>
+            sender_id[SESSION_ID_SIZE], const <b>participant_metrics_t</b> *
+            metrics,
+            <b>uint8_t</b> num_metrics)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b>Handle
+              STATS_UPDATE packet (metrics relayed from another
+              participant).</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Called when receiving metrics from previous ring member. Adds
+            metrics to state machine and forwards to next member.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>coordinator</i> Coordinator handle
+            <br />
+            <i>sender_id</i> Who is sending this metrics update
+            <br />
+            <i>metrics</i> Metrics to relay
+            <br />
+            <i>num_metrics</i> Count of metrics in packet
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>387</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>391                                                            {
+392   if (!coordinator || !sender_id || !metrics) {
+393     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameter&quot;);
+394   }
+395
+396   consensus_state_machine_t current_state =
+397       consensus_state_get_current_state(coordinator-&gt;state);
+398   if (current_state != CONSENSUS_STATE_COLLECTING) {
+399     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Cannot accept metrics, state is %d&quot;,
+400                      current_state);
+401   }
+402
+403   /* Add all metrics to state */
+404   for (int i = 0; i &lt; num_metrics; i++) {
+405     asciichat_error_t err =
+406         consensus_state_add_metrics(coordinator-&gt;state, &amp;metrics[i]);
+407     if (err != ASCIICHAT_OK) {
+408       log_warn(&quot;Failed to add metric %d: %d&quot;, i, err);
+409     }
+410   }
+411
+412   log_debug(&quot;Received %d metrics from sender %u&quot;, num_metrics, sender_id[0]);
+413
+414   return ASCIICHAT_OK;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_state_add_metrics()</b>, <b
+            >CONSENSUS_STATE_COLLECTING</b>,
+            <b>consensus_state_get_current_state()</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>log_debug</b>, <b>log_warn</b>,
+            <b>SESSION_ID_SIZE</b>, <b>SET_ERRNO</b>, and
+            <b>consensus_coordinator::state</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_consensus_on_stats_update()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_coordinator_process (<b
+            >consensus_coordinator_t</b> * coordinator, <b>uint32_t</b>
+            timeout_ms)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b>Main
+              orchestration loop - call periodically.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Checks if a new collection round should start and processes the
+            current state. Should be called regularly (at least once per second)
+            to ensure timely round scheduling.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Handles:</p>
+          <ul class="Bl-bullet">
+            <li>Round scheduling (triggers every 5 minutes)</li>
+            <li>Collection deadline enforcement (30 second deadline)</li>
+            <li>Metrics measurement and relay</li>
+            <li>Election computation (leader only)</li>
+            <li>Result storage and broadcasting</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>coordinator</i> Coordinator handle
+            <br />
+            <i>timeout_ms</i> Timeout for operation in milliseconds
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>275</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>277                                                    {
+278   (void)timeout_ms; /* Currently unused, but kept for future use */
+279
+280   if (!coordinator) {
+281     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Coordinator is NULL&quot;);
+282   }
+283
+284   uint64_t now_ns = time_get_ns();
+285
+286   /* Check if we should start a new round */
+287   if (should_start_new_round(coordinator, now_ns)) {
+288     /* Only leader starts rounds */
+289     if (consensus_topology_am_leader(coordinator-&gt;topology)) {
+290       asciichat_error_t err = start_collection_round(coordinator, now_ns);
+291       if (err != ASCIICHAT_OK) {
+292         log_warn(&quot;Failed to start collection round: %d&quot;, err);
+293         return err;
+294       }
+295     }
+296   }
+297
+298   consensus_state_machine_t current_state =
+299       consensus_state_get_current_state(coordinator-&gt;state);
+300
+301   /* Check for collection timeout */
+302   if (current_state == CONSENSUS_STATE_COLLECTING &amp;&amp;
+303       has_collection_timed_out(coordinator, now_ns)) {
+304     log_warn(&quot;Collection round timed out, completing early&quot;);
+305     asciichat_error_t err = complete_collection(coordinator);
+306     if (err != ASCIICHAT_OK) {
+307       log_error(&quot;Failed to complete collection on timeout: %d&quot;, err);
+308     }
+309   }
+310
+311   return ASCIICHAT_OK;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>CONSENSUS_STATE_COLLECTING</b>,
+            <b>consensus_state_get_current_state()</b>,
+            <b>consensus_topology_am_leader()</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>log_error</b>, <b>log_warn</b>, <b>SET_ERRNO</b>,
+            <b>consensus_coordinator::state</b>, and
+            <b>consensus_coordinator::topology</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_consensus_process()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_consensus_coordinator_set_metrics_provider_(">
+            <a
+              class="permalink"
+              href="#void_consensus_coordinator_set_metrics_provider_("
+            >void consensus_coordinator_set_metrics_provider (<b
+              >consensus_coordinator_t</b> * coordinator, <b
+              >consensus_metrics_provider_fn</b> provider, void * context)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>526</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>529                                                            {
+530   if (!coordinator)
+531     return;
+532   coordinator-&gt;metrics_provider = provider;
+533   coordinator-&gt;metrics_context = context;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_coordinator::metrics_context</b>, and
+            <b>consensus_coordinator::metrics_provider</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_consensus_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint64_t</b> consensus_coordinator_time_until_next_round (const
+            <b>consensus_coordinator_t</b> * coordinator)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/coordinator.c</b>&gt;<b>Get
+              time until next round is due.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Returns the number of nanoseconds until the next collection round is
+            scheduled.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>coordinator</i> Coordinator handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Nanoseconds until next round, or 0 if round is due now
+          </div>
+          <p class="Pp">
+            Definition at line <b>498</b> of file <b>coordinator.c</b>.
+          </p>
+          <pre>500                                                 {
+501   if (!coordinator) {
+502     return 0;
+503   }
+504
+505   uint64_t now_ns = time_get_ns();
+506   uint64_t next_round_ns =
+507       coordinator-&gt;last_round_start_ns + CONSENSUS_ROUND_INTERVAL_NS;
+508
+509   if (now_ns &gt;= next_round_ns) {
+510     return 0;
+511   }
+512
+513   return next_round_ns - now_ns;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CONSENSUS_ROUND_INTERVAL_NS</b>, and
+            <b>consensus_coordinator::last_round_start_ns</b>.
+          </p>
+          <p class="Pp">
+            Referenced by
+            <b>session_consensus_time_until_next_round()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_election_choose_hosts (const
+            <b>participant_metrics_t</b> * metrics, int num_metrics, int *
+            out_best_index, int * out_backup_index)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/election.c</b>&gt;<b>Returns
+              indices of best and second-best participants. Deterministic
+              tie-breaking ensures identical result on all clients.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>93</b> of file <b>election.c</b>.
+          </p>
+          <pre>95                                                        {
+96   if (!metrics || !out_best_index || !out_backup_index || num_metrics &lt; 1) {
+97     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid election parameters&quot;);
+98   }
+99
+100   for (int i = 0; i &lt; num_metrics; ++i) {
+101     if (metrics[i].nat_tier &gt; 4 || metrics[i].stun_probe_success_pct &gt; 100)
+102       return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Malformed participant metrics&quot;);
+103     for (int j = 0; j &lt; i; ++j)
+104       if (!memcmp(metrics[i].participant_id, metrics[j].participant_id,
+105                   SESSION_ID_SIZE))
+106         return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Duplicate election participant&quot;);
+107   }
+108
+109   // Compute scores for all participants
+110   uint32_t *scores = SAFE_MALLOC(sizeof(uint32_t) * num_metrics, uint32_t *);
+111
+112   for (int i = 0; i &lt; num_metrics; i++) {
+113     scores[i] = consensus_election_compute_score(&amp;metrics[i]);
+114   }
+115
+116   // Find best and second-best
+117   find_best_two(metrics, scores, num_metrics, out_best_index, out_backup_index);
+118
+119   SAFE_FREE(scores);
+120   return ASCIICHAT_OK;
+121 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_election_compute_score()</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>participant_id</b>, <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>,
+            <b>SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_election_verify()</b>,
+            <b>consensus_handoff_tick()</b>, and
+            <b>consensus_state_compute_election()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint32_t</b> consensus_election_compute_score (const
+            <b>participant_metrics_t</b> * metrics)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/election.c</b>&gt;<b>Higher
+              score = better host candidate</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            score = (4 - nat_tier) * 1000 // NAT tier: 0=best, 4=worst
+          </p>
+          <ul class="Bl-bullet">
+            <li>(upload_kbps / 10) // Bandwidth bonus</li>
+            <li>(500 - rtt_ms) // Latency bonus</li>
+            <li>stun_probe_success_pct // Network stability</li>
+          </ul>
+          <p class="Pp">
+            Definition at line <b>21</b> of file <b>election.c</b>.
+          </p>
+          <pre>21                                                                        {
+22   if (!metrics || metrics-&gt;nat_tier &gt; 4 ||
+23       metrics-&gt;stun_probe_success_pct &gt; 100)
+24     return 0;
+25
+26   // NAT tier: 0=LAN (best), 4=TURN (worst)
+27   // (4 - tier) * 1000 makes LAN score 4000, TURN score 0
+28   uint32_t nat_score = (4 - metrics-&gt;nat_tier) * 1000;
+29
+30   // Bandwidth: higher is better
+31   // Divide by 10 to keep in reasonable scale (10Mbps = +1000)
+32   uint32_t bw_score = metrics-&gt;upload_kbps / 10;
+33
+34   // Latency: lower is better
+35   // (500ms - rtt_ns) means 0ns RTT = +500, 500ms = 0, high latency = negative
+36   // (but capped at 0) 500ms = 500,000,000ns
+37   uint32_t rtt_score = (metrics-&gt;rtt_ns &lt; 500 * NS_PER_MS)
+38                            ? (500 - (metrics-&gt;rtt_ns / NS_PER_MS))
+39                            : 0;
+40
+41   // STUN probe success: 0-100%
+42   uint32_t probe_score = metrics-&gt;stun_probe_success_pct;
+43
+44   // Total score
+45   uint32_t total = nat_score + bw_score + rtt_score + probe_score;
+46   return total;
+47 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>NS_PER_MS</b>.</p>
+          <p class="Pp">
+            Referenced by <b>consensus_election_choose_hosts()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_election_verify (const
+            <b>participant_metrics_t</b> * metrics, int num_metrics, const <b
+            >uint8_t</b>
+            announced_host_id[SESSION_ID_SIZE], const <b>uint8_t</b>
+            announced_backup_id[SESSION_ID_SIZE], bool * out_valid)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/election.c</b>&gt;<b
+            >Independent verification that leader's decision is correct. Used by
+              all clients to validate election before accepting.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>124</b> of file <b>election.c</b>.
+          </p>
+          <pre>127                                            {
+128   if (!metrics || !announced_host_id || !announced_backup_id || !out_valid) {
+129     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid verification parameters&quot;);
+130   }
+131
+132   // Find which indices the announced IDs correspond to
+133   int host_idx = -1, backup_idx = -1;
+134
+135   for (int i = 0; i &lt; num_metrics; i++) {
+136     if (memcmp(metrics[i].participant_id, announced_host_id, SESSION_ID_SIZE) ==
+137         0) {
+138       host_idx = i;
+139     }
+140     if (memcmp(metrics[i].participant_id, announced_backup_id,
+141                SESSION_ID_SIZE) == 0) {
+142       backup_idx = i;
+143     }
+144   }
+145
+146   // If we can't find announced IDs, result is invalid
+147   if (host_idx &lt; 0) {
+148     *out_valid = false;
+149     return ASCIICHAT_OK;
+150   }
+151
+152   // Run our own election
+153   int computed_host = -1, computed_backup = -1;
+154   asciichat_error_t err = consensus_election_choose_hosts(
+155       metrics, num_metrics, &amp;computed_host, &amp;computed_backup);
+156
+157   if (err != ASCIICHAT_OK) {
+158     return err;
+159   }
+160
+161   // Check if computed result matches announced
+162   uint8_t no_backup[SESSION_ID_SIZE] = {0};
+163   *out_valid = host_idx == computed_host &amp;&amp;
+164                (computed_backup &lt; 0 ? memcmp(announced_backup_id, no_backup,
+165                                              sizeof(no_backup)) == 0
+166                                     : backup_idx == computed_backup);
+167   return ASCIICHAT_OK;
+168 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_election_choose_hosts()</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>participant_id</b>, <b>SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_handoff_decode (const void *
+            data, size_t length, <b>consensus_handoff_message_t</b> * m)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/handoff.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>handoff.c</b>.
+          </p>
+          <pre>28                                                                            {
+29   if (!data || !m || length &lt; CONSENSUS_HANDOFF_HEADER)
+30     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Truncated handoff frame&quot;);
+31   const uint8_t *p = data;
+32   if (p[0] != CONSENSUS_HANDOFF_VERSION || p[1] &lt; HANDOFF_SAMPLE_START ||
+33       p[1] &gt; HANDOFF_SAMPLE_ACK ||
+34       (p[1] == HANDOFF_SAMPLE_DATA
+35            ? length != CONSENSUS_HANDOFF_HEADER + CONSENSUS_HANDOFF_PROBE_BYTES
+36            : length != CONSENSUS_HANDOFF_HEADER))
+37     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+38                      &quot;Invalid handoff version, kind or length&quot;);
+39   memset(m, 0, sizeof(*m));
+40   m-&gt;kind = p[1];
+41   memcpy(m-&gt;session, p + 4, SESSION_ID_SIZE);
+42   memcpy(m-&gt;participant, p + 20, SESSION_ID_SIZE);
+43   m-&gt;generation = read32(p + 36);
+44   m-&gt;sequence = read32(p + 40);
+45   m-&gt;upload_kbps = read32(p + 44);
+46   m-&gt;rtt_ms = read32(p + 48);
+47   m-&gt;capabilities = p[52];
+48   m-&gt;nat_tier = p[53];
+49   m-&gt;port = (uint16_t)(((unsigned int)p[54] &lt;&lt; 8U) | (unsigned int)p[55]);
+50   return ASCIICHAT_OK;
+51 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_handoff_message_t::capabilities</b>,
+            <b>CONSENSUS_HANDOFF_HEADER</b>, <b
+            >CONSENSUS_HANDOFF_PROBE_BYTES</b>,
+            <b>CONSENSUS_HANDOFF_VERSION</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>consensus_handoff_message_t::generation</b>, <b
+            >HANDOFF_SAMPLE_ACK</b>,
+            <b>HANDOFF_SAMPLE_DATA</b>, <b>HANDOFF_SAMPLE_START</b>,
+            <b>consensus_handoff_message_t::kind</b>,
+            <b>consensus_handoff_message_t::nat_tier</b>,
+            <b>consensus_handoff_message_t::participant</b>,
+            <b>consensus_handoff_message_t::port</b>,
+            <b>consensus_handoff_message_t::rtt_ms</b>,
+            <b>consensus_handoff_message_t::sequence</b>,
+            <b>consensus_handoff_message_t::session</b>, <b>SESSION_ID_SIZE</b>,
+            <b>SET_ERRNO</b>, and <b
+            >consensus_handoff_message_t::upload_kbps</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            void consensus_handoff_encode (const
+            <b>consensus_handoff_message_t</b> * m, <b>uint8_t</b>
+            out[CONSENSUS_HANDOFF_HEADER])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/handoff.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>52</b> of file <b>handoff.c</b>.
+          </p>
+          <pre>53                                                                      {
+54   memset(out, 0, CONSENSUS_HANDOFF_HEADER);
+55   out[0] = CONSENSUS_HANDOFF_VERSION;
+56   out[1] = m-&gt;kind;
+57   memcpy(out + 4, m-&gt;session, SESSION_ID_SIZE);
+58   memcpy(out + 20, m-&gt;participant, SESSION_ID_SIZE);
+59   write32(out + 36, m-&gt;generation);
+60   write32(out + 40, m-&gt;sequence);
+61   write32(out + 44, m-&gt;upload_kbps);
+62   write32(out + 48, m-&gt;rtt_ms);
+63   out[52] = m-&gt;capabilities;
+64   out[53] = m-&gt;nat_tier;
+65   out[54] = (uint8_t)((unsigned int)m-&gt;port &gt;&gt; 8U);
+66   out[55] = (uint8_t)m-&gt;port;
+67 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_handoff_message_t::capabilities</b>,
+            <b>CONSENSUS_HANDOFF_HEADER</b>, <b>CONSENSUS_HANDOFF_VERSION</b>,
+            <b>consensus_handoff_message_t::generation</b>,
+            <b>consensus_handoff_message_t::kind</b>,
+            <b>consensus_handoff_message_t::nat_tier</b>,
+            <b>consensus_handoff_message_t::participant</b>,
+            <b>consensus_handoff_message_t::port</b>,
+            <b>consensus_handoff_message_t::rtt_ms</b>,
+            <b>consensus_handoff_message_t::sequence</b>,
+            <b>consensus_handoff_message_t::session</b>, <b>SESSION_ID_SIZE</b>,
+            and
+            <b>consensus_handoff_message_t::upload_kbps</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            void consensus_handoff_encode (const
+            <b>consensus_handoff_message_t</b> * message, <b>uint8_t</b>
+            out[64])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/consensus/handoff.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            References <b>action</b>, <b>ASCIICHAT_API</b>,
+            <b>CONSENSUS_HANDOFF_HEADER</b>, and <b>SESSION_ID_SIZE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_consensus_handoff_host_lost_(">
+            <a class="permalink" href="#void_consensus_handoff_host_lost_("
+            >void consensus_handoff_host_lost (<b>consensus_handoff_t</b> * s,
+              const
+              <b>uint8_t</b> host[SESSION_ID_SIZE])</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/handoff.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>127</b> of file <b>handoff.c</b>.
+          </p>
+          <pre>128                                                                       {
+129   if (!memcmp(s-&gt;host, host, sizeof(s-&gt;host)))
+130     s-&gt;host_lost = true;
+131 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_handoff_t::host</b>,
+            <b>consensus_handoff_t::host_lost</b>, and <b>SESSION_ID_SIZE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_consensus_handoff_init_(">
+            <a class="permalink" href="#void_consensus_handoff_init_("
+            >void consensus_handoff_init (<b>consensus_handoff_t</b> * s, const
+              <b>uint8_t</b>
+              session[SESSION_ID_SIZE], const <b>uint8_t</b>
+              host[SESSION_ID_SIZE])</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/handoff.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>68</b> of file <b>handoff.c</b>.
+          </p>
+          <pre>70                                                                  {
+71   memset(s, 0, sizeof(*s));
+72   memcpy(s-&gt;session, session, SESSION_ID_SIZE);
+73   memcpy(s-&gt;host, host, SESSION_ID_SIZE);
+74   s-&gt;generation = 1;
+75 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_handoff_t::generation</b>,
+            <b>consensus_handoff_t::host</b>, <b
+            >consensus_handoff_t::session</b>, and
+            <b>SESSION_ID_SIZE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_handoff_join (<b
+            >consensus_handoff_t</b> * s, const <b>uint8_t</b>
+            id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/handoff.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>83</b> of file <b>handoff.c</b>.
+          </p>
+          <pre>84                                                                             {
+85   if (find_peer(s, id))
+86     return ASCIICHAT_OK;
+87   if (s-&gt;count == MAX_SESSION_PARTICIPANTS)
+88     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Handoff membership full&quot;);
+89   consensus_handoff_peer_t *p = &amp;s-&gt;peers[s-&gt;count++];
+90   memset(p, 0, sizeof(*p));
+91   memcpy(p-&gt;id, id, SESSION_ID_SIZE);
+92   p-&gt;nat_tier = 255;
+93   ++s-&gt;generation;
+94   s-&gt;ready = false;
+95   memset(s-&gt;successor, 0, SESSION_ID_SIZE);
+96   return ASCIICHAT_OK;
+97 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>consensus_handoff_t::count</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>consensus_handoff_t::generation</b>,
+            <b>consensus_handoff_peer_t::id</b>, <b
+            >MAX_SESSION_PARTICIPANTS</b>,
+            <b>consensus_handoff_peer_t::nat_tier</b>,
+            <b>consensus_handoff_t::peers</b>, <b
+            >consensus_handoff_t::ready</b>,
+            <b>SESSION_ID_SIZE</b>, <b>SET_ERRNO</b>, and
+            <b>consensus_handoff_t::successor</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_consensus_handoff_leave_(">
+            <a class="permalink" href="#void_consensus_handoff_leave_("
+            >void consensus_handoff_leave (<b>consensus_handoff_t</b> * s, const
+              <b>uint8_t</b>
+              id[SESSION_ID_SIZE])</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/handoff.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>98</b> of file <b>handoff.c</b>.
+          </p>
+          <pre>99                                                                 {
+100   // The incumbent can leave before its first measurement creates a peer entry.
+101   if (memcmp(s-&gt;host, id, SESSION_ID_SIZE) == 0)
+102     s-&gt;host_lost = true;
+103   for (size_t i = 0; i &lt; s-&gt;count; ++i) {
+104     if (memcmp(s-&gt;peers[i].id, id, SESSION_ID_SIZE) != 0)
+105       continue;
+106     memmove(&amp;s-&gt;peers[i], &amp;s-&gt;peers[i + 1],
+107             (s-&gt;count - i - 1) * sizeof(s-&gt;peers[0]));
+108     --s-&gt;count;
+109     ++s-&gt;generation;
+110     if (memcmp(s-&gt;host, id, SESSION_ID_SIZE) == 0)
+111       s-&gt;host_lost = true;
+112     // Pending acknowledgements carry the old membership generation. Reissue
+113     // their preparation instead of rejecting the late reply and exhausting
+114     // recovery without trying the still-eligible successor again.
+115     if (!s-&gt;ready || memcmp(s-&gt;successor, id, SESSION_ID_SIZE) == 0) {
+116       memset(s-&gt;successor, 0, SESSION_ID_SIZE);
+117       s-&gt;ready = false;
+118     }
+119     return;
+120   }
+121 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_handoff_t::count</b>,
+            <b>consensus_handoff_t::generation</b>, <b
+            >consensus_handoff_t::host</b>,
+            <b>consensus_handoff_t::host_lost</b>, <b
+            >consensus_handoff_peer_t::id</b>,
+            <b>consensus_handoff_t::peers</b>, <b
+            >consensus_handoff_t::ready</b>,
+            <b>SESSION_ID_SIZE</b>, and <b>consensus_handoff_t::successor</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_handoff_receive (<b
+            >consensus_handoff_t</b> * s, const <b
+            >consensus_handoff_message_t</b> * m, size_t length, <b>uint64_t</b>
+            now)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/handoff.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if accepted, or a protocol error without accepting the
+            frame.
+          </div>
+          <p class="Pp">
+            Definition at line <b>142</b> of file <b>handoff.c</b>.
+          </p>
+          <pre>144                                         {
+145   if (memcmp(s-&gt;session, m-&gt;session, SESSION_ID_SIZE) != 0)
+146     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Wrong handoff session&quot;);
+147   consensus_handoff_peer_t *p = find_peer(s, m-&gt;participant);
+148   if (!p)
+149     return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Handoff sender is not a member&quot;);
+150   if (m-&gt;kind == HANDOFF_SAMPLE_START) {
+151     if (m-&gt;sequence &lt;= p-&gt;sequence ||
+152         (p-&gt;measured_ms &amp;&amp; now - p-&gt;measured_ms &lt; 1000))
+153       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+154                        &quot;Repeated or excessive handoff probe&quot;);
+155     p-&gt;sequence = m-&gt;sequence;
+156     p-&gt;probe_started_ms = now;
+157     p-&gt;measuring = true;
+158     p-&gt;pending_capabilities = (uint8_t)((unsigned int)m-&gt;capabilities &amp; 3U);
+159     p-&gt;pending_nat_tier = m-&gt;nat_tier &lt;= 4 ? m-&gt;nat_tier : 255;
+160     p-&gt;pending_port = m-&gt;port;
+161   } else if (m-&gt;kind == HANDOFF_SAMPLE_DATA) {
+162     if (!p-&gt;measuring || m-&gt;sequence != p-&gt;sequence ||
+163         length != CONSENSUS_HANDOFF_HEADER + CONSENSUS_HANDOFF_PROBE_BYTES)
+164       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Unmatched handoff probe&quot;);
+165     p-&gt;measuring = false;
+166     uint64_t elapsed = now - p-&gt;probe_started_ms;
+167     if (elapsed == 0)
+168       elapsed = 1;
+169     p-&gt;valid = elapsed &lt;= 5000;
+170     if (p-&gt;valid) {
+171       p-&gt;capabilities = p-&gt;pending_capabilities;
+172       p-&gt;nat_tier = p-&gt;pending_nat_tier;
+173       p-&gt;port = p-&gt;pending_port;
+174       // A quality refresh cannot extend a failed recovery by retrying the same
+175       // host.
+176       if (!s-&gt;host_lost)
+177         p-&gt;rejected = false;
+178     }
+179     p-&gt;upload_kbps =
+180         (uint32_t)((uint64_t)CONSENSUS_HANDOFF_PROBE_BYTES * 8 / elapsed);
+181     p-&gt;measured_ms = now;
+182   } else if (m-&gt;kind == HANDOFF_READY || m-&gt;kind == HANDOFF_REJECT) {
+183     if (m-&gt;generation != s-&gt;generation || m-&gt;sequence != s-&gt;round ||
+184         memcmp(m-&gt;participant, s-&gt;successor, SESSION_ID_SIZE))
+185       return SET_ERRNO(ERROR_NETWORK_PROTOCOL, &quot;Obsolete handoff preparation&quot;);
+186     if (m-&gt;kind == HANDOFF_READY &amp;&amp; now &lt;= s-&gt;prepare_deadline_ms)
+187       s-&gt;ready = true;
+188     else {
+189       p-&gt;rejected = true;
+190       s-&gt;ready = false;
+191       memset(s-&gt;successor, 0, SESSION_ID_SIZE);
+192     }
+193   } else
+194     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+195                      &quot;Client cannot announce a handoff decision&quot;);
+196   return ASCIICHAT_OK;
+197 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_handoff_message_t::capabilities</b>,
+            <b>consensus_handoff_peer_t::capabilities</b>,
+            <b>CONSENSUS_HANDOFF_HEADER</b>, <b
+            >CONSENSUS_HANDOFF_PROBE_BYTES</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>consensus_handoff_message_t::generation</b>,
+            <b>consensus_handoff_t::generation</b>, <b>HANDOFF_READY</b>,
+            <b>HANDOFF_REJECT</b>, <b>HANDOFF_SAMPLE_DATA</b>,
+            <b>HANDOFF_SAMPLE_START</b>, <b>consensus_handoff_t::host_lost</b>,
+            <b>consensus_handoff_message_t::kind</b>,
+            <b>consensus_handoff_peer_t::measured_ms</b>,
+            <b>consensus_handoff_peer_t::measuring</b>,
+            <b>consensus_handoff_message_t::nat_tier</b>,
+            <b>consensus_handoff_peer_t::nat_tier</b>,
+            <b>consensus_handoff_message_t::participant</b>,
+            <b>consensus_handoff_peer_t::pending_capabilities</b>,
+            <b>consensus_handoff_peer_t::pending_nat_tier</b>,
+            <b>consensus_handoff_peer_t::pending_port</b>,
+            <b>consensus_handoff_message_t::port</b>,
+            <b>consensus_handoff_peer_t::port</b>,
+            <b>consensus_handoff_peer_t::probe_started_ms</b>,
+            <b>consensus_handoff_t::ready</b>,
+            <b>consensus_handoff_peer_t::rejected</b>,
+            <b>consensus_handoff_t::round</b>,
+            <b>consensus_handoff_message_t::sequence</b>,
+            <b>consensus_handoff_peer_t::sequence</b>,
+            <b>consensus_handoff_message_t::session</b>,
+            <b>consensus_handoff_t::session</b>, <b>SESSION_ID_SIZE</b>,
+            <b>SET_ERRNO</b>, <b>consensus_handoff_t::successor</b>,
+            <b>consensus_handoff_peer_t::upload_kbps</b>, and
+            <b>consensus_handoff_peer_t::valid</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_consensus_handoff_tick_(">
+            <a class="permalink" href="#bool_consensus_handoff_tick_("
+            >bool consensus_handoff_tick (<b>consensus_handoff_t</b> * s, <b
+              >uint64_t</b> now,
+              <b>consensus_handoff_message_t</b> * a)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/handoff.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>now</i> Monotonic receiver time in milliseconds.
+            <br />
+            <i>a</i> Output action to send when the function returns true.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            True if a PREPARE, COMMIT, or terminal FAILED action was produced.
+          </div>
+          <p class="Pp">
+            Definition at line <b>248</b> of file <b>handoff.c</b>.
+          </p>
+          <pre>249                                                             {
+250   memset(a, 0, sizeof(*a));
+251   memcpy(a-&gt;session, s-&gt;session, SESSION_ID_SIZE);
+252   a-&gt;generation = s-&gt;generation;
+253   if (s-&gt;failure_announced)
+254     return false; // Terminal until the session is recreated.
+255   if (!s-&gt;monitoring) {
+256     s-&gt;monitoring = true;
+257     s-&gt;monitoring_started_ms = now;
+258   }
+259   consensus_handoff_peer_t *incumbent = find_peer(s, s-&gt;host);
+260   uint64_t last_host_sample = incumbent &amp;&amp; incumbent-&gt;valid
+261                                   ? incumbent-&gt;measured_ms
+262                                   : s-&gt;monitoring_started_ms;
+263   if (now - last_host_sample &gt; CONSENSUS_HANDOFF_FRESH_MS)
+264     s-&gt;host_lost = true;
+265   if (s-&gt;host_lost &amp;&amp; !s-&gt;failure_deadline_ms)
+266     s-&gt;failure_deadline_ms = now + CONSENSUS_HANDOFF_RECOVERY_MS;
+267   // The recovery budget is shared by all candidates, including silent/rejecting
+268   // candidates that continue sending fresh probes. A late READY cannot revive
+269   // it.
+270   if (s-&gt;host_lost &amp;&amp; now &gt;= s-&gt;failure_deadline_ms) {
+271     s-&gt;failure_announced = true;
+272     s-&gt;ready = false;
+273     memset(s-&gt;successor, 0, sizeof(s-&gt;successor));
+274     a-&gt;kind = HANDOFF_FAILED;
+275     a-&gt;sequence = s-&gt;round;
+276     handoff_record_action(s, a, now, 0);
+277     return true;
+278   }
+279   if (s-&gt;ready &amp;&amp; s-&gt;host_lost) {
+280     consensus_handoff_peer_t *p = find_peer(s, s-&gt;successor);
+281     if (p &amp;&amp; p-&gt;valid &amp;&amp; p-&gt;capabilities &amp;&amp;
+282         now - p-&gt;measured_ms &lt;= CONSENSUS_HANDOFF_FRESH_MS) {
+283       a-&gt;kind = HANDOFF_COMMIT;
+284       memcpy(a-&gt;participant, s-&gt;successor, SESSION_ID_SIZE);
+285       a-&gt;sequence = s-&gt;round;
+286       a-&gt;port = p-&gt;port;
+287       a-&gt;capabilities = p-&gt;capabilities;
+288       handoff_record_action(s, a, now, 1);
+289       s-&gt;host_sequence = a-&gt;sequence;
+290       memcpy(s-&gt;host, s-&gt;successor, SESSION_ID_SIZE);
+291       s-&gt;host_lost = false;
+292       s-&gt;monitoring_started_ms = now;
+293       s-&gt;ready = false;
+294       s-&gt;failure_deadline_ms = 0;
+295       s-&gt;failure_announced = false;
+296       for (size_t i = 0; i &lt; s-&gt;count; ++i)
+297         s-&gt;peers[i].rejected = false;
+298       memset(s-&gt;successor, 0, SESSION_ID_SIZE);
+299       return true;
+300     }
+301     s-&gt;ready = false;
+302     memset(s-&gt;successor, 0, SESSION_ID_SIZE);
+303   }
+304   uint8_t zero[SESSION_ID_SIZE] = {0};
+305   if (memcmp(s-&gt;successor, zero, sizeof(s-&gt;successor))) {
+306     consensus_handoff_peer_t *p = find_peer(s, s-&gt;successor);
+307     if (p &amp;&amp; p-&gt;valid &amp;&amp; p-&gt;capabilities &amp;&amp;
+308         now - p-&gt;measured_ms &lt;= CONSENSUS_HANDOFF_FRESH_MS &amp;&amp;
+309         (s-&gt;ready || now &lt; s-&gt;prepare_deadline_ms))
+310       return false;
+311     if (p &amp;&amp; !s-&gt;ready)
+312       p-&gt;rejected = true;
+313     memset(s-&gt;successor, 0, SESSION_ID_SIZE);
+314     s-&gt;ready = false;
+315   }
+316   participant_metrics_t metrics[MAX_SESSION_PARTICIPANTS];
+317   size_t count = 0;
+318   for (size_t i = 0; i &lt; s-&gt;count; ++i) {
+319     consensus_handoff_peer_t *p = &amp;s-&gt;peers[i];
+320     if (!p-&gt;valid || p-&gt;rejected || !p-&gt;capabilities ||
+321         now - p-&gt;measured_ms &gt; CONSENSUS_HANDOFF_FRESH_MS ||
+322         memcmp(p-&gt;id, s-&gt;host, SESSION_ID_SIZE) == 0)
+323       continue;
+324     participant_metrics_t *m = &amp;metrics[count++];
+325     memset(m, 0, sizeof(*m));
+326     memcpy(m-&gt;participant_id, p-&gt;id, SESSION_ID_SIZE);
+327     m-&gt;nat_tier = p-&gt;nat_tier &lt;= 4 ? p-&gt;nat_tier : 4;
+328     m-&gt;upload_kbps = p-&gt;upload_kbps;
+329     m-&gt;rtt_ns = 500000000; /* Unknown RTT earns no latency bonus. */
+330   }
+331   if (!count)
+332
+333     return false;
+334   int best = -1, backup = -1;
+335   if (consensus_election_choose_hosts(metrics, (int)count, &amp;best, &amp;backup) !=
+336       ASCIICHAT_OK)
+337     return false;
+338   memcpy(s-&gt;successor, metrics[best].participant_id, SESSION_ID_SIZE);
+339   ++s-&gt;round;
+340   s-&gt;prepare_deadline_ms = now + CONSENSUS_HANDOFF_PREPARE_MS;
+341   a-&gt;kind = HANDOFF_PREPARE;
+342   memcpy(a-&gt;participant, s-&gt;successor, SESSION_ID_SIZE);
+343   a-&gt;sequence = s-&gt;round;
+344   handoff_record_action(s, a, now, count);
+345   return true;
+346 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_handoff_message_t::capabilities</b>,
+            <b>consensus_handoff_peer_t::capabilities</b>,
+            <b>consensus_election_choose_hosts()</b>, <b
+            >CONSENSUS_HANDOFF_FRESH_MS</b>,
+            <b>CONSENSUS_HANDOFF_PREPARE_MS</b>, <b
+            >CONSENSUS_HANDOFF_RECOVERY_MS</b>,
+            <b>consensus_handoff_t::count</b>,
+            <b>consensus_handoff_t::failure_announced</b>,
+            <b>consensus_handoff_t::failure_deadline_ms</b>,
+            <b>consensus_handoff_message_t::generation</b>,
+            <b>consensus_handoff_t::generation</b>, <b>HANDOFF_COMMIT</b>,
+            <b>HANDOFF_FAILED</b>, <b>HANDOFF_PREPARE</b>,
+            <b>consensus_handoff_t::host</b>, <b
+            >consensus_handoff_t::host_lost</b>,
+            <b>consensus_handoff_t::host_sequence</b>,
+            <b>consensus_handoff_peer_t::id</b>,
+            <b>consensus_handoff_message_t::kind</b>, <b
+            >MAX_SESSION_PARTICIPANTS</b>,
+            <b>consensus_handoff_peer_t::measured_ms</b>,
+            <b>consensus_handoff_t::monitoring</b>,
+            <b>consensus_handoff_t::monitoring_started_ms</b>,
+            <b>consensus_handoff_peer_t::nat_tier</b>,
+            <b>participant_metrics_t::nat_tier</b>,
+            <b>consensus_handoff_message_t::participant</b>,
+            <b>participant_metrics_t::participant_id</b>,
+            <b>consensus_handoff_t::peers</b>, <b
+            >consensus_handoff_message_t::port</b>,
+            <b>consensus_handoff_peer_t::port</b>,
+            <b>consensus_handoff_t::prepare_deadline_ms</b>,
+            <b>consensus_handoff_t::ready</b>,
+            <b>consensus_handoff_peer_t::rejected</b>,
+            <b>consensus_handoff_t::round</b>, <b
+            >participant_metrics_t::rtt_ns</b>,
+            <b>consensus_handoff_message_t::sequence</b>,
+            <b>consensus_handoff_message_t::session</b>,
+            <b>consensus_handoff_t::session</b>, <b>SESSION_ID_SIZE</b>,
+            <b>consensus_handoff_t::successor</b>,
+            <b>consensus_handoff_peer_t::upload_kbps</b>,
+            <b>participant_metrics_t::upload_kbps</b>, and
+            <b>consensus_handoff_peer_t::valid</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_metrics_collection_add (<b
+            >consensus_metrics_collection_t</b> * collection, const
+            <b>participant_metrics_t</b> * metrics)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/metrics.c</b>&gt;<b
+            >Accumulates metrics from a participant into the collection. Metrics
+              are stored in dynamically-allocated array.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>collection</i> Collection to add to
+            <br />
+            <i>metrics</i> Metrics to add
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>119</b> of file <b>metrics.c</b>.
+          </p>
+          <pre>120                                                                        {
+121   if (!collection || !metrics) {
+122     return SET_ERRNO(ERROR_INVALID_PARAM,
+123                      &quot;Invalid parameters to collection_add&quot;);
+124   }
+125
+126   // Resize if needed
+127   if (collection-&gt;count &gt;= collection-&gt;capacity) {
+128     int new_capacity = collection-&gt;capacity * 2;
+129     participant_metrics_t *new_metrics = SAFE_MALLOC(
+130         new_capacity * sizeof(participant_metrics_t), participant_metrics_t *);
+131
+132     if (!new_metrics) {
+133       return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate metrics array&quot;);
+134     }
+135
+136     // Copy existing metrics
+137     if (collection-&gt;count &gt; 0 &amp;&amp; collection-&gt;metrics) {
+138       memcpy(new_metrics, collection-&gt;metrics,
+139              collection-&gt;count * sizeof(participant_metrics_t));
+140       SAFE_FREE(collection-&gt;metrics);
+141     }
+142
+143     collection-&gt;metrics = new_metrics;
+144     collection-&gt;capacity = new_capacity;
+145   }
+146
+147   // Add new metrics
+148   if (!collection-&gt;metrics) {
+149     return SET_ERRNO(ERROR_MEMORY, &quot;Collection metrics array is NULL&quot;);
+150   }
+151
+152   memcpy(&amp;collection-&gt;metrics[collection-&gt;count], metrics, sizeof(*metrics));
+153   collection-&gt;count++;
+154
+155   return ASCIICHAT_OK;
+156 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_metrics_collection::capacity</b>,
+            <b>consensus_metrics_collection::count</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_MEMORY</b>, <b>consensus_metrics_collection::metrics</b>,
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_metrics_collection_create (<b
+            >consensus_metrics_collection_t</b> ** out_collection)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/metrics.c</b>&gt;<b>Allocates
+              a collection structure for accumulating metrics from multiple
+              participants during a collection round.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>out_collection</i> Output collection handle
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Must be freed with consensus_metrics_destroy()
+          </div>
+          <p class="Pp">
+            Definition at line <b>96</b> of file <b>metrics.c</b>.
+          </p>
+          <pre>97                                                      {
+98   if (!out_collection) {
+99     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid output parameter&quot;);
+100   }
+101
+102   consensus_metrics_collection_t *collection =
+103       SAFE_MALLOC(sizeof(*collection), consensus_metrics_collection_t *);
+104   memset(collection, 0, sizeof(*collection));
+105
+106   collection-&gt;capacity =
+107       CONSENSUS_METRICS_INITIAL_CAPACITY; // Start with capacity for 10
+108                                           // participants
+109   collection-&gt;metrics =
+110       SAFE_MALLOC(collection-&gt;capacity * sizeof(participant_metrics_t),
+111                   participant_metrics_t *);
+112   collection-&gt;count = 0;
+113
+114   *out_collection = collection;
+115   return ASCIICHAT_OK;
+116 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_metrics_collection::capacity</b>,
+            <b>CONSENSUS_METRICS_INITIAL_CAPACITY</b>,
+            <b>consensus_metrics_collection::count</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>consensus_metrics_collection::metrics</b>, <b>SAFE_MALLOC</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_consensus_metrics_collection_destroy_(">
+            <a
+              class="permalink"
+              href="#void_consensus_metrics_collection_destroy_("
+            >void consensus_metrics_collection_destroy (<b
+              >consensus_metrics_collection_t</b> * collection)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/metrics.c</b>&gt;<b>Frees all
+              allocated memory in the collection, including the metrics
+              array.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>collection</i> Collection to destroy (can be NULL)
+          </div>
+          <p class="Pp">
+            Definition at line <b>172</b> of file <b>metrics.c</b>.
+          </p>
+          <pre>173                                                 {
+174   if (!collection) {
+175     return;
+176   }
+177
+178   if (collection-&gt;metrics) {
+179     SAFE_FREE(collection-&gt;metrics);
+180   }
+181
+182   SAFE_FREE(collection);
+183 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_metrics_collection::metrics</b>, and
+            <b>SAFE_FREE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_metrics_collection_get (const
+            <b>consensus_metrics_collection_t</b> * collection, const
+            <b>participant_metrics_t</b> ** out_metrics, int * out_count)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/metrics.c</b>&gt;<b>Retrieves
+              the accumulated metrics array from collection.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>collection</i> Collection to query
+            <br />
+            <i>out_metrics</i> Pointer to receive metrics array (not copied,
+            owned by collection)
+            <br />
+            <i>out_count</i> Pointer to receive number of metrics
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            out_metrics points to internal collection storage - do not modify or
+            free
+            <p class="Pp"></p>
+            <p class="Pp">Valid only until collection is destroyed</p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>158</b> of file <b>metrics.c</b>.
+          </p>
+          <pre>160                                                                {
+161   if (!collection || !out_metrics || !out_count) {
+162     return SET_ERRNO(ERROR_INVALID_PARAM,
+163                      &quot;Invalid parameters to collection_get&quot;);
+164   }
+165
+166   *out_metrics = collection-&gt;metrics;
+167   *out_count = collection-&gt;count;
+168
+169   return ASCIICHAT_OK;
+170 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_metrics_collection::count</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>consensus_metrics_collection::metrics</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_metrics_from_wire (const
+            <b>participant_metrics_t</b> * wire_metrics, <b
+            >participant_metrics_t</b> * out_metrics)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/metrics.c</b>&gt;<b>Converts
+              network byte order values back to host byte order. Inverse
+              operation of
+            </b><b>consensus_metrics_to_wire()</b><b>.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>wire_metrics</i> Input metrics in network byte order
+            <br />
+            <i>out_metrics</i> Output metrics in host byte order
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            out_metrics must point to valid
+            <b>participant_metrics_t</b> allocated by caller
+          </div>
+          <p class="Pp">
+            Definition at line <b>75</b> of file <b>metrics.c</b>.
+          </p>
+          <pre>76                                                                 {
+77   if (!wire_metrics || !out_metrics) {
+78     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+79   }
+80
+81   // Copy entire structure first
+82   memcpy(out_metrics, wire_metrics, sizeof(*out_metrics));
+83
+84   // Convert multi-byte fields from network byte order
+85   out_metrics-&gt;upload_kbps = endian_unpack_u32(wire_metrics-&gt;upload_kbps);
+86   out_metrics-&gt;rtt_ns = endian_unpack_u32(wire_metrics-&gt;rtt_ns);
+87   out_metrics-&gt;public_port = endian_unpack_u16(wire_metrics-&gt;public_port);
+88   out_metrics-&gt;measurement_time_ns =
+89       endian_unpack_u64(wire_metrics-&gt;measurement_time_ns);
+90   out_metrics-&gt;measurement_window_ns =
+91       endian_unpack_u64(wire_metrics-&gt;measurement_window_ns);
+92
+93   return ASCIICHAT_OK;
+94 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>participant_metrics_t::measurement_time_ns</b>,
+            <b>participant_metrics_t::measurement_window_ns</b>,
+            <b>participant_metrics_t::public_port</b>,
+            <b>participant_metrics_t::rtt_ns</b>, <b>SET_ERRNO</b>, and
+            <b>participant_metrics_t::upload_kbps</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_metrics_measure (const
+            <b>uint8_t</b> my_id[SESSION_ID_SIZE], <b>participant_metrics_t</b>
+            * out_metrics)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/metrics.c</b>&gt;<b>Collects
+              all metrics needed for host selection:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>NAT tier from detected NAT type (0-4)</li>
+            <li>Session-supplied measured bandwidth</li>
+            <li>Matched-probe RTT when available</li>
+            <li>STUN probe success rate by sending 10 probes</li>
+          </ul>
+          <p class="Pp">
+            Without a session provider this returns ERROR_INVALID_STATE with an
+            empty observation. Missing data must not be scored as a favorable
+            default.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>my_id</i> Participant UUID (16 bytes)
+            <br />
+            <i>out_metrics</i> Output metrics structure (caller-allocated)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            out_metrics must point to valid
+            <b>participant_metrics_t</b> allocated by caller
+            <p class="Pp"></p>
+            <p class="Pp">
+              Measurement window and timestamp are set automatically
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>41</b> of file <b>metrics.c</b>.
+          </p>
+          <pre>42                                                               {
+43   if (!my_id || !out_metrics)
+44     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid measurement parameters&quot;);
+45   memset(out_metrics, 0, sizeof(*out_metrics));
+46   memcpy(out_metrics-&gt;participant_id, my_id, SESSION_ID_SIZE);
+47   out_metrics-&gt;nat_tier = 4;
+48   return SET_ERRNO(
+49       ERROR_INVALID_STATE,
+50       &quot;Network measurements require a session measurement provider&quot;);
+51 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>participant_metrics_t::nat_tier</b>,
+            <b>participant_metrics_t::participant_id</b>, <b
+            >SESSION_ID_SIZE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_metrics_to_wire (const
+            <b>participant_metrics_t</b> * metrics, <b>participant_metrics_t</b>
+            * out_wire)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/metrics.c</b>&gt;<b>Converts
+              host-order values to network byte order (big-endian) for
+              transmission over the network. Multi-byte fields are
+              converted:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>upload_kbps (<b>uint32_t</b>)</li>
+            <li>rtt_ms (<b>uint16_t</b>)</li>
+            <li>public_port (<b>uint16_t</b>)</li>
+            <li>measurement_time_ms (<b>uint64_t</b>)</li>
+            <li>measurement_window_ms (<b>uint32_t</b>)</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>metrics</i> Input metrics in host byte order
+            <br />
+            <i>out_wire</i> Output metrics in network byte order
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            out_wire must point to valid <b>participant_metrics_t</b>
+            allocated by caller
+          </div>
+          <p class="Pp">
+            Definition at line <b>54</b> of file <b>metrics.c</b>.
+          </p>
+          <pre>55                                                            {
+56   if (!metrics || !out_wire) {
+57     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+58   }
+59
+60   // Copy entire structure first
+61   memcpy(out_wire, metrics, sizeof(*out_wire));
+62
+63   // Convert multi-byte fields to network byte order
+64   out_wire-&gt;upload_kbps = endian_pack_u32(metrics-&gt;upload_kbps);
+65   out_wire-&gt;rtt_ns = endian_pack_u32(metrics-&gt;rtt_ns);
+66   out_wire-&gt;public_port = endian_pack_u16(metrics-&gt;public_port);
+67   out_wire-&gt;measurement_time_ns = endian_pack_u64(metrics-&gt;measurement_time_ns);
+68   out_wire-&gt;measurement_window_ns =
+69       endian_pack_u64(metrics-&gt;measurement_window_ns);
+70
+71   return ASCIICHAT_OK;
+72 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>participant_metrics_t::measurement_time_ns</b>,
+            <b>participant_metrics_t::measurement_window_ns</b>,
+            <b>participant_metrics_t::public_port</b>,
+            <b>participant_metrics_t::rtt_ns</b>, <b>SET_ERRNO</b>, and
+            <b>participant_metrics_t::upload_kbps</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_add_metrics (<b
+            >consensus_state_t</b> * state, const <b>participant_metrics_t</b> *
+            metrics)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Valid in:
+              COLLECTING state Stores metrics in dynamic array (grows as needed,
+              initial capacity 10)</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>state</i> State machine handle
+            <br />
+            <i>metrics</i> Participant metrics to store
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_STATE if not in COLLECTING
+            state
+          </div>
+          <p class="Pp">
+            Definition at line <b>105</b> of file <b>state.c</b>.
+          </p>
+          <pre>106                                                                   {
+107   if (!state || !metrics) {
+108     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+109   }
+110
+111   if (state-&gt;current_state != CONSENSUS_STATE_COLLECTING) {
+112     return SET_ERRNO(ERROR_INVALID_STATE,
+113                      &quot;Invalid state for adding metrics: %d&quot;,
+114                      state-&gt;current_state);
+115   }
+116
+117   /* Grow array if needed */
+118   if (state-&gt;metrics_count &gt;= state-&gt;metrics_capacity) {
+119     int new_capacity = state-&gt;metrics_capacity * 2;
+120     participant_metrics_t *new_metrics = SAFE_REALLOC(
+121         state-&gt;metrics, new_capacity * sizeof(participant_metrics_t),
+122         participant_metrics_t *);
+123     state-&gt;metrics = new_metrics;
+124     state-&gt;metrics_capacity = new_capacity;
+125   }
+126
+127   /* Copy metrics into array */
+128   memcpy(&amp;state-&gt;metrics[state-&gt;metrics_count], metrics,
+129          sizeof(participant_metrics_t));
+130   state-&gt;metrics_count++;
+131
+132   return ASCIICHAT_OK;
+133 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>CONSENSUS_STATE_COLLECTING</b>,
+            <b>consensus_state::current_state</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>consensus_state::metrics</b>,
+            <b>consensus_state::metrics_capacity</b>,
+            <b>consensus_state::metrics_count</b>, <b>SAFE_REALLOC</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_coordinator_on_stats_update()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_collection_complete (<b
+            >consensus_state_t</b> * state)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Valid from:
+              COLLECTING Transitions to: ELECTION_START (if leader) or IDLE (if
+              not leader)</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>state</i> State machine handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_STATE if transition invalid
+          </div>
+          <p class="Pp">
+            Definition at line <b>136</b> of file <b>state.c</b>.
+          </p>
+          <pre>136                                                               {
+137   if (!state) {
+138     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;State is NULL&quot;);
+139   }
+140
+141   if (state-&gt;current_state != CONSENSUS_STATE_COLLECTING) {
+142     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid transition from state %d&quot;,
+143                      state-&gt;current_state);
+144   }
+145
+146   /* Transition: if we're leader, go to ELECTION_START; otherwise go to IDLE */
+147   if (consensus_topology_am_leader(state-&gt;topology)) {
+148     state-&gt;current_state = CONSENSUS_STATE_ELECTION_START;
+149   } else {
+150     state-&gt;current_state = CONSENSUS_STATE_IDLE;
+151   }
+152
+153   return ASCIICHAT_OK;
+154 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>CONSENSUS_STATE_COLLECTING</b>,
+            <b>CONSENSUS_STATE_ELECTION_START</b>, <b>CONSENSUS_STATE_IDLE</b>,
+            <b>consensus_topology_am_leader()</b>,
+            <b>consensus_state::current_state</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>SET_ERRNO</b>, and
+            <b>consensus_state::topology</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_compute_election (<b
+            >consensus_state_t</b> * state)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Valid from:
+              ELECTION_START or ELECTION_COMPLETE Processes collected metrics to
+              select best host and backup. Election selects host as participant
+              with best score, backup as second-best. Score is computed from
+              metrics: lower RTT + higher bandwidth = better score. Only leader
+              should call this.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>state</i> State machine handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_STATE if not in
+            ELECTION_START state
+          </div>
+          <p class="Pp">
+            Definition at line <b>156</b> of file <b>state.c</b>.
+          </p>
+          <pre>156                                                                              {
+157   if (!state) {
+158     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;State is NULL&quot;);
+159   }
+160
+161   if (state-&gt;current_state != CONSENSUS_STATE_ELECTION_START) {
+162     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid transition from state %d&quot;,
+163                      state-&gt;current_state);
+164   }
+165
+166   int best_idx = -1, backup_idx = -1;
+167   asciichat_error_t result = consensus_election_choose_hosts(
+168       state-&gt;metrics, state-&gt;metrics_count, &amp;best_idx, &amp;backup_idx);
+169   if (result != ASCIICHAT_OK)
+170     return result;
+171   return consensus_state_store_election(state, best_idx, backup_idx);
+172 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>consensus_election_choose_hosts()</b>,
+            <b>CONSENSUS_STATE_ELECTION_START</b>,
+            <b>consensus_state_store_election()</b>,
+            <b>consensus_state::current_state</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>consensus_state::metrics</b>,
+            <b>consensus_state::metrics_count</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_create (const
+            <b>uint8_t</b> my_id[SESSION_ID_SIZE], const <b
+            >consensus_topology_t</b> * topology, <b>consensus_state_t</b> **
+            out_state)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Creates a
+              new state machine for managing consensus rounds. Initial state is
+              CONSENSUS_STATE_IDLE.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>my_id</i> My 16-byte UUID
+            <br />
+            <i>topology</i> Topology handle (not owned by state machine)
+            <br />
+            <i>out_state</i> Output state machine handle (caller must destroy)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">Definition at line <b>49</b> of file <b>state.c</b>.</p>
+          <pre>51                                                                         {
+52   if (!my_id || !topology || !out_state) {
+53     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid state creation parameters&quot;);
+54   }
+55
+56   consensus_state_t *state = SAFE_MALLOC(sizeof(*state), consensus_state_t *);
+57   memset(state, 0, sizeof(*state));
+58
+59   state-&gt;current_state = CONSENSUS_STATE_IDLE;
+60   state-&gt;topology =
+61       (consensus_topology_t *)topology; /* Cast away const for storage */
+62   memcpy(state-&gt;my_id, my_id, SESSION_ID_SIZE);
+63
+64   /* Initialize metrics array with initial capacity of 10 */
+65   state-&gt;metrics_capacity = 10;
+66   state-&gt;metrics_count = 0;
+67   state-&gt;metrics =
+68       SAFE_MALLOC(state-&gt;metrics_capacity * sizeof(participant_metrics_t),
+69                   participant_metrics_t *);
+70
+71   memset(&amp;state-&gt;election_result, 0, sizeof(election_result_t));
+72
+73   *out_state = state;
+74   return ASCIICHAT_OK;
+75 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>CONSENSUS_STATE_IDLE</b>,
+            <b>consensus_state::current_state</b>,
+            <b>consensus_state::election_result</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>consensus_state::metrics</b>, <b
+            >consensus_state::metrics_capacity</b>,
+            <b>consensus_state::metrics_count</b>, <b
+            >consensus_state::my_id</b>,
+            <b>SAFE_MALLOC</b>, <b>SESSION_ID_SIZE</b>, <b>SET_ERRNO</b>, and
+            <b>consensus_state::topology</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_coordinator_create()</b>, and
+            <b>consensus_coordinator_on_ring_members()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_consensus_state_destroy_(">
+            <a class="permalink" href="#void_consensus_state_destroy_("
+            >void consensus_state_destroy (<b>consensus_state_t</b> * state)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>state</i> State machine handle (safe to pass NULL)
+          </div>
+          <p class="Pp">Definition at line <b>77</b> of file <b>state.c</b>.</p>
+          <pre>77                                                        {
+78   if (state) {
+79     if (state-&gt;metrics) {
+80       SAFE_FREE(state-&gt;metrics);
+81     }
+82     SAFE_FREE(state);
+83   }
+84 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_state::metrics</b>, and
+            <b>SAFE_FREE</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_coordinator_destroy()</b>, and
+            <b>consensus_coordinator_on_ring_members()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>consensus_state_machine_t</b>
+            consensus_state_get_current_state (const <b>consensus_state_t</b> *
+            state)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>state</i> State machine handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">Current state (FAILED if state is NULL)</div>
+          <p class="Pp">
+            Definition at line <b>206</b> of file <b>state.c</b>.
+          </p>
+          <pre>206                                                                   {
+207   if (!state) {
+208     return CONSENSUS_STATE_FAILED;
+209   }
+210   return state-&gt;current_state;
+211 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CONSENSUS_STATE_FAILED</b>, and
+            <b>consensus_state::current_state</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_coordinator_get_current_host()</b>,
+            <b>consensus_coordinator_get_state()</b>,
+            <b>consensus_coordinator_on_collection_start()</b>,
+            <b>consensus_coordinator_on_election_result()</b>,
+            <b>consensus_coordinator_on_ring_members()</b>,
+            <b>consensus_coordinator_on_stats_update()</b>, and
+            <b>consensus_coordinator_process()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_get_elected_backup (const
+            <b>consensus_state_t</b> * state, <b>uint8_t</b>
+            out_backup_id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Valid from:
+              ELECTION_COMPLETE state</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>state</i> State machine handle
+            <br />
+            <i>out_backup_id</i> Output 16-byte backup UUID (caller provides
+            buffer)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_STATE if election not
+            complete
+          </div>
+          <p class="Pp">
+            Definition at line <b>231</b> of file <b>state.c</b>.
+          </p>
+          <pre>232                                                                            {
+233   if (!state || !out_backup_id) {
+234     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+235   }
+236
+237   if (state-&gt;current_state != CONSENSUS_STATE_ELECTION_COMPLETE) {
+238     return SET_ERRNO(ERROR_INVALID_STATE,
+239                      &quot;Election not complete, current state: %d&quot;,
+240                      state-&gt;current_state);
+241   }
+242
+243   memcpy(out_backup_id, state-&gt;election_result.backup_id, SESSION_ID_SIZE);
+244   return ASCIICHAT_OK;
+245 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>election_result_t::backup_id</b>,
+            <b>CONSENSUS_STATE_ELECTION_COMPLETE</b>,
+            <b>consensus_state::current_state</b>,
+            <b>consensus_state::election_result</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>SESSION_ID_SIZE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_coordinator_get_current_host()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_get_elected_host (const
+            <b>consensus_state_t</b> * state, <b>uint8_t</b>
+            out_host_id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Valid from:
+              ELECTION_COMPLETE state</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>state</i> State machine handle
+            <br />
+            <i>out_host_id</i> Output 16-byte host UUID (caller provides buffer)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_STATE if election not
+            complete
+          </div>
+          <p class="Pp">
+            Definition at line <b>214</b> of file <b>state.c</b>.
+          </p>
+          <pre>215                                                                        {
+216   if (!state || !out_host_id) {
+217     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+218   }
+219
+220   if (state-&gt;current_state != CONSENSUS_STATE_ELECTION_COMPLETE) {
+221     return SET_ERRNO(ERROR_INVALID_STATE,
+222                      &quot;Election not complete, current state: %d&quot;,
+223                      state-&gt;current_state);
+224   }
+225
+226   memcpy(out_host_id, state-&gt;election_result.host_id, SESSION_ID_SIZE);
+227   return ASCIICHAT_OK;
+228 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>CONSENSUS_STATE_ELECTION_COMPLETE</b>,
+            <b>consensus_state::current_state</b>,
+            <b>consensus_state::election_result</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>election_result_t::host_id</b>,
+            <b>SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_coordinator_get_current_host()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_get_metric_at (const
+            <b>consensus_state_t</b> * state, int index, <b
+            >participant_metrics_t</b> * out_metrics)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Valid from:
+              COLLECTING, COLLECTION_COMPLETE, or ELECTION states</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>state</i> State machine handle
+            <br />
+            <i>index</i> Index of metric to retrieve (0-based)
+            <br />
+            <i>out_metrics</i> Output metrics structure
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>262</b> of file <b>state.c</b>.
+          </p>
+          <pre>263                                                                   {
+264   if (!state || !out_metrics || index &lt; 0) {
+265     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+266   }
+267
+268   if (index &gt;= state-&gt;metrics_count) {
+269     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Index %d out of bounds (count: %d)&quot;,
+270                      index, state-&gt;metrics_count);
+271   }
+272
+273   /* Valid to retrieve metrics in COLLECTING, COLLECTION_COMPLETE, or ELECTION
+274    * states */
+275   if (state-&gt;current_state != CONSENSUS_STATE_COLLECTING &amp;&amp;
+276       state-&gt;current_state != CONSENSUS_STATE_COLLECTION_COMPLETE &amp;&amp;
+277       state-&gt;current_state != CONSENSUS_STATE_ELECTION_START &amp;&amp;
+278       state-&gt;current_state != CONSENSUS_STATE_ELECTING &amp;&amp;
+279       state-&gt;current_state != CONSENSUS_STATE_ELECTION_COMPLETE) {
+280     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Cannot retrieve metrics in state %d&quot;,
+281                      state-&gt;current_state);
+282   }
+283
+284   memcpy(out_metrics, &amp;state-&gt;metrics[index], sizeof(participant_metrics_t));
+285   return ASCIICHAT_OK;
+286 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>CONSENSUS_STATE_COLLECTING</b>,
+            <b>CONSENSUS_STATE_COLLECTION_COMPLETE</b>, <b
+            >CONSENSUS_STATE_ELECTING</b>,
+            <b>CONSENSUS_STATE_ELECTION_COMPLETE</b>,
+            <b>CONSENSUS_STATE_ELECTION_START</b>,
+            <b>consensus_state::current_state</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>consensus_state::metrics</b>,
+            <b>consensus_state::metrics_count</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_consensus_state_get_metrics_count_(const_">
+            <a
+              class="permalink"
+              href="#int_consensus_state_get_metrics_count_(const_"
+            >int consensus_state_get_metrics_count (const <b
+              >consensus_state_t</b> * state)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>state</i> State machine handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            Number of metrics collected, or -1 if invalid
+          </div>
+          <p class="Pp">
+            Definition at line <b>254</b> of file <b>state.c</b>.
+          </p>
+          <pre>254                                                                       {
+255   if (!state) {
+256     return -1;
+257   }
+258   return state-&gt;metrics_count;
+259 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>consensus_state::metrics_count</b>.</p>
+          <p class="Pp">
+            Referenced by
+            <b>consensus_coordinator_get_metrics_count()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_consensus_state_is_leader_(const_">
+            <a class="permalink" href="#bool_consensus_state_is_leader_(const_"
+            >bool consensus_state_is_leader (const <b>consensus_state_t</b> *
+              state)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>state</i> State machine handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true if we are the ring leader, false otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>247</b> of file <b>state.c</b>.
+          </p>
+          <pre>247                                                                {
+248   if (!state) {
+249     return false;
+250   }
+251   return consensus_topology_am_leader(state-&gt;topology);
+252 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_topology_am_leader()</b>, and
+            <b>consensus_state::topology</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_reset_to_idle (<b
+            >consensus_state_t</b> * state)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Valid from:
+              ELECTION_COMPLETE Transitions to: IDLE</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>state</i> State machine handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_STATE if transition invalid
+          </div>
+          <p class="Pp">
+            Definition at line <b>191</b> of file <b>state.c</b>.
+          </p>
+          <pre>191                                                                           {
+192   if (!state) {
+193     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;State is NULL&quot;);
+194   }
+195
+196   if (state-&gt;current_state != CONSENSUS_STATE_ELECTION_COMPLETE) {
+197     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid transition from state %d&quot;,
+198                      state-&gt;current_state);
+199   }
+200
+201   state-&gt;current_state = CONSENSUS_STATE_IDLE;
+202   return ASCIICHAT_OK;
+203 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>CONSENSUS_STATE_ELECTION_COMPLETE</b>, <b
+            >CONSENSUS_STATE_IDLE</b>,
+            <b>consensus_state::current_state</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by
+            <b>consensus_coordinator_on_election_result()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_start_collection (<b
+            >consensus_state_t</b> * state)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Valid from:
+              IDLE Transitions to: COLLECTING</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>state</i> State machine handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, ERROR_INVALID_STATE if transition invalid
+          </div>
+          <p class="Pp">Definition at line <b>86</b> of file <b>state.c</b>.</p>
+          <pre>86                                                                              {
+87   if (!state) {
+88     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;State is NULL&quot;);
+89   }
+90
+91   if (state-&gt;current_state != CONSENSUS_STATE_IDLE) {
+92     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid transition from state %d&quot;,
+93                      state-&gt;current_state);
+94   }
+95
+96   /* Reset metrics from previous round */
+97   state-&gt;metrics_count = 0;
+98   memset(&amp;state-&gt;election_result, 0, sizeof(election_result_t));
+99
+100   state-&gt;current_state = CONSENSUS_STATE_COLLECTING;
+101   return ASCIICHAT_OK;
+102 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>CONSENSUS_STATE_COLLECTING</b>,
+            <b>CONSENSUS_STATE_IDLE</b>, <b>consensus_state::current_state</b>,
+            <b>consensus_state::election_result</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>consensus_state::metrics_count</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by
+            <b>consensus_coordinator_on_collection_start()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_state_store_election (<b
+            >consensus_state_t</b> * state, int best, int backup)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/state.c</b>&gt;<b>Store a
+              selector result while completing the current election.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>174</b> of file <b>state.c</b>.
+          </p>
+          <pre>175                                                                                {
+176   if (!state || state-&gt;current_state != CONSENSUS_STATE_ELECTION_START ||
+177       best_idx &lt; 0 || best_idx &gt;= state-&gt;metrics_count || backup_idx &lt; -1 ||
+178       backup_idx &gt;= state-&gt;metrics_count || backup_idx == best_idx)
+179     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Invalid election result&quot;);
+180   memcpy(state-&gt;election_result.host_id,
+181          state-&gt;metrics[best_idx].participant_id, SESSION_ID_SIZE);
+182   memset(state-&gt;election_result.backup_id, 0, SESSION_ID_SIZE);
+183   if (backup_idx &gt;= 0)
+184     memcpy(state-&gt;election_result.backup_id,
+185            state-&gt;metrics[backup_idx].participant_id, SESSION_ID_SIZE);
+186   state-&gt;election_result.timestamp_ns = time_get_realtime_ns();
+187   state-&gt;current_state = CONSENSUS_STATE_ELECTION_COMPLETE;
+188   return ASCIICHAT_OK;
+189 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>election_result_t::backup_id</b>,
+            <b>CONSENSUS_STATE_ELECTION_COMPLETE</b>,
+            <b>CONSENSUS_STATE_ELECTION_START</b>,
+            <b>consensus_state::current_state</b>,
+            <b>consensus_state::election_result</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>election_result_t::host_id</b>, <b>consensus_state::metrics</b>,
+            <b>consensus_state::metrics_count</b>,
+            <b>participant_metrics_t::participant_id</b>, <b
+            >SESSION_ID_SIZE</b>,
+            <b>SET_ERRNO</b>, and <b>election_result_t::timestamp_ns</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_state_compute_election()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_consensus_topology_am_leader_(const_">
+            <a
+              class="permalink"
+              href="#bool_consensus_topology_am_leader_(const_"
+            >bool consensus_topology_am_leader (const <b
+              >consensus_topology_t</b> * topology)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/topology.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>topology</i> Topology handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">true if I am the leader, false otherwise</div>
+          <p class="Pp">
+            Definition at line <b>99</b> of file <b>topology.c</b>.
+          </p>
+          <pre>99                                                                         {
+100   if (!topology)
+101     return false;
+102   return topology-&gt;my_position == (topology-&gt;num_participants - 1);
+103 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>consensus_topology::my_position</b>, and
+            <b>consensus_topology::num_participants</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>consensus_coordinator_process()</b>,
+            <b>consensus_state_collection_complete()</b>, and
+            <b>consensus_state_is_leader()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_topology_create (const
+            <b>uint8_t</b>
+            participant_ids[MAX_SESSION_PARTICIPANTS][SESSION_ID_SIZE], int
+            num_participants, const <b>uint8_t</b> my_id[SESSION_ID_SIZE],
+            <b>consensus_topology_t</b> ** out_topology)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/topology.c</b>&gt;<b>Sorts
+              participants lexicographically and computes ring positions.
+              Returns error if my_id not in participant list.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>participant_ids</i> Array of 16-byte UUIDs (up to 128
+            participants)
+            <br />
+            <i>num_participants</i> Number of participants (1-128)
+            <br />
+            <i>my_id</i> My 16-byte UUID (must be in participant_ids)
+            <br />
+            <i>out_topology</i> Output topology handle (caller must destroy)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>53</b> of file <b>topology.c</b>.
+          </p>
+          <pre>56                                          {
+57   if (!participant_ids || !my_id || !out_topology || num_participants &lt;= 0 ||
+58       num_participants &gt; MAX_SESSION_PARTICIPANTS) {
+59     return SET_ERRNO(ERROR_INVALID_PARAM,
+60                      &quot;Invalid topology creation parameters&quot;);
+61   }
+62
+63   consensus_topology_t *topology =
+64       SAFE_MALLOC(sizeof(*topology), consensus_topology_t *);
+65   defer_named(release_topology, SAFE_FREE(topology));
+66   memset(topology, 0, sizeof(*topology));
+67
+68   // Copy and sort participant IDs lexicographically
+69   memcpy(topology-&gt;participant_ids, participant_ids, num_participants * 16);
+70   topology-&gt;num_participants = num_participants;
+71
+72   qsort(topology-&gt;participant_ids, num_participants, 16, qsort_uuid_compare);
+73
+74   // Find my position
+75   topology-&gt;my_position =
+76       find_uuid_position(topology-&gt;participant_ids, num_participants, my_id);
+77   if (topology-&gt;my_position &lt; 0) {
+78     return SET_ERRNO(ERROR_INVALID_PARAM,
+79                      &quot;My UUID not found in participant list&quot;);
+80   }
+81
+82   *out_topology = topology;
+83   defer_cancel(release_topology);
+84   return ASCIICHAT_OK;
+85 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>MAX_SESSION_PARTICIPANTS</b>, <b
+            >consensus_topology::my_position</b>,
+            <b>consensus_topology::num_participants</b>,
+            <b>consensus_topology::participant_ids</b>, <b>SAFE_FREE</b>,
+            <b>SAFE_MALLOC</b>, <b>SESSION_ID_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_consensus_create()</b>, and
+            <b>session_consensus_set_topology()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_consensus_topology_destroy_(">
+            <a class="permalink" href="#void_consensus_topology_destroy_("
+            >void consensus_topology_destroy (<b>consensus_topology_t</b> *
+              topology)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/topology.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>topology</i> Topology handle (safe to pass NULL)
+          </div>
+          <p class="Pp">
+            Definition at line <b>87</b> of file <b>topology.c</b>.
+          </p>
+          <pre>87                                                                 {
+88   if (topology) {
+89     SAFE_FREE(topology);
+90   }
+91 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>SAFE_FREE</b>.</p>
+          <p class="Pp">
+            Referenced by <b>session_consensus_create()</b>,
+            <b>session_consensus_destroy()</b>, and
+            <b>session_consensus_set_topology()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_topology_get_all (const
+            <b>consensus_topology_t</b> * topology, <b>uint8_t</b>
+            out_ids[MAX_SESSION_PARTICIPANTS][SESSION_ID_SIZE], int * out_count)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/topology.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>topology</i> Topology handle
+            <br />
+            <i>out_ids</i> Array to fill with 16-byte UUIDs (must hold 64*16
+            bytes)
+            <br />
+            <i>out_count</i> Output number of participants
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>142</b> of file <b>topology.c</b>.
+          </p>
+          <pre>145                     {
+146   if (!topology || !out_ids || !out_count) {
+147     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+148   }
+149
+150   memcpy(out_ids, topology-&gt;participant_ids, topology-&gt;num_participants * 16);
+151   *out_count = topology-&gt;num_participants;
+152   return ASCIICHAT_OK;
+153 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>MAX_SESSION_PARTICIPANTS</b>,
+            <b>consensus_topology::num_participants</b>,
+            <b>consensus_topology::participant_ids</b>, <b>SESSION_ID_SIZE</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_topology_get_leader (const
+            <b>consensus_topology_t</b> * topology, <b>uint8_t</b>
+            out_id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/topology.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>topology</i> Topology handle
+            <br />
+            <i>out_id</i> Output 16-byte UUID of ring leader
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>131</b> of file <b>topology.c</b>.
+          </p>
+          <pre>132                                                                {
+133   if (!topology || !out_id) {
+134     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+135   }
+136
+137   memcpy(out_id, topology-&gt;participant_ids[topology-&gt;num_participants - 1],
+138          SESSION_ID_SIZE);
+139   return ASCIICHAT_OK;
+140 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>consensus_topology::num_participants</b>,
+            <b>consensus_topology::participant_ids</b>, <b>SESSION_ID_SIZE</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_topology_get_next (const
+            <b>consensus_topology_t</b> * topology, <b>uint8_t</b>
+            out_id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/topology.c</b>&gt;<b>Wraps
+              around from last position to first.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>topology</i> Topology handle
+            <br />
+            <i>out_id</i> Output 16-byte UUID of next participant
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>106</b> of file <b>topology.c</b>.
+          </p>
+          <pre>107                                                              {
+108   if (!topology || !out_id) {
+109     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+110   }
+111
+112   int next_pos = (topology-&gt;my_position + 1) % topology-&gt;num_participants;
+113   memcpy(out_id, topology-&gt;participant_ids[next_pos], SESSION_ID_SIZE);
+114   return ASCIICHAT_OK;
+115 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>consensus_topology::my_position</b>,
+            <b>consensus_topology::num_participants</b>,
+            <b>consensus_topology::participant_ids</b>, <b>SESSION_ID_SIZE</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_consensus_topology_get_position_(const_">
+            <a
+              class="permalink"
+              href="#int_consensus_topology_get_position_(const_"
+            >int consensus_topology_get_position (const <b
+              >consensus_topology_t</b> * topology)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/topology.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>topology</i> Topology handle</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            My position in ring order, or -1 if invalid
+          </div>
+          <p class="Pp">
+            Definition at line <b>93</b> of file <b>topology.c</b>.
+          </p>
+          <pre>93                                                                           {
+94   if (!topology)
+95     return -1;
+96   return topology-&gt;my_position;
+97 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>consensus_topology::my_position</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> consensus_topology_get_prev (const
+            <b>consensus_topology_t</b> * topology, <b>uint8_t</b>
+            out_id[SESSION_ID_SIZE])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/consensus/topology.c</b>&gt;<b>Wraps
+              around from first position to last.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>topology</i> Topology handle
+            <br />
+            <i>out_id</i> Output 16-byte UUID of previous participant
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code otherwise
+          </div>
+          <p class="Pp">
+            Definition at line <b>118</b> of file <b>topology.c</b>.
+          </p>
+          <pre>119                                                              {
+120   if (!topology || !out_id) {
+121     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+122   }
+123
+124   int prev_pos = (topology-&gt;my_position - 1 + topology-&gt;num_participants) %
+125                  topology-&gt;num_participants;
+126   memcpy(out_id, topology-&gt;participant_ids[prev_pos], SESSION_ID_SIZE);
+127   return ASCIICHAT_OK;
+128 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>consensus_topology::my_position</b>,
+            <b>consensus_topology::num_participants</b>,
+            <b>consensus_topology::participant_ids</b>, <b>SESSION_ID_SIZE</b>,
+            and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

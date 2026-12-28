@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>rain_column_frame_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">rain_column_frame_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">rain_column_frame_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">rain_column_frame_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            float <b>period</b>
+            <br />
+            float <b>inv_period</b>
+            <br />
+            float <b>length</b>
+            <br />
+            float <b>inv_length</b>
+            <br />
+            float <b>travel</b>
+            <br />
+            float <b>depth</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Calculate rain brightness for a given position and time
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          This is the heart of the Matrix rain effect. It creates a sawtooth
+          wave pattern that repeats, producing multiple &quot;raindrops&quot;
+          per column.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"><b>Parameters</b></p>
+        <div class="Bd-indent">
+          <i>rain</i> Digital rain context
+          <br />
+          <i>col</i> Column index (x position)
+          <br />
+          <i>row</i> Row index (y position)
+          <br />
+          <i>sim_time</i> Current simulation time
+        </div>
+        <p class="Pp"><b>Returns</b></p>
+        <div class="Bd-indent">Brightness value (0.0 to 1.0)</div>
+        <p class="Pp">
+          Definition at line <b>58</b> of file <b>digital_rain.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="float_rain_column_frame_t::depth">
+            <a class="permalink" href="#float_rain_column_frame_t::depth"
+            >float rain_column_frame_t::depth</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>64</b> of file <b>digital_rain.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_rain_column_frame_t::inv_length">
+            <a class="permalink" href="#float_rain_column_frame_t::inv_length"
+            >float rain_column_frame_t::inv_length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>62</b> of file <b>digital_rain.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_rain_column_frame_t::inv_period">
+            <a class="permalink" href="#float_rain_column_frame_t::inv_period"
+            >float rain_column_frame_t::inv_period</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>60</b> of file <b>digital_rain.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_rain_column_frame_t::length">
+            <a class="permalink" href="#float_rain_column_frame_t::length"
+            >float rain_column_frame_t::length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>61</b> of file <b>digital_rain.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_rain_column_frame_t::period">
+            <a class="permalink" href="#float_rain_column_frame_t::period"
+            >float rain_column_frame_t::period</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>59</b> of file <b>digital_rain.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_rain_column_frame_t::travel">
+            <a class="permalink" href="#float_rain_column_frame_t::travel"
+            >float rain_column_frame_t::travel</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>63</b> of file <b>digital_rain.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

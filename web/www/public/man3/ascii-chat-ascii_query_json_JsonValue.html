@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_query::json::JsonValue(3)</title>
   </head>
@@ -76,8 +48,8 @@
           <br />
           <p class="Pp">
             enum class <b>Type</b> { <b>Null</b>, <b>Bool</b>, <b>Int</b>,
-            <b>UInt</b>, <b>Double</b>, <b>String</b>, <b>Array</b>,
-            <b>Object</b> }
+            <b>UInt</b>, <b>Double</b>, <b>String</b>, <b>Array</b>, <b
+            >Object</b> }
             <br />
             <br />
           </p>
@@ -93,7 +65,7 @@
             <br />
             <b>JsonValue</b> (std::nullptr_t)
             <br />
-            <b>JsonValue</b> (<b>bool</b> b)
+            <b>JsonValue</b> (bool b)
             <br />
             <b>JsonValue</b> (int i)
             <br />
@@ -136,9 +108,9 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">JSON value wrapper (can hold any JSON type).</p>
         <p class="Pp">
-          Definition at line <b>83</b> of file <b>src/tooling/query/json.h</b>.
+          Definition at line <b>91</b> of file
+          <b>src/tooling/query/json.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -173,28 +145,31 @@
             </dt>
             <dd></dd>
             <dt id="Double">
-              <a class="permalink" href="#Double"><b><i>Double </i></b></a>
+              <a class="permalink" href="#Double"><b><i>Double
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="String">
-              <a class="permalink" href="#String"><b><i>String </i></b></a>
+              <a class="permalink" href="#String"><b><i>String
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="Array">
-              <a class="permalink" href="#Array"><b><i>Array </i></b></a>
+              <a class="permalink" href="#Array"><b><i>Array
+                  </i></b></a>
             </dt>
             <dd></dd>
             <dt id="Object">
-              <a class="permalink" href="#Object"><b><i>Object </i></b></a>
+              <a class="permalink" href="#Object"><b><i>Object
+                  </i></b></a>
             </dt>
             <dd></dd>
           </dl>
           <p class="Pp">
-            Definition at line <b>85</b> of file
+            Definition at line <b>93</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-85 { Null, Bool, Int, UInt, Double, String, Array, Object };</pre>
+          <pre>93 { Null, Bool, Int, UInt, Double, String, Array, Object };</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -214,10 +189,10 @@
             >ascii_query::json::JsonValue::JsonValue () [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>87</b> of file
+            Definition at line <b>95</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>87 : type_(Type::Null) {}</pre>
+          <pre>95 : type_(Type::Null) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -236,22 +211,25 @@
               [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>88</b> of file
+            Definition at line <b>96</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>88 : type_(Type::Null) {}</pre>
+          <pre>96 : type_(Type::Null) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            ascii_query::json::JsonValue::JsonValue (<b>bool</b> b) [inline]
+          <h2 class="Ss" id="ascii_query::json::JsonValue::JsonValue_(bool_b)">
+            <a
+              class="permalink"
+              href="#ascii_query::json::JsonValue::JsonValue_(bool_b)"
+            >ascii_query::json::JsonValue::JsonValue (bool b) [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>89</b> of file
+            Definition at line <b>97</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>89 : type_(Type::Bool), bool_val_(b) {}</pre>
+          <pre>97 : type_(Type::Bool), bool_val_(b) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -263,10 +241,10 @@
             >ascii_query::json::JsonValue::JsonValue (int i) [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>90</b> of file
+            Definition at line <b>98</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>90 : type_(Type::Int), int_val_(i) {}</pre>
+          <pre>98 : type_(Type::Int), int_val_(i) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -281,22 +259,26 @@
             >ascii_query::json::JsonValue::JsonValue (int64_t i) [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>91</b> of file
+            Definition at line <b>99</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>91 : type_(Type::Int), int_val_(i) {}</pre>
+          <pre>99 : type_(Type::Int), int_val_(i) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            ascii_query::json::JsonValue::JsonValue (<b>uint64_t</b> u) [inline]
+          <h2 class="Ss" id="ascii_query::json::JsonValue::JsonValue_(">
+            <a
+              class="permalink"
+              href="#ascii_query::json::JsonValue::JsonValue_("
+            >ascii_query::json::JsonValue::JsonValue (<b>uint64_t</b> u)
+              [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>92</b> of file
+            Definition at line <b>100</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>92 : type_(Type::UInt), uint_val_(u) {}</pre>
+          <pre>100 : type_(Type::UInt), uint_val_(u) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -311,10 +293,10 @@
             >ascii_query::json::JsonValue::JsonValue (double d) [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>93</b> of file
+            Definition at line <b>101</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>93 : type_(Type::Double), double_val_(d) {}</pre>
+          <pre>101 : type_(Type::Double), double_val_(d) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -330,10 +312,10 @@
               [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>94</b> of file
+            Definition at line <b>102</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>94 : type_(Type::String), str_val_(s) {}</pre>
+          <pre>102 : type_(Type::String), str_val_(s) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -349,10 +331,10 @@
               [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>95</b> of file
+            Definition at line <b>103</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>95 : type_(Type::String), str_val_(s) {}</pre>
+          <pre>103 : type_(Type::String), str_val_(s) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -368,10 +350,10 @@
               [inline]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>96</b> of file
+            Definition at line <b>104</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>96 : type_(Type::String), str_val_(std::move(s)) {}</pre>
+          <pre>104 : type_(Type::String), str_val_(std::move(s)) {}</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -387,16 +369,15 @@
             std::string &amp; serialized) [inline], [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>99</b> of file
+            Definition at line <b>107</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-99                                                           {
-100     JsonValue v;
-101     v.type_ = Type::Array;
-102     v.str_val_ = serialized;
-103     return v;
-104   }</pre>
+          <pre>107                                                           {
+108     JsonValue v;
+109     v.type_ = Type::Array;
+110     v.str_val_ = serialized;
+111     return v;
+112   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>Array</b>, and <b>JsonValue()</b>.</p>
@@ -411,16 +392,15 @@
             std::string &amp; serialized) [inline], [static]
           </h2>
           <p class="Pp">
-            Definition at line <b>106</b> of file
+            Definition at line <b>114</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-106                                                            {
-107     JsonValue v;
-108     v.type_ = Type::Object;
-109     v.str_val_ = serialized;
-110     return v;
-111   }</pre>
+          <pre>114                                                            {
+115     JsonValue v;
+116     v.type_ = Type::Object;
+117     v.str_val_ = serialized;
+118     return v;
+119   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>JsonValue()</b>, and <b>Object</b>.</p>
@@ -441,39 +421,39 @@
               [inline], [nodiscard]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>113</b> of file
+            Definition at line <b>121</b> of file
             <b>src/tooling/query/json.h</b>.
           </p>
-          <pre>
-113                                            {
-114     switch (type_) {
-115     case Type::Null:
-116       return &quot;null&quot;;
-117     case Type::Bool:
-118       return bool_val_ ? &quot;true&quot; : &quot;false&quot;;
-119     case Type::Int:
-120       return std::to_string(int_val_);
-121     case Type::UInt:
-122       return std::to_string(uint_val_);
-123     case Type::Double: {
-124       std::ostringstream oss;
-125       oss &lt;&lt; double_val_;
-126       return oss.str();
-127     }
-128     case Type::String:
-129       return &quot;\&quot;&quot; + escape(str_val_) + &quot;\&quot;&quot;;
-130     case Type::Array:
-131     case Type::Object:
-132       return str_val_; // Already serialized
-133     }
-134     return &quot;null&quot;;
-135   }</pre>
+          <pre>121                                            {
+122     switch (type_) {
+123     case Type::Null:
+124       return &quot;null&quot;;
+125     case Type::Bool:
+126       return bool_val_ ? &quot;true&quot; : &quot;false&quot;;
+127     case Type::Int:
+128       return std::to_string(int_val_);
+129     case Type::UInt:
+130       return std::to_string(uint_val_);
+131     case Type::Double: {
+132       std::ostringstream oss;
+133       oss &lt;&lt; double_val_;
+134       return oss.str();
+135     }
+136     case Type::String:
+137       return &quot;\&quot;&quot; + escape(str_val_) + &quot;\&quot;&quot;;
+138     case Type::Array:
+139     case Type::Object:
+140       return str_val_; // Already serialized
+141     }
+142     return &quot;null&quot;;
+143   }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>Array</b>, <b>Bool</b>, <b>Double</b>,
-            <b>ascii_query::json::escape()</b>, <b>Int</b>, <b>Null</b>,
-            <b>Object</b>, <b>String</b>, and <b>UInt</b>.
+            <b>ascii_query::json::escape()</b>, <b>Int</b>, <b>Null</b>, <b
+            >Object</b>,
+            <b>String</b>, and <b>UInt</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -487,7 +467,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

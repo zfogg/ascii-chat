@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>database_session_stats_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">database_session_stats_t</p>
+        <p class="Pp">
+          database_session_stats_t - The useful part of database session stats
+          is in <b>participants</b><b>, </b><b>host_ready</b><b>,
+          </b><b>migrating</b><b>: together they describe what is pending, who
+            owns it, and how much data is valid. Keep the object with its parent
+            operation and use the parent cleanup path.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -77,9 +56,9 @@
             <br />
             <b>uint32_t</b> <b>participants</b>
             <br />
-            <b>bool</b> <b>host_ready</b>
+            bool <b>host_ready</b>
             <br />
-            <b>bool</b> <b>migrating</b>
+            bool <b>migrating</b>
             <br />
             <br />
           </p>
@@ -95,7 +74,8 @@
           to capacity.
         </p>
         <p class="Pp">
-          Definition at line <b>271</b> of file <b>database.h</b>.
+          Definition at line <b>342</b> of file
+          <b>include/ascii-chat/discovery/database.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -104,16 +84,28 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> database_session_stats_t::host_ready</h2>
+          <h2 class="Ss" id="bool_database_session_stats_t::host_ready">
+            <a
+              class="permalink"
+              href="#bool_database_session_stats_t::host_ready"
+            >bool database_session_stats_t::host_ready</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>274</b> of file <b>database.h</b>.
+            Definition at line <b>345</b> of file
+            <b>include/ascii-chat/discovery/database.h</b>.
           </p>
           <p class="Pp">Referenced by <b>database_stats_snapshot()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> database_session_stats_t::migrating</h2>
+          <h2 class="Ss" id="bool_database_session_stats_t::migrating">
+            <a
+              class="permalink"
+              href="#bool_database_session_stats_t::migrating"
+            >bool database_session_stats_t::migrating</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>275</b> of file <b>database.h</b>.
+            Definition at line <b>346</b> of file
+            <b>include/ascii-chat/discovery/database.h</b>.
           </p>
           <p class="Pp">Referenced by <b>database_stats_snapshot()</b>.</p>
         </section>
@@ -122,7 +114,8 @@
             <b>uint32_t</b> database_session_stats_t::participants
           </h2>
           <p class="Pp">
-            Definition at line <b>273</b> of file <b>database.h</b>.
+            Definition at line <b>344</b> of file
+            <b>include/ascii-chat/discovery/database.h</b>.
           </p>
           <p class="Pp">Referenced by <b>database_stats_snapshot()</b>.</p>
         </section>
@@ -134,7 +127,8 @@
             >char database_session_stats_t::session_string[64]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>272</b> of file <b>database.h</b>.
+            Definition at line <b>343</b> of file
+            <b>include/ascii-chat/discovery/database.h</b>.
           </p>
           <p class="Pp">Referenced by <b>database_stats_snapshot()</b>.</p>
           <p class="Pp"></p>
@@ -149,7 +143,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

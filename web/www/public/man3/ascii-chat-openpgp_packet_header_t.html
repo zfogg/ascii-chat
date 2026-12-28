@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>openpgp_packet_header_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          openpgp_packet_header_t - OpenPGP packet header information.
+          openpgp_packet_header_t - The framing fields needed to locate and
+          classify one OpenPGP packet body.
         </p>
         <p class="Pp"></p>
       </section>
@@ -82,8 +55,7 @@
             <br />
             Packet body length. size_t <b>header_len</b>
             <br />
-            Header length (bytes consumed by header). <b>bool</b>
-            <b>new_format</b>
+            Header length (bytes consumed by header). bool <b>new_format</b>
             <br />
             True if new format, false if old format.
             <br />
@@ -95,12 +67,17 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">OpenPGP packet header information.</p>
         <p class="Pp">
-          Represents the parsed header of an OpenPGP packet, including tag,
-          length, and offset information.
+          <b>tag</b><b> identifies the packet kind, </b><b>length</b><b>
+            is the number of body bytes,
+          </b><b>header_len</b><b>
+            tells the caller where that body begins, and
+          </b><b>new_format</b><b>
+            records which RFC 4880 header encoding was used. Packet readers use
+            this value to advance through a byte stream without retaining any
+            packet data.</b>
         </p>
-        <p class="Pp">Definition at line <b>72</b> of file <b>openpgp.h</b>.</p>
+        <p class="Pp">Definition at line <b>88</b> of file <b>openpgp.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -114,15 +91,8 @@
               href="#size_t_openpgp_packet_header_t::header_len"
             >size_t openpgp_packet_header_t::header_len</a>
           </h2>
-          <p class="Pp">Header length (bytes consumed by header).</p>
           <p class="Pp">
-            Definition at line <b>75</b> of file <b>openpgp.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>openpgp_parse_armored_seckey()</b>,
-            <b>openpgp_parse_binary_pubkey()</b>,
-            <b>openpgp_parse_binary_seckey()</b>, and
-            <b>openpgp_parse_packet_header()</b>.
+            Definition at line <b>91</b> of file <b>openpgp.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -130,36 +100,25 @@
             <a class="permalink" href="#size_t_openpgp_packet_header_t::length"
             >size_t openpgp_packet_header_t::length</a>
           </h2>
-          <p class="Pp">Packet body length.</p>
           <p class="Pp">
-            Definition at line <b>74</b> of file <b>openpgp.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>openpgp_parse_armored_seckey()</b>,
-            <b>openpgp_parse_binary_pubkey()</b>,
-            <b>openpgp_parse_binary_seckey()</b>, and
-            <b>openpgp_parse_packet_header()</b>.
+            Definition at line <b>90</b> of file <b>openpgp.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> openpgp_packet_header_t::new_format</h2>
-          <p class="Pp">True if new format, false if old format.</p>
+          <h2 class="Ss" id="bool_openpgp_packet_header_t::new_format">
+            <a
+              class="permalink"
+              href="#bool_openpgp_packet_header_t::new_format"
+            >bool openpgp_packet_header_t::new_format</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>76</b> of file <b>openpgp.h</b>.
+            Definition at line <b>92</b> of file <b>openpgp.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>openpgp_parse_packet_header()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> openpgp_packet_header_t::tag</h2>
-          <p class="Pp">Packet tag (type identifier).</p>
           <p class="Pp">
-            Definition at line <b>73</b> of file <b>openpgp.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>openpgp_parse_armored_seckey()</b>,
-            <b>openpgp_parse_binary_pubkey()</b>,
-            <b>openpgp_parse_binary_seckey()</b>, and
-            <b>openpgp_parse_packet_header()</b>.
+            Definition at line <b>89</b> of file <b>openpgp.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -173,7 +132,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

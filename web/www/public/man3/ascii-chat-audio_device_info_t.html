@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>audio_device_info_t(3)</title>
   </head>
@@ -80,16 +52,16 @@
             <br />
             Human-readable device name. int <b>max_input_channels</b>
             <br />
-            Maximum input channels (0 if output only). int
-            <b>max_output_channels</b>
+            Maximum input channels (0 if output only). int <b
+            >max_output_channels</b>
             <br />
-            Maximum output channels (0 if input only). double
-            <b>default_sample_rate</b>
+            Maximum output channels (0 if input only). double <b
+            >default_sample_rate</b>
             <br />
-            Default sample rate in Hz. <b>bool</b> <b>is_default_input</b>
+            Default sample rate in Hz. bool <b>is_default_input</b>
             <br />
-            True if this is the default input device. <b>bool</b>
-            <b>is_default_output</b>
+            True if this is the default input device. bool <b
+            >is_default_output</b>
             <br />
             True if this is the default output device.
             <br />
@@ -101,13 +73,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Audio device information structure.</p>
         <p class="Pp">
           Contains information about an audio device including its index, name,
           and capabilities (input/output channel counts).
         </p>
+        <p class="Pp"></p>
+        <p class="Pp">Audio context for full-duplex capture and playback</p>
         <p class="Pp">
-          Definition at line <b>392</b> of file
+          Definition at line <b>450</b> of file
           <b>include/ascii-chat/audio/audio.h</b>.
         </p>
       </section>
@@ -123,9 +96,8 @@
               href="#double_audio_device_info_t::default_sample_rate"
             >double audio_device_info_t::default_sample_rate</a>
           </h2>
-          <p class="Pp">Default sample rate in Hz.</p>
           <p class="Pp">
-            Definition at line <b>397</b> of file
+            Definition at line <b>455</b> of file
             <b>include/ascii-chat/audio/audio.h</b>.
           </p>
         </section>
@@ -134,25 +106,32 @@
             <a class="permalink" href="#int_audio_device_info_t::index"
             >int audio_device_info_t::index</a>
           </h2>
-          <p class="Pp">PortAudio device index.</p>
           <p class="Pp">
-            Definition at line <b>393</b> of file
+            Definition at line <b>451</b> of file
             <b>include/ascii-chat/audio/audio.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> audio_device_info_t::is_default_input</h2>
-          <p class="Pp">True if this is the default input device.</p>
+          <h2 class="Ss" id="bool_audio_device_info_t::is_default_input">
+            <a
+              class="permalink"
+              href="#bool_audio_device_info_t::is_default_input"
+            >bool audio_device_info_t::is_default_input</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>398</b> of file
+            Definition at line <b>456</b> of file
             <b>include/ascii-chat/audio/audio.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> audio_device_info_t::is_default_output</h2>
-          <p class="Pp">True if this is the default output device.</p>
+          <h2 class="Ss" id="bool_audio_device_info_t::is_default_output">
+            <a
+              class="permalink"
+              href="#bool_audio_device_info_t::is_default_output"
+            >bool audio_device_info_t::is_default_output</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>399</b> of file
+            Definition at line <b>457</b> of file
             <b>include/ascii-chat/audio/audio.h</b>.
           </p>
         </section>
@@ -163,9 +142,8 @@
               href="#int_audio_device_info_t::max_input_channels"
             >int audio_device_info_t::max_input_channels</a>
           </h2>
-          <p class="Pp">Maximum input channels (0 if output only).</p>
           <p class="Pp">
-            Definition at line <b>395</b> of file
+            Definition at line <b>453</b> of file
             <b>include/ascii-chat/audio/audio.h</b>.
           </p>
         </section>
@@ -176,9 +154,8 @@
               href="#int_audio_device_info_t::max_output_channels"
             >int audio_device_info_t::max_output_channels</a>
           </h2>
-          <p class="Pp">Maximum output channels (0 if input only).</p>
           <p class="Pp">
-            Definition at line <b>396</b> of file
+            Definition at line <b>454</b> of file
             <b>include/ascii-chat/audio/audio.h</b>.
           </p>
         </section>
@@ -187,9 +164,8 @@
             <a class="permalink" href="#char_audio_device_info_t::name_256_"
             >char audio_device_info_t::name[256]</a>
           </h2>
-          <p class="Pp">Human-readable device name.</p>
           <p class="Pp">
-            Definition at line <b>394</b> of file
+            Definition at line <b>452</b> of file
             <b>include/ascii-chat/audio/audio.h</b>.
           </p>
           <p class="Pp"></p>
@@ -204,7 +180,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

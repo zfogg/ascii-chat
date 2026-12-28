@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>error_thread(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">error_thread</p>
+        <p class="Pp">
+          error_thread - For error thread, this is the live record that ties
+          <b>id</b><b>, </b><b>generation</b><b>, </b><b>top</b><b>,
+          </b><b>depth</b><b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -92,7 +72,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>38</b> of file <b>asciichat_errno.c</b>.
+          Definition at line <b>59</b> of file <b>asciichat_errno.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -103,7 +83,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> error_thread::cause_after_id</h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>asciichat_errno.c</b>.
+            Definition at line <b>64</b> of file <b>asciichat_errno.c</b>.
           </p>
           <p class="Pp">Referenced by <b>errno_scope_end()</b>.</p>
         </section>
@@ -113,7 +93,7 @@
             >size_t error_thread::depth</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file <b>asciichat_errno.c</b>.
+            Definition at line <b>63</b> of file <b>asciichat_errno.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>errno_clear_if_current()</b>,
@@ -126,7 +106,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> error_thread::generation</h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file <b>asciichat_errno.c</b>.
+            Definition at line <b>61</b> of file <b>asciichat_errno.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>errno_clear_if_current()</b>,
@@ -139,16 +119,17 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> error_thread::id</h2>
           <p class="Pp">
-            Definition at line <b>39</b> of file <b>asciichat_errno.c</b>.
+            Definition at line <b>60</b> of file <b>asciichat_errno.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-            >struct <b>error_thread</b>* error_thread::next</a>
+            >struct
+              <b>error_thread</b>* error_thread::next</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>44</b> of file <b>asciichat_errno.c</b>.
+            Definition at line <b>65</b> of file <b>asciichat_errno.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>asciichat_error_format()</b>, and
@@ -161,7 +142,7 @@
             >int error_thread::top</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>41</b> of file <b>asciichat_errno.c</b>.
+            Definition at line <b>62</b> of file <b>asciichat_errno.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>errno_clear_if_current()</b>,
@@ -182,7 +163,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

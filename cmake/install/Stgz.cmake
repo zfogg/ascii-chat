@@ -36,13 +36,9 @@ set(CPACK_STGZ_COMPONENT_INSTALL ON)
 # CPack will substitute @CPACK_*@ variables and calculate header length
 # automatically
 if(EXISTS "${CMAKE_SOURCE_DIR}/cmake/install/CPackSTGZHeader.sh.in")
-  set(CPACK_STGZ_HEADER_FILE
-      "${CMAKE_SOURCE_DIR}/cmake/install/CPackSTGZHeader.sh.in"
+  set(CPACK_STGZ_HEADER_FILE "${CMAKE_SOURCE_DIR}/cmake/install/CPackSTGZHeader.sh.in"
       CACHE FILEPATH "Custom STGZ header with /usr/local default" FORCE)
-  message(
-    STATUS
-      "${Yellow}CPack:${ColorReset} Using custom STGZ header: ${BoldBlue}CPackSTGZHeader.sh.in${ColorReset}"
-  )
+  message(STATUS "${Yellow}CPack:${ColorReset} Using custom STGZ header: ${BoldBlue}CPackSTGZHeader.sh.in${ColorReset}")
 endif()
 
 # CPACK_SET_DESTDIR must be OFF for STGZ to use prefix-based installation
@@ -58,5 +54,4 @@ set(CPACK_SET_DESTDIR OFF)
 
 message(
   STATUS
-    "${Yellow}CPack:${ColorReset} STGZ configuration complete (prefix set per-generator in CPackProjectConfig.cmake)"
-)
+    "${Yellow}CPack:${ColorReset} STGZ configuration complete (prefix set per-generator in CPackProjectConfig.cmake)")

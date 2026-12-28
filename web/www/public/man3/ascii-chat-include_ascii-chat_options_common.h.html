@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>common.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">common.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">common.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          common.h - Common utilities and helpers for option parsing across all
+          modes.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>OPTIONS_COMMON_H</b>
+            <br />
+            #define <b>OPTIONS_ARGV_LIMIT</b> 128
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            const char * <b>find_similar_option</b> (const char *unknown_opt,
+            const struct option *options)
+            <br />
+            Find a similar option name for typo suggestions. const char *
+            <b>format_available_modes</b> (option_mode_bitmask_t mode_bitmask)
+            <br />
+            Format all available modes for an option as comma-separated list.
+            char *
+            <b>validate_required_argument</b> (const char *optarg, char *argbuf,
+            size_t argbuf_size, const char *option_name, asciichat_mode_t mode)
+            <br />
+            Validate and retrieve required argument for an option. bool
+            <b>validate_positive_int_opt</b> (const char *value_str, int
+            *out_value, const char *param_name)
+            <br />
+            Validate a positive integer value. bool <b>validate_port_opt</b>
+            (const char *value_str, <b>uint16_t</b> *out_port)
+            <br />
+            Validate port number (1-65535). bool <b>validate_fps_opt</b> (const
+            char *value_str, int *out_fps)
+            <br />
+            Validate FPS value (0 for auto, otherwise 1-144). bool
+            <b>validate_webcam_index</b> (const char *value_str, unsigned short
+            int *out_index)
+            <br />
+            Validate webcam index using the common device index validator.
+            <b>asciichat_error_t</b> <b>validate_options_and_report</b> (const
+            void *config, const void *opts)
+            <br />
+            Validate options and report errors to stderr. <b
+            >asciichat_error_t</b>
+            <b>detect_default_ssh_key</b> (char *key_path, size_t path_size)
+            <br />
+            Detect default SSH key path for the current user. char *
+            <b>strip_equals_prefix</b> (const char *opt_value, char *buffer,
+            size_t
+            <b>buffer_size</b>)
+            <br />
+            Strip equals sign prefix from option argument. char *
+            <b>get_required_argument</b> (const char *opt_value, char *buffer,
+            size_t
+            <b>buffer_size</b>, const char *option_name, asciichat_mode_t mode)
+            <br />
+            Handle required arguments with consistent error messages. char *
+            <b>read_password_from_stdin</b> (const char *prompt)
+            <br />
+            Read password from stdin with prompt. <b>asciichat_error_t</b>
+            <b>parse_color_mode_option</b> (const char *value_str, <b
+            >options_t</b>
+            *opts)
+            <br />
+            Parse --color-mode option and set opts-&gt;color_mode.
+            <b>asciichat_error_t</b> <b>parse_render_mode_option</b> (const char
+            *value_str, <b>options_t</b> *opts)
+            <br />
+            Parse --render-mode option and set opts-&gt;render_mode.
+            <b>asciichat_error_t</b> <b>parse_palette_option</b> (const char
+            *value_str,
+            <b>options_t</b> *opts)
+            <br />
+            Parse --palette option and set opt_palette_type. <b
+            >asciichat_error_t</b>
+            <b>parse_palette_chars_option</b> (const char *value_str, <b
+            >options_t</b>
+            *opts)
+            <br />
+            Parse --palette-chars option and set opt_palette_custom.
+            <b>asciichat_error_t</b> <b>parse_width_option</b> (const char
+            *value_str,
+            <b>options_t</b> *opts)
+            <br />
+            Parse --width option and set opts-&gt;width. <b
+            >asciichat_error_t</b>
+            <b>parse_height_option</b> (const char *value_str, <b>options_t</b>
+            *opts)
+            <br />
+            Parse --height option and set opts-&gt;height. <b
+            >asciichat_error_t</b>
+            <b>parse_webcam_index_option</b> (const char *value_str, <b
+            >options_t</b>
+            *opts)
+            <br />
+            Parse --webcam-index option and set opts-&gt;webcam_index.
+            <b>asciichat_error_t</b> <b>parse_snapshot_delay_option</b> (const
+            char *value_str, <b>options_t</b> *opts)
+            <br />
+            Parse --snapshot-delay option and set opts-&gt;snapshot_delay.
+            <b>asciichat_error_t</b> <b>parse_log_level_option</b> (const char
+            *value_str, <b>options_t</b> *opts)
+            <br />
+            Parse --log-level option and set opt_log_level. void
+            <b>print_project_links</b> (FILE *desc)
+            <br />
+            Update dimensions for full-height mode. <b>asciichat_error_t</b>
+            <b>options_extract_seed</b> (int *argc, char **argv)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          This module provides shared utilities used by the entire options
+          system:
+        </p>
+        <ul class="Bl-bullet">
+          <li>
+            Validators for numeric ranges, file existence, formats (IP, port,
+            etc.)
+          </li>
+          <li>
+            String parsing helpers (safe integer conversion, color mode parsing,
+            etc.)
+          </li>
+          <li>Terminal dimension management functions</li>
+          <li>Option lookup and typo suggestion (Levenshtein distance)</li>
+          <li>SSH key detection and defaults</li>
+        </ul>
+        <p class="Pp"><b>Design Philosophy</b>:</p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            <b>Single Responsibility</b>: Each validator handles one specific
+            type of validation
+          </li>
+          <li>
+            <b>Consistent Error Reporting</b>: All validators provide helpful
+            error messages
+          </li>
+          <li>
+            <b>No Side Effects</b>: Validators are pure functions (no global
+            state modification)
+          </li>
+          <li>
+            <b>Reusability</b>: These functions are used by registry, builder,
+            and parsers modules
+          </li>
+          <li>
+            <b>Cross-Cutting Concerns</b>: Handles validation needs for all
+            modes uniformly
+          </li>
+        </ul>
+        <p class="Pp"><b>Validator Functions</b>:</p>
+        <p class="Pp"></p>
+        <p class="Pp">Return conventions:</p>
+        <ul class="Bl-bullet">
+          <li>
+            Numeric validators: Return parsed value on success, INT_MIN/-1 on
+            error
+          </li>
+          <li>
+            Boolean validators: Return true/false with error message on failure
+          </li>
+          <li>String validators: Validate format, write to output buffer</li>
+        </ul>
+        <p class="Pp"><b>Typical Usage</b>:</p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre></pre>
+        <p class="Pp"><b>Option Parsing Helpers</b>:</p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            <b>strtoint_safe()</b><b>: Safe integer parsing with range
+              checking</b>
+          </li>
+          <li>
+            <b>find_similar_option()</b><b>: Typo detection using Levenshtein
+              distance</b>
+          </li>
+          <li>
+            <b>validate_positive_int_opt()</b><b>: Validate positive
+              integers</b>
+          </li>
+          <li>
+            <b>validate_port_opt()</b><b>: Validate port numbers (1-65535)</b>
+          </li>
+          <li><b>validate_fps_opt()</b><b>: Validate frame rates</b></li>
+          <li>
+            <b>validate_webcam_index()</b><b>: Validate webcam device
+              indices</b>
+          </li>
+        </ul>
+        <p class="Pp"><b>Display Option Parsers</b>:</p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            <b>parse_color_mode_option()</b><b>: Parse color mode strings (auto,
+              mono, 16, 256, truecolor)</b>
+          </li>
+          <li>
+            <b>parse_render_mode_option()</b><b>: Parse render mode (foreground,
+              background, half-block)</b>
+          </li>
+          <li>
+            <b>parse_palette_option()</b><b>: Parse palette type selection</b>
+          </li>
+          <li>
+            <b>parse_palette_chars_option()</b><b>: Parse custom palette
+              character set</b>
+          </li>
+        </ul>
+        <p class="Pp"><b>Terminal Functions</b>:</p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            <b>update_dimensions_for_full_height()</b><b>: Adjust dimensions to
+              use full terminal height</b>
+          </li>
+          <li>
+            <b>update_dimensions_to_terminal_size()</b><b>: Sync dimensions with
+              current terminal size</b>
+          </li>
+          <li>
+            <b>print_project_links()</b><b>: Print ascii-chat project links and
+              info</b>
+          </li>
+        </ul>
+        <p class="Pp"><b>Cryptography Helpers</b>:</p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            <b>detect_default_ssh_key()</b><b>: Find default SSH key if not
+              specified</b>
+          </li>
+          <li>
+            <b>validate_options_and_report()</b><b>: Cross-field validation with
+              error reporting</b>
+          </li>
+        </ul>
+        <p class="Pp"><b>See also</b></p>
+        <div class="Bd-indent">
+          options.h - Main <b>Options Module</b> module
+          <p class="Pp"></p>
+          <p class="Pp">
+            registry.h - Central registry of all <b>Options Module</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            <b>builder.h</b> - Builder API using these validators
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            validation.h - Additional <b>Validation Helpers</b> functions
+          </p>
+        </div>
+        <p class="Pp"><b>Author</b></p>
+        <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
+        <p class="Pp"><b>Date</b></p>
+        <div class="Bd-indent">January 2026</div>
+        <p class="Pp">
+          Definition in file <b>include/ascii-chat/options/common.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>image_source_t(3)</title>
   </head>
@@ -59,7 +31,7 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          image_source_t - Image source structure for multi-client video mixing.
+          image_source_t - One client's video input as seen by the compositor.
         </p>
         <p class="Pp"></p>
       </section>
@@ -79,8 +51,7 @@
             char
             <b>client_id</b> [<b>MAX_CLIENT_ID_LEN</b>]
             <br />
-            Unique client identifier for this source. <b>bool</b>
-            <b>has_video</b>
+            Unique client identifier for this source. bool <b>has_video</b>
             <br />
             Whether this client has active video stream.
             <br />
@@ -92,11 +63,12 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Image source structure for multi-client video mixing.</p>
         <p class="Pp">
-          Represents a single video source (client) in the video mixing
-          pipeline. This structure is used to collect video frames from all
-          active clients
+          Holds the current buffer-backed image, the stable client identifier
+          used for layout labels, and whether that client is actively sending
+          video. The image pointer is borrowed from the client's frame-buffer
+          system; this record does not free the pixels. This structure is used
+          to collect video frames from all active clients
         </p>
       </section>
       <section class="Sh">
@@ -121,7 +93,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="USAGE_PATTERN:">
-          <a class="permalink" href="#USAGE_PATTERN:">USAGE PATTERN: </a>
+          <a class="permalink" href="#USAGE_PATTERN:">USAGE PATTERN:
+          </a>
         </h1>
         <dl class="Bl-tag">
           <dt>1.</dt>
@@ -148,7 +121,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="VIDEO_MIXING:">
-          <a class="permalink" href="#VIDEO_MIXING:">VIDEO MIXING: </a>
+          <a class="permalink" href="#VIDEO_MIXING:">VIDEO MIXING:
+          </a>
         </h1>
         <p class="Pp">
           This structure is central to the multi-client video mixing system:
@@ -193,7 +167,10 @@
             client_id is used to identify which client this source represents.
           </p>
         </div>
-        <p class="Pp">Definition at line <b>211</b> of file <b>stream.c</b>.</p>
+        <p class="Pp">
+          Definition at line <b>224</b> of file
+          <b>src/server/stream.c</b>.
+        </p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -205,25 +182,26 @@
             <a class="permalink" href="#char_image_source_t::client_id_"
             >char image_source_t::client_id[<b>MAX_CLIENT_ID_LEN</b>]</a>
           </h2>
-          <p class="Pp">Unique client identifier for this source.</p>
           <p class="Pp">
-            Definition at line <b>215</b> of file <b>stream.c</b>.
+            Definition at line <b>228</b> of file
+            <b>src/server/stream.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> image_source_t::has_video</h2>
-          <p class="Pp">Whether this client has active video stream.</p>
+          <h2 class="Ss" id="bool_image_source_t::has_video">
+            <a class="permalink" href="#bool_image_source_t::has_video"
+            >bool image_source_t::has_video</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>217</b> of file <b>stream.c</b>.
+            Definition at line <b>230</b> of file
+            <b>src/server/stream.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>image_t</b>* image_source_t::image</h2>
           <p class="Pp">
-            Pointer to client's current video frame (owned by buffer system).
-          </p>
-          <p class="Pp">
-            Definition at line <b>213</b> of file <b>stream.c</b>.
+            Definition at line <b>226</b> of file
+            <b>src/server/stream.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -237,7 +215,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

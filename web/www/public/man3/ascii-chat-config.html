@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>config(3)</title>
   </head>
@@ -61,7 +33,7 @@
         <p class="Pp">config - Config Module</p>
         <p class="Pp">
           <br />
-          - The toml text file configuration file module.
+          - Configuration file discovery, loading, and template generation.
         </p>
         <p class="Pp"></p>
       </section>
@@ -77,10 +49,48 @@
           <p class="Pp">
             file <b>config.c</b>
             <br />
+            &#x1F4CB; Configuration file parser with schema validation and CLI
+            override support file <b>config.c</b>
+            <br />
             &#x1F4CB; TOML configuration file parser with schema validation and
             CLI override support file <b>config.h</b>
             <br />
-            TOML configuration file support for ascii-chat.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            union <b>option_parsed_value_t</b>
+            <br />
+            Scratch storage for the scalar value produced while parsing one
+            option. struct
+            <b>option_type_handler_t</b>
+            <br />
+            Function table for extracting, validating, storing, and formatting
+            one TOML option type. struct <b>config_builder_t</b>
+            <br />
+            Helper structure for building config content in a buffer.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>OPTIONS_CONFIG_QUESTION_BUFFER_SIZE</b> 4096
+            <br />
+            #define <b>OPTIONS_CONFIG_QUESTION_BUFFER_SIZE</b> 4096
+            <br />
+            #define <b>CONFIG_WRITTEN_FLAG_CAPACITY</b> 64
+            <br />
+            #define <b>CONFIG_CATEGORY_CAPACITY</b> 16
+            <br />
             <br />
           </p>
         </section>
@@ -90,24 +100,59 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_error_t</b> <b>config_load_and_apply</b> (<b
-            >asciichat_mode_t</b>
-            detected_mode, const char *config_path, <b>bool</b> strict,
-            <b>options_t</b> *opts)
+            <b>flags_schema_builder_t</b> *
+            <b>options_config_build_flags_schema</b> (option_mode_bitmask_t
+            mode_mask)
+            <br />
+            <b>asciichat_error_t</b> <b>config_load_and_apply</b>
+            (asciichat_mode_t detected_mode, const char *config_path, bool
+            strict, <b>options_t</b> *opts)
             <br />
             Main function to load configuration from file and apply to global
             options.
-            <b>asciichat_error_t</b> <b>config_load_system_and_user</b> (<b
-            >asciichat_mode_t</b>
-            detected_mode, <b>bool</b> strict, <b>options_t</b>
+            <b>asciichat_error_t</b> <b>config_create_default</b> (const char
+            *config_path)
+            <br />
+            Create a configuration template using the output path's extension.
+            <b>asciichat_error_t</b> <b>config_load_system_and_user</b>
+            (asciichat_mode_t detected_mode, bool strict, <b>options_t</b>
             *opts)
             <br />
             Load system config first, then user config (user config overrides
             system).
-            <b>asciichat_error_t</b> <b>config_create_default</b> (const char
-            *config_path)
+            <b>asciichat_error_t</b> <b>config_create_default_with_format</b>
+            (const char *config_path, flags_config_format_t format)
             <br />
-            Create default configuration file with all default values.
+            Create a configuration template in the specified format.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Internal_Macros">
+            <a class="permalink" href="#Internal_Macros">Internal Macros</a>
+          </h2>
+          <p class="Pp">
+            Incremental writer for generated configuration text. <b>Owned
+              Buffers</b><b>, </b>size<b>, and </b>capacity<b>
+              describe the owned output allocation, while
+            </b>overflow<b>
+              records an overrun; callers finish by taking the built buffer
+              through the builder API.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Function table for extracting, validating, storing, and formatting
+            one TOML option type
+            <br />
+            #define <b>CONFIG_DEBUG</b>(fmt, ...)
+            <br />
+            Print configuration debug message. #define <b>CONFIG_WARN</b>(fmt,
+            ...)
+            <br />
+            Print configuration warning using the logging system. #define
+            <b>CONFIG_DEBUG</b>(fmt, ...)
+            <br />
+            Print configuration debug message.
             <br />
           </p>
         </section>
@@ -117,17 +162,20 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">The toml text file configuration file module.</p>
         <p class="Pp">
-          This module provides functionality for loading configuration from TOML
-          files (typically located at ~/.ascii-chat/config.toml). Configuration
-          values are applied to global options, but command-line arguments
-          always take precedence over config file values.
+          TOML, JSON, and YAML configuration file support for ascii-chat
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          This module provides functionality for loading configuration files
+          (typically located at ~/.ascii-chat/config.toml). Configuration values
+          are applied to global options, but command-line arguments always take
+          precedence over config file values.
         </p>
         <p class="Pp"></p>
         <p class="Pp">The interface provides:</p>
         <ul class="Bl-bullet">
-          <li>TOML file parsing and validation</li>
+          <li>TOML, JSON, and YAML file parsing and validation</li>
           <li>Automatic configuration loading from standard location</li>
           <li>
             Non-fatal error handling (missing or malformed config files are
@@ -191,6 +239,171 @@
         <div class="Bd-indent">October 2025</div>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONFIG_CATEGORY_CAPACITY___16">
+            <a class="permalink" href="#_define_CONFIG_CATEGORY_CAPACITY___16"
+            >#define CONFIG_CATEGORY_CAPACITY 16</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/options/config/config.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>20</b> of file
+            <b>options/config/config.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>config_create_default()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">#define CONFIG_DEBUG( fmt, ...)</h2>
+          <p class="Pp">
+            #include &lt;<b>lib/options/config.c</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  do {                                                                         \
+<br/>
+    /* Debug messages are only shown in debug builds after logging is          \
+<br/>
+     * initialized */                                                          \
+<br/>
+    /* Use log_dev which safely checks initialization itself */                \
+<br/>
+    log_dev(fmt, ##__VA_ARGS__);                                               \
+<br/>
+  } while (0)</pre>
+          <pre></pre>
+          <p class="Pp">
+            Debug messages use the logging system if it's initialized, otherwise
+            they are silently dropped.
+          </p>
+          <p class="Pp">
+            Definition at line <b>78</b> of file <b>options/config.c</b>.
+          </p>
+          <pre>78 #define CONFIG_DEBUG(fmt, ...)                                                 \
+79   do {                                                                         \
+80     /* Debug messages are only shown in debug builds after logging is          \
+81      * initialized */                                                          \
+82     /* Use log_dev which safely checks initialization itself */                \
+83     log_dev(fmt, ##__VA_ARGS__);                                               \</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>config_load_system_and_user()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">#define CONFIG_DEBUG( fmt, ...)</h2>
+          <p class="Pp">
+            #include &lt;<b>lib/options/config/config.c</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  do {                                                                         \
+<br/>
+    /* Debug messages are only shown in debug builds after logging is          \
+<br/>
+     * initialized */                                                          \
+<br/>
+    /* Use log_dev which safely checks initialization itself */                \
+<br/>
+    log_dev(fmt, ##__VA_ARGS__);                                               \
+<br/>
+  } while (0)</pre>
+          <pre></pre>
+          <p class="Pp">
+            Debug messages use the logging system if it's initialized, otherwise
+            they are silently dropped.
+          </p>
+          <p class="Pp">
+            Definition at line <b>82</b> of file
+            <b>options/config/config.c</b>.
+          </p>
+          <pre>82 #define CONFIG_DEBUG(fmt, ...)                                                 \
+83   do {                                                                         \
+84     /* Debug messages are only shown in debug builds after logging is          \
+85      * initialized */                                                          \
+86     /* Use log_dev which safely checks initialization itself */                \
+87     log_dev(fmt, ##__VA_ARGS__);                                               \</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>config_load_system_and_user()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONFIG_WARN(_fmt,__">
+            <a class="permalink" href="#_define_CONFIG_WARN(_fmt,__"
+            >#define CONFIG_WARN( fmt, ...)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/options/config/config.c</b>&gt;<b></b><b
+            >Value:</b><b></b>
+          </p>
+          <pre>
+<br/>
+  do {                                                                         \
+<br/>
+    log_warn(&quot;Config file: &quot; fmt, ##__VA_ARGS__);                              \
+<br/>
+  } while (0)</pre>
+          <pre></pre>
+          <p class="Pp">
+            Uses log_warn so that config warnings respect the --quiet flag and
+            are routed through the logging system for proper filtering.
+          </p>
+          <p class="Pp">
+            Definition at line <b>71</b> of file
+            <b>options/config/config.c</b>.
+          </p>
+          <pre>71 #define CONFIG_WARN(fmt, ...)                                                  \
+72   do {                                                                         \
+73     log_warn(&quot;Config file: &quot; fmt, ##__VA_ARGS__);                              \
+74   } while (0)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>config_load_and_apply()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CONFIG_WRITTEN_FLAG_CAPACITY___64">
+            <a
+              class="permalink"
+              href="#_define_CONFIG_WRITTEN_FLAG_CAPACITY___64"
+            >#define CONFIG_WRITTEN_FLAG_CAPACITY 64</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/options/config/config.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>17</b> of file
+            <b>options/config/config.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>config_create_default()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">#define OPTIONS_CONFIG_QUESTION_BUFFER_SIZE 4096</h2>
+          <p class="Pp">#include &lt;<b>lib/options/config.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>14</b> of file <b>options/config.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>config_create_default()</b>, and
+            <b>config_create_default_with_format()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">#define OPTIONS_CONFIG_QUESTION_BUFFER_SIZE 4096</h2>
+          <p class="Pp">
+            #include &lt;<b>lib/options/config/config.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>14</b> of file
+            <b>options/config/config.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
           <a class="permalink" href="#Function_Documentation"
           >Function Documentation</a>
@@ -201,414 +414,561 @@
             config_path)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/options/config.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Create default configuration file with all default values.
+            #include &lt;<b>lib/options/config/config.c</b>&gt;<b></b>
           </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
-            <i>config_path</i> Path to config file to create (NULL uses default
-            location)
-            <br />
-            <i>opts</i> Options structure with values to write (use defaults for
-            a &quot;default&quot; config)
+            <i>config_path</i> Path to config file to create (NULL writes to
+            stdout)
           </div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">
             ASCIICHAT_OK on success, error code on failure
           </div>
           <p class="Pp">
-            Creates a new configuration file at the specified path (or default
-            location if config_path is NULL) with all configuration options set
-            to values from opts.
+            TOML templates contain commented settings. JSON and YAML templates
+            are empty mappings, preserving runtime defaults.
           </p>
           <p class="Pp"></p>
-          <p class="Pp">The created file includes:</p>
-          <ul class="Bl-bullet">
-            <li>Version comment at the top (current ascii-chat version)</li>
-            <li>All supported configuration sections with default values</li>
-            <li>Comments explaining each option</li>
-          </ul>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
             The function will create the directory structure if needed.
             <p class="Pp"></p>
             <p class="Pp">
-              If the file already exists, it will not be overwritten (returns
-              error).
+              Overwriting an existing file requires confirmation.
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>1317</b> of file <b>config.c</b>.
+            Definition at line <b>1501</b> of file
+            <b>options/config/config.c</b>.
           </p>
-          <pre>
-1317                                                                  {
-1318   char *config_path_expanded = NULL;
-1319
-1320   defer(SAFE_FREE(config_path_expanded));
-1321
-1322   // Create fresh options with all OPT_*_DEFAULT values
-1323   options_t defaults = options_t_new();
-1324
-1325   // Allocate buffer for building config content (256KB should be plenty)
-1326   const size_t BUFFER_CAPACITY = 256 * 1024;
-1327   config_builder_t builder = {0};
-1328   builder.buffer = SAFE_MALLOC(BUFFER_CAPACITY, char *);
-1329   if (!builder.buffer) {
-1330     return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate config buffer&quot;);
-1331   }
-1332   defer(SAFE_FREE(builder.buffer));
-1333   builder.capacity = BUFFER_CAPACITY;
-1334
-1335   // Build version comment in buffer
-1336   if (!config_builder_append(&amp;builder, &quot;# ascii-chat configuration file\n&quot;)) {
-1337     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1338   }
-1339   if (!config_builder_append(&amp;builder, &quot;# Generated by ascii-chat v%d.%d.%d-%s\n&quot;, ASCII_CHAT_VERSION_MAJOR,
-1340                              ASCII_CHAT_VERSION_MINOR, ASCII_CHAT_VERSION_PATCH, ASCII_CHAT_GIT_VERSION)) {
-1341     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1342   }
-1343   if (!config_builder_append(&amp;builder, &quot;#\n&quot;)) {
-1344     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1345   }
-1346   if (!config_builder_append(&amp;builder, &quot;# All options below are commented out because some configuration options\n&quot;)) {
-1347     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1348   }
-1349   if (!config_builder_append(&amp;builder, &quot;# conflict with each other (e.g., --file vs --url, --loop vs --url).\n&quot;)) {
-1350     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1351   }
-1352   if (!config_builder_append(&amp;builder, &quot;# Uncomment only the options you need and avoid conflicting combinations.\n&quot;)) {
-1353     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1354   }
-1355   if (!config_builder_append(&amp;builder, &quot;#\n&quot;)) {
-1356     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1357   }
-1358   if (!config_builder_append(&amp;builder,
-1359                              &quot;# If you upgrade ascii-chat and this version comment changes, you may need to\n&quot;)) {
-1360     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1361   }
-1362   if (!config_builder_append(&amp;builder, &quot;# delete and regenerate this file with: ascii-chat --config-create\n&quot;)) {
-1363     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1364   }
-1365   if (!config_builder_append(&amp;builder, &quot;#\n\n&quot;)) {
-1366     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1367   }
-1368
-1369   // Get all options from schema
-1370   size_t metadata_count = 0;
-1371   const config_option_metadata_t *metadata = config_schema_get_all(&amp;metadata_count);
-1372   {
-1373     const options_config_t *unified_config = options_preset_unified(NULL, NULL);
-1374     if (unified_config) {
-1375       (void)config_schema_build_from_configs(&amp;unified_config, 1);
-1376       options_config_destroy(unified_config);
-1377       metadata = config_schema_get_all(&amp;metadata_count);
-1378     }
-1379   }
-1380
-1381   // Build list of unique categories in order of first appearance
-1382   const char *categories[CONFIG_CATEGORY_CAPACITY] = {0}; // Max expected categories
-1383   size_t category_count = 0;
-1384
-1385   for (size_t i = 0; i &lt; metadata_count &amp;&amp; category_count &lt; CONFIG_CATEGORY_CAPACITY; i++) {
-1386     const char *category = metadata[i].category;
-1387     if (!category) {
-1388       continue;
-1389     }
-1390
-1391     // Check if category already in list
-1392     bool found = false;
-1393     for (size_t j = 0; j &lt; category_count; j++) {
-1394       if (categories[j] &amp;&amp; strcmp(categories[j], category) == 0) {
-1395         found = true;
-1396         break;
-1397       }
-1398     }
-1399
-1400     if (!found) {
-1401       categories[category_count++] = category;
-1402     }
-1403   }
-1404
-1405   // Build each section dynamically from schema
-1406   for (size_t cat_idx = 0; cat_idx &lt; category_count; cat_idx++) {
-1407     const char *category = categories[cat_idx];
-1408     if (!category) {
-1409       continue;
-1410     }
-1411
-1412     // Get all options for this category
-1413     size_t cat_option_count = 0;
-1414     const config_option_metadata_t **cat_options = config_schema_get_by_category(category, &amp;cat_option_count);
-1415
-1416     if (!cat_options || cat_option_count == 0) {
-1417       continue;
-1418     }
-1419
-1420     // Add section header
-1421     if (!config_builder_append(&amp;builder, &quot;[%s]\n&quot;, category)) {
-1422       return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1423     }
-1424
-1425     // Track which options we've written (to avoid duplicates)
-1426     bool written_flags[CONFIG_WRITTEN_FLAG_CAPACITY] = {0}; // Max options per category
-1427
-1428     // Add each option in this category
-1429     for (size_t opt_idx = 0; opt_idx &lt; cat_option_count &amp;&amp; opt_idx &lt; 64; opt_idx++) {
-1430       const config_option_metadata_t *meta = cat_options[opt_idx];
-1431       if (!meta || !meta-&gt;toml_key) {
-1432         continue;
-1433       }
-1434
-1435       // Skip if already written (duplicate)
-1436       if (written_flags[opt_idx]) {
-1437         continue;
-1438       }
-1439
-1440       // Skip if this is a duplicate of another option (check by TOML key, not field_offset)
-1441       // Note: Multiple options can map to the same field (e.g., server_log_file, client_log_file)
-1442       bool is_duplicate = false;
-1443       for (size_t j = 0; j &lt; opt_idx; j++) {
-1444         if (cat_options[j] &amp;&amp; cat_options[j]-&gt;toml_key &amp;&amp; meta-&gt;toml_key &amp;&amp;
-1445             strcmp(cat_options[j]-&gt;toml_key, meta-&gt;toml_key) == 0) {
-1446           is_duplicate = true;
-1447           break;
-1448         }
-1449       }
-1450       if (is_duplicate) {
-1451         continue;
-1452       }
-1453
-1454       // Get field pointer from default options (or mode-specific default if available)
-1455       const char *field_ptr = ((const char *)&amp;defaults) + meta-&gt;field_offset;
-1456
-1457       // Buffer to hold mode-specific default value if needed
-1458       char mode_default_buffer[OPTIONS_BUFF_SIZE] = {0};
-1459       int mode_default_int = 0;
-1460
-1461       // If this option has a mode_default_getter, use it to get the correct default
-1462       if (meta-&gt;mode_default_getter) {
-1463         asciichat_mode_t mode = extract_mode_from_bitmask(meta-&gt;mode_bitmask);
-1464         if (mode != MODE_INVALID) {
-1465           const void *default_value = meta-&gt;mode_default_getter(mode);
-1466           if (default_value) {
-1467             // Copy the default value to our buffer based on type
-1468             if (meta-&gt;type == OPTION_TYPE_STRING || meta-&gt;type == OPTION_TYPE_CALLBACK) {
-1469               const char *str_value = (const char *)default_value;
-1470               SAFE_STRNCPY(mode_default_buffer, str_value, sizeof(mode_default_buffer));
-1471               field_ptr = mode_default_buffer;
-1472             } else if (meta-&gt;type == OPTION_TYPE_INT) {
-1473               mode_default_int = *(const int *)default_value;
-1474               field_ptr = (const char *)&amp;mode_default_int;
-1475             }
-1476           }
-1477         }
-1478       }
-1479
-1480       // Add description comment if available
-1481       if (meta-&gt;description &amp;&amp; strlen(meta-&gt;description) &gt; 0) {
-1482         if (!config_builder_append(&amp;builder, &quot;# %s\n&quot;, meta-&gt;description)) {
-1483           return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1484         }
-1485       }
-1486
-1487       // Format and add the option value using handler (commented out to avoid conflicts)
-1488       if (g_type_handlers[meta-&gt;type].format_output) {
-1489         char formatted_value[BUFFER_SIZE_MEDIUM] = {0};
-1490         g_type_handlers[meta-&gt;type].format_output(field_ptr, meta-&gt;field_size, meta, formatted_value,
-1491                                                   sizeof(formatted_value));
-1492         const char *output_key = meta-&gt;toml_key;
-1493         size_t category_len = strlen(category);
-1494         if (strncmp(meta-&gt;toml_key, category, category_len) == 0 &amp;&amp; meta-&gt;toml_key[category_len] == '.') {
-1495           output_key = meta-&gt;toml_key + category_len + 1; // Strip &quot;&lt;category&gt;.&quot;
-1496         }
-1497
-1498         if (config_key_should_be_commented(meta-&gt;toml_key)) {
-1499           if (!config_builder_append(&amp;builder, &quot;# %s = %s\n&quot;, output_key, formatted_value)) {
-1500             return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1501           }
-1502         } else {
-1503           if (!config_builder_append(&amp;builder, &quot;%s = %s\n&quot;, output_key, formatted_value)) {
-1504             return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1505           }
-1506         }
-1507       }
-1508
-1509       // Add blank line after each option
-1510       if (!config_builder_append(&amp;builder, &quot;\n&quot;)) {
-1511         return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1512       }
-1513
-1514       written_flags[opt_idx] = true;
-1515     }
-1516
-1517     // Add blank line between sections (but not after the last section)
-1518     if (cat_idx &lt; category_count - 1) {
-1519       if (!config_builder_append(&amp;builder, &quot;\n&quot;)) {
-1520         return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
-1521       }
-1522     }
+          <pre>1502                                                                  {
+1503   char *config_path_expanded = NULL;
+1504
+1505   defer(SAFE_FREE(config_path_expanded));
+1506
+1507   // Create fresh options with all OPT_*_DEFAULT values
+1508   options_t defaults = options_t_new();
+1509
+1510   // Allocate buffer for building config content (256KB should be plenty)
+1511   const size_t BUFFER_CAPACITY = 256 * 1024;
+1512   config_builder_t builder = {0};
+1513   builder.buffer = SAFE_MALLOC(BUFFER_CAPACITY, char *);
+1514   if (!builder.buffer) {
+1515     return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate config buffer&quot;);
+1516   }
+1517   defer(SAFE_FREE(builder.buffer));
+1518   builder.capacity = BUFFER_CAPACITY;
+1519
+1520   // Build version comment in buffer
+1521   if (!config_builder_append(&amp;builder, &quot;# ascii-chat configuration file\n&quot;)) {
+1522     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
 1523   }
-1524
-1525   // Now write the buffer to either stdout or a file
-1526   if (config_path &amp;&amp; strlen(config_path) &gt; 0) {
-1527     // User provided a filepath - write to that file with overwrite prompt
-1528
-1529     // Expand and validate the path
-1530     config_path_expanded = expand_path(config_path);
-1531     if (!config_path_expanded) {
-1532       config_path_expanded = platform_strdup(config_path);
-1533     }
-1534
-1535     if (!config_path_expanded) {
-1536       return SET_ERRNO(ERROR_CONFIG, &quot;Failed to resolve config file path&quot;);
-1537     }
-1538
-1539     char *validated_config_path = NULL;
-1540     asciichat_error_t validate_result =
-1541         path_validate_user_path(config_path_expanded, PATH_ROLE_CONFIG_FILE, &amp;validated_config_path);
-1542     if (validate_result != ASCIICHAT_OK) {
-1543       SAFE_FREE(validated_config_path);
-1544       SAFE_FREE(config_path_expanded);
-1545       return validate_result;
-1546     }
-1547     // Free the old path before reassigning (defer will free the new one)
-1548     if (config_path_expanded != validated_config_path) {
-1549       SAFE_FREE(config_path_expanded);
-1550     }
-1551     config_path_expanded = validated_config_path;
-1552
-1553     // Check if file already exists
-1554     struct stat st;
-1555     if (stat(config_path_expanded, &amp;st) == 0) {
-1556       // File exists - ask user if they want to overwrite
-1557       log_plain(&quot;Config file already exists: %s&quot;, config_path_expanded);
-1558
-1559       char question[OPTIONS_CONFIG_QUESTION_BUFFER_SIZE];
-1560       safe_snprintf(question, sizeof(question), &quot;File already exists: %s\n\nOverwrite&quot;, config_path_expanded);
-1561       bool overwrite =
-1562           ui_notice_confirm_kind(UI_PROMPT_CONFIG_OVERWRITE, UI_NOTICE_WARNING, question, 30); // Default to No
-1563       if (!overwrite) {
-1564         log_plain(&quot;Config file creation cancelled.&quot;);
-1565         return SET_ERRNO(ERROR_CONFIG, &quot;User cancelled overwrite&quot;);
-1566       }
-1567
-1568       log_plain(&quot;Overwriting existing config file...&quot;);
-1569     }
-1570
-1571     // Create directory if needed
-1572     char *dir_path = platform_strdup(config_path_expanded);
-1573     if (!dir_path) {
-1574       return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate memory for directory path&quot;);
+1524   if (!config_builder_append(
+1525           &amp;builder, &quot;# Generated by ascii-chat v%d.%d.%d-%s\n&quot;,
+1526           ASCII_CHAT_VERSION_MAJOR, ASCII_CHAT_VERSION_MINOR,
+1527           ASCII_CHAT_VERSION_PATCH, ASCII_CHAT_GIT_VERSION)) {
+1528     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1529   }
+1530   if (!config_builder_append(&amp;builder, &quot;#\n&quot;)) {
+1531     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1532   }
+1533   if (!config_builder_append(&amp;builder,
+1534                              &quot;# All options below are commented out because &quot;
+1535                              &quot;some configuration options\n&quot;)) {
+1536     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1537   }
+1538   if (!config_builder_append(&amp;builder,
+1539                              &quot;# conflict with each other (e.g., --file vs &quot;
+1540                              &quot;--url, --loop vs --url).\n&quot;)) {
+1541     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1542   }
+1543   if (!config_builder_append(&amp;builder,
+1544                              &quot;# Uncomment only the options you need and avoid &quot;
+1545                              &quot;conflicting combinations.\n&quot;)) {
+1546     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1547   }
+1548   if (!config_builder_append(&amp;builder, &quot;#\n&quot;)) {
+1549     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1550   }
+1551   if (!config_builder_append(&amp;builder,
+1552                              &quot;# If you upgrade ascii-chat and this version &quot;
+1553                              &quot;comment changes, you may need to\n&quot;)) {
+1554     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1555   }
+1556   if (!config_builder_append(&amp;builder, &quot;# delete and regenerate this file &quot;
+1557                                        &quot;with: ascii-chat --config-create\n&quot;)) {
+1558     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1559   }
+1560   if (!config_builder_append(&amp;builder, &quot;#\n\n&quot;)) {
+1561     return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1562   }
+1563
+1564   // Get all options from schema
+1565   size_t metadata_count = 0;
+1566   const config_option_metadata_t *metadata =
+1567       config_schema_get_all(&amp;metadata_count);
+1568   {
+1569     options_config_t *unified_config = options_preset_unified(NULL, NULL);
+1570     if (unified_config) {
+1571       const options_config_t *schema_config = unified_config;
+1572       (void)config_schema_build_from_configs(&amp;schema_config, 1);
+1573       options_config_destroy(unified_config);
+1574       metadata = config_schema_get_all(&amp;metadata_count);
 1575     }
-1576     defer(SAFE_FREE(dir_path));
+1576   }
 1577
-1578     // Find the last path separator
-1579     char *last_sep = strrchr(dir_path, PATH_DELIM);
-1580
-1581     if (last_sep) {
-1582       *last_sep = '\0';
-1583       // Create directory recursively
-1584       asciichat_error_t mkdir_result = platform_mkdir_recursive(dir_path, DIR_PERM_PRIVATE);
-1585       if (mkdir_result != ASCIICHAT_OK) {
-1586         return mkdir_result;
-1587       }
+1578   // Build list of unique categories in order of first appearance
+1579   const char *categories[CONFIG_CATEGORY_CAPACITY] = {
+1580       0}; // Max expected categories
+1581   size_t category_count = 0;
+1582
+1583   for (size_t i = 0;
+1584        i &lt; metadata_count &amp;&amp; category_count &lt; CONFIG_CATEGORY_CAPACITY; i++) {
+1585     const char *category = metadata[i].category;
+1586     if (!category) {
+1587       continue;
 1588     }
 1589
-1590     // Open file for writing
-1591     FILE *output_file = platform_fopen(&quot;file_stream&quot;, config_path_expanded, &quot;w&quot;);
-1592     if (!output_file) {
-1593       return SET_ERRNO_SYS(ERROR_CONFIG, &quot;Failed to open config file for writing: %s&quot;, config_path_expanded);
-1594     }
-1595     defer(SAFE_FCLOSE(output_file));
-1596
-1597     // Write buffer to file
-1598     size_t written = fwrite(builder.buffer, 1, builder.size, output_file);
-1599     if (written != builder.size) {
-1600       asciichat_error_t error = SET_ERRNO_SYS(ERROR_CONFIG, &quot;Failed to write config to file: %s&quot;, config_path_expanded);
-1601       SAFE_FCLOSE(output_file);
-1602       return error;
-1603     }
-1604     // Publish buffered bytes before returning, including builds without defer instrumentation.
-1605     int close_result = fclose(output_file);
-1606     output_file = NULL;
-1607     if (close_result != 0) {
-1608       return SET_ERRNO_SYS(ERROR_CONFIG, &quot;Failed to close config file: %s&quot;, config_path_expanded);
+1590     // Check if category already in list
+1591     bool found = false;
+1592     for (size_t j = 0; j &lt; category_count; j++) {
+1593       if (categories[j] &amp;&amp; strcmp(categories[j], category) == 0) {
+1594         found = true;
+1595         break;
+1596       }
+1597     }
+1598
+1599     if (!found) {
+1600       categories[category_count++] = category;
+1601     }
+1602   }
+1603
+1604   // Build each section dynamically from schema
+1605   for (size_t cat_idx = 0; cat_idx &lt; category_count; cat_idx++) {
+1606     const char *category = categories[cat_idx];
+1607     if (!category) {
+1608       continue;
 1609     }
-1610   } else {
-1611     // No filepath provided - write buffer to stdout with automatic retry on transient errors
-1612     (void)platform_write_all(STDOUT_FILENO, builder.buffer, builder.size);
-1613     // Flush C stdio buffer and terminal to ensure piped output is written immediately
-1614     (void)fflush(stdout);
-1615     (void)terminal_flush(STDOUT_FILENO);
-1616   }
-1617
-1618   return ASCIICHAT_OK;
-1619 }</pre>
+1610
+1611     // Get all options for this category
+1612     size_t cat_option_count = 0;
+1613     const config_option_metadata_t **cat_options =
+1614         config_schema_get_by_category(category, &amp;cat_option_count);
+1615
+1616     if (!cat_options || cat_option_count == 0) {
+1617       continue;
+1618     }
+1619
+1620     // Add section header
+1621     if (!config_builder_append(&amp;builder, &quot;[%s]\n&quot;, category)) {
+1622       return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1623     }
+1624
+1625     // Track which options we've written (to avoid duplicates)
+1626     bool written_flags[CONFIG_WRITTEN_FLAG_CAPACITY] = {
+1627         0}; // Max options per category
+1628
+1629     // Add each option in this category
+1630     for (size_t opt_idx = 0; opt_idx &lt; cat_option_count &amp;&amp; opt_idx &lt; 64;
+1631          opt_idx++) {
+1632       const config_option_metadata_t *meta = cat_options[opt_idx];
+1633       if (!meta || !meta-&gt;toml_key) {
+1634         continue;
+1635       }
+1636
+1637       // Skip if already written (duplicate)
+1638       if (written_flags[opt_idx]) {
+1639         continue;
+1640       }
+1641
+1642       // Skip if this is a duplicate of another option (check by TOML key, not
+1643       // field_offset) Note: Multiple options can map to the same field (e.g.,
+1644       // server_log_file, client_log_file)
+1645       bool is_duplicate = false;
+1646       for (size_t j = 0; j &lt; opt_idx; j++) {
+1647         if (cat_options[j] &amp;&amp; cat_options[j]-&gt;toml_key &amp;&amp; meta-&gt;toml_key &amp;&amp;
+1648             strcmp(cat_options[j]-&gt;toml_key, meta-&gt;toml_key) == 0) {
+1649           is_duplicate = true;
+1650           break;
+1651         }
+1652       }
+1653       if (is_duplicate) {
+1654         continue;
+1655       }
+1656
+1657       // Get field pointer from default options (or mode-specific default if
+1658       // available)
+1659       const char *field_ptr = ((const char *)&amp;defaults) + meta-&gt;field_offset;
+1660
+1661       // Buffer to hold mode-specific default value if needed
+1662       char mode_default_buffer[OPTIONS_BUFF_SIZE] = {0};
+1663       int mode_default_int = 0;
+1664
+1665       // If this option has a mode_default_getter, use it to get the correct
+1666       // default
+1667       if (meta-&gt;mode_default_getter) {
+1668         asciichat_mode_t mode = extract_mode_from_bitmask(meta-&gt;mode_bitmask);
+1669         if (mode != MODE_INVALID) {
+1670           const void *default_value = meta-&gt;mode_default_getter(mode);
+1671           if (default_value) {
+1672             // Copy the default value to our buffer based on type
+1673             if (meta-&gt;type == OPTION_TYPE_STRING ||
+1674                 meta-&gt;type == OPTION_TYPE_CALLBACK) {
+1675               const char *str_value = (const char *)default_value;
+1676               SAFE_STRNCPY(mode_default_buffer, str_value,
+1677                            sizeof(mode_default_buffer));
+1678               field_ptr = mode_default_buffer;
+1679             } else if (meta-&gt;type == OPTION_TYPE_INT) {
+1680               mode_default_int = *(const int *)default_value;
+1681               field_ptr = (const char *)&amp;mode_default_int;
+1682             }
+1683           }
+1684         }
+1685       }
+1686
+1687       // Add description comment if available
+1688       if (meta-&gt;description &amp;&amp; strlen(meta-&gt;description) &gt; 0) {
+1689         if (!config_builder_append(&amp;builder, &quot;# %s\n&quot;, meta-&gt;description)) {
+1690           return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1691         }
+1692       }
+1693
+1694       // Format and add the option value using handler (commented out to avoid
+1695       // conflicts)
+1696       if (g_type_handlers[meta-&gt;type].format_output) {
+1697         char formatted_value[BUFFER_SIZE_MEDIUM] = {0};
+1698         g_type_handlers[meta-&gt;type].format_output(field_ptr, meta-&gt;field_size,
+1699                                                   meta, formatted_value,
+1700                                                   sizeof(formatted_value));
+1701         const char *output_key = meta-&gt;toml_key;
+1702         size_t category_len = strlen(category);
+1703         if (strncmp(meta-&gt;toml_key, category, category_len) == 0 &amp;&amp;
+1704             meta-&gt;toml_key[category_len] == '.') {
+1705           output_key = meta-&gt;toml_key + category_len + 1; // Strip &quot;&lt;category&gt;.&quot;
+1706         }
+1707
+1708         if (config_key_should_be_commented(meta-&gt;toml_key)) {
+1709           if (!config_builder_append(&amp;builder, &quot;# %s = %s\n&quot;, output_key,
+1710                                      formatted_value)) {
+1711             return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1712           }
+1713         } else {
+1714           if (!config_builder_append(&amp;builder, &quot;%s = %s\n&quot;, output_key,
+1715                                      formatted_value)) {
+1716             return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1717           }
+1718         }
+1719       }
+1720
+1721       // Add blank line after each option
+1722       if (!config_builder_append(&amp;builder, &quot;\n&quot;)) {
+1723         return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1724       }
+1725
+1726       written_flags[opt_idx] = true;
+1727     }
+1728
+1729     // Add blank line between sections (but not after the last section)
+1730     if (cat_idx &lt; category_count - 1) {
+1731       if (!config_builder_append(&amp;builder, &quot;\n&quot;)) {
+1732         return SET_ERRNO(ERROR_CONFIG, &quot;Config too large to fit in buffer&quot;);
+1733       }
+1734     }
+1735   }
+1736
+1737   // Now write the buffer to either stdout or a file
+1738   if (config_path &amp;&amp; strlen(config_path) &gt; 0) {
+1739     // User provided a filepath - write to that file with overwrite prompt
+1740
+1741     // Expand and validate the path
+1742     config_path_expanded = expand_path(config_path);
+1743     if (!config_path_expanded) {
+1744       SAFE_STRDUP(config_path_expanded, config_path);
+1745     }
+1746
+1747     if (!config_path_expanded) {
+1748       return SET_ERRNO(ERROR_CONFIG, &quot;Failed to resolve config file path&quot;);
+1749     }
+1750
+1751     char *validated_config_path = NULL;
+1752     asciichat_error_t validate_result = path_validate_user_path(
+1753         config_path_expanded, PATH_ROLE_CONFIG_FILE, &amp;validated_config_path);
+1754     if (validate_result != ASCIICHAT_OK) {
+1755       SAFE_FREE(validated_config_path);
+1756       SAFE_FREE(config_path_expanded);
+1757       return validate_result;
+1758     }
+1759     // Free the old path before reassigning (defer will free the new one)
+1760     if (config_path_expanded != validated_config_path) {
+1761       SAFE_FREE(config_path_expanded);
+1762     }
+1763     config_path_expanded = validated_config_path;
+1764
+1765     // Check if file already exists
+1766     struct stat st;
+1767     if (stat(config_path_expanded, &amp;st) == 0) {
+1768       // File exists - ask user if they want to overwrite
+1769       log_plain(&quot;Config file already exists: %s&quot;, config_path_expanded);
+1770
+1771       char question[OPTIONS_CONFIG_QUESTION_BUFFER_SIZE];
+1772       safe_snprintf(question, sizeof(question),
+1773                     &quot;File already exists: %s\n\nOverwrite&quot;,
+1774                     config_path_expanded);
+1775       bool overwrite =
+1776           ui_notice_confirm_kind(UI_PROMPT_CONFIG_OVERWRITE, UI_NOTICE_WARNING,
+1777                                  question, 30); // Default to No
+1778       if (!overwrite) {
+1779         log_plain(&quot;Config file creation cancelled.&quot;);
+1780         return SET_ERRNO(ERROR_CONFIG, &quot;User cancelled overwrite&quot;);
+1781       }
+1782
+1783       log_plain(&quot;Overwriting existing config file...&quot;);
+1784     }
+1785
+1786     // Create directory if needed
+1787     char *dir_path = NULL;
+1788     SAFE_STRDUP(dir_path, config_path_expanded);
+1789     if (!dir_path) {
+1790       return SET_ERRNO(ERROR_MEMORY,
+1791                        &quot;Failed to allocate memory for directory path&quot;);
+1792     }
+1793     defer(SAFE_FREE(dir_path));
+1794
+1795     // Find the last path separator
+1796     char *last_sep = strrchr(dir_path, PATH_DELIM);
+1797
+1798     if (last_sep) {
+1799       *last_sep = '\0';
+1800       // Create directory recursively
+1801       asciichat_error_t mkdir_result =
+1802           platform_mkdir_recursive(dir_path, DIR_PERM_PRIVATE);
+1803       if (mkdir_result != ASCIICHAT_OK) {
+1804         return mkdir_result;
+1805       }
+1806     }
+1807
+1808     // Open file for writing
+1809     FILE *output_file =
+1810         platform_fopen(&quot;file_stream&quot;, config_path_expanded, &quot;w&quot;);
+1811     if (!output_file) {
+1812       return SET_ERRNO_SYS(ERROR_CONFIG,
+1813                            &quot;Failed to open config file for writing: %s&quot;,
+1814                            config_path_expanded);
+1815     }
+1816     defer(SAFE_FCLOSE(output_file));
+1817
+1818     // Write buffer to file
+1819     size_t written = fwrite(builder.buffer, 1, builder.size, output_file);
+1820     if (written != builder.size) {
+1821       asciichat_error_t error =
+1822           SET_ERRNO_SYS(ERROR_CONFIG, &quot;Failed to write config to file: %s&quot;,
+1823                         config_path_expanded);
+1824       SAFE_FCLOSE(output_file);
+1825       return error;
+1826     }
+1827     // Publish buffered bytes before returning, including builds without defer
+1828     // instrumentation.
+1829     int close_result = fclose(output_file);
+1830     output_file = NULL;
+1831     if (close_result != 0) {
+1832       return SET_ERRNO_SYS(ERROR_CONFIG, &quot;Failed to close config file: %s&quot;,
+1833                            config_path_expanded);
+1834     }
+1835   } else {
+1836     // No filepath provided - write buffer to stdout with automatic retry on
+1837     // transient errors
+1838     (void)platform_write_all(STDOUT_FILENO, builder.buffer, builder.size);
+1839     // Flush C stdio buffer and terminal to ensure piped output is written
+1840     // immediately
+1841     (void)fflush(stdout);
+1842     (void)terminal_flush(STDOUT_FILENO);
+1843   }
+1844
+1845   return ASCIICHAT_OK;</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>ASCII_CHAT_GIT_VERSION</b>,
-            <b>ASCII_CHAT_VERSION_MAJOR</b>, <b>ASCII_CHAT_VERSION_MINOR</b>,
-            <b>ASCII_CHAT_VERSION_PATCH</b>, <b>ASCIICHAT_OK</b>,
-            <b>config_builder_t::buffer</b>, <b>BUFFER_SIZE_MEDIUM</b>,
-            <b>config_builder_t::capacity</b>,
-            <b>config_option_metadata_t::category</b>,
-            <b>CONFIG_CATEGORY_CAPACITY</b>, <b>config_create_default()</b>,
-            <b>config_schema_build_from_configs()</b>,
-            <b>config_schema_get_all()</b>,
-            <b>config_schema_get_by_category()</b>,
-            <b>CONFIG_WRITTEN_FLAG_CAPACITY</b>, <b>defer</b>,
-            <b>config_option_metadata_t::description</b>,
-            <b>DIR_PERM_PRIVATE</b>, <b>ERROR_CONFIG</b>, <b>ERROR_MEMORY</b>,
-            <b>expand_path()</b>, <b>config_option_metadata_t::field_offset</b>,
+            References <b>ASCIICHAT_OK</b>, <b>config_builder_t::buffer</b>,
+            <b>BUFFER_SIZE_MEDIUM</b>, <b>config_builder_t::capacity</b>,
+            <b>config_option_metadata_t::category</b>, <b
+            >CONFIG_CATEGORY_CAPACITY</b>,
+            <b>config_schema_build_from_configs()</b>, <b
+            >config_schema_get_all()</b>,
+            <b>config_schema_get_by_category()</b>, <b
+            >CONFIG_WRITTEN_FLAG_CAPACITY</b>,
+            <b>config_option_metadata_t::description</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_MEMORY</b>, <b>expand_path()</b>,
+            <b>config_option_metadata_t::field_offset</b>,
             <b>config_option_metadata_t::field_size</b>, <b>log_plain</b>,
             <b>config_option_metadata_t::mode_bitmask</b>,
             <b>config_option_metadata_t::mode_default_getter</b>,
-            <b>MODE_INVALID</b>, <b>OPTION_TYPE_CALLBACK</b>,
-            <b>OPTION_TYPE_INT</b>, <b>OPTION_TYPE_STRING</b>,
-            <b>OPTIONS_BUFF_SIZE</b>, <b>options_config_destroy()</b>,
-            <b>OPTIONS_CONFIG_QUESTION_BUFFER_SIZE</b>,
+            <b>OPTION_TYPE_CALLBACK</b>, <b>OPTION_TYPE_INT</b>,
+            <b>OPTION_TYPE_STRING</b>, <b>OPTIONS_BUFF_SIZE</b>,
+            <b>options_config_destroy()</b>, <b
+            >OPTIONS_CONFIG_QUESTION_BUFFER_SIZE</b>,
             <b>options_preset_unified()</b>, <b>options_t_new()</b>,
-            <b>PATH_DELIM</b>, <b>PATH_ROLE_CONFIG_FILE</b>,
-            <b>path_validate_user_path()</b>, <b>platform_fopen()</b>,
-            <b>platform_mkdir_recursive()</b>, <b>platform_strdup()</b>,
-            <b>platform_write_all()</b>, <b>SAFE_FCLOSE</b>, <b>SAFE_FREE</b>,
-            <b>SAFE_MALLOC</b>, <b>safe_snprintf()</b>, <b>SAFE_STRNCPY</b>,
-            <b>SET_ERRNO</b>, <b>SET_ERRNO_SYS</b>,
-            <b>config_builder_t::size</b>, <b>terminal_flush()</b>,
-            <b>config_option_metadata_t::toml_key</b>,
-            <b>config_option_metadata_t::type</b>,
-            <b>ui_notice_confirm_kind()</b>, <b>UI_NOTICE_WARNING</b>, and
-            <b>UI_PROMPT_CONFIG_OVERWRITE</b>.
+            <b>PATH_ROLE_CONFIG_FILE</b>, <b>path_validate_user_path()</b>,
+            <b>platform_fopen()</b>, <b>platform_mkdir_recursive()</b>,
+            <b>SAFE_FCLOSE</b>, <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>,
+            <b>SAFE_STRDUP</b>, <b>SAFE_STRNCPY</b>, <b>SET_ERRNO</b>,
+            <b>SET_ERRNO_SYS</b>, <b>config_builder_t::size</b>,
+            <b>terminal_flush()</b>, <b>config_option_metadata_t::toml_key</b>,
+            <b>config_option_metadata_t::type</b>, <b
+            >ui_notice_confirm_kind()</b>, and
+            <b>UI_NOTICE_WARNING</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> config_create_default_with_format (const
+            char * config_path, flags_config_format_t format)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/options/config.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Referenced by <b>action_create_config()</b>, and
+            Definition at line <b>240</b> of file <b>options/config.c</b>.
+          </p>
+          <pre>242                                                                 {
+243   char *expanded_path = NULL;
+244   defer(SAFE_FREE(expanded_path));
+245
+246   const char *output_path = &quot;-&quot;;
+247   if (config_path &amp;&amp; config_path[0] != '\0' &amp;&amp; strcmp(config_path, &quot;-&quot;) != 0) {
+248     expanded_path = expand_path(config_path);
+249     if (!expanded_path)
+250       SAFE_STRDUP(expanded_path, config_path);
+251     if (!expanded_path)
+252       return SET_ERRNO(ERROR_MEMORY, &quot;Failed to resolve config file path&quot;);
+253
+254     char *validated_path = NULL;
+255     asciichat_error_t validation = path_validate_user_path(
+256         expanded_path, PATH_ROLE_CONFIG_FILE, &amp;validated_path);
+257     if (validation != ASCIICHAT_OK) {
+258       SAFE_FREE(validated_path);
+259       return validation;
+260     }
+261     SAFE_FREE(expanded_path);
+262     expanded_path = validated_path;
+263     output_path = expanded_path;
+264
+265     asciichat_error_t confirmation = config_confirm_write(output_path, format);
+266     if (confirmation != ASCIICHAT_OK)
+267       return confirmation;
+268
+269     struct stat st;
+270     if (stat(output_path, &amp;st) == 0) {
+271       if (!platform_is_regular_file(output_path) ||
+272           platform_access(output_path, PLATFORM_ACCESS_READ) != 0)
+273         return SET_ERRNO(ERROR_CONFIG, &quot;Not a readable configuration file: %s&quot;,
+274                          output_path);
+275       log_plain(&quot;Config file already exists: %s&quot;, output_path);
+276       char question[OPTIONS_CONFIG_QUESTION_BUFFER_SIZE];
+277       safe_snprintf(question, sizeof(question),
+278                     &quot;File already exists: %s\n\nOverwrite&quot;, output_path);
+279       if (!ui_notice_confirm_kind(UI_PROMPT_CONFIG_OVERWRITE, UI_NOTICE_WARNING,
+280                                   question, 30))
+281         return SET_ERRNO(ERROR_CONFIG, &quot;User cancelled overwrite&quot;);
+282     } else if (errno != ENOENT) {
+283       return SET_ERRNO(ERROR_CONFIG,
+284                        &quot;Unable to access configuration file '%s': %s&quot;,
+285                        output_path, platform_strerror(errno));
+286     }
+287
+288     const char *separator = strrchr(output_path, PATH_DELIM);
+289     if (separator &amp;&amp; separator != output_path) {
+290       char directory[PLATFORM_MAX_PATH_LENGTH];
+291       const size_t length = (size_t)(separator - output_path);
+292       if (length &gt;= sizeof(directory))
+293         return SET_ERRNO(ERROR_CONFIG,
+294                          &quot;Configuration directory path is too long&quot;);
+295       memcpy(directory, output_path, length);
+296       directory[length] = '\0';
+297       asciichat_error_t mkdir_result =
+298           platform_mkdir_recursive(directory, DIR_PERM_PRIVATE);
+299       if (mkdir_result != ASCIICHAT_OK)
+300         return mkdir_result;
+301     }
+302   }
+303
+304   if (format == FLAGS_CONFIG_AUTO)
+305     format = flags_config_format_from_path(output_path);
+306   if (format == FLAGS_CONFIG_JSON || format == FLAGS_CONFIG_YAML) {
+307     // A fresh template preserves each mode's runtime defaults.
+308     const flags_schema_t schema = {0};
+309     flags_context_t *context = flags_create(&amp;schema, NULL, 0);
+310     if (!context)
+311       return SET_ERRNO(ERROR_MEMORY, &quot;Failed to create configuration context&quot;);
+312     bool written = flags_config_write(context, output_path, format);
+313     flags_destroy(context);
+314     if (!written)
+315       return SET_ERRNO(ERROR_CONFIG, &quot;Failed to write configuration to '%s'&quot;,
+316                        output_path);
+317     return ASCIICHAT_OK;
+318   }
+319
+320   options_t defaults = options_t_new();
+321   flags_schema_builder_t *builder =
+322       options_config_build_flags_schema(OPTION_MODE_ALL);
+323   if (!builder)
+324     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to build configuration schema&quot;);
+325   flags_context_t *context = flags_create(flags_schema_builder_schema(builder),
+326                                           &amp;defaults, sizeof(defaults));
+327   if (!context) {
+328     flags_schema_builder_destroy(builder);
+329     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to create configuration context&quot;);
+330   }
+331
+332   FILE *output = strcmp(output_path, &quot;-&quot;) == 0
+333                      ? stdout
+334                      : platform_fopen(&quot;file_stream&quot;, output_path, &quot;wb&quot;);
+335   bool written = output &amp;&amp; config_write_template(output, context);
+336   if (output == stdout)
+337     written = fflush(output) == 0 &amp;&amp; written;
+338   else if (output)
+339     written = fclose(output) == 0 &amp;&amp; written;
+340   flags_destroy(context);
+341   flags_schema_builder_destroy(builder);
+342   if (!written)
+343     return SET_ERRNO(ERROR_CONFIG, &quot;Failed to write configuration to '%s'&quot;,
+344                      output_path);
+345   return ASCIICHAT_OK;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_CONFIG</b>,
+            <b>ERROR_MEMORY</b>, <b>expand_path()</b>, <b>log_plain</b>,
+            <b>options_config_build_flags_schema()</b>,
+            <b>OPTIONS_CONFIG_QUESTION_BUFFER_SIZE</b>, <b>options_t_new()</b>,
+            <b>PATH_ROLE_CONFIG_FILE</b>, <b>path_validate_user_path()</b>,
+            <b>platform_access()</b>, <b>platform_fopen()</b>,
+            <b>platform_is_regular_file()</b>, <b
+            >platform_mkdir_recursive()</b>,
+            <b>platform_strerror()</b>, <b>SAFE_FREE</b>, <b>SAFE_STRDUP</b>,
+            <b>SET_ERRNO</b>, <b>ui_notice_confirm_kind()</b>, and
+            <b>UI_NOTICE_WARNING</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>action_create_config_with_format()</b>, and
             <b>config_create_default()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b> config_load_and_apply (<b
-            >asciichat_mode_t</b>
-            detected_mode, const char * config_path, <b>bool</b> strict,
-            <b>options_t</b> * opts)
+            <b>asciichat_error_t</b> config_load_and_apply (asciichat_mode_t
+            detected_mode, const char * config_path, bool strict, <b
+            >options_t</b> * opts)
           </h2>
           <p class="Pp">
-            #include &lt;<b>lib/options/config/config.c</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Main function to load configuration from file and apply to global
-            options. Load configuration from TOML file and apply to global
-            options.
+            #include &lt;<b>lib/options/config/config.c</b>&gt;<b>Load
+              configuration from a TOML, JSON, or YAML file.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
-            <i>is_client</i> <b>true</b><b>
-              if loading client configuration,
-            </b><b>false</b><b> for server configuration</b>
+            <i>is_client</i> true if loading client configuration, false for
+            server configuration
             <br />
             <i>config_path</i> Optional path to config file (NULL uses default
             location)
@@ -659,7 +1019,8 @@
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            This function should be called before <b>options_init()</b><b>
+            This function should be called before
+            <b>options_init()</b><b>
               parses command-line arguments to ensure CLI arguments can override
               config file values.</b>
             <p class="Pp"></p>
@@ -670,9 +1031,7 @@
           </div>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
-            <i>is_client</i> <b>true</b><b>
-              if loading client configuration,
-            </b><b>false</b><b> for server configuration</b>
+            <i>detected_mode</i> Mode whose configuration keys are available.
             <br />
             <i>config_path</i> Optional path to config file (NULL uses default
             location)
@@ -714,12 +1073,15 @@
             <li>[<b>Network Module</b>]<b>: </b>port<b></b></li>
             <li>[server]: bind_ipv4, bind_ipv6</li>
             <li>
-              [client]: address, width, height, webcam_index, flip_x, flip_y,
-              color_mode, render_mode, fps, stretch, quiet, snapshot_mode,
-              snapshot_delay, <b>test_pattern</b><b>, </b>show_capabilities<b>,
+              [client]: address, <b>width</b><b>, </b><b>height</b><b>,
+              </b>webcam_index<b>, </b>flip_x<b>, </b>flip_y<b>,
+              </b><b>color_mode</b><b>, </b><b>render_mode</b><b>, </b>fps<b>,
+              </b>stretch<b>, </b>quiet<b>, </b>snapshot_mode<b>,
+              </b>snapshot_delay<b>,
+              </b><b>test_pattern</b><b>, </b>show_capabilities<b>,
               </b>force_utf8<b></b>
             </li>
-            <li>[<b>Audio</b>]<b>: </b>enabled<b>, </b>device<b></b></li>
+            <li>[<b>audio</b>]<b>: </b><b>enabled</b><b>, </b>device<b></b></li>
             <li>
               [<b>Character Palettes</b>]<b>: </b>type<b>, </b>chars<b></b>
             </li>
@@ -736,7 +1098,8 @@
           </ul>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            This function should be called before <b>options_init()</b><b>
+            This function should be called before
+            <b>options_init()</b><b>
               parses command-line arguments, so that CLI arguments can override
               config file values.</b>
             <p class="Pp"></p>
@@ -758,196 +1121,210 @@
             logging may not be initialized yet when this function is called.
           </div>
           <p class="Pp">
-            Definition at line <b>1093</b> of file <b>config.c</b>.
+            Definition at line <b>1241</b> of file
+            <b>options/config/config.c</b>.
           </p>
-          <pre>
-1094                                                          {
-1095   // detected_mode is used in config_apply_schema for bitmask validation
-1096   char *config_path_expanded = NULL;
-1097   defer(SAFE_FREE(config_path_expanded));
-1098
-1099   if (config_path) {
-1100     // Use custom path provided
-1101     config_path_expanded = expand_path(config_path);
-1102     if (!config_path_expanded) {
-1103       // If expansion fails, try using as-is (might already be absolute)
-1104       config_path_expanded = platform_strdup(config_path);
-1105     }
-1106   } else {
-1107     // Use default location with XDG support
-1108     char *config_dir = get_config_dir();
-1109     defer(SAFE_FREE(config_dir));
-1110     if (config_dir) {
-1111       size_t len = strlen(config_dir) + strlen(&quot;config.toml&quot;) + 1;
-1112       config_path_expanded = SAFE_MALLOC(len, char *);
-1113       if (config_path_expanded) {
-1114         safe_snprintf(config_path_expanded, len, &quot;%sconfig.toml&quot;, config_dir);
-1115       }
-1116     }
-1117
-1118     // Fallback to ~/.ascii-chat/config.toml
-1119     if (!config_path_expanded) {
-1120       config_path_expanded = expand_path(&quot;~/.ascii-chat/config.toml&quot;);
-1121     }
-1122   }
-1123
-1124   if (!config_path_expanded) {
-1125     if (strict) {
-1126       return SET_ERRNO(ERROR_CONFIG, &quot;Failed to resolve config file path&quot;);
-1127     }
-1128     return ASCIICHAT_OK;
-1129   }
-1130
-1131   char *validated_config_path = NULL;
-1132   // An optional default config is allowed not to exist. Check this before the
-1133   // whitelist validator, which quite correctly rejects paths whose parent
-1134   // directory has not been created yet but should not turn that normal case
-1135   // into a configuration error.
-1136   if (!strict &amp;&amp; platform_access(config_path_expanded, PLATFORM_ACCESS_EXISTS) != 0 &amp;&amp; errno == ENOENT) {
-1137     SAFE_FREE(config_path_expanded);
-1138     return ASCIICHAT_OK;
-1139   }
-1140   asciichat_error_t validate_result =
-1141       path_validate_user_path(config_path_expanded, PATH_ROLE_CONFIG_FILE, &amp;validated_config_path);
-1142   if (validate_result != ASCIICHAT_OK) {
-1143     SAFE_FREE(validated_config_path);
-1144     SAFE_FREE(config_path_expanded);
-1145     return validate_result;
-1146   }
-1147   // Free the old path before reassigning (defer will free the new one)
-1148   if (config_path_expanded != validated_config_path) {
-1149     SAFE_FREE(config_path_expanded);
-1150   }
-1151   config_path_expanded = validated_config_path;
-1152
-1153   // Determine display path for error messages (before any early returns)
-1154   const char *display_path = config_path ? config_path : config_path_expanded;
-1155
-1156   // Log that we're attempting to load config (before logging is initialized, use stderr)
-1157   // Only print if terminal output is enabled (suppress with --quiet)
-1158   if (config_path &amp;&amp; log_get_terminal_output()) {
-1159     log_debug(&quot;Loading configuration from: %s&quot;, display_path);
-1160   }
-1161
-1162   // Check if config file exists
-1163   struct stat st;
-1164   if (stat(config_path_expanded, &amp;st) != 0) {
-1165     if (strict) {
-1166       return SET_ERRNO(ERROR_CONFIG, &quot;Config file does not exist: '%s'&quot;, display_path);
-1167     }
-1168     // File doesn't exist, that's OK - not required (non-strict mode)
-1169     return ASCIICHAT_OK;
-1170   }
-1171
-1172   // Verify it's a regular file
-1173   if (!S_ISREG(st.st_mode)) {
-1174     if (strict) {
-1175       return SET_ERRNO(ERROR_CONFIG, &quot;Config file exists but is not a regular file: '%s'&quot;, display_path);
-1176     }
-1177     CONFIG_WARN(&quot;Config file exists but is not a regular file: '%s' (skipping)&quot;, display_path);
-1178     return ASCIICHAT_OK;
-1179   }
-1180
-1181   // Parse TOML file
-1182   toml_result_t result = toml_parse_file_ex(config_path_expanded);
-1183   // Ensure TOML resources are freed at ALL function exit points (defer handles cleanup)
-1184   defer(toml_free(result));
-1185
-1186   if (!result.ok) {
-1187     // result.errmsg is an array, so check its first character
-1188     const char *errmsg = (strlen(result.errmsg) &gt; 0) ? result.errmsg : &quot;Unknown parse error&quot;;
-1189
-1190     if (strict) {
-1191       // For strict mode, return detailed error message directly
-1192       // Note: SET_ERRNO stores the message in context, but asciichat_error_string() only returns generic codes
-1193       // So we need to format the error message ourselves here
-1194       char error_buffer[BUFFER_SIZE_MEDIUM];
-1195       safe_snprintf(error_buffer, sizeof(error_buffer), &quot;Failed to parse config file '%s': %s&quot;, display_path, errmsg);
-1196       toml_free(result); // Explicit cleanup before return (defer transformation not applied)
-1197       return SET_ERRNO(ERROR_CONFIG, &quot;%s&quot;, error_buffer);
-1198     }
-1199     CONFIG_WARN(&quot;Failed to parse config file '%s': %s (skipping)&quot;, display_path, errmsg);
-1200     toml_free(result);   // Explicit cleanup before return (defer transformation not applied)
-1201     return ASCIICHAT_OK; // Non-fatal error
-1202   }
-1203
-1204   // Apply configuration using schema-driven parser with bitmask validation
-1205   asciichat_errno_scope_t schema_scope = errno_scope_begin();
-1206   asciichat_error_t schema_result = config_apply_schema(result.toptab, detected_mode, opts, strict);
-1207
-1208   if (schema_result != ASCIICHAT_OK &amp;&amp; strict) {
-1209     toml_free(result); // Explicit cleanup before return (defer transformation not applied)
-1210     return schema_result;
-1211   }
-1212   if (strict &amp;&amp; schema_result == ASCIICHAT_OK)
-1213     ASSERT_NO_ERRNO_SINCE(schema_scope);
-1214   errno_scope_end(schema_scope, ASCIICHAT_ERRNO_DISMISSED);
-1215   // In non-strict mode, continue even if some options failed validation
-1216
-1217   CONFIG_DEBUG(&quot;Loaded configuration from %s&quot;, display_path);
-1218
-1219   // Log successful config load (use stderr since logging may not be initialized yet)
-1220   // Only print if terminal output is enabled (suppress with --quiet)
-1221   if (log_get_terminal_output()) {
-1222     log_debug(&quot;Loaded configuration from: %s&quot;, display_path);
-1223   }
-1224
-1225   // Update RCU system with modified options (for test compatibility)
-1226   // In real usage, options_state_set is called later after CLI parsing
-1227   asciichat_errno_scope_t rcu_scope = errno_scope_begin();
-1228   asciichat_error_t rcu_result = options_state_set(opts);
-1229   if (rcu_result != ASCIICHAT_OK) {
-1230     // Non-fatal - RCU might not be initialized yet in some test scenarios
-1231     // But log as warning so tests can see if this is the issue
-1232     CONFIG_WARN(&quot;Failed to update RCU options state: %d (values may not be persisted)&quot;, rcu_result);
-1233   } else {
-1234     ASSERT_NO_ERRNO_SINCE(rcu_scope);
-1235   }
-1236   errno_scope_end(rcu_scope, ASCIICHAT_ERRNO_DISMISSED);
-1237
-1238   toml_free(result); // Explicit cleanup before return (defer transformation not applied)
-1239   return ASCIICHAT_OK;
-1240 }</pre>
+          <pre>1244                                                          {
+1245   // detected_mode is used in config_apply_schema for bitmask validation
+1246   char *config_path_expanded = NULL;
+1247   defer(SAFE_FREE(config_path_expanded));
+1248
+1249   if (config_path) {
+1250     // Use custom path provided
+1251     config_path_expanded = expand_path(config_path);
+1252     if (!config_path_expanded) {
+1253       // If expansion fails, try using as-is (might already be absolute)
+1254       SAFE_STRDUP(config_path_expanded, config_path);
+1255     }
+1256   } else {
+1257     // Use default location with XDG support
+1258     char *config_dir = get_config_dir();
+1259     defer(free(config_dir));
+1260     if (config_dir) {
+1261       size_t len = strlen(config_dir) + strlen(&quot;config.toml&quot;) + 1;
+1262       config_path_expanded = SAFE_MALLOC(len, char *);
+1263       if (config_path_expanded) {
+1264         safe_snprintf(config_path_expanded, len, &quot;%sconfig.toml&quot;, config_dir);
+1265       }
+1266     }
+1267
+1268     // Fallback to ~/.ascii-chat/config.toml
+1269     if (!config_path_expanded) {
+1270       config_path_expanded = expand_path(&quot;~/.ascii-chat/config.toml&quot;);
+1271     }
+1272   }
+1273
+1274   if (!config_path_expanded) {
+1275     if (strict) {
+1276       return SET_ERRNO(ERROR_CONFIG, &quot;Failed to resolve config file path&quot;);
+1277     }
+1278     return ASCIICHAT_OK;
+1279   }
+1280
+1281   char *validated_config_path = NULL;
+1282   // An optional default config is allowed not to exist. Check this before the
+1283   // whitelist validator, which quite correctly rejects paths whose parent
+1284   // directory has not been created yet but should not turn that normal case
+1285   // into a configuration error.
+1286   if (!strict &amp;&amp;
+1287       platform_access(config_path_expanded, PLATFORM_ACCESS_EXISTS) != 0 &amp;&amp;
+1288       errno == ENOENT) {
+1289     SAFE_FREE(config_path_expanded);
+1290     return ASCIICHAT_OK;
+1291   }
+1292   // An explicit --config path is already user-authorized and may point to any
+1293   // readable configuration file.  Do not route Windows absolute paths through
+1294   // the sandbox validator, which is intended for untrusted path-valued
+1295   // options and can reject valid drive-qualified paths.
+1296   if (config_path) {
+1297     SAFE_STRDUP(validated_config_path, config_path_expanded);
+1298     if (!validated_config_path) {
+1299       SAFE_FREE(config_path_expanded);
+1300       return SET_ERRNO(ERROR_MEMORY, &quot;Failed to copy config file path&quot;);
+1301     }
+1302   } else {
+1303     asciichat_error_t validate_result = path_validate_user_path(
+1304         config_path_expanded, PATH_ROLE_CONFIG_FILE, &amp;validated_config_path);
+1305     if (validate_result != ASCIICHAT_OK) {
+1306       SAFE_FREE(validated_config_path);
+1307       SAFE_FREE(config_path_expanded);
+1308       return validate_result;
+1309     }
+1310   }
+1311   // Free the old path before reassigning (defer will free the new one)
+1312   if (config_path_expanded != validated_config_path) {
+1313     SAFE_FREE(config_path_expanded);
+1314   }
+1315   config_path_expanded = validated_config_path;
+1316
+1317   // Determine display path for error messages (before any early returns)
+1318   const char *display_path = config_path ? config_path : config_path_expanded;
+1319
+1320   // Log that we're attempting to load config (before logging is initialized,
+1321   // use stderr) Only print if terminal output is enabled (suppress with
+1322   // --quiet)
+1323   if (config_path &amp;&amp; log_get_terminal_output()) {
+1324     log_dev(&quot;Loading configuration from: %s&quot;, display_path);
+1325   }
+1326
+1327   // Check if config file exists
+1328   struct stat st;
+1329   if (stat(config_path_expanded, &amp;st) != 0) {
+1330     if (strict) {
+1331       return SET_ERRNO(ERROR_CONFIG, &quot;Config file does not exist: '%s'&quot;,
+1332                        display_path);
+1333     }
+1334     // File doesn't exist, that's OK - not required (non-strict mode)
+1335     return ASCIICHAT_OK;
+1336   }
+1337
+1338   // Verify it's a regular file
+1339   if (!S_ISREG(st.st_mode)) {
+1340     if (strict) {
+1341       return SET_ERRNO(ERROR_CONFIG,
+1342                        &quot;Config file exists but is not a regular file: '%s'&quot;,
+1343                        display_path);
+1344     }
+1345     CONFIG_WARN(&quot;Config file exists but is not a regular file: '%s' (skipping)&quot;,
+1346                 display_path);
+1347     return ASCIICHAT_OK;
+1348   }
+1349
+1350   // Parse TOML file
+1351   toml_result_t result = toml_parse_file_ex(config_path_expanded);
+1352   // Ensure TOML resources are freed at ALL function exit points (defer handles
+1353   // cleanup)
+1354   defer(toml_free(result));
+1355
+1356   if (!result.ok) {
+1357     // result.errmsg is an array, so check its first character
+1358     const char *errmsg =
+1359         (strlen(result.errmsg) &gt; 0) ? result.errmsg : &quot;Unknown parse error&quot;;
+1360
+1361     if (strict) {
+1362       // For strict mode, return detailed error message directly
+1363       // Note: SET_ERRNO stores the message in context, but
+1364       // asciichat_error_string() only returns generic codes So we need to
+1365       // format the error message ourselves here
+1366       char error_buffer[BUFFER_SIZE_MEDIUM];
+1367       safe_snprintf(error_buffer, sizeof(error_buffer),
+1368                     &quot;Failed to parse config file '%s': %s&quot;, display_path,
+1369                     errmsg);
+1370       return SET_ERRNO(ERROR_CONFIG, &quot;%s&quot;, error_buffer);
+1371     }
+1372     CONFIG_WARN(&quot;Failed to parse config file '%s': %s (skipping)&quot;, display_path,
+1373                 errmsg);
+1374     return ASCIICHAT_OK; // Non-fatal error
+1375   }
+1376
+1377   // Apply configuration using schema-driven parser with bitmask validation
+1378   asciichat_errno_scope_t schema_scope = errno_scope_begin();
+1379   asciichat_error_t schema_result =
+1380       config_apply_schema(result.toptab, detected_mode, opts, strict);
+1381
+1382   if (schema_result != ASCIICHAT_OK &amp;&amp; strict) {
+1383     return schema_result;
+1384   }
+1385   if (strict &amp;&amp; schema_result == ASCIICHAT_OK)
+1386     ASSERT_NO_ERRNO_SINCE(schema_scope);
+1387   errno_scope_end(schema_scope, ASCIICHAT_ERRNO_DISMISSED);
+1388   // In non-strict mode, continue even if some options failed validation
+1389
+1390   log_dev(&quot;Loaded configuration from %s&quot;, display_path);
+1391
+1392   // Log successful config load (use stderr since logging may not be initialized
+1393   // yet) Only print if terminal output is enabled (suppress with --quiet)
+1394   if (log_get_terminal_output()) {
+1395     log_dev(&quot;Loaded configuration from: %s&quot;, display_path);
+1396   }
+1397
+1398   // Update RCU system with modified options (for test compatibility)
+1399   // In real usage, options_state_set is called later after CLI parsing
+1400   asciichat_errno_scope_t rcu_scope = errno_scope_begin();
+1401   asciichat_error_t rcu_result = options_state_set(opts);
+1402   if (rcu_result != ASCIICHAT_OK) {
+1403     // Non-fatal - RCU might not be initialized yet in some test scenarios
+1404     // But log as warning so tests can see if this is the issue
+1405     CONFIG_WARN(
+1406         &quot;Failed to update RCU options state: %d (values may not be persisted)&quot;,
+1407         rcu_result);
+1408   } else {
+1409     ASSERT_NO_ERRNO_SINCE(rcu_scope);
+1410   }
+1411   errno_scope_end(rcu_scope, ASCIICHAT_ERRNO_DISMISSED);
+1412
+1413   return ASCIICHAT_OK;</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCIICHAT_ERRNO_DISMISSED</b>, <b>ASCIICHAT_OK</b>,
-            <b>ASSERT_NO_ERRNO_SINCE</b>, <b>BUFFER_SIZE_MEDIUM</b>,
-            <b>CONFIG_DEBUG</b>, <b>config_load_and_apply()</b>,
-            <b>CONFIG_WARN</b>, <b>defer</b>, <b>errno</b>,
-            <b>errno_scope_begin()</b>, <b>errno_scope_end()</b>,
-            <b>ERROR_CONFIG</b>, <b>expand_path()</b>, <b>get_config_dir()</b>,
-            <b>log_debug</b>, <b>log_get_terminal_output()</b>,
+            <b>ASSERT_NO_ERRNO_SINCE</b>, <b>BUFFER_SIZE_MEDIUM</b>, <b
+            >CONFIG_WARN</b>,
+            <b>errno_scope_begin()</b>, <b>errno_scope_end()</b>, <b
+            >ERROR_CONFIG</b>,
+            <b>ERROR_MEMORY</b>, <b>expand_path()</b>, <b>get_config_dir()</b>,
+            <b>log_dev</b>, <b>log_get_terminal_output()</b>,
             <b>options_state_set()</b>, <b>PATH_ROLE_CONFIG_FILE</b>,
             <b>path_validate_user_path()</b>, <b>platform_access()</b>,
-            <b>PLATFORM_ACCESS_EXISTS</b>, <b>platform_strdup()</b>,
-            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b>safe_snprintf()</b>, and
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b>SAFE_STRDUP</b>, and
             <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>config_load_and_apply()</b>, and
-            <b>config_load_system_and_user()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>config_load_system_and_user()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b> config_load_system_and_user (<b
-            >asciichat_mode_t</b>
-            detected_mode, <b>bool</b> strict, <b>options_t</b> * opts)
+            <b>asciichat_error_t</b> config_load_system_and_user
+            (asciichat_mode_t detected_mode, bool strict, <b>options_t</b> *
+            opts)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/options/config.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Load system config first, then user config (user config overrides
-            system).
+            #include &lt;<b>lib/options/config/config.c</b>&gt;<b></b>
           </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>detected_mode</i> The detected mode (client or server)
             <br />
-            <i>strict</i> If true, user config errors are fatal; system config
-            is always non-strict
+            <i>strict</i> If true, stop at the first error in a discovered file.
             <br />
             <i>opts</i> Options structure to write configuration to
           </div>
@@ -955,87 +1332,114 @@
           <div class="Bd-indent">
             ASCIICHAT_OK on success, error code on failure
           </div>
-          <p class="Pp">Loads configuration from two locations in order:</p>
-          <dl class="Bl-tag">
-            <dt>1.</dt>
-            <dd>
-              System config: ${INSTALL_PREFIX}/etc/ascii-chat/config.toml
-              (non-strict, optional)
-            </dd>
-            <dt>2.</dt>
-            <dd>User config: default location (strictness as specified)</dd>
-          </dl>
+          <p class="Pp">
+            Discovers config.toml, config.json, config.yaml, or config.yml in
+            the standard locations. Discovery rejects files with different
+            extensions, including .yaml and .yml. Matching extensions layer in
+            platform priority.
+          </p>
+          <p class="Pp"></p>
           <p class="Pp">
             User config values override system config values. Both override
-            defaults. This function should be called before
-            <b>options_init()</b> parses command-line arguments.
+            defaults. This function should be called before <b
+            >options_init()</b> parses command-line arguments.
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            System config is always loaded non-strict (missing file is not an
-            error)
-            <p class="Pp"></p>
-            <p class="Pp">
-              User config strictness follows the strict parameter
-            </p>
+            Missing optional configuration files are allowed during discovery.
           </div>
           <p class="Pp">
-            Definition at line <b>1621</b> of file <b>config.c</b>.
+            Definition at line <b>1847</b> of file
+            <b>options/config/config.c</b>.
           </p>
-          <pre>
-1621                                                                                                             {
-1622   // Use platform abstraction to find all config.toml files across standard locations
-1623   config_file_list_t config_files = {0};
-1624   asciichat_error_t search_result = platform_find_config_file(&quot;config.toml&quot;, &amp;config_files);
-1625   defer(config_file_list_destroy(&amp;config_files));
-1626
-1627   if (search_result != ASCIICHAT_OK) {
-1628     CONFIG_DEBUG(&quot;Failed to search for config files: %d&quot;, search_result);
-1629     config_file_list_destroy(&amp;config_files);
-1630     return search_result;
-1631   }
-1632
-1633   // Cascade load: Load all found configs in reverse order (lowest priority first)
-1634   // This allows higher-priority configs to override lower-priority values.
-1635   // Example: System configs load first, then user configs override them.
-1636
-1637   asciichat_error_t result = ASCIICHAT_OK;
-1638   for (size_t i = config_files.count; i &gt; 0; i--) {
-1639     const config_file_result_t *file = &amp;config_files.files[i - 1];
-1640
-1641     // Determine strictness based on whether this is a system or user config
-1642     // System configs are non-strict (values can be missing, errors are non-fatal)
-1643     // User config is strict or non-strict based on parameter
-1644     bool is_user_config = !file-&gt;is_system_config;
-1645     bool file_strict = is_user_config ? strict : false;
-1646
-1647     CONFIG_DEBUG(&quot;Loading config from %s (system=%s, strict=%s)&quot;, file-&gt;path, file-&gt;is_system_config ? &quot;yes&quot; : &quot;no&quot;,
-1648                  file_strict ? OPT_VALUE_TRUE : OPT_VALUE_FALSE);
-1649
-1650     asciichat_errno_scope_t load_scope = errno_scope_begin();
-1651     asciichat_error_t load_result = config_load_and_apply(detected_mode, file-&gt;path, file_strict, opts);
-1652
-1653     if (load_result != ASCIICHAT_OK) {
-1654       if (file_strict) {
-1655         // Strict mode: errors are fatal
-1656         CONFIG_DEBUG(&quot;Strict config loading failed for %s&quot;, file-&gt;path);
-1657         result = load_result;
-1658       } else {
-1659         // Non-strict mode: errors are non-fatal, just log and continue
-1660         CONFIG_DEBUG(&quot;Non-strict config loading warning for %s: %d (continuing)&quot;, file-&gt;path, load_result);
-1661         errno_scope_end(load_scope, ASCIICHAT_ERRNO_DISMISSED);
-1662         ASSERT_NO_ERRNO_SINCE(load_scope);
-1663       }
-1664     } else {
-1665       ASSERT_NO_ERRNO_SINCE(load_scope);
-1666       errno_scope_end(load_scope, ASCIICHAT_ERRNO_HANDLED);
-1667     }
-1668   }
-1669
-1670   config_file_list_destroy(&amp;config_files);
-1671   return result;
-1672 }</pre>
+          <pre>1849                                                                             {
+1850   // Use platform abstraction to find all config.toml files across standard
+1851   // locations
+1852   config_file_list_t config_files = {0};
+1853   asciichat_error_t search_result =
+1854       platform_find_config_file(&quot;config.toml&quot;, &amp;config_files);
+1855   defer(config_file_list_destroy(&amp;config_files));
+1856
+1857   // Keep the application config authoritative even when an older platform
+1858   // runtime is present.  The explicit config path and generated config both
+1859   // use this directory, so discovery must not silently fall back to the
+1860   // generic &quot;application&quot; directory.
+1861   if (search_result == ASCIICHAT_OK &amp;&amp; config_files.count == 0) {
+1862     char *config_dir = get_config_dir();
+1863     if (config_dir) {
+1864       size_t dir_len = strlen(config_dir);
+1865       bool has_separator = dir_len &gt; 0 &amp;&amp; (config_dir[dir_len - 1] == '/' ||
+1866                                            config_dir[dir_len - 1] == '\\');
+1867       size_t path_len =
+1868           dir_len + (has_separator ? 0 : 1) + strlen(&quot;config.toml&quot;) + 1;
+1869       char *path = SAFE_MALLOC(path_len, char *);
+1870       if (path) {
+1871         safe_snprintf(path, path_len, &quot;%s%sconfig.toml&quot;, config_dir,
+1872                       has_separator ? &quot;&quot; : &quot;\\&quot;);
+1873         if (config_files.capacity &gt; config_files.count) {
+1874           config_file_result_t *file =
+1875               &amp;config_files.files[config_files.count++];
+1876           file-&gt;path = path;
+1877           file-&gt;priority = 0;
+1878           file-&gt;exists = true;
+1879           file-&gt;is_system_config = false;
+1880           path = NULL;
+1881         }
+1882         SAFE_FREE(path);
+1883       }
+1884       free(config_dir);
+1885     }
+1886   }
+1887
+1888   if (search_result != ASCIICHAT_OK) {
+1889     CONFIG_DEBUG(&quot;Failed to search for config files: %d&quot;, search_result);
+1890     return search_result;
+1891   }
+1892
+1893   // Cascade load: Load all found configs in reverse order (lowest priority
+1894   // first) This allows higher-priority configs to override lower-priority
+1895   // values. Example: System configs load first, then user configs override
+1896   // them.
+1897
+1898   asciichat_error_t result = ASCIICHAT_OK;
+1899   for (size_t i = config_files.count; i &gt; 0; i--) {
+1900     const config_file_result_t *file = &amp;config_files.files[i - 1];
+1901
+1902     // Determine strictness based on whether this is a system or user config
+1903     // System configs are non-strict (values can be missing, errors are
+1904     // non-fatal) User config is strict or non-strict based on parameter
+1905     bool is_user_config = !file-&gt;is_system_config;
+1906     bool file_strict = is_user_config ? strict : false;
+1907
+1908     CONFIG_DEBUG(&quot;Loading config from %s (system=%s, strict=%s)&quot;, file-&gt;path,
+1909                  file-&gt;is_system_config ? &quot;yes&quot; : &quot;no&quot;,
+1910                  file_strict ? OPT_VALUE_TRUE : OPT_VALUE_FALSE);
+1911
+1912     asciichat_errno_scope_t load_scope = errno_scope_begin();
+1913     asciichat_error_t load_result =
+1914         config_load_and_apply(detected_mode, file-&gt;path, file_strict, opts);
+1915
+1916     if (load_result != ASCIICHAT_OK) {
+1917       if (file_strict) {
+1918         // Strict mode: errors are fatal
+1919         CONFIG_DEBUG(&quot;Strict config loading failed for %s&quot;, file-&gt;path);
+1920         result = load_result;
+1921       } else {
+1922         // Non-strict mode: errors are non-fatal, just log and continue
+1923         CONFIG_DEBUG(
+1924             &quot;Non-strict config loading warning for %s: %d (continuing)&quot;,
+1925             file-&gt;path, load_result);
+1926         errno_scope_end(load_scope, ASCIICHAT_ERRNO_DISMISSED);
+1927         ASSERT_NO_ERRNO_SINCE(load_scope);
+1928       }
+1929     } else {
+1930       ASSERT_NO_ERRNO_SINCE(load_scope);
+1931       errno_scope_end(load_scope, ASCIICHAT_ERRNO_HANDLED);
+1932     }
+1933   }
+1934
+1935   return result;</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -1043,16 +1447,51 @@
             <b>ASCIICHAT_ERRNO_HANDLED</b>, <b>ASCIICHAT_OK</b>,
             <b>ASSERT_NO_ERRNO_SINCE</b>, <b>CONFIG_DEBUG</b>,
             <b>config_file_list_destroy()</b>, <b>config_load_and_apply()</b>,
-            <b>config_load_system_and_user()</b>,
-            <b>config_file_list_t::count</b>, <b>defer</b>,
             <b>errno_scope_begin()</b>, <b>errno_scope_end()</b>,
-            <b>config_file_list_t::files</b>,
-            <b>config_file_result_t::is_system_config</b>,
-            <b>OPT_VALUE_FALSE</b>, <b>OPT_VALUE_TRUE</b>,
-            <b>config_file_result_t::path</b>, and
-            <b>platform_find_config_file()</b>.
+            <b>get_config_dir()</b>, <b>platform_find_config_file()</b>,
+            <b>SAFE_FREE</b>, and <b>SAFE_MALLOC</b>.
           </p>
-          <p class="Pp">Referenced by <b>config_load_system_and_user()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>flags_schema_builder_t</b> * options_config_build_flags_schema
+            (option_mode_bitmask_t mode_mask)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/options/config.c</b>&gt;<b>Build the scalar and
+              string portion of ascii-chat's configuration schema.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The application registry remains authoritative for mode filtering
+            and callbacks while libflags owns storage binding and format
+            conversion.
+          </p>
+          <p class="Pp">
+            Definition at line <b>59</b> of file <b>options/config.c</b>.
+          </p>
+          <pre>59                                                                    {
+60   flags_schema_builder_t *builder = flags_schema_builder_create();
+61   if (!builder)
+62     return NULL;
+63   if (registry_add_all_to_flags_config_builder(builder, mode_mask) !=
+64       ASCIICHAT_OK) {
+65     flags_schema_builder_destroy(builder);
+66     return NULL;
+67   }
+68
+69   return builder;
+70 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, and
+            <b>registry_add_all_to_flags_config_builder()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>config_create_default_with_format()</b>, and
+            <b>config_load_and_apply()</b>.
+          </p>
         </section>
       </section>
       <section class="Sh">
@@ -1064,7 +1503,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

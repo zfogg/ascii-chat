@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>input_editor_t(3)</title>
   </head>
@@ -78,11 +50,11 @@
             <br />
             <b>uint64_t</b> <b>deadline</b>
             <br />
-            <b>bool</b> <b>active</b>
+            bool <b>active</b>
             <br />
-            <b>bool</b> <b>submitted</b>
+            bool <b>submitted</b>
             <br />
-            <b>bool</b> <b>pasted</b>
+            bool <b>pasted</b>
             <br />
             <br />
           </p>
@@ -94,7 +66,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>169</b> of file <b>tui/input.c</b>.
+          Definition at line <b>189</b> of file <b>tui/input.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -103,9 +75,12 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> input_editor_t::active</h2>
+          <h2 class="Ss" id="bool_input_editor_t::active">
+            <a class="permalink" href="#bool_input_editor_t::active"
+            >bool input_editor_t::active</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>173</b> of file <b>tui/input.c</b>.
+            Definition at line <b>193</b> of file <b>tui/input.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -114,7 +89,7 @@
             >char input_editor_t::buffer[8192]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>170</b> of file <b>tui/input.c</b>.
+            Definition at line <b>190</b> of file <b>tui/input.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -123,13 +98,13 @@
             >size_t input_editor_t::cursor</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>171</b> of file <b>tui/input.c</b>.
+            Definition at line <b>191</b> of file <b>tui/input.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> input_editor_t::deadline</h2>
           <p class="Pp">
-            Definition at line <b>172</b> of file <b>tui/input.c</b>.
+            Definition at line <b>192</b> of file <b>tui/input.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -138,19 +113,25 @@
             >size_t input_editor_t::length</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>171</b> of file <b>tui/input.c</b>.
+            Definition at line <b>191</b> of file <b>tui/input.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> input_editor_t::pasted</h2>
+          <h2 class="Ss" id="bool_input_editor_t::pasted">
+            <a class="permalink" href="#bool_input_editor_t::pasted"
+            >bool input_editor_t::pasted</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>173</b> of file <b>tui/input.c</b>.
+            Definition at line <b>193</b> of file <b>tui/input.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> input_editor_t::submitted</h2>
+          <h2 class="Ss" id="bool_input_editor_t::submitted">
+            <a class="permalink" href="#bool_input_editor_t::submitted"
+            >bool input_editor_t::submitted</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>173</b> of file <b>tui/input.c</b>.
+            Definition at line <b>193</b> of file <b>tui/input.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -164,7 +145,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

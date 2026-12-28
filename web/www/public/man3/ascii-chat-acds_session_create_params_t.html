@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_session_create_params_t(3)</title>
   </head>
@@ -78,34 +50,35 @@
           <p class="Pp">
             <b>uint8_t</b> <b>identity_pubkey</b> [32]
             <br />
-            Ed25519 public key (host identity). <b>uint8_t</b>
-            <b>identity_seckey</b> [64]
+            (host identity) <b>uint8_t</b> <b>identity_seckey</b> [64]
             <br />
-            Ed25519 secret key (for signing). <b>uint8_t</b> <b>capabilities</b>
+            (for signing) <b>uint8_t</b> <b>capabilities</b>
             <br />
             Bit 0: video, Bit 1: audio. <b>uint8_t</b> <b>max_participants</b>
             <br />
-            Maximum participants (1-128). <b>bool</b> <b>has_password</b>
+            Maximum participants (1-128). bool <b>has_password</b>
             <br />
             Password protection enabled. char <b>password</b> [128]
             <br />
-            Optional password (if has_password). <b>bool</b>
-            <b>acds_expose_ip</b>
+            Optional password (if has_password). bool <b>acds_expose_ip</b>
             <br />
-            Explicitly allow public IP disclosure (--acds-expose-ip opt-in).
             <b>uint8_t</b> <b>session_type</b>
             <br />
             <b>acds_session_type_t</b>: 0=DIRECT_TCP (default), 1=WEBRTC const
             char *
             <b>reserved_string</b>
             <br />
-            Optional reserved string (NULL = auto-generate). char
-            <b>server_address</b>
+            Optional reserved string (NULL = auto-generate). char <b
+            >server_address</b>
             [64]
             <br />
-            connect <b>uint16_t</b> <b>server_port</b>
+            should connect <b>uint16_t</b> <b>server_port</b>
             <br />
-            Server port where clients should connect.
+            Server port where clients should connect. <b>uint16_t</b> <b
+            >quic_port</b>
+            <br />
+            char <b>webtransport_url</b> [512]
+            <br />
             <br />
           </p>
         </section>
@@ -115,9 +88,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Session creation request parameters.</p>
         <p class="Pp">
-          Definition at line <b>175</b> of file <b>acds_client.h</b>.
+          Definition at line <b>226</b> of file <b>acds_client.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -126,14 +98,17 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> acds_session_create_params_t::acds_expose_ip
+          <h2 class="Ss" id="bool_acds_session_create_params_t::acds_expose_ip">
+            <a
+              class="permalink"
+              href="#bool_acds_session_create_params_t::acds_expose_ip"
+            >bool acds_session_create_params_t::acds_expose_ip</a>
           </h2>
           <p class="Pp">
-            Explicitly allow public IP disclosure (--acds-expose-ip opt-in).
+            Explicitly allow public IP disclosure (--acds-expose-ip opt-in)
           </p>
           <p class="Pp">
-            Definition at line <b>182</b> of file <b>acds_client.h</b>.
+            Definition at line <b>235</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
         </section>
@@ -141,29 +116,31 @@
           <h2 class="Ss">
             <b>uint8_t</b> acds_session_create_params_t::capabilities
           </h2>
-          <p class="Pp">Bit 0: video, Bit 1: audio.</p>
           <p class="Pp">
-            Definition at line <b>178</b> of file <b>acds_client.h</b>.
+            Definition at line <b>231</b> of file <b>acds_client.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acds_session_create_params_t::has_password">
+            <a
+              class="permalink"
+              href="#bool_acds_session_create_params_t::has_password"
+            >bool acds_session_create_params_t::has_password</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>233</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>bool</b> acds_session_create_params_t::has_password
+            <b>uint8_t</b>
+            acds_session_create_params_t::identity_pubkey[32]
           </h2>
-          <p class="Pp">Password protection enabled.</p>
+          <p class="Pp">Ed25519 public key</p>
           <p class="Pp">
-            Definition at line <b>180</b> of file <b>acds_client.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>uint8_t</b> acds_session_create_params_t::identity_pubkey[32]
-          </h2>
-          <p class="Pp">Ed25519 public key (host identity).</p>
-          <p class="Pp">
-            Definition at line <b>176</b> of file <b>acds_client.h</b>.
+            Definition at line <b>227</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_protocol_create()</b>, and
@@ -172,11 +149,12 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> acds_session_create_params_t::identity_seckey[64]
+            <b>uint8_t</b>
+            acds_session_create_params_t::identity_seckey[64]
           </h2>
-          <p class="Pp">Ed25519 secret key (for signing).</p>
+          <p class="Pp">Ed25519 secret key</p>
           <p class="Pp">
-            Definition at line <b>177</b> of file <b>acds_client.h</b>.
+            Definition at line <b>229</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_protocol_create()</b>, and
@@ -185,11 +163,11 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint8_t</b> acds_session_create_params_t::max_participants
+            <b>uint8_t</b>
+            acds_session_create_params_t::max_participants
           </h2>
-          <p class="Pp">Maximum participants (1-128).</p>
           <p class="Pp">
-            Definition at line <b>179</b> of file <b>acds_client.h</b>.
+            Definition at line <b>232</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
         </section>
@@ -200,14 +178,22 @@
               href="#char_acds_session_create_params_t::password_128_"
             >char acds_session_create_params_t::password[128]</a>
           </h2>
-          <p class="Pp">Optional password (if has_password).</p>
           <p class="Pp">
-            Definition at line <b>181</b> of file <b>acds_client.h</b>.
+            Definition at line <b>234</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_protocol_create()</b>, and
             <b>acds_protocol_enter()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint16_t</b> acds_session_create_params_t::quic_port
+          </h2>
+          <p class="Pp">
+            Definition at line <b>244</b> of file <b>acds_client.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
         </section>
         <section class="Ss">
           <h2
@@ -219,9 +205,8 @@
               href="#const_char*_acds_session_create_params_t::reserved_string"
             >const char* acds_session_create_params_t::reserved_string</a>
           </h2>
-          <p class="Pp">Optional reserved string (NULL = auto-generate).</p>
           <p class="Pp">
-            Definition at line <b>184</b> of file <b>acds_client.h</b>.
+            Definition at line <b>240</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
         </section>
@@ -235,9 +220,9 @@
               href="#char_acds_session_create_params_t::server_address_64_"
             >char acds_session_create_params_t::server_address[64]</a>
           </h2>
-          <p class="Pp">connect Server address where clients should</p>
+          <p class="Pp">Server address where clients</p>
           <p class="Pp">
-            Definition at line <b>185</b> of file <b>acds_client.h</b>.
+            Definition at line <b>241</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
         </section>
@@ -245,9 +230,8 @@
           <h2 class="Ss">
             <b>uint16_t</b> acds_session_create_params_t::server_port
           </h2>
-          <p class="Pp">Server port where clients should connect.</p>
           <p class="Pp">
-            Definition at line <b>187</b> of file <b>acds_client.h</b>.
+            Definition at line <b>243</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
         </section>
@@ -256,10 +240,22 @@
             <b>uint8_t</b> acds_session_create_params_t::session_type
           </h2>
           <p class="Pp">
-            <b>acds_session_type_t</b>: 0=DIRECT_TCP (default), 1=WEBRTC
+            Definition at line <b>238</b> of file <b>acds_client.h</b>.
           </p>
+          <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_acds_session_create_params_t::webtransport_url_512_"
+          >
+            <a
+              class="permalink"
+              href="#char_acds_session_create_params_t::webtransport_url_512_"
+            >char acds_session_create_params_t::webtransport_url[512]</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>183</b> of file <b>acds_client.h</b>.
+            Definition at line <b>245</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
           <p class="Pp"></p>
@@ -274,7 +270,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

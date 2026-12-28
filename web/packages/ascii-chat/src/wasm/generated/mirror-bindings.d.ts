@@ -200,10 +200,10 @@ declare namespace RuntimeExports {
   function UTF8ToString(ptr: number, maxBytesToRead?: number | undefined, ignoreNul?: boolean | undefined): string;
   function stringToUTF8(str: unknown, outPtr: unknown, maxBytesToWrite: unknown): unknown;
 }
-declare class ErrnoError extends Error {
+declare class ErrnoError {
   constructor(errno: unknown);
+  name: string;
   errno: unknown;
-  code: string;
 }
 declare class FSStream {
   shared: {};
@@ -297,6 +297,7 @@ export interface SessionUiBinding extends ClassHandle {
   key(_0: number): number;
   clear(): void;
   redraw(): void;
+  overlayActive(): boolean;
   tick(_0: number): string | undefined;
 }
 
@@ -312,6 +313,7 @@ export interface AsciiRendererBinding extends ClassHandle {
   error(): number;
   close(): void;
   dimensions(): RendererDimensions;
+  setPlainText(_0: boolean): void;
   render(_0: EmbindString, _1: number): Uint8ClampedArray;
 }
 

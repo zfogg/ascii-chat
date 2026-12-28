@@ -39,11 +39,9 @@ function(configure_clang_pre_project)
   if(NOT ASCIICHAT_CLANG_EXECUTABLE AND CMAKE_C_COMPILER)
     find_program(_selected_clang NAMES "${CMAKE_C_COMPILER}")
     if(_selected_clang)
-      set(ASCIICHAT_CLANG_EXECUTABLE "${_selected_clang}"
-          CACHE FILEPATH "Selected Clang compiler" FORCE)
+      set(ASCIICHAT_CLANG_EXECUTABLE "${_selected_clang}" CACHE FILEPATH "Selected Clang compiler" FORCE)
     elseif(EXISTS "${CMAKE_C_COMPILER}")
-      set(ASCIICHAT_CLANG_EXECUTABLE "${CMAKE_C_COMPILER}"
-          CACHE FILEPATH "Selected Clang compiler" FORCE)
+      set(ASCIICHAT_CLANG_EXECUTABLE "${CMAKE_C_COMPILER}" CACHE FILEPATH "Selected Clang compiler" FORCE)
     endif()
   endif()
   if(NOT ASCIICHAT_CLANG_PLUS_PLUS_EXECUTABLE AND CMAKE_CXX_COMPILER)
@@ -85,24 +83,20 @@ function(configure_clang_pre_project)
   # project links against the MSVC CRT and Windows SDK, so select the MSVC
   # target before project() runs compiler checks and generates build rules.
   if(WIN32 AND NOT CMAKE_C_COMPILER_TARGET)
-    if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64"
-       OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
+    if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64" OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
       set(_asciichat_windows_target "aarch64-pc-windows-msvc")
     else()
       set(_asciichat_windows_target "x86_64-pc-windows-msvc")
     endif()
-    set(CMAKE_C_COMPILER_TARGET "${_asciichat_windows_target}"
-        CACHE STRING "Windows Clang target")
-    set(CMAKE_CXX_COMPILER_TARGET "${_asciichat_windows_target}"
-        CACHE STRING "Windows Clang C++ target")
+    set(CMAKE_C_COMPILER_TARGET "${_asciichat_windows_target}" CACHE STRING "Windows Clang target")
+    set(CMAKE_CXX_COMPILER_TARGET "${_asciichat_windows_target}" CACHE STRING "Windows Clang C++ target")
   endif()
 
   if(LLVM_CONFIG_EXECUTABLE)
     # Get LLVM root directory from llvm-config (Unix/macOS/Windows)
     execute_process(
-      COMMAND ${LLVM_CONFIG_EXECUTABLE} --prefix
-      OUTPUT_VARIABLE
-        LLVM_ROOT_PREFIX OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+      COMMAND ${LLVM_CONFIG_EXECUTABLE} --prefix OUTPUT_VARIABLE LLVM_ROOT_PREFIX OUTPUT_STRIP_TRAILING_WHITESPACE
+                                                                 ERROR_QUIET)
 
     # Check for clang executable (with .exe on Windows)
     if(WIN32)
@@ -124,17 +118,13 @@ function(configure_clang_pre_project)
             "clang not found at llvm-config path (${_clang_check_path}), using found clang: ${ASCIICHAT_CLANG_EXECUTABLE}"
         )
         # Derive LLVM root from the found clang executable for Nix compatibility
-        get_filename_component(
-          _clang_dir "${ASCIICHAT_CLANG_EXECUTABLE}"
-          DIRECTORY)
+        get_filename_component(_clang_dir "${ASCIICHAT_CLANG_EXECUTABLE}" DIRECTORY)
         get_filename_component(LLVM_ROOT_PREFIX "${_clang_dir}" DIRECTORY)
         unset(_clang_dir)
       else()
         message(
-          FATAL_ERROR
-            "llvm-config reported LLVM at ${LLVM_ROOT_PREFIX}, but clang not found at ${_clang_check_path}\n"
-            "Verify llvm-config is working correctly:\n"
-            "  ${LLVM_CONFIG_EXECUTABLE} --prefix")
+          FATAL_ERROR "llvm-config reported LLVM at ${LLVM_ROOT_PREFIX}, but clang not found at ${_clang_check_path}\n"
+                      "Verify llvm-config is working correctly:\n" "  ${LLVM_CONFIG_EXECUTABLE} --prefix")
       endif()
     endif()
     unset(_clang_check_path)
@@ -151,29 +141,21 @@ function(configure_clang_pre_project)
     endif()
     if(NOT EXISTS "${_clang_bin}")
       message(
-        FATAL_ERROR
-          "Failed to determine LLVM root directory from clang path: ${ASCIICHAT_CLANG_EXECUTABLE}\n"
-          "Expected clang at: ${_clang_bin}")
+        FATAL_ERROR "Failed to determine LLVM root directory from clang path: ${ASCIICHAT_CLANG_EXECUTABLE}\n"
+                    "Expected clang at: ${_clang_bin}")
     endif()
     unset(_clang_bin)
     message(
-      STATUS
-        "${BoldGreen}Detected LLVM${ColorReset} root from clang: ${BoldCyan}${LLVM_ROOT_PREFIX}${ColorReset}"
-    )
+      STATUS "${BoldGreen}Detected LLVM${ColorReset} root from clang: ${BoldCyan}${LLVM_ROOT_PREFIX}${ColorReset}")
   else()
     message(
-      FATAL_ERROR
-        "llvm-config not found in PATH. Install LLVM and ensure it's in PATH:\n"
-        "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n"
-        "  macOS: brew install llvm\n"
-        "  Debian/Ubuntu: sudo apt install llvm\n"
-        "  Fedora/RHEL: sudo dnf install llvm\n" "  Arch: sudo pacman -S llvm")
+      FATAL_ERROR "llvm-config not found in PATH. Install LLVM and ensure it's in PATH:\n"
+                  "  Windows: winget install LLVM.LLVM  OR  scoop install llvm\n" "  macOS: brew install llvm\n"
+                  "  Debian/Ubuntu: sudo apt install llvm\n" "  Fedora/RHEL: sudo dnf install llvm\n"
+                  "  Arch: sudo pacman -S llvm")
   endif()
 
-  message(
-    STATUS
-      "${BoldGreen}Found LLVM${ColorReset} at: ${BoldCyan}${LLVM_ROOT_PREFIX}${ColorReset}"
-  )
+  message(STATUS "${BoldGreen}Found LLVM${ColorReset} at: ${BoldCyan}${LLVM_ROOT_PREFIX}${ColorReset}")
 
   # A selected Clang toolchain is a complete suite, not just a compiler.
   # Fail during configure if the archive, symbol, object, or archive-index
@@ -189,16 +171,12 @@ function(configure_clang_pre_project)
   set(LLVM_CMAKEDIR "")
   if(LLVM_CONFIG_EXECUTABLE)
     execute_process(
-      COMMAND ${LLVM_CONFIG_EXECUTABLE} --cmakedir
-      OUTPUT_VARIABLE LLVM_CMAKEDIR OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET
-    )
+      COMMAND ${LLVM_CONFIG_EXECUTABLE} --cmakedir OUTPUT_VARIABLE LLVM_CMAKEDIR OUTPUT_STRIP_TRAILING_WHITESPACE
+                                                                   ERROR_QUIET)
   endif()
 
   if(LLVM_CMAKEDIR AND EXISTS "${LLVM_CMAKEDIR}")
-    message(
-      STATUS
-        "${BoldGreen}Found LLVM CMake${ColorReset} directory: ${BoldCyan}${LLVM_CMAKEDIR}${ColorReset}"
-    )
+    message(STATUS "${BoldGreen}Found LLVM CMake${ColorReset} directory: ${BoldCyan}${LLVM_CMAKEDIR}${ColorReset}")
     list(APPEND CMAKE_PREFIX_PATH "${LLVM_ROOT_PREFIX}")
     list(APPEND CMAKE_PREFIX_PATH "${LLVM_CMAKEDIR}")
     set(CMAKE_PREFIX_PATH "${CMAKE_PREFIX_PATH}" PARENT_SCOPE)
@@ -210,10 +188,7 @@ function(configure_clang_pre_project)
     endif()
     set(CMAKE_PREFIX_PATH "${CMAKE_PREFIX_PATH}" PARENT_SCOPE)
     if(LLVM_CONFIG_EXECUTABLE OR NOT WIN32)
-      message(
-        WARNING
-          "${BoldYellow}Could not determine LLVM CMake directory${ColorReset}, using fallback paths"
-      )
+      message(WARNING "${BoldYellow}Could not determine LLVM CMake directory${ColorReset}, using fallback paths")
     endif()
   endif()
 
@@ -246,23 +221,14 @@ function(configure_clang_pre_project)
     # Check if static libc++ actually exists (Homebrew LLVM doesn't provide it)
     if(EXISTS "${_libcxx_root}/lib/libc++.a")
       set(ASCIICHAT_STATIC_LIBCXX "${_libcxx_root}/lib/libc++.a" PARENT_SCOPE)
-      set(ASCIICHAT_STATIC_LIBCXXABI "${_libcxx_root}/lib/libc++abi.a"
-          PARENT_SCOPE)
-      set(ASCIICHAT_STATIC_LIBUNWIND "${_libcxx_root}/lib/libunwind.a"
-          PARENT_SCOPE)
+      set(ASCIICHAT_STATIC_LIBCXXABI "${_libcxx_root}/lib/libc++abi.a" PARENT_SCOPE)
+      set(ASCIICHAT_STATIC_LIBUNWIND "${_libcxx_root}/lib/libunwind.a" PARENT_SCOPE)
       set(ASCIICHAT_STATIC_LIBCXX_LIBS
-          "${_libcxx_root}/lib/libc++.a" "${_libcxx_root}/lib/libc++abi.a"
-          "${_libcxx_root}/lib/libunwind.a"
+          "${_libcxx_root}/lib/libc++.a" "${_libcxx_root}/lib/libc++abi.a" "${_libcxx_root}/lib/libunwind.a"
           PARENT_SCOPE)
-      message(
-        STATUS
-          "${BoldGreen}Static libc++${ColorReset} from: ${BoldCyan}${_libcxx_root}/lib${ColorReset}"
-      )
+      message(STATUS "${BoldGreen}Static libc++${ColorReset} from: ${BoldCyan}${_libcxx_root}/lib${ColorReset}")
     else()
-      message(
-        STATUS
-          "${BoldYellow}Static libc++ not found${ColorReset} at ${_libcxx_root}/lib/libc++.a"
-      )
+      message(STATUS "${BoldYellow}Static libc++ not found${ColorReset} at ${_libcxx_root}/lib/libc++.a")
       message(
         STATUS
           "${BoldYellow}Homebrew LLVM detected${ColorReset} - using dynamic libc++ instead (set BUILD_SHARED_LIBS=ON for shared dependencies)"
@@ -275,30 +241,22 @@ function(configure_clang_pre_project)
   # Must happen here so archive rules use llvm-ar, not system ar
   # =============================================================================
   # ASCIICHAT_LLVM_AR_EXECUTABLE was found by FindPrograms.cmake
-  if(WIN32
-     AND CMAKE_C_COMPILER MATCHES "clang-cl" AND ASCIICHAT_LLVM_LIB_EXECUTABLE)
-    set(CMAKE_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}"
-        CACHE FILEPATH "Archiver" FORCE)
-    set(CMAKE_C_COMPILER_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}"
-        CACHE FILEPATH "C compiler archiver" FORCE)
-    set(CMAKE_CXX_COMPILER_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}"
-        CACHE FILEPATH "CXX compiler archiver" FORCE)
+  if(WIN32 AND CMAKE_C_COMPILER MATCHES "clang-cl" AND ASCIICHAT_LLVM_LIB_EXECUTABLE)
+    set(CMAKE_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}" CACHE FILEPATH "Archiver" FORCE)
+    set(CMAKE_C_COMPILER_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}" CACHE FILEPATH "C compiler archiver" FORCE)
+    set(CMAKE_CXX_COMPILER_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}" CACHE FILEPATH "CXX compiler archiver" FORCE)
     message(
       STATUS
-        "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-lib${ColorReset} archiver: ${BoldCyan}${CMAKE_AR}${ColorReset}"
-    )
+        "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-lib${ColorReset} archiver: ${BoldCyan}${CMAKE_AR}${ColorReset}")
   elseif(ASCIICHAT_LLVM_AR_EXECUTABLE)
-    set(CMAKE_AR "${ASCIICHAT_LLVM_AR_EXECUTABLE}"
-        CACHE FILEPATH "Archiver" FORCE)
+    set(CMAKE_AR "${ASCIICHAT_LLVM_AR_EXECUTABLE}" CACHE FILEPATH "Archiver" FORCE)
     message(
       STATUS
-        "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-ar${ColorReset} archiver: ${BoldCyan}${CMAKE_AR}${ColorReset}"
-    )
+        "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-ar${ColorReset} archiver: ${BoldCyan}${CMAKE_AR}${ColorReset}")
   endif()
 
   if(NOT WIN32 AND ASCIICHAT_LLVM_RANLIB_EXECUTABLE)
-    set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}"
-        CACHE FILEPATH "Ranlib" FORCE)
+    set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}" CACHE FILEPATH "Ranlib" FORCE)
     message(
       STATUS
         "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-ranlib${ColorReset} archiver: ${BoldCyan}${CMAKE_RANLIB}${ColorReset}"
@@ -322,40 +280,25 @@ function(configure_clang_pre_project)
     # Verify clang executables exist
     if(NOT EXISTS "${CLANG_EXECUTABLE}")
       message(
-        FATAL_ERROR
-          "${BoldRed}Clang not found${ColorReset} at ${CLANG_EXECUTABLE}\n"
-          "LLVM root: ${LLVM_ROOT_PREFIX}\n"
-          "llvm-config: ${LLVM_CONFIG_EXECUTABLE}")
+        FATAL_ERROR "${BoldRed}Clang not found${ColorReset} at ${CLANG_EXECUTABLE}\n" "LLVM root: ${LLVM_ROOT_PREFIX}\n"
+                    "llvm-config: ${LLVM_CONFIG_EXECUTABLE}")
     endif()
 
     if(NOT EXISTS "${CLANGXX_EXECUTABLE}")
       message(
-        FATAL_ERROR
-          "${BoldRed}Clang++ not found${ColorReset} at ${CLANGXX_EXECUTABLE}\n"
-          "LLVM root: ${LLVM_ROOT_PREFIX}\n"
-          "llvm-config: ${LLVM_CONFIG_EXECUTABLE}")
+        FATAL_ERROR "${BoldRed}Clang++ not found${ColorReset} at ${CLANGXX_EXECUTABLE}\n"
+                    "LLVM root: ${LLVM_ROOT_PREFIX}\n" "llvm-config: ${LLVM_CONFIG_EXECUTABLE}")
     endif()
 
     # Set the compilers
-    set(CMAKE_C_COMPILER "${CLANG_EXECUTABLE}"
-        CACHE FILEPATH "C compiler" FORCE)
-    set(CMAKE_CXX_COMPILER "${CLANGXX_EXECUTABLE}"
-        CACHE FILEPATH "CXX compiler" FORCE)
-    message(
-      STATUS
-        "Set ${BoldYellow}C${ColorReset} compiler: ${BoldCyan}${CLANG_EXECUTABLE}${ColorReset}"
-    )
-    message(
-      STATUS
-        "Set ${BoldYellow}C++${ColorReset} compiler: ${BoldCyan}${CLANGXX_EXECUTABLE}${ColorReset}"
-    )
+    set(CMAKE_C_COMPILER "${CLANG_EXECUTABLE}" CACHE FILEPATH "C compiler" FORCE)
+    set(CMAKE_CXX_COMPILER "${CLANGXX_EXECUTABLE}" CACHE FILEPATH "CXX compiler" FORCE)
+    message(STATUS "Set ${BoldYellow}C${ColorReset} compiler: ${BoldCyan}${CLANG_EXECUTABLE}${ColorReset}")
+    message(STATUS "Set ${BoldYellow}C++${ColorReset} compiler: ${BoldCyan}${CLANGXX_EXECUTABLE}${ColorReset}")
   else()
     # C compiler is already set, ensure CXX compiler is also set
     if(NOT CMAKE_CXX_COMPILER)
-      message(
-        STATUS
-          "${BoldYellow}C${ColorReset} compiler already set: ${BoldCyan}${CMAKE_C_COMPILER}${ColorReset}"
-      )
+      message(STATUS "${BoldYellow}C${ColorReset} compiler already set: ${BoldCyan}${CMAKE_C_COMPILER}${ColorReset}")
 
       # Derive CXX from the selected C compiler without assuming that a
       # version suffix follows clang++ (clang-23 pairs with clang++-23).
@@ -368,25 +311,17 @@ function(configure_clang_pre_project)
       else()
         set(CLANGXX_NAMES clang++ clang++.exe)
       endif()
-      find_program(
-        CLANGXX_EXECUTABLE
-        NAMES ${CLANGXX_NAMES}
-        HINTS "${COMPILER_DIR}" NO_DEFAULT_PATH)
+      find_program(CLANGXX_EXECUTABLE NAMES ${CLANGXX_NAMES} HINTS "${COMPILER_DIR}" NO_DEFAULT_PATH)
       if(NOT CLANGXX_EXECUTABLE)
         find_program(CLANGXX_EXECUTABLE NAMES ${CLANGXX_NAMES})
       endif()
 
       if(CLANGXX_EXECUTABLE AND EXISTS "${CLANGXX_EXECUTABLE}")
-        set(CMAKE_CXX_COMPILER "${CLANGXX_EXECUTABLE}"
-            CACHE FILEPATH "CXX compiler" FORCE)
+        set(CMAKE_CXX_COMPILER "${CLANGXX_EXECUTABLE}" CACHE FILEPATH "CXX compiler" FORCE)
         message(
-          STATUS
-            "Auto-detected ${BoldYellow}C++${ColorReset} compiler: ${BoldCyan}${CLANGXX_EXECUTABLE}${ColorReset}"
-        )
+          STATUS "Auto-detected ${BoldYellow}C++${ColorReset} compiler: ${BoldCyan}${CLANGXX_EXECUTABLE}${ColorReset}")
       else()
-        message(
-          FATAL_ERROR
-            "Could not find clang++ compiler. Please install LLVM/Clang.")
+        message(FATAL_ERROR "Could not find clang++ compiler. Please install LLVM/Clang.")
       endif()
     endif()
   endif()
@@ -403,16 +338,11 @@ function(configure_clang_post_project)
   # above. Do not silently pick an unrelated library from the host search
   # path when the compiler is Clang.
   if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND UNIX AND NOT APPLE)
-    find_library(
-      ASCIICHAT_LLVM_LIBUNWIND
-      NAMES unwind
-      PATHS "${LLVM_ROOT_PREFIX}/lib" NO_DEFAULT_PATH)
+    find_library(ASCIICHAT_LLVM_LIBUNWIND NAMES unwind PATHS "${LLVM_ROOT_PREFIX}/lib" NO_DEFAULT_PATH)
     if(ASCIICHAT_LLVM_LIBUNWIND)
       set(ASCIICHAT_LLVM_LIBUNWIND "${ASCIICHAT_LLVM_LIBUNWIND}" PARENT_SCOPE)
       message(
-        STATUS
-          "${BoldGreen}Using LLVM libunwind${ColorReset}: ${BoldCyan}${ASCIICHAT_LLVM_LIBUNWIND}${ColorReset}"
-      )
+        STATUS "${BoldGreen}Using LLVM libunwind${ColorReset}: ${BoldCyan}${ASCIICHAT_LLVM_LIBUNWIND}${ColorReset}")
     endif()
   endif()
 
@@ -429,18 +359,14 @@ function(configure_clang_post_project)
   endif()
 
   if(NOT LLVM_ROOT_PREFIX OR NOT EXISTS "${LLVM_ROOT_PREFIX}/bin/clang")
-    message(
-      WARNING
-        "Could not determine LLVM root directory from compiler path: ${CMAKE_C_COMPILER}"
-    )
+    message(WARNING "Could not determine LLVM root directory from compiler path: ${CMAKE_C_COMPILER}")
     return()
   endif()
 
   # Determine LLVM source name for display purposes only
   # (all sources are detected via LLVM_ROOT_PREFIX from llvm-config)
   set(LLVM_SOURCE_NAME "LLVM")
-  if(HOMEBREW_PREFIX
-     AND LLVM_ROOT_PREFIX MATCHES "${HOMEBREW_PREFIX}/(opt|Cellar)/llvm")
+  if(HOMEBREW_PREFIX AND LLVM_ROOT_PREFIX MATCHES "${HOMEBREW_PREFIX}/(opt|Cellar)/llvm")
     set(LLVM_SOURCE_NAME "Homebrew LLVM")
   elseif(LLVM_ROOT_PREFIX MATCHES "/usr/local$")
     set(LLVM_SOURCE_NAME "git-built LLVM")
@@ -449,26 +375,23 @@ function(configure_clang_post_project)
   # Configure resource directory
   # First, get the CORRECT clang major version for our installed clang
   execute_process(
-    COMMAND "${LLVM_ROOT_PREFIX}/bin/clang" --version
-    OUTPUT_VARIABLE CLANG_VERSION_OUTPUT OUTPUT_STRIP_TRAILING_WHITESPACE)
-  string(REGEX MATCH "clang version ([0-9]+)\\.([0-9]+)" CLANG_VERSION_MATCH
-         "${CLANG_VERSION_OUTPUT}")
+    COMMAND "${LLVM_ROOT_PREFIX}/bin/clang" --version OUTPUT_VARIABLE CLANG_VERSION_OUTPUT
+                                                                      OUTPUT_STRIP_TRAILING_WHITESPACE)
+  string(REGEX MATCH "clang version ([0-9]+)\\.([0-9]+)" CLANG_VERSION_MATCH "${CLANG_VERSION_OUTPUT}")
   set(CLANG_MAJOR_VERSION "${CMAKE_MATCH_1}")
   set(CLANG_RESOURCE_DIR "${LLVM_ROOT_PREFIX}/lib/clang/${CLANG_MAJOR_VERSION}")
 
   # Verify it exists, fallback to -print-resource-dir if not
   if(NOT EXISTS "${CLANG_RESOURCE_DIR}/include")
     execute_process(
-      COMMAND "${LLVM_ROOT_PREFIX}/bin/clang" -print-resource-dir
-      OUTPUT_VARIABLE
-        CLANG_RESOURCE_DIR OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+      COMMAND "${LLVM_ROOT_PREFIX}/bin/clang" -print-resource-dir OUTPUT_VARIABLE CLANG_RESOURCE_DIR
+                                                                                  OUTPUT_STRIP_TRAILING_WHITESPACE
+                                                                                  ERROR_QUIET)
   endif()
 
   if(EXISTS "${CLANG_RESOURCE_DIR}/include")
     message(
-      STATUS
-        "${BoldGreen}Found${ColorReset} ${BoldBlue}Clang${ColorReset} resource directory: ${CLANG_RESOURCE_DIR}"
-    )
+      STATUS "${BoldGreen}Found${ColorReset} ${BoldBlue}Clang${ColorReset} resource directory: ${CLANG_RESOURCE_DIR}")
     # Set -resource-dir so clang uses the correct built-in headers.
     # Self-contained compilers (Homebrew, git-built) find system headers
     # via their own driver — no -isysroot needed.
@@ -480,22 +403,16 @@ function(configure_clang_post_project)
       string(APPEND CMAKE_CXX_FLAGS " --no-default-config")
       string(APPEND CMAKE_OBJC_FLAGS " --no-default-config")
       if(ASCIICHAT_MACOS_SDK_FOR_TOOLS)
-        string(APPEND CMAKE_C_FLAGS
-               " -isysroot ${ASCIICHAT_MACOS_SDK_FOR_TOOLS}")
-        string(APPEND CMAKE_CXX_FLAGS
-               " -isysroot ${ASCIICHAT_MACOS_SDK_FOR_TOOLS}")
-        string(APPEND CMAKE_OBJC_FLAGS
-               " -isysroot ${ASCIICHAT_MACOS_SDK_FOR_TOOLS}")
+        string(APPEND CMAKE_C_FLAGS " -isysroot ${ASCIICHAT_MACOS_SDK_FOR_TOOLS}")
+        string(APPEND CMAKE_CXX_FLAGS " -isysroot ${ASCIICHAT_MACOS_SDK_FOR_TOOLS}")
+        string(APPEND CMAKE_OBJC_FLAGS " -isysroot ${ASCIICHAT_MACOS_SDK_FOR_TOOLS}")
       endif()
     endif()
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS}" PARENT_SCOPE)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}" PARENT_SCOPE)
     set(CMAKE_OBJC_FLAGS "${CMAKE_OBJC_FLAGS}" PARENT_SCOPE)
   else()
-    message(
-      WARNING
-        "${BoldYellow}Could not find Clang resource directory${ColorReset} at: ${CLANG_RESOURCE_DIR}"
-    )
+    message(WARNING "${BoldYellow}Could not find Clang resource directory${ColorReset} at: ${CLANG_RESOURCE_DIR}")
   endif()
 
   # macOS SDK handling:
@@ -515,9 +432,7 @@ function(configure_clang_post_project)
   # For self-contained LLVM (Homebrew, git-built), clear CMAKE_OSX_SYSROOT.
   # CMake's project() auto-sets it via xcrun, but these compilers find system
   # headers on their own. The extra -isysroot breaks include ordering.
-  if(NOT PLATFORM_IOS
-     AND (LLVM_SOURCE_NAME MATCHES "Homebrew"
-          OR LLVM_SOURCE_NAME MATCHES "git-built"))
+  if(NOT PLATFORM_IOS AND (LLVM_SOURCE_NAME MATCHES "Homebrew" OR LLVM_SOURCE_NAME MATCHES "git-built"))
     if(CMAKE_OSX_SYSROOT)
       message(
         STATUS
@@ -549,15 +464,11 @@ function(configure_clang_post_project)
   elseif(APPLE AND NOT BUILD_SHARED_LIBS)
     # macOS Release without shared dependencies uses the platform runtimes.
     set(_need_llvm_libs FALSE)
-    message(
-      STATUS
-        "${BoldYellow}Skipping${ColorReset} Homebrew LLVM runtime paths for static macOS Release build"
-    )
+    message(STATUS "${BoldYellow}Skipping${ColorReset} Homebrew LLVM runtime paths for static macOS Release build")
   elseif(APPLE)
     set(_need_llvm_libs TRUE)
     message(
-      STATUS
-        "${BoldGreen}Including${ColorReset} LLVM library paths for macOS Release build (static libc++ unavailable)"
+      STATUS "${BoldGreen}Including${ColorReset} LLVM library paths for macOS Release build (static libc++ unavailable)"
     )
   elseif(BUILD_SHARED_LIBS)
     set(_need_llvm_libs TRUE)
@@ -572,57 +483,42 @@ function(configure_clang_post_project)
 
     # Check library layout: Homebrew uses subdirectories, git-built and others
     # use flat lib/
-    if(EXISTS "${LLVM_ROOT_PREFIX}/lib/unwind"
-       AND EXISTS "${LLVM_ROOT_PREFIX}/lib/c++")
+    if(EXISTS "${LLVM_ROOT_PREFIX}/lib/unwind" AND EXISTS "${LLVM_ROOT_PREFIX}/lib/c++")
       # Homebrew layout: lib/unwind/ and lib/c++/
-      set(DETECTED_LLVM_LINK_DIRS
-          "-L${LLVM_ROOT_PREFIX}/lib/unwind -L${LLVM_ROOT_PREFIX}/lib/c++")
-      message(
-        STATUS
-          "${BoldGreen}Detected${ColorReset} Homebrew library layout (lib/unwind + lib/c++)"
-      )
-    elseif(EXISTS "${LLVM_ROOT_PREFIX}/lib/libunwind.a"
-           OR EXISTS "${LLVM_ROOT_PREFIX}/lib/libunwind.dylib")
+      set(DETECTED_LLVM_LINK_DIRS "-L${LLVM_ROOT_PREFIX}/lib/unwind -L${LLVM_ROOT_PREFIX}/lib/c++")
+      message(STATUS "${BoldGreen}Detected${ColorReset} Homebrew library layout (lib/unwind + lib/c++)")
+    elseif(EXISTS "${LLVM_ROOT_PREFIX}/lib/libunwind.a" OR EXISTS "${LLVM_ROOT_PREFIX}/lib/libunwind.dylib")
       # Git-built or other layout: lib/ (flat)
       set(DETECTED_LLVM_LINK_DIRS "-L${LLVM_ROOT_PREFIX}/lib")
-      message(
-        STATUS "${BoldGreen}Detected${ColorReset} flat library layout (lib/)")
+      message(STATUS "${BoldGreen}Detected${ColorReset} flat library layout (lib/)")
     else()
-      message(
-        WARNING
-          "Could not detect LLVM library layout, defaulting to ${LLVM_ROOT_PREFIX}/lib"
-      )
+      message(WARNING "Could not detect LLVM library layout, defaulting to ${LLVM_ROOT_PREFIX}/lib")
       set(DETECTED_LLVM_LINK_DIRS "-L${LLVM_ROOT_PREFIX}/lib")
     endif()
 
     set(DETECTED_LLVM_LINK_FLAGS "${DETECTED_LLVM_LINK_DIRS} -lunwind")
 
-    if(DETECTED_LLVM_LINK_FLAGS
-       AND (NOT DEFINED ENV{LDFLAGS} OR NOT "$ENV{LDFLAGS}" MATCHES "-L.*llvm"))
+    if(DETECTED_LLVM_LINK_FLAGS AND (NOT DEFINED ENV{LDFLAGS} OR NOT "$ENV{LDFLAGS}" MATCHES "-L.*llvm"))
       if(NOT CMAKE_EXE_LINKER_FLAGS MATCHES "-lunwind")
         # Add to executable linker flags for console apps and shared library
         # consumers
-        set(CMAKE_EXE_LINKER_FLAGS
-            "${CMAKE_EXE_LINKER_FLAGS} ${DETECTED_LLVM_LINK_FLAGS}"
+        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${DETECTED_LLVM_LINK_FLAGS}"
             CACHE STRING "Linker flags" FORCE)
         # Add only directory flags to shared library, not -lunwind (to avoid
         # duplicate linker warnings)
         # The executable linking against the shared library will provide
         # -lunwind
         if(NOT CMAKE_SHARED_LINKER_FLAGS MATCHES "-L.*llvm")
-          set(CMAKE_SHARED_LINKER_FLAGS
-              "${CMAKE_SHARED_LINKER_FLAGS} ${DETECTED_LLVM_LINK_DIRS}"
+          set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${DETECTED_LLVM_LINK_DIRS}"
               CACHE STRING "Shared linker flags" FORCE)
         endif()
         message(
-          STATUS
-            "${BoldGreen}Added${ColorReset} ${BoldBlue}${LLVM_SOURCE_NAME}${ColorReset} library paths and -lunwind"
+          STATUS "${BoldGreen}Added${ColorReset} ${BoldBlue}${LLVM_SOURCE_NAME}${ColorReset} library paths and -lunwind"
         )
       else()
         message(
           STATUS
-            "${BoldYellow}${LLVM_SOURCE_NAME}${ColorReset} library paths and -lunwind already present in linker flags"
-        )
+            "${BoldYellow}${LLVM_SOURCE_NAME}${ColorReset} library paths and -lunwind already present in linker flags")
       endif()
     else()
       message(
@@ -632,9 +528,7 @@ function(configure_clang_post_project)
     endif()
   else()
     message(
-      STATUS
-        "${BoldYellow}Skipping${ColorReset} LLVM library paths for Release build (using system libc++/libunwind)"
-    )
+      STATUS "${BoldYellow}Skipping${ColorReset} LLVM library paths for Release build (using system libc++/libunwind)")
   endif()
 
   # Add LLVM library paths to rpath for Debug/Dev builds or shared-library
@@ -643,8 +537,7 @@ function(configure_clang_post_project)
     set(LLVM_RPATH_UNWIND "")
     set(LLVM_RPATH_CXX "")
 
-    if(EXISTS "${LLVM_ROOT_PREFIX}/lib/unwind"
-       AND EXISTS "${LLVM_ROOT_PREFIX}/lib/c++")
+    if(EXISTS "${LLVM_ROOT_PREFIX}/lib/unwind" AND EXISTS "${LLVM_ROOT_PREFIX}/lib/c++")
       set(LLVM_RPATH_UNWIND "${LLVM_ROOT_PREFIX}/lib/unwind")
       set(LLVM_RPATH_CXX "${LLVM_ROOT_PREFIX}/lib/c++")
     elseif(EXISTS "${LLVM_ROOT_PREFIX}/lib/libunwind.dylib")
@@ -652,19 +545,15 @@ function(configure_clang_post_project)
       set(LLVM_RPATH_CXX "${LLVM_ROOT_PREFIX}/lib")
     endif()
 
-    set(_asciichat_existing_rpath_flags
-        "${CMAKE_EXE_LINKER_FLAGS} ${CMAKE_SHARED_LINKER_FLAGS} $ENV{LDFLAGS}")
+    set(_asciichat_existing_rpath_flags "${CMAKE_EXE_LINKER_FLAGS} ${CMAKE_SHARED_LINKER_FLAGS} $ENV{LDFLAGS}")
 
     if(LLVM_RPATH_UNWIND)
-      string(FIND "${_asciichat_existing_rpath_flags}"
-             "-rpath,${LLVM_RPATH_UNWIND}" _unwind_rpath_comma)
-      string(FIND "${_asciichat_existing_rpath_flags}"
-             "-rpath ${LLVM_RPATH_UNWIND}" _unwind_rpath_space)
+      string(FIND "${_asciichat_existing_rpath_flags}" "-rpath,${LLVM_RPATH_UNWIND}" _unwind_rpath_comma)
+      string(FIND "${_asciichat_existing_rpath_flags}" "-rpath ${LLVM_RPATH_UNWIND}" _unwind_rpath_space)
       if(_unwind_rpath_comma EQUAL -1 AND _unwind_rpath_space EQUAL -1)
         if(NOT "${LLVM_RPATH_UNWIND}" IN_LIST CMAKE_BUILD_RPATH)
           list(APPEND CMAKE_BUILD_RPATH "${LLVM_RPATH_UNWIND}")
-          set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
-              CACHE INTERNAL "Build RPATH" FORCE)
+          set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}" CACHE INTERNAL "Build RPATH" FORCE)
           message(
             STATUS
               "${BoldGreen}Added${ColorReset} ${BoldBlue}LLVM unwind${ColorReset} to build rpath: ${BoldCyan}${LLVM_RPATH_UNWIND}${ColorReset}"
@@ -674,21 +563,17 @@ function(configure_clang_post_project)
         # Avoid duplicate LC_RPATH entries under ld64.mold when LDFLAGS already
         # supplies this rpath (macOS dyld aborts on duplicate LC_RPATH).
         list(REMOVE_ITEM CMAKE_BUILD_RPATH "${LLVM_RPATH_UNWIND}")
-        set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
-            CACHE INTERNAL "Build RPATH" FORCE)
+        set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}" CACHE INTERNAL "Build RPATH" FORCE)
       endif()
     endif()
 
     if(LLVM_RPATH_CXX AND NOT LLVM_RPATH_CXX STREQUAL LLVM_RPATH_UNWIND)
-      string(FIND "${_asciichat_existing_rpath_flags}"
-             "-rpath,${LLVM_RPATH_CXX}" _cxx_rpath_comma)
-      string(FIND "${_asciichat_existing_rpath_flags}"
-             "-rpath ${LLVM_RPATH_CXX}" _cxx_rpath_space)
+      string(FIND "${_asciichat_existing_rpath_flags}" "-rpath,${LLVM_RPATH_CXX}" _cxx_rpath_comma)
+      string(FIND "${_asciichat_existing_rpath_flags}" "-rpath ${LLVM_RPATH_CXX}" _cxx_rpath_space)
       if(_cxx_rpath_comma EQUAL -1 AND _cxx_rpath_space EQUAL -1)
         if(NOT "${LLVM_RPATH_CXX}" IN_LIST CMAKE_BUILD_RPATH)
           list(APPEND CMAKE_BUILD_RPATH "${LLVM_RPATH_CXX}")
-          set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
-              CACHE INTERNAL "Build RPATH" FORCE)
+          set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}" CACHE INTERNAL "Build RPATH" FORCE)
           message(
             STATUS
               "${BoldGreen}Added${ColorReset} ${BoldBlue}LLVM c++${ColorReset} to build rpath: ${BoldCyan}${LLVM_RPATH_CXX}${ColorReset}"
@@ -696,26 +581,19 @@ function(configure_clang_post_project)
         endif()
       elseif("${LLVM_RPATH_CXX}" IN_LIST CMAKE_BUILD_RPATH)
         list(REMOVE_ITEM CMAKE_BUILD_RPATH "${LLVM_RPATH_CXX}")
-        set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}"
-            CACHE INTERNAL "Build RPATH" FORCE)
+        set(CMAKE_BUILD_RPATH "${CMAKE_BUILD_RPATH}" CACHE INTERNAL "Build RPATH" FORCE)
       endif()
     endif()
     unset(_asciichat_existing_rpath_flags)
   endif()
 
-  message(
-    STATUS
-      "${BoldGreen}Applied${ColorReset} ${BoldBlue}${LLVM_SOURCE_NAME}${ColorReset} toolchain flags:"
-  )
+  message(STATUS "${BoldGreen}Applied${ColorReset} ${BoldBlue}${LLVM_SOURCE_NAME}${ColorReset} toolchain flags:")
   message(STATUS "  Include: -resource-dir ${CLANG_RESOURCE_DIR}")
-  if(HOMEBREW_LLVM_LINK_FLAGS
-     AND (NOT DEFINED ENV{LDFLAGS} OR NOT "$ENV{LDFLAGS}" MATCHES "-L.*llvm"))
-    message(
-      STATUS "  Link: ${BoldCyan}${HOMEBREW_LLVM_LINK_FLAGS}${ColorReset}")
+  if(HOMEBREW_LLVM_LINK_FLAGS AND (NOT DEFINED ENV{LDFLAGS} OR NOT "$ENV{LDFLAGS}" MATCHES "-L.*llvm"))
+    message(STATUS "  Link: ${BoldCyan}${HOMEBREW_LLVM_LINK_FLAGS}${ColorReset}")
   else()
     message(
-      STATUS
-        "  Link: from ${BoldCyan}LDFLAGS${ColorReset}=${BoldYellow}$ENV{LDFLAGS}${ColorReset} environment variable"
+      STATUS "  Link: from ${BoldCyan}LDFLAGS${ColorReset}=${BoldYellow}$ENV{LDFLAGS}${ColorReset} environment variable"
     )
   endif()
 endfunction()
@@ -739,37 +617,29 @@ function(find_llvm_tools)
   # and cache entries are created. We must set them WITHOUT the CACHE keyword to
   # override the cached values, then update the cache variables manually.
 
-  if(WIN32
-     AND CMAKE_C_COMPILER MATCHES "clang-cl" AND ASCIICHAT_LLVM_LIB_EXECUTABLE)
+  if(WIN32 AND CMAKE_C_COMPILER MATCHES "clang-cl" AND ASCIICHAT_LLVM_LIB_EXECUTABLE)
     # clang-cl uses MSVC archive syntax; llvm-ar is GNU-style and rejects
     # the /out and /machine flags emitted by CMake's MSVC platform rules.
     set(CMAKE_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}")
-    set(CMAKE_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}"
-        CACHE FILEPATH "Archiver" FORCE)
-    set(CMAKE_C_COMPILER_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}"
-        CACHE FILEPATH "C compiler archiver" FORCE)
-    set(CMAKE_CXX_COMPILER_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}"
-        CACHE FILEPATH "CXX compiler archiver" FORCE)
+    set(CMAKE_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}" CACHE FILEPATH "Archiver" FORCE)
+    set(CMAKE_C_COMPILER_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}" CACHE FILEPATH "C compiler archiver" FORCE)
+    set(CMAKE_CXX_COMPILER_AR "${ASCIICHAT_LLVM_LIB_EXECUTABLE}" CACHE FILEPATH "CXX compiler archiver" FORCE)
     message(
       STATUS
-        "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-lib${ColorReset} archiver: ${BoldCyan}${CMAKE_AR}${ColorReset}"
-    )
+        "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-lib${ColorReset} archiver: ${BoldCyan}${CMAKE_AR}${ColorReset}")
   elseif(ASCIICHAT_LLVM_AR_EXECUTABLE)
     # Set CMAKE_AR both as regular variable AND update cache
     set(CMAKE_AR "${ASCIICHAT_LLVM_AR_EXECUTABLE}")
-    set(CMAKE_AR "${ASCIICHAT_LLVM_AR_EXECUTABLE}"
-        CACHE FILEPATH "Archiver" FORCE)
+    set(CMAKE_AR "${ASCIICHAT_LLVM_AR_EXECUTABLE}" CACHE FILEPATH "Archiver" FORCE)
     message(
       STATUS
-        "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-ar${ColorReset} archiver: ${BoldCyan}${CMAKE_AR}${ColorReset}"
-    )
+        "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-ar${ColorReset} archiver: ${BoldCyan}${CMAKE_AR}${ColorReset}")
   endif()
 
   if(NOT WIN32 AND ASCIICHAT_LLVM_RANLIB_EXECUTABLE)
     # Set CMAKE_RANLIB both as regular variable AND update cache
     set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}")
-    set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}"
-        CACHE FILEPATH "Ranlib" FORCE)
+    set(CMAKE_RANLIB "${ASCIICHAT_LLVM_RANLIB_EXECUTABLE}" CACHE FILEPATH "Ranlib" FORCE)
     message(
       STATUS
         "${BoldGreen}Using${ColorReset} ${BoldBlue}llvm-ranlib${ColorReset} archiver: ${BoldCyan}${CMAKE_RANLIB}${ColorReset}"
@@ -789,8 +659,7 @@ endfunction()
 # =============================================================================
 
 function(fix_clang_ranlib)
-  if(WIN32
-     AND CMAKE_C_COMPILER MATCHES "clang-cl" AND ASCIICHAT_LLVM_LIB_EXECUTABLE)
+  if(WIN32 AND CMAKE_C_COMPILER MATCHES "clang-cl" AND ASCIICHAT_LLVM_LIB_EXECUTABLE)
     # llvm-lib creates the COFF archive and index in one invocation.
     set(CMAKE_C_ARCHIVE_CREATE "<CMAKE_AR> /nologo /out:<TARGET> <OBJECTS>")
     set(CMAKE_C_ARCHIVE_APPEND "<CMAKE_AR> /nologo /out:<TARGET> <OBJECTS>")
@@ -802,8 +671,7 @@ function(fix_clang_ranlib)
     set(CMAKE_C_ARCHIVE_CREATE "<CMAKE_AR> qc <TARGET> <LINK_FLAGS> <OBJECTS>")
     set(CMAKE_C_ARCHIVE_APPEND "<CMAKE_AR> q <TARGET> <LINK_FLAGS> <OBJECTS>")
     set(CMAKE_C_ARCHIVE_FINISH "<CMAKE_RANLIB> <TARGET>")
-    set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> qc <TARGET> <LINK_FLAGS> <OBJECTS>"
-    )
+    set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> qc <TARGET> <LINK_FLAGS> <OBJECTS>")
     set(CMAKE_CXX_ARCHIVE_APPEND "<CMAKE_AR> q <TARGET> <LINK_FLAGS> <OBJECTS>")
     set(CMAKE_CXX_ARCHIVE_FINISH "<CMAKE_RANLIB> <TARGET>")
   endif()

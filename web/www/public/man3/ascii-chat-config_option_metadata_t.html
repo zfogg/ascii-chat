@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>config_option_metadata_t(3)</title>
   </head>
@@ -69,17 +41,6 @@
         </h1>
         <p class="Pp">#include &lt;include/ascii-chat/options/schema.h&gt;</p>
         <section class="Ss">
-          <h2 class="Ss" id="Data_Structures">
-            <a class="permalink" href="#Data_Structures">Data Structures</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            union <b>[union].constraints</b>
-            <br />
-            <br />
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss" id="Data_Fields">
             <a class="permalink" href="#Data_Fields">Data Fields</a>
           </h2>
@@ -88,44 +49,55 @@
             const char * <b>toml_key</b>
             <br />
             TOML key path (e.g., <i>network.port&quot;,</i>client.address<i
-            >).</i>
-            const char *
-            <b>cli_flag</b>
+            >).</i> const char * <b>cli_flag</b>
             <br />
             CLI flag name (e.g.,
             <i>--port&quot;)</i>or<i>NULL</i>if<i>no</i>CLI<i>flag.</i>
-            <b>option_type_t</b>
-            <b>type</b>
+            <b>option_type_t</b> <b>type</b>
             <br />
             Value type (from builder). <b>option_context_t</b> <b>context</b>
             <br />
             Where this option can appear. const char * <b>category</b>
             <br />
             Category name (e.g., <i>network&quot;,</i>client<i>,</i>audio<i
-            >).</i>
-            size_t
+            >).</i> size_t
             <b>field_offset</b>
             <br />
-            offsetof(options_t, field) - where to store value size_t
-            <b>field_size</b>
+            offsetof(options_t, field) - where to store value size_t <b
+            >field_size</b>
             <br />
             Size of field in <b>options_t</b>. <b>builder_validate_fn_t</b>
             <b>validate_fn</b>
             <br />
-            Builder's validation function (can be NULL for simple types).
-            <b>bool</b>(*) <b>parse_fn</b> (const char *arg, void *dest, char
+            bool(* <b>parse_fn</b> )(const char *arg, void *dest, char
             **error_msg)
             <br />
-            Custom parser for callbacks (or NULL). <b>option_mode_bitmask_t</b>
+            Custom parser for callbacks (or NULL). option_mode_bitmask_t
             <b>mode_bitmask</b>
             <br />
             Which modes this option applies to. const char * <b>description</b>
             <br />
-            Description for docs/help generation. <b>union </b>
-            <b>constraints</b>
+            Description for docs/help generation. union {
             <br />
-            const void *(*) <b>mode_default_getter</b> (<b>asciichat_mode_t</b>
-            mode)
+            struct {
+            <br />
+            int <b>min</b>
+            <br />
+            int <b>max</b>
+            <br />
+            } <b>int_range</b>
+            <br />
+            struct {
+            <br />
+            double <b>min</b>
+            <br />
+            double <b>max</b>
+            <br />
+            } <b>float_range</b>
+            <br />
+            } <b>constraints</b>
+            <br />
+            const void *(* <b>mode_default_getter</b> )(asciichat_mode_t mode)
             <br />
             Get mode-specific default value (NULL if not mode-aware).
             <br />
@@ -137,12 +109,11 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Option metadata for config file parsing.</p>
         <p class="Pp">
           Describes a single configurable option with its TOML key, validation,
           and storage location in <b>options_t</b>.
         </p>
-        <p class="Pp">Definition at line <b>48</b> of file <b>schema.h</b>.</p>
+        <p class="Pp">Definition at line <b>58</b> of file <b>schema.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -157,11 +128,7 @@
             >const char* config_option_metadata_t::category</a>
           </h2>
           <p class="Pp">
-            Category name (e.g., &quot;network&quot;, &quot;client&quot;,
-            &quot;audio&quot;).
-          </p>
-          <p class="Pp">
-            Definition at line <b>53</b> of file <b>schema.h</b>.
+            Definition at line <b>65</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_create_default()</b>, and
@@ -176,21 +143,16 @@
             >const char* config_option_metadata_t::cli_flag</a>
           </h2>
           <p class="Pp">
-            CLI flag name (e.g., &quot;--port&quot;) or NULL if no CLI flag.
-          </p>
-          <p class="Pp">
-            Definition at line <b>50</b> of file <b>schema.h</b>.
+            Definition at line <b>62</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_schema_build_from_configs()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="union_">
-            <a class="permalink" href="#union_"
-            >union
-              <b>config_option_metadata_t::[union].constraints</b>
-              config_option_metadata_t::constraints</a>
+          <h2 class="Ss" id="union____">
+            <a class="permalink" href="#union____"
+            >union { ... } config_option_metadata_t::constraints</a>
           </h2>
           <p class="Pp">
             Referenced by <b>config_schema_build_from_configs()</b>.
@@ -200,9 +162,8 @@
           <h2 class="Ss">
             <b>option_context_t</b> config_option_metadata_t::context
           </h2>
-          <p class="Pp">Where this option can appear.</p>
           <p class="Pp">
-            Definition at line <b>52</b> of file <b>schema.h</b>.
+            Definition at line <b>64</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_schema_build_from_configs()</b>.
@@ -215,9 +176,8 @@
               href="#const_char*_config_option_metadata_t::description"
             >const char* config_option_metadata_t::description</a>
           </h2>
-          <p class="Pp">Description for docs/help generation.</p>
           <p class="Pp">
-            Definition at line <b>67</b> of file <b>schema.h</b>.
+            Definition at line <b>81</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_create_default()</b>, and
@@ -231,9 +191,8 @@
               href="#size_t_config_option_metadata_t::field_offset"
             >size_t config_option_metadata_t::field_offset</a>
           </h2>
-          <p class="Pp">offsetof(options_t, field) - where to store value</p>
           <p class="Pp">
-            Definition at line <b>54</b> of file <b>schema.h</b>.
+            Definition at line <b>66</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_create_default()</b>, and
@@ -247,9 +206,8 @@
               href="#size_t_config_option_metadata_t::field_size"
             >size_t config_option_metadata_t::field_size</a>
           </h2>
-          <p class="Pp">Size of field in <b>options_t</b>.</p>
           <p class="Pp">
-            Definition at line <b>55</b> of file <b>schema.h</b>.
+            Definition at line <b>67</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_create_default()</b>, and
@@ -258,11 +216,69 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>option_mode_bitmask_t</b> config_option_metadata_t::mode_bitmask
+            struct { ... } config_option_metadata_t::float_range
           </h2>
-          <p class="Pp">Which modes this option applies to.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">struct { ... } config_option_metadata_t::int_range</h2>
           <p class="Pp">
-            Definition at line <b>64</b> of file <b>schema.h</b>.
+            Referenced by <b>config_schema_build_from_configs()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="double_config_option_metadata_t::max">
+            <a class="permalink" href="#double_config_option_metadata_t::max"
+            >double config_option_metadata_t::max</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>91</b> of file <b>schema.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_config_option_metadata_t::max">
+            <a class="permalink" href="#int_config_option_metadata_t::max"
+            >int config_option_metadata_t::max</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>87</b> of file <b>schema.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>config_schema_build_from_configs()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="double_config_option_metadata_t::min">
+            <a class="permalink" href="#double_config_option_metadata_t::min"
+            >double config_option_metadata_t::min</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>90</b> of file <b>schema.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_config_option_metadata_t::min">
+            <a class="permalink" href="#int_config_option_metadata_t::min"
+            >int config_option_metadata_t::min</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>86</b> of file <b>schema.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>config_schema_build_from_configs()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="option_mode_bitmask_t_config_option_metadata_t::mode_bitmask"
+          >
+            <a
+              class="permalink"
+              href="#option_mode_bitmask_t_config_option_metadata_t::mode_bitmask"
+            >option_mode_bitmask_t config_option_metadata_t::mode_bitmask</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>78</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_create_default()</b>, and
@@ -272,20 +288,16 @@
         <section class="Ss">
           <h2
             class="Ss"
-            id="const_void_*(*)_config_option_metadata_t::mode_default_getter("
+            id="const_void_*(*_config_option_metadata_t::mode_default_getter)_(asciichat_mode_t_mode)"
           >
             <a
               class="permalink"
-              href="#const_void_*(*)_config_option_metadata_t::mode_default_getter("
-            >const void *(*) config_option_metadata_t::mode_default_getter(<b
-              >asciichat_mode_t</b>
-              mode)</a>
+              href="#const_void_*(*_config_option_metadata_t::mode_default_getter)_(asciichat_mode_t_mode)"
+            >const void *(* config_option_metadata_t::mode_default_getter)
+              (asciichat_mode_t mode)</a>
           </h2>
           <p class="Pp">
-            Get mode-specific default value (NULL if not mode-aware).
-          </p>
-          <p class="Pp">
-            Definition at line <b>82</b> of file <b>schema.h</b>.
+            Definition at line <b>96</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_create_default()</b>, and
@@ -293,13 +305,18 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>(*) config_option_metadata_t::parse_fn(const char *arg,
-            void *dest, char **error_msg)
+          <h2
+            class="Ss"
+            id="bool(*_config_option_metadata_t::parse_fn)_(const_char_*arg,_void_*dest,_char_**error_msg)"
+          >
+            <a
+              class="permalink"
+              href="#bool(*_config_option_metadata_t::parse_fn)_(const_char_*arg,_void_*dest,_char_**error_msg)"
+            >bool(* config_option_metadata_t::parse_fn) (const char *arg, void
+              *dest, char **error_msg)</a>
           </h2>
-          <p class="Pp">Custom parser for callbacks (or NULL).</p>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>schema.h</b>.
+            Definition at line <b>74</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_schema_build_from_configs()</b>.
@@ -313,11 +330,7 @@
             >const char* config_option_metadata_t::toml_key</a>
           </h2>
           <p class="Pp">
-            TOML key path (e.g., &quot;network.port&quot;,
-            &quot;client.address&quot;).
-          </p>
-          <p class="Pp">
-            Definition at line <b>49</b> of file <b>schema.h</b>.
+            Definition at line <b>60</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_create_default()</b>, and
@@ -328,9 +341,8 @@
           <h2 class="Ss">
             <b>option_type_t</b> config_option_metadata_t::type
           </h2>
-          <p class="Pp">Value type (from builder).</p>
           <p class="Pp">
-            Definition at line <b>51</b> of file <b>schema.h</b>.
+            Definition at line <b>63</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_create_default()</b>, and
@@ -339,13 +351,14 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>builder_validate_fn_t</b> config_option_metadata_t::validate_fn
+            <b>builder_validate_fn_t</b>
+            config_option_metadata_t::validate_fn
           </h2>
           <p class="Pp">
-            Builder's validation function (can be NULL for simple types).
+            Builder's validation function (can be NULL for simple types)
           </p>
           <p class="Pp">
-            Definition at line <b>58</b> of file <b>schema.h</b>.
+            Definition at line <b>70</b> of file <b>schema.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>config_schema_build_from_configs()</b>.
@@ -362,7 +375,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

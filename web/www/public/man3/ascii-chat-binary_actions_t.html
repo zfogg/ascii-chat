@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>binary_actions_t(3)</title>
   </head>
@@ -70,27 +42,25 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>show_version</b>
+            bool <b>show_version</b>
             <br />
-            <b>bool</b> <b>create_config</b>
+            bool <b>create_config</b>
             <br />
-            <b>bool</b> <b>create_manpage</b>
+            bool <b>create_manpage</b>
             <br />
-            <b>bool</b> <b>has_action</b>
+            bool <b>has_action</b>
             <br />
             const char * <b>config_create_path</b>
             <br />
+            flags_config_format_t <b>config_create_format</b>
+            <br />
             const char * <b>manpage_create_path</b>
             <br />
-            <b>bool</b> <b>user_quiet</b>
+            bool <b>user_quiet</b>
             <br />
-            int <b>parsed_color_setting</b>
+            bool <b>check_update_flag_seen</b>
             <br />
-            <b>bool</b> <b>color_setting_found</b>
-            <br />
-            <b>bool</b> <b>check_update_flag_seen</b>
-            <br />
-            <b>bool</b> <b>no_check_update_flag_seen</b>
+            bool <b>no_check_update_flag_seen</b>
             <br />
             <br />
           </p>
@@ -102,7 +72,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>891</b> of file <b>lib/options/options.c</b>.
+          Definition at line <b>911</b> of file <b>options.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -111,17 +81,28 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> binary_actions_t::check_update_flag_seen
+          <h2 class="Ss" id="bool_binary_actions_t::check_update_flag_seen">
+            <a
+              class="permalink"
+              href="#bool_binary_actions_t::check_update_flag_seen"
+            >bool binary_actions_t::check_update_flag_seen</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>901</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>920</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_actions_t::color_setting_found</h2>
+          <h2
+            class="Ss"
+            id="flags_config_format_t_binary_actions_t::config_create_format"
+          >
+            <a
+              class="permalink"
+              href="#flags_config_format_t_binary_actions_t::config_create_format"
+            >flags_config_format_t binary_actions_t::config_create_format</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>900</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>917</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -132,27 +113,36 @@
             >const char* binary_actions_t::config_create_path</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>896</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>916</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_actions_t::create_config</h2>
+          <h2 class="Ss" id="bool_binary_actions_t::create_config">
+            <a class="permalink" href="#bool_binary_actions_t::create_config"
+            >bool binary_actions_t::create_config</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>893</b> of file <b>lib/options/options.c</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_init()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_actions_t::create_manpage</h2>
-          <p class="Pp">
-            Definition at line <b>894</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>913</b> of file <b>options.c</b>.
           </p>
           <p class="Pp">Referenced by <b>options_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_actions_t::has_action</h2>
+          <h2 class="Ss" id="bool_binary_actions_t::create_manpage">
+            <a class="permalink" href="#bool_binary_actions_t::create_manpage"
+            >bool binary_actions_t::create_manpage</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>895</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>914</b> of file <b>options.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>options_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_binary_actions_t::has_action">
+            <a class="permalink" href="#bool_binary_actions_t::has_action"
+            >bool binary_actions_t::has_action</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>915</b> of file <b>options.c</b>.
           </p>
           <p class="Pp">Referenced by <b>options_init()</b>.</p>
         </section>
@@ -164,40 +154,39 @@
             >const char* binary_actions_t::manpage_create_path</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>897</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>918</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> binary_actions_t::no_check_update_flag_seen
-          </h2>
-          <p class="Pp">
-            Definition at line <b>902</b> of file <b>lib/options/options.c</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="int_binary_actions_t::parsed_color_setting">
+          <h2 class="Ss" id="bool_binary_actions_t::no_check_update_flag_seen">
             <a
               class="permalink"
-              href="#int_binary_actions_t::parsed_color_setting"
-            >int binary_actions_t::parsed_color_setting</a>
+              href="#bool_binary_actions_t::no_check_update_flag_seen"
+            >bool binary_actions_t::no_check_update_flag_seen</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>899</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>921</b> of file <b>options.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_actions_t::show_version</h2>
+          <h2 class="Ss" id="bool_binary_actions_t::show_version">
+            <a class="permalink" href="#bool_binary_actions_t::show_version"
+            >bool binary_actions_t::show_version</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>892</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>912</b> of file <b>options.c</b>.
           </p>
           <p class="Pp">Referenced by <b>options_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> binary_actions_t::user_quiet</h2>
+          <h2 class="Ss" id="bool_binary_actions_t::user_quiet">
+            <a class="permalink" href="#bool_binary_actions_t::user_quiet"
+            >bool binary_actions_t::user_quiet</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>898</b> of file <b>lib/options/options.c</b>.
+            Definition at line <b>919</b> of file <b>options.c</b>.
           </p>
+          <p class="Pp">Referenced by <b>options_init()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -210,7 +199,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -45,20 +45,12 @@
           </h2>
           <br />
           <p class="Pp">
-            #define <b>ACDS_OFFICIAL_SERVER</b>
-            <b>ACDS_OFFICIAL_SERVER_HOSTNAME</b>
+            #define <b>ACDS_OFFICIAL_SERVER</b> ACDS_OFFICIAL_SERVER_HOSTNAME
             <br />
             Official ACDS server hostname (automatic HTTPS key trust). #define
-            <b>ACDS_OFFICIAL_KEY_SSH_URL</b>
-            'https://discovery.ascii-chat.com/key.pub'
+            <b>ACDS_KEYS_CACHE_DIR</b> 'acds_keys'
             <br />
-            Default HTTPS URLs for official ACDS keys. #define
-            <b>ACDS_OFFICIAL_KEY_GPG_URL</b>
-            'https://discovery.ascii-chat.com/key.gpg'
-            <br />
-            #define <b>ACDS_KEYS_CACHE_DIR</b> 'acds_keys'
-            <br />
-            Key cache directory (relative to config dir).
+            Default HTTPS URLs for official ACDS keys.
             <br />
           </p>
         </section>
@@ -77,9 +69,8 @@
             pubkey_out[32])
             <br />
             Download key from HTTPS URL. <b>asciichat_error_t</b>
-            <b>discovery_keys_load_file</b> (const char *file_path, <b
-            >uint8_t</b>
-            pubkey_out[32])
+            <b>discovery_keys_load_file</b> (const char *<b>file_path</b>,
+            <b>uint8_t</b> pubkey_out[32])
             <br />
             Load key from local file. <b>asciichat_error_t</b>
             <b>discovery_keys_get_cache_path</b> (const char *acds_server, char
@@ -192,7 +183,7 @@ result = discovery_keys_verify(&quot;acds.example.com&quot;, &quot;github:zfogg&
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.16.125</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

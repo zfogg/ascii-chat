@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>discovery_config_t(3)</title>
   </head>
@@ -81,23 +53,26 @@
             <br />
             ACDS port (default: 27225). const char * <b>acds_url</b>
             <br />
-            ACDS WebSocket URL (ws:// or wss://, mutually exclusive with
-            acds_port). const char *
-            <b>session_string</b>
+            const char * <b>session_string</b>
             <br />
-            Session string to join (or NULL to create). const char *
-            <b>password</b>
+            Session string to join (or NULL to create). const char * <b
+            >password</b>
             <br />
-            Session password (optional). <b>uint16_t</b> <b>local_port</b>
+            Session password (optional). bool <b>join_only</b>
             <br />
-            Local port for hosting (default: 27224). void(*)
-            <b>on_state_change</b> (<b>discovery_state_t</b>
-            new_state, void *user_data)
+            Join as a participant and never start a host. bool <b>direct_tcp</b>
             <br />
-            void(*) <b>on_session_ready</b> (const char *<b>session_string</b>,
+            Join over TCP when the host discloses its address. <b>uint16_t</b>
+            <b>local_port</b>
+            <br />
+            Local port for hosting (default: 27224). void(* <b
+            >on_state_change</b>
+            )(<b>discovery_state_t</b> new_state, void *user_data)
+            <br />
+            void(* <b>on_session_ready</b> )(const char *<b>session_string</b>,
             void *user_data)
             <br />
-            void(*) <b>on_error</b> (<b>asciichat_error_t</b> error, const char
+            void(* <b>on_error</b> )(<b>asciichat_error_t</b> error, const char
             *message, void *user_data)
             <br />
             void * <b>callback_user_data</b>
@@ -108,19 +83,16 @@
             <br />
             const <b>uint8_t</b> * <b>expected_pubkey</b>
             <br />
-            Expected server pubkey (NULL = no verification). <b>bool</b>
-            <b>insecure_mode</b>
+            Expected server pubkey (NULL = no verification). bool <b
+            >insecure_mode</b>
             <br />
-            Allow no verification (--acds-insecure flag). char
-            <b>acds_server</b> [256]
+            Allow no verification (--acds-insecure flag). char <b
+            >acds_server</b> [256]
             <br />
-            ACDS server address (e.g.,
-            <i>localhost&quot;</i>or<i>discovery.ascii-chat.com</i>).<i></i>
-            <b>uint32_t</b>
-            <b>mdns_timeout_ms</b>
+            <b>uint32_t</b> <b>mdns_timeout_ms</b>
             <br />
-            mDNS search timeout (default: 2000ms) <b>uint32_t</b>
-            <b>acds_timeout_ms</b>
+            mDNS search timeout (default: 2000ms) <b>uint32_t</b> <b
+            >acds_timeout_ms</b>
             <br />
             ACDS lookup timeout (default: 5000ms). const <b>uint8_t</b> *
             <b>client_pubkey</b>
@@ -138,10 +110,12 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Configuration for discovery session.</p>
-        <p class="Pp">Session discovery configuration.</p>
+        <p class="Pp">Result from session discovery.</p>
+        <p class="Pp"></p>
+        <p class="Pp">Session discovery configuration</p>
         <p class="Pp">
-          Definition at line <b>202</b> of file <b>src/discovery/session.h</b>.
+          Definition at line <b>249</b> of file
+          <b>src/discovery/session.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -156,20 +130,17 @@
               href="#const_char*_discovery_config_t::acds_address"
             >const char* discovery_config_t::acds_address</a>
           </h2>
-          <p class="Pp">ACDS address (default: &quot;127.0.0.1&quot;).</p>
           <p class="Pp">
-            Definition at line <b>204</b> of file
+            Definition at line <b>251</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> discovery_config_t::acds_port</h2>
+          <p class="Pp">ACDS server port (default: 27225).</p>
           <p class="Pp">
-            ACDS port (default: 27225). ACDS server port (default: 27225).
-          </p>
-          <p class="Pp">
-            Definition at line <b>205</b> of file
+            Definition at line <b>252</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">
@@ -186,10 +157,10 @@
           </h2>
           <p class="Pp">
             ACDS server address (e.g., &quot;localhost&quot; or
-            &quot;discovery.ascii-chat.com&quot;).
+            &quot;discovery.ascii-chat.com&quot;)
           </p>
           <p class="Pp">
-            Definition at line <b>124</b> of file <b>discovery.h</b>.
+            Definition at line <b>149</b> of file <b>discovery.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_config_init_defaults()</b>.
@@ -199,9 +170,8 @@
           <h2 class="Ss">
             <b>uint32_t</b> discovery_config_t::acds_timeout_ms
           </h2>
-          <p class="Pp">ACDS lookup timeout (default: 5000ms).</p>
           <p class="Pp">
-            Definition at line <b>129</b> of file <b>discovery.h</b>.
+            Definition at line <b>156</b> of file <b>discovery.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discover_session_parallel()</b>, and
@@ -217,10 +187,10 @@
           </h2>
           <p class="Pp">
             ACDS WebSocket URL (ws:// or wss://, mutually exclusive with
-            acds_port).
+            acds_port)
           </p>
           <p class="Pp">
-            Definition at line <b>206</b> of file
+            Definition at line <b>253</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
@@ -233,7 +203,7 @@
             >void* discovery_config_t::callback_user_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>219</b> of file
+            Definition at line <b>270</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
@@ -242,19 +212,28 @@
           <h2 class="Ss">
             const <b>uint8_t</b>* discovery_config_t::client_pubkey
           </h2>
-          <p class="Pp">Client's Ed25519 public key (can be NULL).</p>
           <p class="Pp">
-            Definition at line <b>132</b> of file <b>discovery.h</b>.
+            Definition at line <b>159</b> of file <b>discovery.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             const <b>uint8_t</b>* discovery_config_t::client_seckey
           </h2>
-          <p class="Pp">Client's Ed25519 secret key (can be NULL).</p>
           <p class="Pp">
-            Definition at line <b>133</b> of file <b>discovery.h</b>.
+            Definition at line <b>160</b> of file <b>discovery.h</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_discovery_config_t::direct_tcp">
+            <a class="permalink" href="#bool_discovery_config_t::direct_tcp"
+            >bool discovery_config_t::direct_tcp</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>260</b> of file
+            <b>src/discovery/session.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void*_discovery_config_t::exit_callback_data">
@@ -264,7 +243,7 @@
             >void* discovery_config_t::exit_callback_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>223</b> of file
+            Definition at line <b>274</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
@@ -273,9 +252,8 @@
           <h2 class="Ss">
             const <b>uint8_t</b>* discovery_config_t::expected_pubkey
           </h2>
-          <p class="Pp">Expected server pubkey (NULL = no verification).</p>
           <p class="Pp">
-            Definition at line <b>120</b> of file <b>discovery.h</b>.
+            Definition at line <b>145</b> of file <b>discovery.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discover_session_parallel()</b>, and
@@ -283,21 +261,33 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> discovery_config_t::insecure_mode</h2>
-          <p class="Pp">Allow no verification (--acds-insecure flag).</p>
+          <h2 class="Ss" id="bool_discovery_config_t::insecure_mode">
+            <a class="permalink" href="#bool_discovery_config_t::insecure_mode"
+            >bool discovery_config_t::insecure_mode</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>121</b> of file <b>discovery.h</b>.
+            Definition at line <b>146</b> of file <b>discovery.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discover_session_parallel()</b>, and
             <b>discovery_config_init_defaults()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_discovery_config_t::join_only">
+            <a class="permalink" href="#bool_discovery_config_t::join_only"
+            >bool discovery_config_t::join_only</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>259</b> of file
+            <b>src/discovery/session.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> discovery_config_t::local_port</h2>
-          <p class="Pp">Local port for hosting (default: 27224).</p>
           <p class="Pp">
-            Definition at line <b>213</b> of file
+            Definition at line <b>263</b> of file
             <b>src/discovery/session.h</b>.
           </p>
         </section>
@@ -305,22 +295,21 @@
           <h2 class="Ss">
             <b>uint32_t</b> discovery_config_t::mdns_timeout_ms
           </h2>
-          <p class="Pp">mDNS search timeout (default: 2000ms)</p>
           <p class="Pp">
-            Definition at line <b>128</b> of file <b>discovery.h</b>.
+            Definition at line <b>155</b> of file <b>discovery.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_config_init_defaults()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="void(*)_discovery_config_t::on_error(">
-            <a class="permalink" href="#void(*)_discovery_config_t::on_error("
-            >void(*) discovery_config_t::on_error(<b>asciichat_error_t</b>
+          <h2 class="Ss" id="void(*_discovery_config_t::on_error)_(">
+            <a class="permalink" href="#void(*_discovery_config_t::on_error)_("
+            >void(* discovery_config_t::on_error) (<b>asciichat_error_t</b>
               error, const char *message, void *user_data)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>218</b> of file
+            Definition at line <b>268</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
@@ -328,31 +317,30 @@
         <section class="Ss">
           <h2
             class="Ss"
-            id="void(*)_discovery_config_t::on_session_ready(const_char_*"
+            id="void(*_discovery_config_t::on_session_ready)_(const_char_*"
           >
             <a
               class="permalink"
-              href="#void(*)_discovery_config_t::on_session_ready(const_char_*"
-            >void(*) discovery_config_t::on_session_ready(const char *<b
+              href="#void(*_discovery_config_t::on_session_ready)_(const_char_*"
+            >void(* discovery_config_t::on_session_ready) (const char *<b
               >session_string</b>, void *user_data)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>217</b> of file
+            Definition at line <b>267</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="void(*)_discovery_config_t::on_state_change(">
+          <h2 class="Ss" id="void(*_discovery_config_t::on_state_change)_(">
             <a
               class="permalink"
-              href="#void(*)_discovery_config_t::on_state_change("
-            >void(*) discovery_config_t::on_state_change(<b
-              >discovery_state_t</b>
-              new_state, void *user_data)</a>
+              href="#void(*_discovery_config_t::on_state_change)_("
+            >void(* discovery_config_t::on_state_change) (<b
+              >discovery_state_t</b> new_state, void *user_data)</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>216</b> of file
+            Definition at line <b>266</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
@@ -364,12 +352,9 @@
               href="#const_char_*_discovery_config_t::password"
             >const char * discovery_config_t::password</a>
           </h2>
+          <p class="Pp">Optional session password (NULL if none).</p>
           <p class="Pp">
-            Session password (optional). Optional session password (NULL if
-            none).
-          </p>
-          <p class="Pp">
-            Definition at line <b>210</b> of file
+            Definition at line <b>258</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
@@ -381,9 +366,8 @@
               href="#const_char*_discovery_config_t::session_string"
             >const char* discovery_config_t::session_string</a>
           </h2>
-          <p class="Pp">Session string to join (or NULL to create).</p>
           <p class="Pp">
-            Definition at line <b>209</b> of file
+            Definition at line <b>257</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
@@ -394,7 +378,7 @@
             discovery_config_t::should_exit_callback
           </h2>
           <p class="Pp">
-            Definition at line <b>222</b> of file
+            Definition at line <b>273</b> of file
             <b>src/discovery/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_session_create()</b>.</p>
@@ -410,7 +394,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

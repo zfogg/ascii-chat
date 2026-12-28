@@ -1,5 +1,5 @@
 name: "Install Dependencies"
-description: "Install and cache build dependencies for ascii-chat"
+description: "Install and automatically cache build dependencies and sccache for ascii-chat"
 inputs:
   os:
     description: "Operating system (ubuntu, macos, or windows)"
@@ -8,8 +8,28 @@ inputs:
     description: "Additional packages to install (space-separated)"
     required: false
     default: ""
+  cache-deps-profile:
+    description: "Shared CMake dependency cache profile (e.g. debug, release, sanitizers, release-dist, valgrind, wasm). Leave empty to skip .deps-cache restore/save."
+    required: false
+    default: ""
+  deps-cache-directory:
+    description: "Path to the CMake dependency cache directory (default: .deps-cache)"
+    required: false
+    default: ".deps-cache"
+  cache-sccache:
+    description: "Set to false to skip sccache setup and caching (for jobs that do not compile native code)."
+    required: false
+    default: "true"
+  cache-raplace:
+    description: "Set to false to skip restoring the cached host raplace binary."
+    required: false
+    default: "true"
+  auto-save:
+    description: "When true, automatically save .deps-cache, .vcpkg, and sccache in post-job steps via actions/cache@v5. Set false when calling ./.github/actions/save-caches after Build."
+    required: false
+    default: "true"
   vcpkg-packages:
-    description: "Space-separated vcpkg packages to install for the primary triplet (Windows only)"
+    description: "Legacy input retained for compatibility (manifest mode uses vcpkg.json)"
     required: false
     default: ""
   vcpkg-triplet:
@@ -17,7 +37,7 @@ inputs:
     required: false
     default: "x64-windows"
   vcpkg-static-packages:
-    description: "Space-separated vcpkg packages to install for the static triplet (Windows only)"
+    description: "Legacy input retained for compatibility (manifest mode uses vcpkg.json)"
     required: false
     default: ""
   vcpkg-static-triplet:
@@ -35,249 +55,347 @@ inputs:
 
 outputs:
   cmake-cache-key:
-    description: "Cache key for CMake dependencies (computed by cache-keys step)"
-    value: ${{ steps.cache-keys.outputs.cmake-cache-key || steps.cache-keys-win.outputs.cmake-cache-key }}
+    description: "Cache key for CMake dependencies"
+    value: ${{ steps.cache-meta.outputs.deps-cache-key }}
   cmake-cache-hit:
-    description: "Whether CMake dependency cache was hit"
-    value: ${{ steps.cmake-cache.outputs.cache-hit }}
+    description: "Whether CMake dependency cache was an exact hit"
+    value: ${{ steps.cmake-cache-auto.outputs.cache-hit || steps.cmake-cache-restore.outputs.cache-hit || '' }}
+  deps-cache-path:
+    description: "Path to the CMake dependency cache directory"
+    value: ${{ inputs.deps-cache-directory }}
   vcpkg-cache-hit:
-    description: "Whether the Windows vcpkg cache was hit"
-    value: ${{ steps.vcpkg-cache.outputs.cache-hit }}
+    description: "Whether the Windows vcpkg cache was an exact hit"
+    value: ${{ steps.vcpkg-cache-auto.outputs.cache-hit || steps.vcpkg-cache-restore.outputs.cache-hit || '' }}
   vcpkg-cache-key:
     description: "Cache key for the pinned vcpkg checkout and binary archives"
-    value: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
+    value: ${{ steps.cache-meta.outputs.vcpkg-cache-key }}
+  sccache-key:
+    description: "Cache key for the local sccache directory"
+    value: ${{ steps.cache-meta.outputs.sccache-key }}
+  sccache-hit:
+    description: "Whether the local sccache directory was an exact hit"
+    value: ${{ steps.sccache-cache-auto.outputs.cache-hit || steps.sccache-cache-restore.outputs.cache-hit || '' }}
   ccache-key:
-    description: "Cache key for the local sccache directory (compatibility output name)"
-    value: ${{ steps.cache-keys.outputs.sccache-key || steps.cache-keys-win.outputs.sccache-key }}
+    description: "Compatibility alias for sccache-key"
+    value: ${{ steps.cache-meta.outputs.sccache-key }}
   ccache-hit:
-    description: "Whether the local sccache directory was hit"
-    value: ${{ steps.sccache-restore-linux.outputs.cache-hit || steps.sccache-restore-macos.outputs.cache-hit }}
-  build-cache-key:
-    description: "Cache key for build directory (computed by cache-keys step)"
-    value: ${{ steps.cache-keys.outputs.build-cache-key || steps.cache-keys-win.outputs.build-cache-key }}
+    description: "Compatibility alias for sccache-hit"
+    value: ${{ steps.sccache-cache-auto.outputs.cache-hit || steps.sccache-cache-restore.outputs.cache-hit || '' }}
+  raplace-cache-hit:
+    description: "Whether the prebuilt host raplace binary was restored from cache"
+    value: ${{ steps.raplace-cache.outputs.cache-hit || '' }}
 
 runs:
   using: "composite"
   steps:
-    # Shared compiler cache setup for every workflow that uses install-deps.
-    # Mozilla's action uses the GitHub Actions cache backend for sccache.
+    # =========================================================================
+    # Unified Cross-Platform Cache Key Computation
+    # =========================================================================
+    - name: Compute cache metadata
+      id: cache-meta
+      shell: bash
+      env:
+        DEPS_PROFILE: ${{ inputs.cache-deps-profile }}
+      run: |
+        set -euo pipefail
+
+        sha256_cmd() {
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "$@"
+          else
+            shasum -a 256 "$@"
+          fi
+        }
+
+        hash_stdin() {
+          sha256_cmd | awk '{print $1}'
+        }
+
+        hash_file_list() {
+          local files=()
+          while IFS= read -r f; do
+            [ -f "$f" ] && files+=("$f")
+          done
+          if [ "${#files[@]}" -eq 0 ]; then
+            printf 'empty' | hash_stdin
+          else
+            sha256_cmd "${files[@]}" | hash_stdin
+          fi
+        }
+
+        # Load explicit cache epochs from .github/cache-versions.env.
+        # CMake (.deps-cache) and vcpkg (.vcpkg/archives) key individual
+        # libraries internally, so routine CMake edits do NOT auto-bust them.
+        DEPS_CACHE_VERSION="v21"
+        VCPKG_CACHE_VERSION="v4"
+        APT_CACHE_VERSION="v6"
+        HOMEBREW_CACHE_VERSION="v4"
+        if [ -f .github/cache-versions.env ]; then
+          # shellcheck source=/dev/null
+          source .github/cache-versions.env
+        fi
+
+        install_deps_hash="$(sha256_cmd scripts/install-deps.sh | cut -c1-12)"
+
+        # Key sccache by weekly epoch + header/build-file hash:
+        # - .c-only edits get an exact cache hit (no wasted upload, high TU hit rate)
+        # - Header/CMake edits miss exact key, restore prior cache via restore-keys,
+        #   recompile affected TUs, and save the refreshed cache automatically.
+        header_hash="$(
+          {
+            [ -f CMakeLists.txt ] && printf '%s\n' CMakeLists.txt
+            find cmake -type f -name '*.cmake' 2>/dev/null || true
+            find include lib src -type f \( -name '*.h' -o -name '*.hpp' \) 2>/dev/null || true
+          } | LC_ALL=C sort -u | hash_file_list | cut -c1-12
+        )"
+        sccache_epoch="$(date -u +%G-W%V)-${header_hash}"
+
+        if raplace_rev="$(git rev-parse HEAD:deps/raplace 2>/dev/null)"; then
+          raplace_hash="${raplace_rev:0:12}"
+        elif [ -f deps/raplace/Cargo.toml ]; then
+          raplace_hash="$(sha256_cmd deps/raplace/Cargo.toml deps/raplace/Cargo.lock 2>/dev/null | hash_stdin | cut -c1-12)"
+        else
+          raplace_hash="none"
+        fi
+
+        if [ "${RUNNER_OS}" = "Windows" ]; then
+          raplace_cache_path="~/bin/raplace.exe"
+          raplace_bin_dir="${HOME}/bin"
+        else
+          raplace_cache_path="~/.local/bin/raplace"
+          raplace_bin_dir="${HOME}/.local/bin"
+        fi
+
+        os="${RUNNER_OS}"
+        arch="${RUNNER_ARCH}"
+
+        # Share sccache across all workflows using just two buckets per OS/arch
+        # (release vs debug); sccache keys individual object files by compiler
+        # binary + flags + preprocessed source internally.
+        case "${DEPS_PROFILE}" in
+          release|release-dist) sccache_bucket="release" ;;
+          *) sccache_bucket="debug" ;;
+        esac
+
+        # Prefix-stable keys with explicit manual version suffix from
+        # .github/cache-versions.env so restore-keys seed incrementally on bump.
+        # Share one APT/Homebrew/vcpkg cache per (OS, Arch) across all workflows.
+        deps_cache_key=""
+        if [ -n "$DEPS_PROFILE" ]; then
+          deps_cache_key="deps-${os}-${arch}-${DEPS_PROFILE}-${DEPS_CACHE_VERSION}"
+        fi
+        vcpkg_cache_key="vcpkg-${os}-${arch}-530d2d2-${VCPKG_CACHE_VERSION}"
+        sccache_key="sccache-v3-${os}-${arch}-${sccache_bucket}-${sccache_epoch}"
+        apt_cache_key="apt-${os}-${arch}-${APT_CACHE_VERSION}-${install_deps_hash}"
+        homebrew_cache_key="homebrew-${os}-${arch}-${HOMEBREW_CACHE_VERSION}-${install_deps_hash}"
+
+        {
+          echo "install-deps-hash=${install_deps_hash}"
+          echo "deps-cache-key=${deps_cache_key}"
+          echo "vcpkg-cache-key=${vcpkg_cache_key}"
+          echo "sccache-bucket=${sccache_bucket}"
+          echo "sccache-key=${sccache_key}"
+          echo "raplace-hash=${raplace_hash}"
+          echo "raplace-cache-path=${raplace_cache_path}"
+          echo "raplace-bin-dir=${raplace_bin_dir}"
+          echo "apt-cache-key=${apt_cache_key}"
+          echo "apt-cache-version=${APT_CACHE_VERSION}"
+          echo "homebrew-cache-key=${homebrew_cache_key}"
+          echo "homebrew-cache-version=${HOMEBREW_CACHE_VERSION}"
+        } >> "${GITHUB_OUTPUT}"
+
+        echo "Computed CI cache keys:"
+        echo "  deps:     ${deps_cache_key:-<disabled>}"
+        echo "  sccache:  ${sccache_key}"
+        echo "  raplace:  raplace-v1-${os}-${arch}-${raplace_hash}"
+        if [ "${os}" = "Linux" ]; then
+          echo "  apt:      ${apt_cache_key}"
+        elif [ "${os}" = "macOS" ]; then
+          echo "  homebrew: ${homebrew_cache_key}"
+        elif [ "${os}" = "Windows" ]; then
+          echo "  vcpkg:    ${vcpkg_cache_key}"
+        fi
+
+    # =========================================================================
+    # Shared sccache Setup (Local Disk Cache - Avoids GHA Backend 429 Limits)
+    # =========================================================================
+    # Restore sccache BEFORE mozilla-actions/sccache-action so GitHub's LIFO
+    # post-job execution prints sccache stats first and archives SCCACHE_DIR second.
+    - name: Cache sccache directory (auto-save)
+      if: inputs.cache-sccache == 'true' && inputs.auto-save == 'true'
+      id: sccache-cache-auto
+      uses: actions/cache@v5
+      with:
+        path: ${{ runner.temp }}/sccache
+        key: ${{ steps.cache-meta.outputs.sccache-key }}
+        restore-keys: |
+          sccache-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-meta.outputs.sccache-bucket }}-
+          sccache-v3-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Restore sccache directory (checkpoint save)
+      if: inputs.cache-sccache == 'true' && inputs.auto-save != 'true'
+      id: sccache-cache-restore
+      uses: actions/cache/restore@v5
+      with:
+        path: ${{ runner.temp }}/sccache
+        key: ${{ steps.cache-meta.outputs.sccache-key }}
+        restore-keys: |
+          sccache-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-meta.outputs.sccache-bucket }}-
+          sccache-v3-${{ runner.os }}-${{ runner.arch }}-
+
     - name: Enable sccache compiler cache
+      if: inputs.cache-sccache == 'true'
       uses: mozilla-actions/sccache-action@v0.0.11
       with:
         version: "v0.23.0"
 
     - name: Export sccache build environment
+      if: inputs.cache-sccache == 'true'
       shell: bash
       run: |
-        echo "SCCACHE_GHA_ENABLED=true" >> "$GITHUB_ENV"
-        echo "CMAKE_C_COMPILER_LAUNCHER=sccache" >> "$GITHUB_ENV"
-        echo "CMAKE_CXX_COMPILER_LAUNCHER=sccache" >> "$GITHUB_ENV"
-        echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"
+        set -euo pipefail
+        mkdir -p "${RUNNER_TEMP}/sccache"
+        if [ "${RUNNER_OS}" = "Windows" ]; then
+          sccache_dir="$(cygpath -w "${RUNNER_TEMP}/sccache")"
+        else
+          sccache_dir="${RUNNER_TEMP}/sccache"
+        fi
+        {
+          echo "SCCACHE_DIR=${sccache_dir}"
+          echo "SCCACHE_CACHE_SIZE=600M"
+          echo "CMAKE_C_COMPILER_LAUNCHER=sccache"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=sccache"
+          echo "RUSTC_WRAPPER=sccache"
+        } >> "${GITHUB_ENV}"
 
     # =========================================================================
-    # CMake 4.2.0 Installation (macOS and Windows only)
+    # Shared CMake Dependency Cache (.deps-cache) & Prebuilt Raplace Binary
     # =========================================================================
-    # NOTE: Ubuntu uses the configured APT repositories and runner CMake.
+    - name: Cache CMake dependency directory (auto-save)
+      if: inputs.cache-deps-profile != '' && inputs.auto-save == 'true'
+      id: cmake-cache-auto
+      uses: actions/cache@v5
+      with:
+        path: |
+          ${{ inputs.deps-cache-directory }}
+          !${{ inputs.deps-cache-directory }}/vcpkg/vcpkg/blds
+          !${{ inputs.deps-cache-directory }}/vcpkg/vcpkg/pkgs
+          !${{ inputs.deps-cache-directory }}/vcpkg/vcpkg/downloads
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-asan/vcpkg/blds
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-asan/vcpkg/pkgs
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-asan/vcpkg/downloads
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-release/vcpkg/blds
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-release/vcpkg/pkgs
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-release/vcpkg/downloads
+        key: ${{ steps.cache-meta.outputs.deps-cache-key }}
+        restore-keys: |
+          deps-${{ runner.os }}-${{ runner.arch }}-${{ inputs.cache-deps-profile }}-
 
-    # NOTE: macOS CMake is installed via Homebrew in install-deps.sh
+    - name: Restore CMake dependency directory (checkpoint save)
+      if: inputs.cache-deps-profile != '' && inputs.auto-save != 'true'
+      id: cmake-cache-restore
+      uses: actions/cache/restore@v5
+      with:
+        path: |
+          ${{ inputs.deps-cache-directory }}
+          !${{ inputs.deps-cache-directory }}/vcpkg/vcpkg/blds
+          !${{ inputs.deps-cache-directory }}/vcpkg/vcpkg/pkgs
+          !${{ inputs.deps-cache-directory }}/vcpkg/vcpkg/downloads
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-asan/vcpkg/blds
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-asan/vcpkg/pkgs
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-asan/vcpkg/downloads
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-release/vcpkg/blds
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-release/vcpkg/pkgs
+          !${{ inputs.deps-cache-directory }}/vcpkg-windows-release/vcpkg/downloads
+        key: ${{ steps.cache-meta.outputs.deps-cache-key }}
+        restore-keys: |
+          deps-${{ runner.os }}-${{ runner.arch }}-${{ inputs.cache-deps-profile }}-
+
+    - name: Restore prebuilt raplace binary
+      if: inputs.cache-raplace == 'true' && steps.cache-meta.outputs.raplace-hash != 'none'
+      id: raplace-cache
+      uses: actions/cache/restore@v5
+      with:
+        path: ${{ steps.cache-meta.outputs.raplace-cache-path }}
+        key: raplace-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-meta.outputs.raplace-hash }}
+
+    - name: Add cached raplace binary to PATH
+      if: steps.raplace-cache.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        RAPLACE_BIN_DIR: ${{ steps.cache-meta.outputs.raplace-bin-dir }}
+      run: |
+        if [ "${RUNNER_OS}" = "Windows" ]; then
+          cygpath -w "${RAPLACE_BIN_DIR}" >> "${GITHUB_PATH}"
+        else
+          echo "${RAPLACE_BIN_DIR}" >> "${GITHUB_PATH}"
+        fi
+
+    # =========================================================================
+    # CMake 4.2.0 Installation (Windows, cached)
+    # =========================================================================
+    - name: Restore CMake 4.2.0 cache (Windows)
+      if: inputs.os == 'windows'
+      id: cmake-win-cache
+      uses: actions/cache/restore@v5
+      with:
+        path: C:\cmake-4.2.0
+        key: cmake-4.2.0-${{ runner.os }}-${{ runner.arch }}-v1
 
     - name: Install CMake 4.2.0 (Windows)
       if: inputs.os == 'windows'
       shell: pwsh
       run: |
+        $ErrorActionPreference = 'Stop'
         $CMAKE_VERSION = "4.2.0"
         $CMAKE_URL = "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-windows-x86_64.zip"
         $CMAKE_INSTALL_DIR = "C:\cmake-${CMAKE_VERSION}"
-
-        Write-Host "Installing CMake ${CMAKE_VERSION} from official release..."
-        $tempZip = "$env:TEMP\cmake.zip"
-        Invoke-WebRequest -Uri $CMAKE_URL -OutFile $tempZip -UseBasicParsing
-
-        # Extract to install directory
-        if (Test-Path $CMAKE_INSTALL_DIR) {
-          Remove-Item -Recurse -Force $CMAKE_INSTALL_DIR
-        }
-        Expand-Archive -Path $tempZip -DestinationPath "C:\"
-        Rename-Item -Path "C:\cmake-${CMAKE_VERSION}-windows-x86_64" -NewName "cmake-${CMAKE_VERSION}"
-        Remove-Item $tempZip
-
-        # Add to PATH (prepend so it takes priority)
         $CMAKE_BIN_DIR = "${CMAKE_INSTALL_DIR}\bin"
+
+        if (-not (Test-Path "${CMAKE_BIN_DIR}\cmake.exe")) {
+          Write-Host "Installing CMake ${CMAKE_VERSION} from official release..."
+          $tempZip = Join-Path $env:RUNNER_TEMP "cmake-${CMAKE_VERSION}.zip"
+          curl.exe --fail --location --retry 5 --retry-delay 5 --retry-all-errors `
+            --connect-timeout 30 --max-time 300 --output $tempZip $CMAKE_URL
+          if ($LASTEXITCODE -ne 0) { throw "CMake download failed with exit code $LASTEXITCODE" }
+
+          if (Test-Path $CMAKE_INSTALL_DIR) {
+            Remove-Item -Recurse -Force $CMAKE_INSTALL_DIR
+          }
+          Expand-Archive -Path $tempZip -DestinationPath "C:\" -Force
+          Rename-Item -Path "C:\cmake-${CMAKE_VERSION}-windows-x86_64" -NewName "cmake-${CMAKE_VERSION}"
+          Remove-Item -LiteralPath $tempZip -Force
+          Write-Host "Installed CMake ${CMAKE_VERSION} to ${CMAKE_INSTALL_DIR}"
+        } else {
+          Write-Host "Reusing cached CMake ${CMAKE_VERSION} from ${CMAKE_INSTALL_DIR}"
+        }
+
         Add-Content -Path $env:GITHUB_PATH -Value $CMAKE_BIN_DIR
-        Write-Host "Installed CMake ${CMAKE_VERSION} to ${CMAKE_INSTALL_DIR}"
         & "${CMAKE_BIN_DIR}\cmake.exe" --version
 
+    - name: Save CMake 4.2.0 cache (Windows)
+      if: inputs.os == 'windows' && steps.cmake-win-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: C:\cmake-4.2.0
+        key: cmake-4.2.0-${{ runner.os }}-${{ runner.arch }}-v1
+
     # =========================================================================
-    # Dependency Caches
+    # macOS System Dependencies (Homebrew, architecture-scoped cache)
     # =========================================================================
-    - name: Compute install-deps.sh hash (for cmake cache key)
-      id: install-deps-hash
-      shell: bash
-      run: |
-        # Hash install-deps.sh to invalidate cmake-deps cache when system packages change
-        # Include compiler package changes in the dependency cache key.
-        if command -v sha256sum &>/dev/null; then
-          hash=$(sha256sum scripts/install-deps.sh | cut -c1-8)
-        else
-          hash=$(shasum -a 256 scripts/install-deps.sh | cut -c1-8)
-        fi
-        echo "hash=$hash" >> $GITHUB_OUTPUT
-        echo "install-deps.sh hash for cmake cache: $hash"
-
-    # Compute all cache keys in steps (hashFiles() and github.ref_name are not available in outputs)
-    - name: Compute cache keys (Unix)
-      if: inputs.os != 'windows'
-      id: cache-keys
-      shell: bash
-      run: |
-        # Compute deps hash from the dependency module declarations.
-        # Keep the cache key tied to cmake/deps/*.cmake, matching the files
-        # that select and configure the dependency sources.
-        if command -v sha256sum &>/dev/null; then
-          deps_hash=$(sha256sum cmake/deps/*.cmake 2>/dev/null | sort | sha256sum | cut -c1-16)
-        else
-          deps_hash=$(shasum -a 256 cmake/deps/*.cmake 2>/dev/null | sort | shasum -a 256 | cut -c1-16)
-        fi
-
-        # Get runner info
-        os="${RUNNER_OS}"
-        arch="${RUNNER_ARCH}"
-        install_hash="${{ steps.install-deps-hash.outputs.hash }}"
-
-        # Output cache keys
-        # Versioned keys invalidate incompatible dependency caches.
-        # Use fixed cache keys (no branch/tag suffix) so caches are shared across all branches and releases
-        echo "cmake-cache-key=${os}-${arch}-cmake-deps-v19-${deps_hash}-${install_hash}" >> $GITHUB_OUTPUT
-        echo "sccache-key=${os}-${arch}-sccache-v1" >> $GITHUB_OUTPUT
-        echo "build-cache-key=${os}-${arch}-build-v10" >> $GITHUB_OUTPUT
-
-        echo "Computed cache keys:"
-        echo "  cmake: ${os}-${arch}-cmake-deps-v19-${deps_hash}-${install_hash}"
-        echo "  sccache: ${os}-${arch}-sccache-v1"
-        echo "  build: ${os}-${arch}-build-v10"
-
-    - name: Compute cache keys (Windows)
-      if: inputs.os == 'windows'
-      id: cache-keys-win
-      shell: pwsh
-      run: |
-        # Compute deps hash from cmake/deps/*.cmake
-        $files = Get-ChildItem -Path "cmake/deps" -Filter "*.cmake" -File | Sort-Object Name
-        $hashes = $files | ForEach-Object {
-          $hash = Get-FileHash -Path $_.FullName -Algorithm SHA256
-          "$($hash.Hash) $($_.FullName)"
-        }
-        $combinedHash = ($hashes -join "`n" | Out-String)
-        $bytes = [System.Text.Encoding]::UTF8.GetBytes($combinedHash)
-        $sha256 = [System.Security.Cryptography.SHA256]::Create()
-        $hashBytes = $sha256.ComputeHash($bytes)
-        $depsHash = [BitConverter]::ToString($hashBytes).Replace("-", "").Substring(0, 16).ToLower()
-
-        # Get runner info
-        $os = $env:RUNNER_OS
-        $arch = $env:RUNNER_ARCH
-        $installHash = "${{ steps.install-deps-hash.outputs.hash }}"
-
-        # Output cache keys
-        # Versioned keys invalidate incompatible dependency caches.
-        # Use fixed cache keys (no branch/tag suffix) so caches are shared across all branches and releases
-        Add-Content -Path $env:GITHUB_OUTPUT -Value "cmake-cache-key=${os}-${arch}-cmake-deps-v19-${depsHash}-${installHash}"
-        Add-Content -Path $env:GITHUB_OUTPUT -Value "sccache-key=${os}-${arch}-sccache-v1"
-        Add-Content -Path $env:GITHUB_OUTPUT -Value "build-cache-key=${os}-${arch}-build-v10"
-
-        Write-Host "Computed cache keys:"
-        Write-Host "  cmake: ${os}-${arch}-cmake-deps-v18-${depsHash}-${installHash}"
-        Write-Host "  sccache: ${os}-${arch}-sccache-v1"
-        Write-Host "  build: ${os}-${arch}-build-v10"
-
-    - name: Restore CMake dependency cache (All platforms)
-      id: cmake-cache
-      uses: actions/cache/restore@v5
-      with:
-        path: |
-          .deps-cache
-          deps/ascii-chat-deps/bearssl/build
-        # Use computed key from cache-keys step (hashFiles not available in composite actions)
-        # v8: Fix cache timing - cache is now saved by workflows AFTER cmake configure
-        key: ${{ steps.cache-keys.outputs.cmake-cache-key || steps.cache-keys-win.outputs.cmake-cache-key }}
-
-    # Restore the local sccache directory for incremental compilation across CI runs
-    # Key includes branch name so each branch has its own cache, with fallback to any branch's cache
-    - name: Restore sccache directory (Linux)
-      id: sccache-restore-linux
-      if: inputs.os == 'ubuntu'
-      uses: actions/cache/restore@v5
-      with:
-        path: ~/.cache/sccache
-        key: ${{ steps.cache-keys.outputs.sccache-key || steps.cache-keys-win.outputs.sccache-key }}
-        restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-sccache-v1-
-
-    - name: Restore sccache directory (macOS)
-      id: sccache-restore-macos
-      if: inputs.os == 'macos'
-      uses: actions/cache/restore@v5
-      with:
-        path: ~/.cache/sccache
-        # Use computed key from cache-keys step (github.ref_name not available in composite actions)
-        key: ${{ steps.cache-keys.outputs.sccache-key || steps.cache-keys-win.outputs.sccache-key }}
-        restore-keys: |
-          ${{ runner.os }}-${{ runner.arch }}-sccache-v1-
-
-    - name: Configure sccache directory (Linux)
-      if: inputs.os != 'windows'
-      shell: bash
-      run: |
-        sccache_dir="$HOME/.cache/sccache"
-        echo "XDG_CACHE_HOME=$HOME/.cache" >> "$GITHUB_ENV"
-        mkdir -p "$sccache_dir"
-        echo "SCCACHE_DIR=$sccache_dir" >> "$GITHUB_ENV"
-
-    - name: Configure sccache directory (Windows)
-      if: inputs.os == 'windows'
-      shell: pwsh
-      run: |
-        $sccacheDir = Join-Path $env:LOCALAPPDATA 'Temp\sccache'
-        New-Item -ItemType Directory -Force -Path $sccacheDir | Out-Null
-        Add-Content -Path $env:GITHUB_ENV -Value "SCCACHE_DIR=$sccacheDir"
-
-    # CMake records dependency sources in the build directory. Reuse it
-    # only when the corresponding dependency cache was also restored.
-    - name: Restore build directory (All platforms)
-      if: steps.cmake-cache.outputs.cache-hit == 'true'
-      id: build-cache-restore
-      uses: actions/cache/restore@v5
-      with:
-        path: build_release
-        # Use computed key from cache-keys step (github.ref_name not available in composite actions)
-        key: ${{ steps.cache-keys.outputs.build-cache-key || steps.cache-keys-win.outputs.build-cache-key }}
-
-    - name: Compute install-deps.sh hash (macOS)
-      if: inputs.os == 'macos'
-      id: install-deps-sh-hash-macos
-      shell: bash
-      run: |
-        # Use scripts/install-deps.sh as the single source of truth for package installation
-        # Hash the install-deps.sh script to invalidate cache when dependencies change
-        hash=$(shasum -a 256 scripts/install-deps.sh | cut -c1-8)
-        echo "hash=$hash" >> $GITHUB_OUTPUT
-        echo "install-deps.sh hash: $hash"
-
     - name: Restore Homebrew cache (macOS)
       if: inputs.os == 'macos'
       id: homebrew-cache
       uses: actions/cache/restore@v5
       with:
         # NOTE: GitHub-hosted macOS runners already populate /opt/homebrew with
-        # a Homebrew installation. Restoring cached copies of /opt/homebrew/*
-        # causes tar extractions to fail when a package (e.g. pydantic-core) is
-        # already present, so only cache the download artifacts.
-        path: |
-          ~/Library/Caches/Homebrew
-        key: ${{ runner.os }}-homebrew-v3-${{ steps.install-deps-sh-hash-macos.outputs.hash }}-${{ inputs.extra-packages }}
+        # a Homebrew installation. Only cache download artifacts to avoid tar
+        # extraction conflicts against pre-installed formulae.
+        path: ~/Library/Caches/Homebrew
+        key: ${{ steps.cache-meta.outputs.homebrew-cache-key }}
         restore-keys: |
-          ${{ runner.os }}-homebrew-v3-${{ steps.install-deps-sh-hash-macos.outputs.hash }}-
-          ${{ runner.os }}-homebrew-v3-
+          homebrew-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-meta.outputs.homebrew-cache-version }}-
+          homebrew-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Install dependencies via scripts/install-deps.sh (macOS)
       if: inputs.os == 'macos'
@@ -286,6 +404,7 @@ runs:
         # Don't use set -e here - GitHub Actions enables -e by default on bash steps.
         set +e
         set -uo pipefail
+        export HOMEBREW_NO_INSTALL_CLEANUP=1
 
         if [ "$(uname -m)" = "x86_64" ]; then
           echo "macOS Intel (x86_64) is Homebrew Tier 3 with no binary bottles."
@@ -309,9 +428,6 @@ runs:
           fi
         else
           echo "Running scripts/install-deps.sh to install build dependencies..."
-          # install-deps.sh handles all Homebrew package installation
-          # GitHub runners have pre-installed packages with version conflicts
-          # Allow complete failure without stopping the workflow
           bash scripts/install-deps.sh
           install_status=$?
           if [ $install_status -ne 0 ]; then
@@ -319,56 +435,50 @@ runs:
           fi
         fi
 
-        # Install any extra packages requested by the workflow
         extra="${{ inputs.extra-packages }}"
         if [ -n "$extra" ]; then
           echo "Installing additional packages: $extra"
           brew install $extra || true
         fi
 
-        # Clean up to reduce cache size
-        brew cleanup || true
-
         echo "Dependency installation phase completed"
 
-    - name: Compute install-deps.sh hash (Ubuntu)
-      if: inputs.os == 'ubuntu'
-      id: install-deps-sh-hash
-      shell: bash
-      run: |
-        # Use scripts/install-deps.sh as the single source of truth for package installation
-        # Hash the install-deps.sh script to invalidate cache when dependencies change
-        hash=$(sha256sum scripts/install-deps.sh | cut -c1-8)
-        echo "hash=$hash" >> $GITHUB_OUTPUT
-        echo "install-deps.sh hash: $hash"
+    - name: Save Homebrew cache (macOS)
+      if: inputs.os == 'macos' && steps.homebrew-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: ~/Library/Caches/Homebrew
+        key: ${{ steps.cache-meta.outputs.homebrew-cache-key }}
 
+    # =========================================================================
+    # Ubuntu System Dependencies (APT, architecture-scoped cache in RUNNER_TEMP)
+    # =========================================================================
     - name: Restore APT cache (Ubuntu)
       if: inputs.os == 'ubuntu'
       id: apt-cache
       uses: actions/cache/restore@v5
       with:
-        # Cache to workspace directory to avoid permission issues
-        path: .apt-cache
-        key: ${{ runner.os }}-apt-v5-${{ steps.install-deps-sh-hash.outputs.hash }}-${{ inputs.extra-packages }}
+        path: ${{ runner.temp }}/apt-cache
+        key: ${{ steps.cache-meta.outputs.apt-cache-key }}
         restore-keys: |
-          ${{ runner.os }}-apt-v5-${{ steps.install-deps-sh-hash.outputs.hash }}-
-          ${{ runner.os }}-apt-v5-
+          apt-${{ runner.os }}-${{ runner.arch }}-${{ steps.cache-meta.outputs.apt-cache-version }}-
+          apt-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Restore APT cache to system (Ubuntu)
-      if: inputs.os == 'ubuntu' && steps.apt-cache.outputs.cache-hit == 'true'
+      if: inputs.os == 'ubuntu'
       shell: bash
       run: |
-        if [ -d ".apt-cache" ] && [ "$(ls -A .apt-cache 2>/dev/null)" ]; then
-          echo "Restoring $(ls .apt-cache/*.deb 2>/dev/null | wc -l) cached .deb files..."
-          sudo cp .apt-cache/*.deb /var/cache/apt/archives/ 2>/dev/null || true
+        apt_cache="${RUNNER_TEMP}/apt-cache"
+        if [ -d "$apt_cache" ] && ls "$apt_cache"/*.deb >/dev/null 2>&1; then
+          count="$(ls "$apt_cache"/*.deb | wc -l)"
+          echo "Restoring ${count} cached .deb files into /var/cache/apt/archives/..."
+          sudo cp "$apt_cache"/*.deb /var/cache/apt/archives/ 2>/dev/null || true
         fi
 
     - name: Disable problematic Microsoft APT repos (Ubuntu)
       if: inputs.os == 'ubuntu'
       shell: bash
       run: |
-        # Microsoft's Azure CLI repos sometimes return 403 errors on GitHub Actions
-        # Disable them since we don't need Azure CLI for building ascii-chat
         for repo in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/azure*.list; do
           if [[ -f "$repo" ]]; then
             echo "Disabling problematic repo: $repo"
@@ -402,7 +512,6 @@ runs:
         echo "CC=$llvm_bin/clang" >> "$GITHUB_ENV"
         echo "CXX=$llvm_bin/clang++" >> "$GITHUB_ENV"
 
-        # Install any extra packages requested by the workflow
         extra="${{ inputs.extra-packages }}"
         if [ -n "$extra" ]; then
           echo "Installing additional packages: $extra"
@@ -410,7 +519,6 @@ runs:
           sudo apt-get install -y --no-install-recommends $extra
         fi
 
-        # Verify fast ELF linkers installed by scripts/install-deps.sh and wire Cargo to use them.
         echo "=== Fast linkers (Linux) ==="
         for ld_tool in ld.wild wild ld.mold mold ld.lld; do
           if ld_path="$(command -v "$ld_tool" 2>/dev/null)"; then
@@ -432,6 +540,29 @@ runs:
           fi
         fi
 
+    - name: Stage APT cache for saving (Ubuntu)
+      id: apt-stage
+      if: inputs.os == 'ubuntu' && steps.apt-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        apt_cache="${RUNNER_TEMP}/apt-cache"
+        mkdir -p "$apt_cache"
+        if ls /var/cache/apt/archives/*.deb >/dev/null 2>&1; then
+          cp -u /var/cache/apt/archives/*.deb "$apt_cache/"
+          count="$(ls "$apt_cache"/*.deb | wc -l)"
+          echo "Staged ${count} .deb files for future runs"
+          echo "ready=true" >> "${GITHUB_OUTPUT}"
+        else
+          echo "ready=false" >> "${GITHUB_OUTPUT}"
+        fi
+
+    - name: Save APT cache (Ubuntu)
+      if: inputs.os == 'ubuntu' && steps.apt-stage.outputs.ready == 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: ${{ runner.temp }}/apt-cache
+        key: ${{ steps.cache-meta.outputs.apt-cache-key }}
+
     - name: Export uv path (Unix)
       if: inputs.os != 'windows'
       shell: bash
@@ -449,16 +580,12 @@ runs:
         echo "$(dirname "$uv_path")" >> "$GITHUB_PATH"
         uv --version
 
-    # NOTE: vcpkg global cache removed - manifest mode installs packages to
-    # ${CMAKE_BINARY_DIR}/vcpkg_installed/ which is included in build directory cache
-
     - name: Set CSTD env var (POSIX)
       if: inputs.os != 'windows'
       shell: bash
       run: |
-        # Setup CSTD
         export CSTD=c2x
-        echo "CSTD=$CSTD" >> $GITHUB_ENV
+        echo "CSTD=$CSTD" >> "$GITHUB_ENV"
         echo "Set CSTD to $CSTD"
 
     - name: Set CSTD env var (Windows)
@@ -469,6 +596,9 @@ runs:
         Add-Content -Path $env:GITHUB_ENV -Value "CSTD=$value"
         Write-Host "Set CSTD to $value"
 
+    # =========================================================================
+    # Windows Build Tools, LLVM 23, and Out-of-Tree LLVM Dev Cache
+    # =========================================================================
     - name: Install Windows build tools (scoop)
       if: inputs.os == 'windows'
       shell: pwsh
@@ -491,8 +621,6 @@ runs:
           return $null
         }
 
-        # Reuse a complete installation when present; this avoids Scoop trying
-        # to extract its x86-64 archive on ARM64 runners.
         $existingMsys2 = Find-UsableMsys2
         if ($existingMsys2) {
           Write-Host "Using existing MSYS2 installation: $existingMsys2"
@@ -541,11 +669,7 @@ runs:
         }
 
         function Ensure-ScoopBucket {
-          param(
-            [string]$Bucket
-          )
-
-          # Use try/catch for robustness - scoop bucket add is idempotent
+          param([string]$Bucket)
           try {
             $buckets = scoop bucket list 2>$null
             if ($buckets -notmatch [regex]::Escape($Bucket)) {
@@ -559,15 +683,10 @@ runs:
         }
 
         function Install-ScoopPackage {
-          param(
-            [string]$Package
-          )
-
+          param([string]$Package)
           if ([string]::IsNullOrWhiteSpace($Package)) {
             return
           }
-
-          # Check if package is installed using string matching
           $installed = scoop list 2>$null | Out-String
           if ($installed -match "(?m)^\s*$([regex]::Escape($Package))\s") {
             Write-Host "Package already installed via scoop: $Package"
@@ -590,14 +709,6 @@ runs:
           }
         }
 
-        # The matching LLVM development archive is installed separately below.
-        # doxygen is needed for generating documentation included in installers.
-        # GitHub's AMD64 image has Chocolatey and its packages resolve much
-        # faster than Scoop; ARM64 retains the Scoop path.
-        # sccache is provisioned by mozilla-actions/sccache-action above;
-        # do not ask Scoop for the obsolete ccache package. Keep the pipeline
-        # wrapped so a single missing package still remains an array before
-        # appending MSYS2.
         $basePackages = @(@('ninja') | Where-Object {
           $null -eq (Get-Command $_ -ErrorAction SilentlyContinue)
         })
@@ -618,9 +729,6 @@ runs:
           Install-ScoopPackage -Package $pkg
         }
 
-        # RNNoise runs autogen.sh through the MSYS2 installation that CMake
-        # selects. Install autotools into that same installation and verify
-        # autoreconf from its login shell before configuration starts.
         $msys2Root = if ($existingMsys2) { $existingMsys2 } else { (scoop prefix msys2).Trim() }
         if ([string]::IsNullOrWhiteSpace($msys2Root) -or -not (Test-Path "$msys2Root\usr\bin\bash.exe")) {
           throw "Scoop MSYS2 installation was not found"
@@ -632,8 +740,6 @@ runs:
         if ($LASTEXITCODE -ne 0) { throw "MSYS2 autoreconf is unavailable" }
         Add-Content -Path $env:GITHUB_ENV -Value "MSYS2_ROOT=$msys2Root"
 
-        # Persist Scoop shims for later action steps without failing when a
-        # runner uses only one of the user/global locations.
         foreach ($shimsPath in @(
             (Join-Path $env:USERPROFILE 'scoop\shims'),
             'C:\ProgramData\scoop\shims'
@@ -643,11 +749,8 @@ runs:
           }
         }
 
-        # Scoop is a native command and can leave a non-zero process status
-        # after a successful install; do not leak that status from this step.
         exit 0
 
-    # The MSI supplies the compiler; the matching development archive supplies LLVM C++ libraries.
     - name: Install LLVM 23 (Windows)
       if: inputs.os == 'windows'
       shell: pwsh
@@ -663,9 +766,6 @@ runs:
         if (-not (Test-Path "${LLVM_INSTALL_DIR}\bin\clang.exe") -or -not (Test-Path "${LLVM_INSTALL_DIR}\bin\libclang.dll")) {
           New-Item -ItemType Directory -Force -Path $LLVM_BASE | Out-Null
           $installerPath = Join-Path $env:TEMP $LLVM_INSTALLER
-          # Use curl with bounded retries/timeouts. Invoke-WebRequest can remain
-          # stuck indefinitely when GitHub's CDN accepts a connection but does
-          # not deliver the MSI, consuming the entire Windows release runner.
           curl.exe --fail --location --retry 5 --retry-delay 5 --retry-all-errors `
             --connect-timeout 30 --max-time 900 --output $installerPath $LLVM_URL
           if ($LASTEXITCODE -ne 0) { throw "LLVM MSI download failed with exit code $LASTEXITCODE" }
@@ -678,8 +778,6 @@ runs:
         }
 
         $llvmBinPath = "${LLVM_INSTALL_DIR}\bin"
-
-        # Set CMake directories so it finds this LLVM installation
         $llvmCMakeDir = "${LLVM_INSTALL_DIR}\lib\cmake\llvm"
         $clangCMakeDir = "${LLVM_INSTALL_DIR}\lib\cmake\clang"
         if (Test-Path $llvmCMakeDir) {
@@ -689,63 +787,60 @@ runs:
           Add-Content -Path $env:GITHUB_ENV -Value "Clang_DIR=${clangCMakeDir}"
         }
 
-        # Hide any conflicting pre-installed LLVM
         if ($arch -ne "X64" -and (Test-Path "C:\Program Files\LLVM")) {
           Rename-Item -Path "C:\Program Files\LLVM" -NewName "LLVM-x64-disabled" -ErrorAction SilentlyContinue
         }
 
-        Write-Host "Adding LLVM to PATH: ${llvmBinPath}"
-
-        # Verify clang.exe exists before adding to PATH
-        $clangPath = Join-Path $llvmBinPath "clang.exe"
-        if (-not (Test-Path $clangPath)) {
-          Write-Host "WARNING: clang.exe not found at: $clangPath" -ForegroundColor Yellow
-          Write-Host "Contents of ${llvmBinPath}:" -ForegroundColor Yellow
-          Get-ChildItem -Path $llvmBinPath -Filter "clang*" -ErrorAction SilentlyContinue
-        }
-
-        # Prepend to PATH so our LLVM is found first
-        # Use $env:PATH directly to ensure it's available immediately in this step
         $env:PATH = "${llvmBinPath};${env:PATH}"
-        # Also write to GITHUB_PATH for subsequent steps
         Add-Content -Path $env:GITHUB_PATH -Value $llvmBinPath
-
         Add-Content -Path $env:GITHUB_ENV -Value "CC=${llvmBinPath}\clang.exe"
         Add-Content -Path $env:GITHUB_ENV -Value "CXX=${llvmBinPath}\clang++.exe"
         & "${llvmBinPath}\clang.exe" --version
 
-        # Verify clang can be found in PATH
-        Write-Host "Verifying clang.exe is in PATH..."
         $clangInPath = (Get-Command clang.exe -ErrorAction SilentlyContinue)
-        if ($clangInPath) {
-          Write-Host "✓ clang.exe found in PATH: $($clangInPath.Source)"
-        } else {
-          Write-Host "✗ clang.exe NOT found in PATH" -ForegroundColor Red
-          Write-Host "Current PATH: $env:PATH" -ForegroundColor Red
+        if (-not $clangInPath) {
+          Write-Host "clang.exe NOT found in PATH" -ForegroundColor Red
           exit 1
         }
+        Write-Host "Verified clang.exe in PATH: $($clangInPath.Source)"
 
+    # Keep LLVM dev libraries outside .deps-cache so they are cached once per
+    # Windows architecture instead of duplicated into every profile's .deps-cache.
     - name: Restore LLVM development files (Windows)
       if: inputs.os == 'windows'
-      uses: actions/cache@v4
+      id: llvm-dev-cache
+      uses: actions/cache/restore@v5
       with:
         path: |
-          .deps-cache/llvm-dev-23.1.3*/include
-          .deps-cache/llvm-dev-23.1.3*/lib
-          .deps-cache/llvm-dev-23.1.3*/bin
-          .deps-cache/llvm-dev-23.1.3*/*.tar.xz
-        key: ${{ runner.os }}-${{ runner.arch }}-llvm-dev-23.1.3-v2
+          C:\llvm-dev-23.1.3\include
+          C:\llvm-dev-23.1.3\lib
+          C:\llvm-dev-23.1.3\bin
+          C:\llvm-dev-23.1.3\.ascii-chat-llvm-identity.json
+        key: llvm-dev-23.1.3-${{ runner.os }}-${{ runner.arch }}-v3
 
     - name: Install LLVM development files (Windows)
       if: inputs.os == 'windows'
       shell: pwsh
       run: |
+        $ErrorActionPreference = 'Stop'
         $arch = if ('${{ runner.arch }}' -eq 'ARM64') { 'aarch64' } else { 'x86_64' }
-        $suffix = if ($arch -eq 'aarch64') { '-aarch64' } else { '' }
-        $root = Join-Path $PWD ".deps-cache/llvm-dev-23.1.3$suffix"
+        $root = 'C:\llvm-dev-23.1.3'
         & ./scripts/install-llvm-dev.ps1 -Architecture $arch -Destination $root
+        # Remove the large downloaded archive after extraction so only headers/libs are cached.
+        Get-ChildItem -Path $root -Filter '*.tar.xz' -ErrorAction SilentlyContinue | Remove-Item -Force
         Add-Content -Path $env:GITHUB_ENV -Value "ASCIICHAT_LLVM_DEV_ROOT=$root"
         Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $root 'bin')
+
+    - name: Save LLVM development files (Windows)
+      if: inputs.os == 'windows' && steps.llvm-dev-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          C:\llvm-dev-23.1.3\include
+          C:\llvm-dev-23.1.3\lib
+          C:\llvm-dev-23.1.3\bin
+          C:\llvm-dev-23.1.3\.ascii-chat-llvm-identity.json
+        key: llvm-dev-23.1.3-${{ runner.os }}-${{ runner.arch }}-v3
 
     - name: Verify LLVM development libraries (Windows)
       if: inputs.os == 'windows'
@@ -802,7 +897,6 @@ runs:
         BREW_PREFIX="$(brew --prefix)"
         echo "Detected Homebrew prefix: ${BREW_PREFIX}"
 
-        # NOTE: `brew info make` says "make" is installed as "gmake", but they give us gnubin
         if [ -d "${BREW_PREFIX}/opt/make/libexec/gnubin" ]; then
           export PATH="${BREW_PREFIX}/opt/make/libexec/gnubin:$PATH"
         fi
@@ -812,9 +906,9 @@ runs:
         # Keep mozilla-actions/sccache-action's sccache ahead of Homebrew's sccache
         # so post-job cleanup stats never hit a client/server version mismatch.
         if [ -n "${SCCACHE_PATH:-}" ] && [ -x "${SCCACHE_PATH}" ]; then
-          SCCACHE_DIR="$(dirname "${SCCACHE_PATH}")"
-          export PATH="${SCCACHE_DIR}:$PATH"
-          echo "${SCCACHE_DIR}" >> "$GITHUB_PATH"
+          sccache_bin_dir="$(dirname "${SCCACHE_PATH}")"
+          export PATH="${sccache_bin_dir}:$PATH"
+          echo "${sccache_bin_dir}" >> "$GITHUB_PATH"
           resolved_sccache="$(command -v sccache)"
           if [ "$resolved_sccache" != "${SCCACHE_PATH}" ]; then
             echo "Error: sccache on PATH ($resolved_sccache) != SCCACHE_PATH (${SCCACHE_PATH})" >&2
@@ -828,17 +922,11 @@ runs:
         export CPPFLAGS="-I${BREW_PREFIX}/include"
         export LDFLAGS="-L${BREW_PREFIX}/lib"
 
-        # Match the SDK to the active Apple toolchain. The separately installed
-        # CommandLineTools SDK can be newer than its linker understands.
         SDKROOT="$(env -u SDKROOT xcrun --sdk macosx --show-sdk-path)"
         test -d "$SDKROOT"
         export SDKROOT
-        echo "SDKROOT=$SDKROOT" >> $GITHUB_ENV
+        echo "SDKROOT=$SDKROOT" >> "$GITHUB_ENV"
         echo "Selected Apple toolchain SDK: $SDKROOT"
-
-        # NOTE: Do NOT add Homebrew LLVM lib paths to LDFLAGS
-        # This causes the main binary to link against Homebrew's libc++/libunwind
-        # instead of the system libraries, failing the release build validation
 
         map_pkg_to_formula() {
           case "$1" in
@@ -866,8 +954,7 @@ runs:
           fi
         done
 
-        # Set up PATH
-        echo "PATH=$PATH" >> $GITHUB_ENV
+        echo "PATH=$PATH" >> "$GITHUB_ENV"
 
         echo "=== Fast linkers (macOS) ==="
         for ld_tool in ld64.mold ld64.lld ld; do
@@ -881,42 +968,26 @@ runs:
           echo "CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS=-C link-arg=-fuse-ld=mold" >> "$GITHUB_ENV"
         fi
 
-        # Set up pkg-config path for Homebrew packages (always needed)
-        echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> $GITHUB_ENV
-        echo "CPPFLAGS=$CPPFLAGS" >> $GITHUB_ENV
-        echo "LDFLAGS=$LDFLAGS" >> $GITHUB_ENV
-        echo "PKG_CONFIG_LIBS=$PKG_CONFIG_LIBS" >> $GITHUB_ENV
+        echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
+        echo "CPPFLAGS=$CPPFLAGS" >> "$GITHUB_ENV"
+        echo "LDFLAGS=$LDFLAGS" >> "$GITHUB_ENV"
+        echo "PKG_CONFIG_LIBS=$PKG_CONFIG_LIBS" >> "$GITHUB_ENV"
 
-        # Verify they will be set for subsequent steps
-        echo "Set PKG_CONFIG_PATH to $PKG_CONFIG_PATH"
-        echo "Set CPPFLAGS to $CPPFLAGS"
-        echo "Set LDFLAGS to $LDFLAGS"
-
-        # Debug: Check if pkg-config can find portaudio immediately after setting env vars
-        echo "Debug: Testing pkg-config with PKG_CONFIG_PATH and PKG_CONFIG_LIBS..."
         pkg-config --libs --cflags "$PKG_CONFIG_LIBS"
-
-        # Debug: Check if .pc files exist
-        echo "Debug: Checking .pc files existence..."
         for lib in $PKG_CONFIG_LIBS; do
           if ! pkg-config --exists "$lib"; then
             echo "ERROR: pkg-config could not locate $lib"
-            echo "       PKG_CONFIG_PATH=$PKG_CONFIG_PATH"
-            echo "       pkg-config --variable=pc_path pkg-config:"
-            pkg-config --variable=pc_path pkg-config || true
-            echo "       Contents of $(brew --prefix "$(map_pkg_to_formula "$lib")" 2>/dev/null)/lib/pkgconfig:"
-            ls -la "$(brew --prefix "$(map_pkg_to_formula "$lib")" 2>/dev/null)/lib/pkgconfig" || true
             exit 1
           fi
         done
 
+    # =========================================================================
+    # Windows vcpkg Setup & Caching (with restore-keys & transient exclusions)
+    # =========================================================================
     - name: Set vcpkg triplet for Windows (AMD64)
       if: inputs.os == 'windows' && runner.arch == 'X64'
       shell: pwsh
       run: |
-        # Release builds use static libraries - must be set BEFORE vcpkg install
-        # VCPKG_DEFAULT_TRIPLET: Used by vcpkg command line
-        # VCPKG_TARGET_TRIPLET: Used by CMake toolchain
         Add-Content -Path $env:GITHUB_ENV -Value "VCPKG_DEFAULT_TRIPLET=x64-windows-static"
         Add-Content -Path $env:GITHUB_ENV -Value "VCPKG_TARGET_TRIPLET=x64-windows-static"
         Write-Host "Set vcpkg triplet to x64-windows-static for Windows AMD64"
@@ -925,31 +996,46 @@ runs:
       if: inputs.os == 'windows' && runner.arch == 'ARM64'
       shell: pwsh
       run: |
-        # Release builds use static libraries - must be set BEFORE vcpkg install
-        # VCPKG_DEFAULT_TRIPLET: Used by vcpkg command line
-        # VCPKG_TARGET_TRIPLET: Used by CMake toolchain
         Add-Content -Path $env:GITHUB_ENV -Value "VCPKG_DEFAULT_TRIPLET=arm64-windows-static"
         Add-Content -Path $env:GITHUB_ENV -Value "VCPKG_TARGET_TRIPLET=arm64-windows-static"
         Write-Host "Set vcpkg triplet to arm64-windows-static for Windows ARM64"
 
-    - name: Restore vcpkg cache (Windows)
-      if: inputs.os == 'windows'
-      id: vcpkg-cache
+    - name: Cache vcpkg checkout and binary archives (Windows, auto-save)
+      if: inputs.os == 'windows' && inputs.auto-save == 'true'
+      id: vcpkg-cache-auto
+      uses: actions/cache@v5
+      with:
+        path: |
+          .vcpkg
+          !.vcpkg/buildtrees
+          !.vcpkg/packages
+          !.vcpkg/downloads
+        key: ${{ steps.cache-meta.outputs.vcpkg-cache-key }}
+        restore-keys: |
+          vcpkg-${{ runner.os }}-${{ runner.arch }}-530d2d2-
+
+    - name: Restore vcpkg checkout and binary archives (Windows, checkpoint save)
+      if: inputs.os == 'windows' && inputs.auto-save != 'true'
+      id: vcpkg-cache-restore
       uses: actions/cache/restore@v5
       with:
-        path: .vcpkg
-        key: Windows-${{ runner.arch }}-vcpkg-v2-530d2d2-${{ inputs.vcpkg-triplet }}-${{ inputs.vcpkg-static-triplet }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'vcpkg-overlay/**', 'vcpkg-triplets/**') }}
+        path: |
+          .vcpkg
+          !.vcpkg/buildtrees
+          !.vcpkg/packages
+          !.vcpkg/downloads
+        key: ${{ steps.cache-meta.outputs.vcpkg-cache-key }}
+        restore-keys: |
+          vcpkg-${{ runner.os }}-${{ runner.arch }}-530d2d2-
 
     - name: Setup vcpkg (Windows)
       if: inputs.os == 'windows'
       shell: pwsh
       run: |
-        # Keep the pinned checkout and its downloads in the workspace so the
-        # workflow-level cache can reuse them across release runs.
+        $ErrorActionPreference = 'Stop'
         $vcpkgDir = "$env:GITHUB_WORKSPACE\.vcpkg"
-        if (-not (Test-Path $vcpkgDir)) {
-          # This full single-branch clone is intentionally allowed to take
-          # several minutes: vcpkg versioning requires historical port blobs.
+        if (-not (Test-Path (Join-Path $vcpkgDir ".git"))) {
+          if (Test-Path $vcpkgDir) { Remove-Item -Recurse -Force $vcpkgDir }
           Write-Host "Cloning vcpkg history for the pinned baseline..."
           git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 clone --no-tags --single-branch https://github.com/microsoft/vcpkg.git $vcpkgDir
           if ($LASTEXITCODE -ne 0) { throw "Could not clone vcpkg" }
@@ -959,48 +1045,52 @@ runs:
           Pop-Location
         }
 
-        # Bootstrap vcpkg
-        Write-Host "Bootstrapping vcpkg..."
-        & "$vcpkgDir\bootstrap-vcpkg.bat" -disableMetrics
-        if ($LASTEXITCODE -ne 0) { throw "Could not bootstrap vcpkg" }
+        if (-not (Test-Path (Join-Path $vcpkgDir "vcpkg.exe"))) {
+          Write-Host "Bootstrapping vcpkg..."
+          & "$vcpkgDir\bootstrap-vcpkg.bat" -disableMetrics
+          if ($LASTEXITCODE -ne 0) { throw "Could not bootstrap vcpkg" }
+        } else {
+          Write-Host "Reusing cached vcpkg.exe"
+        }
 
-        # CMake installs the manifest into its configured build directory.
-        # Store binary packages with the checkout so another configure can
-        # restore them into its own manifest install directory.
         $archives = Join-Path $vcpkgDir "archives"
+        $downloads = Join-Path $env:RUNNER_TEMP "vcpkg-downloads"
         New-Item -ItemType Directory -Force -Path $archives | Out-Null
+        New-Item -ItemType Directory -Force -Path $downloads | Out-Null
         Add-Content -Path $env:GITHUB_ENV -Value "VCPKG_DEFAULT_BINARY_CACHE=$archives"
+        Add-Content -Path $env:GITHUB_ENV -Value "VCPKG_DOWNLOADS=$downloads"
         Add-Content -Path $env:GITHUB_ENV -Value "VCPKG_ROOT=$vcpkgDir"
         Add-Content -Path $env:GITHUB_PATH -Value "$vcpkgDir"
 
-    # NOTE: CMake dependency cache is saved by the workflow files (build.yml, release.yml)
-    # AFTER cmake configure runs, not here. This ensures BearSSL and other deps built
-    # during cmake configure are included in the cache.
-
-    - name: Save Homebrew cache (macOS)
-      if: always() && inputs.os == 'macos' && steps.homebrew-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v5
-      with:
-        path: |
-          ~/Library/Caches/Homebrew
-        key: ${{ runner.os }}-homebrew-v3-${{ steps.install-deps-sh-hash-macos.outputs.hash }}-${{ inputs.extra-packages }}
-
-    # NOTE: vcpkg cache save removed - manifest mode uses build directory cache
-
-    - name: Prepare APT cache for saving (Ubuntu)
-      if: always() && inputs.os == 'ubuntu' && steps.apt-cache.outputs.cache-hit != 'true'
+    # =========================================================================
+    # Export Cache Metadata to GITHUB_ENV (for ./.github/actions/save-caches)
+    # =========================================================================
+    - name: Export cache state for checkpoint saving
       shell: bash
+      env:
+        DEPS_DIR: ${{ inputs.deps-cache-directory }}
+        DEPS_KEY: ${{ steps.cache-meta.outputs.deps-cache-key }}
+        DEPS_HIT: ${{ steps.cmake-cache-auto.outputs.cache-hit || steps.cmake-cache-restore.outputs.cache-hit || '' }}
+        VCPKG_KEY: ${{ steps.cache-meta.outputs.vcpkg-cache-key }}
+        VCPKG_HIT: ${{ steps.vcpkg-cache-auto.outputs.cache-hit || steps.vcpkg-cache-restore.outputs.cache-hit || '' }}
+        SCCACHE_KEY: ${{ inputs.cache-sccache == 'true' && steps.cache-meta.outputs.sccache-key || '' }}
+        SCCACHE_HIT: ${{ steps.sccache-cache-auto.outputs.cache-hit || steps.sccache-cache-restore.outputs.cache-hit || '' }}
+        RAPLACE_HIT: ${{ steps.raplace-cache.outputs.cache-hit || '' }}
       run: |
-        mkdir -p .apt-cache
-        if ls /var/cache/apt/archives/*.deb 1>/dev/null 2>&1; then
-          cp /var/cache/apt/archives/*.deb .apt-cache/
-          echo "Cached $(ls .apt-cache/*.deb | wc -l) .deb files for future runs"
-        fi
+        {
+          echo "ASCIICHAT_DEPS_CACHE_DIR=${DEPS_DIR}"
+          echo "ASCIICHAT_DEPS_CACHE_KEY=${DEPS_KEY}"
+          echo "ASCIICHAT_DEPS_CACHE_HIT=${DEPS_HIT}"
+          echo "ASCIICHAT_VCPKG_CACHE_KEY=${VCPKG_KEY}"
+          echo "ASCIICHAT_VCPKG_CACHE_HIT=${VCPKG_HIT}"
+          echo "ASCIICHAT_SCCACHE_KEY=${SCCACHE_KEY}"
+          echo "ASCIICHAT_SCCACHE_HIT=${SCCACHE_HIT}"
+        } >> "${GITHUB_ENV}"
 
-    - name: Save APT cache (Ubuntu)
-      if: always() && inputs.os == 'ubuntu' && steps.apt-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v5
-      with:
-        # Cache to workspace directory to avoid permission issues
-        path: .apt-cache
-        key: ${{ runner.os }}-apt-v5-${{ steps.install-deps-sh-hash.outputs.hash }}-${{ inputs.extra-packages }}
+        echo "Cache restore summary:"
+        echo "  .deps-cache: ${DEPS_KEY:+${DEPS_HIT:-miss}}${DEPS_KEY:-disabled}"
+        echo "  sccache:     ${SCCACHE_KEY:+${SCCACHE_HIT:-miss}}${SCCACHE_KEY:-disabled}"
+        echo "  raplace:     ${RAPLACE_HIT:-miss}"
+        if [ "${RUNNER_OS}" = "Windows" ]; then
+          echo "  vcpkg:       ${VCPKG_HIT:-miss}"
+        fi

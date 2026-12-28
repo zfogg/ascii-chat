@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_audio_pipeline_t(3)</title>
   </head>
@@ -102,7 +74,7 @@
             <br />
             float * <b>work_float</b>
             <br />
-            <b>bool</b> <b>initialized</b>
+            bool <b>initialized</b>
             <br />
             int <b>capture_fadein_remaining</b>
             <br />
@@ -123,13 +95,13 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Client audio pipeline state.</p>
         <p class="Pp">
           Owns all audio processing components and buffers. Created with
           <b>client_audio_pipeline_create()</b>, destroyed with _destroy().
         </p>
         <p class="Pp">
-          Definition at line <b>187</b> of file <b>client_pipeline.h</b>.
+          Definition at line <b>199</b> of file
+          <b>client_pipeline.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -148,7 +120,8 @@
             >void* client_audio_pipeline_t::aec3_capture_buffer</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>239</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>253</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_create()</b>,
@@ -170,7 +143,8 @@
             (static/buzzing).
           </p>
           <p class="Pp">
-            Definition at line <b>238</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>252</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_create()</b>,
@@ -192,7 +166,8 @@
             Startup fade-in to prevent initial click (samples remaining)
           </p>
           <p class="Pp">
-            Definition at line <b>228</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>241</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_create()</b>, and
@@ -206,7 +181,8 @@
           </h2>
           <p class="Pp">Configuration</p>
           <p class="Pp">
-            Definition at line <b>210</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>223</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_capture()</b>,
@@ -225,7 +201,8 @@
           </h2>
           <p class="Pp">Debug WAV writers for AEC3 analysis</p>
           <p class="Pp">
-            Definition at line <b>231</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>244</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_create()</b>,
@@ -241,7 +218,8 @@
             >void* client_audio_pipeline_t::debug_wav_aec3_out</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>232</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>245</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_create()</b>,
@@ -255,7 +233,8 @@
           </h2>
           <p class="Pp">Opus decoder</p>
           <p class="Pp">
-            Definition at line <b>207</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>220</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_create()</b>,
@@ -275,7 +254,8 @@
             webrtc::EchoCanceller3)
           </p>
           <p class="Pp">
-            Definition at line <b>192</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>205</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_create()</b>,
@@ -292,7 +272,8 @@
           </h2>
           <p class="Pp">Work buffer for echo reference</p>
           <p class="Pp">
-            Definition at line <b>218</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>231</b> of file
+            <b>client_pipeline.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -301,7 +282,8 @@
           </h2>
           <p class="Pp">Opus encoder</p>
           <p class="Pp">
-            Definition at line <b>205</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>218</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_capture()</b>,
@@ -311,11 +293,13 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>client_audio_pipeline_flags_t</b> client_audio_pipeline_t::flags
+            <b>client_audio_pipeline_flags_t</b>
+            client_audio_pipeline_t::flags
           </h2>
           <p class="Pp">Component enable flags</p>
           <p class="Pp">
-            Definition at line <b>189</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>201</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_create()</b>,
@@ -331,7 +315,8 @@
           </h2>
           <p class="Pp">Frame size in samples</p>
           <p class="Pp">
-            Definition at line <b>213</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>226</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_capture()</b>, and
@@ -339,10 +324,16 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_audio_pipeline_t::initialized</h2>
+          <h2 class="Ss" id="bool_client_audio_pipeline_t::initialized">
+            <a
+              class="permalink"
+              href="#bool_client_audio_pipeline_t::initialized"
+            >bool client_audio_pipeline_t::initialized</a>
+          </h2>
           <p class="Pp">Initialization state</p>
           <p class="Pp">
-            Definition at line <b>225</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>238</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">Referenced by <b>client_audio_pipeline_create()</b>.</p>
         </section>
@@ -352,7 +343,8 @@
           </h2>
           <p class="Pp">Speex jitter buffer for playback path</p>
           <p class="Pp">
-            Definition at line <b>198</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>211</b> of file
+            <b>client_pipeline.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -364,7 +356,8 @@
           </h2>
           <p class="Pp">Frame span in timestamp units</p>
           <p class="Pp">
-            Definition at line <b>202</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>215</b> of file
+            <b>client_pipeline.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -373,7 +366,8 @@
           </h2>
           <p class="Pp">Jitter buffer timestamp counter</p>
           <p class="Pp">
-            Definition at line <b>200</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>213</b> of file
+            <b>client_pipeline.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -382,7 +376,8 @@
           </h2>
           <p class="Pp">Speex preprocessor state (noise/AGC/VAD)</p>
           <p class="Pp">
-            Definition at line <b>195</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>208</b> of file
+            <b>client_pipeline.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -390,7 +385,8 @@
             <b>audio_processor_t</b>* client_audio_pipeline_t::processor
           </h2>
           <p class="Pp">
-            Definition at line <b>193</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>206</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_pipeline_create()</b>,
@@ -409,7 +405,8 @@
           </h2>
           <p class="Pp">Work buffer for float processing</p>
           <p class="Pp">
-            Definition at line <b>220</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>233</b> of file
+            <b>client_pipeline.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -421,7 +418,8 @@
           </h2>
           <p class="Pp">Work buffer for int16 conversion (Speex uses int16)</p>
           <p class="Pp">
-            Definition at line <b>216</b> of file <b>client_pipeline.h</b>.
+            Definition at line <b>229</b> of file
+            <b>client_pipeline.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -435,7 +433,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

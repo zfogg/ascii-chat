@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_render_source_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_render_source_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_render_source_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_render_source_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;src/common/http_renderer.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>http_render_source_type_t</b> <b>type</b>
+            <br />
+            char <b>path</b> [PLATFORM_MAX_PATH_LENGTH]
+            <br />
+            char <b>url</b> [<b>OPTIONS_BUFF_SIZE</b>]
+            <br />
+            char <b>mime_type</b> [128]
+            <br />
+            size_t <b>body_length</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>50</b> of file <b>http_renderer.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_render_source_t::body_length">
+            <a
+              class="permalink"
+              href="#size_t_http_render_source_t::body_length"
+            >size_t http_render_source_t::body_length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>55</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http_render_source_t::mime_type_128_">
+            <a
+              class="permalink"
+              href="#char_http_render_source_t::mime_type_128_"
+            >char http_render_source_t::mime_type[128]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>54</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_http_render_source_t::path_PLATFORM_MAX_PATH_LENGTH_"
+          >
+            <a
+              class="permalink"
+              href="#char_http_render_source_t::path_PLATFORM_MAX_PATH_LENGTH_"
+            >char http_render_source_t::path[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>52</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_render_source_type_t</b> http_render_source_t::type
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_render_request_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http_render_source_t::url_">
+            <a class="permalink" href="#char_http_render_source_t::url_"
+            >char http_render_source_t::url[<b>OPTIONS_BUFF_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>53</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -259,5 +259,6 @@ def test_client_started_before_server_recovers_without_auth_error(binary, tmp_pa
             server.wait_for("Server accepting connections")
             client.wait_for("CLIENT_CONNECTION_RUNNING", timeout=20)
             assert "Remote request rejected: Authentication failed" not in client.text()
+            client.stop()
     finally:
         client.stop()

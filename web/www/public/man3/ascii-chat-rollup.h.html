@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>rollup.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">rollup.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">rollup.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">rollup.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>caption_rollup_word_t</b>
+            <br />
+            struct <b>caption_rollup_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CAPTION_ROLLUP_COLS</b> 62
+            <br />
+            #define <b>CAPTION_ROLLUP_ROWS</b> 2
+            <br />
+            #define <b>CAPTION_ROLLUP_HOLD_MS</b> 2000
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>caption_rollup_init</b> (<b>caption_rollup_t</b> *state,
+            FILE *words, int columns)
+            <br />
+            bool <b>caption_rollup_advance</b> (<b>caption_rollup_t</b> *state,
+            <b>uint64_t</b> frame_ms)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_ROLLUP_COLS___62">
+            <a class="permalink" href="#_define_CAPTION_ROLLUP_COLS___62"
+            >#define CAPTION_ROLLUP_COLS 62</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>11</b> of file <b>rollup.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_ROLLUP_HOLD_MS___2000">
+            <a class="permalink" href="#_define_CAPTION_ROLLUP_HOLD_MS___2000"
+            >#define CAPTION_ROLLUP_HOLD_MS 2000</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>13</b> of file <b>rollup.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_ROLLUP_ROWS___2">
+            <a class="permalink" href="#_define_CAPTION_ROLLUP_ROWS___2"
+            >#define CAPTION_ROLLUP_ROWS 2</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>12</b> of file <b>rollup.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_caption_rollup_advance_(">
+            <a class="permalink" href="#bool_caption_rollup_advance_("
+            >bool caption_rollup_advance (<b>caption_rollup_t</b> * state, <b
+              >uint64_t</b>
+              frame_ms)</a>
+          </h2>
+          <p class="Pp">
+            Reveal words up to the video frame's PTS. Returns true if rows
+            changed.
+          </p>
+          <p class="Pp">
+            Definition at line <b>70</b> of file <b>rollup.c</b>.
+          </p>
+          <pre>70                                                                         {
+71   bool changed = false;
+72   while (state-&gt;has_next &amp;&amp; state-&gt;next.start_ms &lt;= frame_ms) {
+73     expire_lines(state, state-&gt;next.start_ms);
+74     append_word(state, state-&gt;next.text);
+75     if (state-&gt;next.end_ms &gt; state-&gt;last_end_ms)
+76       state-&gt;last_end_ms = state-&gt;next.end_ms;
+77     read_next_word(state);
+78     changed = true;
+79   }
+80   return expire_lines(state, frame_ms) || changed;
+81 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>caption_rollup_word_t::end_ms</b>,
+            <b>caption_rollup_t::has_next</b>, <b
+            >caption_rollup_t::last_end_ms</b>,
+            <b>caption_rollup_t::next</b>, <b
+            >caption_rollup_word_t::start_ms</b>, and
+            <b>caption_rollup_word_t::text</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_caption_rollup_init_(">
+            <a class="permalink" href="#void_caption_rollup_init_("
+            >void caption_rollup_init (<b>caption_rollup_t</b> * state, FILE *
+              words, int columns)</a>
+          </h2>
+          <p class="Pp">
+            Initialize from a stream of <b>caption_rollup_word_t</b>
+            records.
+          </p>
+          <p class="Pp">
+            Definition at line <b>17</b> of file <b>rollup.c</b>.
+          </p>
+          <pre>17                                                                             {
+18   *state = (caption_rollup_t){.columns = columns, .words = words};
+19   read_next_word(state);
+20 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

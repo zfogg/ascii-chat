@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>mcp_job(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">mcp_job</p>
+        <p class="Pp">
+          mcp_job - When code needs to work with mcp policy, it keeps hosted,
+          restricted, address, address6 here instead of scattering it across
+          globals. Initialization establishes the handles and sizes; teardown
+          must release any allocation, lock, thread, or callback context
+          recorded in those fields.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -77,19 +56,13 @@
             <br />
             yyjson_mut_doc * <b>response</b>
             <br />
-            <b>mcp_render_request_t</b> <b>request</b>
+            <b>http_renderer_process_request_t</b> <b>request</b>
             <br />
             <b>mcp_tool_t</b> <b>tool</b>
             <br />
             gotel_context_t <b>telemetry_parent</b>
             <br />
-            <b>asciichat_thread_t</b> <b>thread</b>
-            <br />
-            <b>atomic_t</b> <b>cancelled</b>
-            <br />
-            <b>atomic_t</b> <b>done</b>
-            <br />
-            <b>bool</b> <b>started</b>
+            <b>http_renderer_job_t</b> <b>renderer_job</b>
             <br />
             void * <b>connection</b>
             <br />
@@ -104,7 +77,13 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>60</b> of file <b>mcp.h</b>.</p>
+        <p class="Pp">
+          For mcp render result, this is the live record that ties text, length,
+          elapsed_ms, timed_out together. The owning code creates it, updates it
+          while work is active, and releases its handles and pointed-to storage
+          before freeing the record.
+        </p>
+        <p class="Pp">Definition at line <b>85</b> of file <b>mcp.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -112,28 +91,14 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> mcp_job::cancelled</h2>
-          <p class="Pp">Definition at line <b>68</b> of file <b>mcp.h</b>.</p>
-          <p class="Pp">
-            Referenced by <b>mcp_dispatch()</b>, <b>mcp_http_run()</b>,
-            <b>mcp_server_main()</b>, and <b>mcp_stdio_run()</b>.
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss" id="void*_mcp_job::connection">
             <a class="permalink" href="#void*_mcp_job::connection"
             >void* mcp_job::connection</a>
           </h2>
-          <p class="Pp">Definition at line <b>71</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>93</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>mcp_dispatch()</b>, and <b>mcp_jobs_reap()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> mcp_job::done</h2>
-          <p class="Pp">Definition at line <b>69</b> of file <b>mcp.h</b>.</p>
-          <p class="Pp">
-            Referenced by <b>mcp_http_run()</b>, and <b>mcp_jobs_reap()</b>.
+            Referenced by <b>mcp_dispatch()</b>, and
+            <b>mcp_jobs_reap()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -141,14 +106,26 @@
             <a class="permalink" href="#yyjson_doc*_mcp_job::message"
             >yyjson_doc* mcp_job::message</a>
           </h2>
-          <p class="Pp">Definition at line <b>62</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>87</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>mcp_dispatch()</b>, and <b>mcp_jobs_reap()</b>.
+            Referenced by <b>mcp_dispatch()</b>, and
+            <b>mcp_jobs_reap()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mcp_render_request_t</b> mcp_job::request</h2>
-          <p class="Pp">Definition at line <b>64</b> of file <b>mcp.h</b>.</p>
+          <h2 class="Ss"><b>http_renderer_job_t</b> mcp_job::renderer_job</h2>
+          <p class="Pp">Definition at line <b>92</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>mcp_dispatch()</b>, <b>mcp_http_run()</b>,
+            <b>mcp_jobs_reap()</b>, <b>mcp_server_main()</b>, and
+            <b>mcp_stdio_run()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_renderer_process_request_t</b> mcp_job::request
+          </h2>
+          <p class="Pp">Definition at line <b>89</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_dispatch()</b>.</p>
         </section>
         <section class="Ss">
@@ -156,15 +133,16 @@
             <a class="permalink" href="#yyjson_mut_doc*_mcp_job::response"
             >yyjson_mut_doc* mcp_job::response</a>
           </h2>
-          <p class="Pp">Definition at line <b>63</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>88</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_jobs_reap()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-            >struct <b>mcp_server</b>* mcp_job::server</a>
+            >struct
+              <b>mcp_server</b>* mcp_job::server</a>
           </h2>
-          <p class="Pp">Definition at line <b>61</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>86</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_dispatch()</b>.</p>
         </section>
         <section class="Ss">
@@ -172,17 +150,8 @@
             <a class="permalink" href="#char_mcp_job::session_id_32+1_"
             >char mcp_job::session_id[32+1]</a>
           </h2>
-          <p class="Pp">Definition at line <b>72</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>94</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_dispatch()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> mcp_job::started</h2>
-          <p class="Pp">Definition at line <b>70</b> of file <b>mcp.h</b>.</p>
-          <p class="Pp">
-            Referenced by <b>mcp_dispatch()</b>, <b>mcp_http_run()</b>,
-            <b>mcp_jobs_reap()</b>, <b>mcp_server_main()</b>, and
-            <b>mcp_stdio_run()</b>.
-          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="gotel_context_t_mcp_job::telemetry_parent">
@@ -191,19 +160,12 @@
               href="#gotel_context_t_mcp_job::telemetry_parent"
             >gotel_context_t mcp_job::telemetry_parent</a>
           </h2>
-          <p class="Pp">Definition at line <b>66</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>91</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_dispatch()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>asciichat_thread_t</b> mcp_job::thread</h2>
-          <p class="Pp">Definition at line <b>67</b> of file <b>mcp.h</b>.</p>
-          <p class="Pp">
-            Referenced by <b>mcp_dispatch()</b>, and <b>mcp_jobs_reap()</b>.
-          </p>
-        </section>
-        <section class="Ss">
           <h2 class="Ss"><b>mcp_tool_t</b> mcp_job::tool</h2>
-          <p class="Pp">Definition at line <b>65</b> of file <b>mcp.h</b>.</p>
+          <p class="Pp">Definition at line <b>90</b> of file <b>mcp.h</b>.</p>
           <p class="Pp">Referenced by <b>mcp_dispatch()</b>.</p>
           <p class="Pp"></p>
         </section>
@@ -217,7 +179,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

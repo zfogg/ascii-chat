@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>crypto_handshake_context_t(3)</title>
   </head>
@@ -81,11 +53,11 @@
             <br />
             <b>crypto_handshake_state_t</b> <b>state</b>
             <br />
-            <b>bool</b> <b>is_server</b>
+            bool <b>is_server</b>
             <br />
             <b>uint8_t</b> <b>password_failure</b>
             <br />
-            <b>bool</b> <b>defer_password_prompt</b>
+            bool <b>defer_password_prompt</b>
             <br />
             <b>public_key_t</b> <b>server_public_key</b>
             <br />
@@ -99,7 +71,7 @@
             <br />
             <b>uint8_t</b> <b>expected_server_key_bytes</b> [32]
             <br />
-            <b>bool</b> <b>expected_server_key_bytes_set</b>
+            bool <b>expected_server_key_bytes_set</b>
             <br />
             char <b>client_gpg_key_id</b> [(20 *2+1)]
             <br />
@@ -109,19 +81,17 @@
             <br />
             <b>uint16_t</b> <b>server_port</b>
             <br />
-            <b>bool</b> <b>addressless_transport</b>
+            bool <b>addressless_transport</b>
             <br />
-            <b>bool</b> <b>verify_server_key</b>
+            bool <b>verify_server_key</b>
             <br />
-            <b>bool</b> <b>require_client_auth</b>
+            bool <b>require_client_auth</b>
             <br />
-            <b>bool</b> <b>allow_unlisted_client_identity</b>
+            bool <b>allow_unlisted_client_identity</b>
             <br />
-            Require proof of key possession without whitelist membership
-            (discovery).
-            <b>bool</b> <b>server_uses_client_auth</b>
+            bool <b>server_uses_client_auth</b>
             <br />
-            char <b>client_keys_path</b> [4096]
+            char <b>client_keys_path</b> [PLATFORM_MAX_PATH_LENGTH]
             <br />
             <b>public_key_t</b> * <b>client_whitelist</b>
             <br />
@@ -129,11 +99,11 @@
             <br />
             <b>public_key_t</b> <b>client_ed25519_key</b>
             <br />
-            <b>bool</b> <b>client_ed25519_key_verified</b>
+            bool <b>client_ed25519_key_verified</b>
             <br />
-            <b>bool</b> <b>client_sent_identity</b>
+            bool <b>client_sent_identity</b>
             <br />
-            <b>bool</b> <b>has_password</b>
+            bool <b>has_password</b>
             <br />
             char <b>password</b> [256]
             <br />
@@ -148,7 +118,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Cryptographic handshake context structure.</p>
         <p class="Pp">
           Manages the complete handshake state for a single connection,
           including key exchange, authentication, and connection metadata.
@@ -191,7 +160,8 @@
           </p>
         </div>
         <p class="Pp">
-          Definition at line <b>78</b> of file <b>crypto/handshake/common.h</b>.
+          Definition at line <b>94</b> of file
+          <b>include/ascii-chat/crypto/handshake/common.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -200,16 +170,22 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_handshake_context_t::addressless_transport
+          <h2
+            class="Ss"
+            id="bool_crypto_handshake_context_t::addressless_transport"
+          >
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::addressless_transport"
+            >bool crypto_handshake_context_t::addressless_transport</a>
           </h2>
           <p class="Pp">
             Authentication configuration Peer transports use explicit
             identities, not IP:port TOFU.
           </p>
           <p class="Pp">
-            Definition at line <b>108</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>143</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_start()</b>, and
@@ -217,17 +193,22 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>
-            crypto_handshake_context_t::allow_unlisted_client_identity
+          <h2
+            class="Ss"
+            id="bool_crypto_handshake_context_t::allow_unlisted_client_identity"
+          >
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::allow_unlisted_client_identity"
+            >bool crypto_handshake_context_t::allow_unlisted_client_identity</a>
           </h2>
           <p class="Pp">
             Require proof of key possession without whitelist membership
-            (discovery).
+            (discovery)
           </p>
           <p class="Pp">
-            Definition at line <b>111</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>148</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_server_auth_challenge()</b>.
@@ -243,8 +224,8 @@
             nonce for server to prove knowledge of shared secret
           </p>
           <p class="Pp">
-            Definition at line <b>127</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>174</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_client_complete()</b>, and
@@ -253,12 +234,13 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>public_key_t</b> crypto_handshake_context_t::client_ed25519_key
+            <b>public_key_t</b>
+            crypto_handshake_context_t::client_ed25519_key
           </h2>
           <p class="Pp">Client's Ed25519 key (received during handshake)</p>
           <p class="Pp">
-            Definition at line <b>118</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>160</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_server_auth_challenge()</b>, and
@@ -266,15 +248,21 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_handshake_context_t::client_ed25519_key_verified
+          <h2
+            class="Ss"
+            id="bool_crypto_handshake_context_t::client_ed25519_key_verified"
+          >
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::client_ed25519_key_verified"
+            >bool crypto_handshake_context_t::client_ed25519_key_verified</a>
           </h2>
           <p class="Pp">
             Whether client's Ed25519 key was verified against whitelist
           </p>
           <p class="Pp">
-            Definition at line <b>119</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>162</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_server_auth_challenge()</b>, and
@@ -296,8 +284,8 @@
             verification)
           </p>
           <p class="Pp">
-            Definition at line <b>99</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>130</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>, and
@@ -307,65 +295,75 @@
         <section class="Ss">
           <h2
             class="Ss"
-            id="char_crypto_handshake_context_t::client_keys_path_4096_"
+            id="char_crypto_handshake_context_t::client_keys_path_PLATFORM_MAX_PATH_LENGTH_"
           >
             <a
               class="permalink"
-              href="#char_crypto_handshake_context_t::client_keys_path_4096_"
-            >char crypto_handshake_context_t::client_keys_path[4096]</a>
+              href="#char_crypto_handshake_context_t::client_keys_path_PLATFORM_MAX_PATH_LENGTH_"
+            >char
+              crypto_handshake_context_t::client_keys_path[PLATFORM_MAX_PATH_LENGTH]</a>
           </h2>
           <p class="Pp">Server: client keys file path (whitelist)</p>
           <p class="Pp">
-            Definition at line <b>113</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>153</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>private_key_t</b> crypto_handshake_context_t::client_private_key
+            <b>private_key_t</b>
+            crypto_handshake_context_t::client_private_key
           </h2>
           <p class="Pp">
             Client's Ed25519 private key (for signing challenges)
           </p>
           <p class="Pp">
-            Definition at line <b>92</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>115</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
-            <b>acip_security_receive()</b>,
+            <b>acip_security_receive()</b>, <b>browser_session_create()</b>,
             <b>crypto_handshake_client_auth_response()</b>,
-            <b>crypto_handshake_client_key_exchange()</b>,
-            <b>discovery_session_start()</b>, and <b>peer_crypto_create()</b>.
+            <b>crypto_handshake_client_key_exchange()</b>, and
+            <b>discovery_session_start()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>public_key_t</b> crypto_handshake_context_t::client_public_key
+            <b>public_key_t</b>
+            crypto_handshake_context_t::client_public_key
           </h2>
           <p class="Pp">
             Client identity (client only) Client's Ed25519 public key (for
             authentication)
           </p>
           <p class="Pp">
-            Definition at line <b>91</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>113</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
-            <b>discovery_session_start()</b>, and <b>peer_crypto_create()</b>.
+            <b>browser_session_create()</b>, and <b
+            >discovery_session_start()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_handshake_context_t::client_sent_identity
+          <h2
+            class="Ss"
+            id="bool_crypto_handshake_context_t::client_sent_identity"
+          >
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::client_sent_identity"
+            >bool crypto_handshake_context_t::client_sent_identity</a>
           </h2>
           <p class="Pp">
             Whether client provided an identity key during handshake
           </p>
           <p class="Pp">
-            Definition at line <b>120</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>164</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_server_auth_challenge()</b>, and
@@ -381,73 +379,74 @@
             only)
           </p>
           <p class="Pp">
-            Definition at line <b>116</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>158</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_cleanup()</b>,
-            <b>acip_security_init_options()</b>,
-            <b>crypto_handshake_server_auth_challenge()</b>, and
-            <b>peer_crypto_create()</b>.
+            <b>acip_security_init_options()</b>, <b
+            >browser_session_create()</b>, and
+            <b>crypto_handshake_server_auth_challenge()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>crypto_context_t</b> crypto_handshake_context_t::crypto_ctx
+            <b>crypto_context_t</b>
+            crypto_handshake_context_t::crypto_ctx
           </h2>
           <p class="Pp">
             Core cryptographic context Core crypto context (keys, encryption
             state)
           </p>
           <p class="Pp">
-            Definition at line <b>80</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>97</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_handshake_receive()</b>,
             <b>acip_security_init_options()</b>, <b>acip_security_receive()</b>,
-            <b>acip_security_start()</b>,
-            <b>acip_webrtc_transport_create_secure()</b>,
-            <b>crypto_client_should_rekey()</b>,
-            <b>crypto_decrypt_packet_or_passthrough()</b>,
-            <b>crypto_encrypt_packet_or_passthrough()</b>,
+            <b>acip_security_start()</b>, <b
+            >acip_webrtc_transport_create_secure()</b>,
+            <b>browser_client_acds_handshake_begin()</b>,
+            <b>browser_client_acds_handshake_receive()</b>,
+            <b>browser_client_decrypt_packet()</b>,
+            <b>browser_client_encrypt_packet()</b>,
+            <b>browser_client_handshake_begin()</b>,
+            <b>browser_client_public_key_bytes()</b>, <b
+            >browser_session_receive()</b>,
             <b>crypto_handshake_client_auth_response()</b>,
             <b>crypto_handshake_client_complete()</b>,
             <b>crypto_handshake_client_key_exchange()</b>,
-            <b>crypto_handshake_decrypt_packet()</b>,
-            <b>crypto_handshake_destroy()</b>,
-            <b>crypto_handshake_encrypt_packet()</b>,
-            <b>crypto_handshake_get_context()</b>,
+            <b>crypto_handshake_destroy()</b>, <b
+            >crypto_handshake_get_context()</b>,
             <b>crypto_handshake_init()</b>,
             <b>crypto_handshake_init_with_password()</b>,
             <b>crypto_handshake_is_ready()</b>,
-            <b>crypto_handshake_process_rekey_complete()</b>,
-            <b>crypto_handshake_process_rekey_request()</b>,
-            <b>crypto_handshake_process_rekey_response()</b>,
-            <b>crypto_handshake_rekey_complete()</b>,
-            <b>crypto_handshake_rekey_request()</b>,
-            <b>crypto_handshake_rekey_response()</b>,
             <b>crypto_handshake_server_auth_challenge()</b>,
             <b>crypto_handshake_server_complete()</b>,
             <b>crypto_handshake_server_send_parameters()</b>,
             <b>crypto_handshake_server_start()</b>,
             <b>crypto_handshake_set_parameters()</b>,
-            <b>crypto_handshake_should_rekey()</b>,
-            <b>crypto_handshake_validate_packet_size()</b>,
-            <b>network_negotiation_receive()</b>, and
-            <b>peer_crypto_receive()</b>.
+            <b>crypto_handshake_validate_packet_size()</b>, and
+            <b>network_negotiation_receive()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_handshake_context_t::defer_password_prompt
+          <h2
+            class="Ss"
+            id="bool_crypto_handshake_context_t::defer_password_prompt"
+          >
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::defer_password_prompt"
+            >bool crypto_handshake_context_t::defer_password_prompt</a>
           </h2>
           <p class="Pp">
             Application owns interactive password entry and reconnect.
           </p>
           <p class="Pp">
-            Definition at line <b>84</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>103</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_client_auth_response()</b>,
@@ -469,8 +468,8 @@
             Expected server key fingerprint (client only, for known_hosts)
           </p>
           <p class="Pp">
-            Definition at line <b>94</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>117</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
@@ -487,39 +486,48 @@
             Expected Ed25519 identity key supplied by a browser client
           </p>
           <p class="Pp">
-            Definition at line <b>96</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>125</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_handshake_client_key_exchange()</b>, and
-            <b>peer_crypto_create()</b>.
+            Referenced by <b>browser_session_create()</b>,
+            <b>browser_session_receive()</b>, and
+            <b>crypto_handshake_client_key_exchange()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>
-            crypto_handshake_context_t::expected_server_key_bytes_set
+          <h2
+            class="Ss"
+            id="bool_crypto_handshake_context_t::expected_server_key_bytes_set"
+          >
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::expected_server_key_bytes_set"
+            >bool crypto_handshake_context_t::expected_server_key_bytes_set</a>
           </h2>
           <p class="Pp">Whether expected_server_key_bytes is configured</p>
           <p class="Pp">
-            Definition at line <b>98</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>128</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_handshake_client_key_exchange()</b>, and
-            <b>peer_crypto_create()</b>.
+            Referenced by <b>browser_session_create()</b>, and
+            <b>crypto_handshake_client_key_exchange()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_handshake_context_t::has_password
+          <h2 class="Ss" id="bool_crypto_handshake_context_t::has_password">
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::has_password"
+            >bool crypto_handshake_context_t::has_password</a>
           </h2>
           <p class="Pp">
             Password authentication Whether password authentication is enabled
           </p>
           <p class="Pp">
-            Definition at line <b>123</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>168</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_receive()</b>, and
@@ -527,11 +535,16 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> crypto_handshake_context_t::is_server</h2>
+          <h2 class="Ss" id="bool_crypto_handshake_context_t::is_server">
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::is_server"
+            >bool crypto_handshake_context_t::is_server</a>
+          </h2>
           <p class="Pp">True if this is the server side</p>
           <p class="Pp">
-            Definition at line <b>82</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>100</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_receive()</b>,
@@ -552,13 +565,13 @@
           </h2>
           <p class="Pp">Number of whitelisted clients</p>
           <p class="Pp">
-            Definition at line <b>117</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>159</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
-            <b>crypto_handshake_server_auth_challenge()</b>, and
-            <b>peer_crypto_create()</b>.
+            <b>browser_session_create()</b>, and
+            <b>crypto_handshake_server_auth_challenge()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -572,8 +585,8 @@
             Password for authentication (temporary storage, cleared after use)
           </p>
           <p class="Pp">
-            Definition at line <b>124</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>169</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_init_with_password()</b>.
@@ -587,8 +600,8 @@
             Password-only rejection flags, for application-owned retry.
           </p>
           <p class="Pp">
-            Definition at line <b>83</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>101</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_client_auth_response()</b>,
@@ -597,25 +610,30 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_handshake_context_t::require_client_auth
+          <h2
+            class="Ss"
+            id="bool_crypto_handshake_context_t::require_client_auth"
+          >
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::require_client_auth"
+            >bool crypto_handshake_context_t::require_client_auth</a>
           </h2>
           <p class="Pp">Server: require client authentication (whitelist)</p>
           <p class="Pp">
-            Definition at line <b>110</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>146</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
-            <b>acip_security_receive()</b>,
+            <b>acip_security_receive()</b>, <b>browser_session_create()</b>,
             <b>crypto_handshake_client_key_exchange()</b>,
             <b>crypto_handshake_init()</b>,
             <b>crypto_handshake_init_with_password()</b>,
             <b>crypto_handshake_server_auth_challenge()</b>,
             <b>crypto_handshake_server_complete()</b>,
-            <b>crypto_handshake_server_send_parameters()</b>,
-            <b>crypto_handshake_set_parameters()</b>, and
-            <b>peer_crypto_create()</b>.
+            <b>crypto_handshake_server_send_parameters()</b>, and
+            <b>crypto_handshake_set_parameters()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -632,8 +650,8 @@
             Connection info for known_hosts Server hostname (user-provided)
           </p>
           <p class="Pp">
-            Definition at line <b>103</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>136</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>, and
@@ -649,11 +667,12 @@
           </h2>
           <p class="Pp">Server IP address (resolved from connection)</p>
           <p class="Pp">
-            Definition at line <b>104</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>138</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_handshake_client_key_exchange()</b>, and
+            Referenced by <b>browser_client_set_server_address()</b>,
+            <b>crypto_handshake_client_key_exchange()</b>, and
             <b>network_connection_prepare_security()</b>.
           </p>
         </section>
@@ -663,58 +682,67 @@
           </h2>
           <p class="Pp">Server port</p>
           <p class="Pp">
-            Definition at line <b>105</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>140</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>crypto_handshake_client_key_exchange()</b>, and
+            Referenced by <b>browser_client_set_server_address()</b>,
+            <b>crypto_handshake_client_key_exchange()</b>, and
             <b>network_connection_prepare_security()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>private_key_t</b> crypto_handshake_context_t::server_private_key
+            <b>private_key_t</b>
+            crypto_handshake_context_t::server_private_key
           </h2>
           <p class="Pp">Server's long-term Ed25519 private key (for signing)</p>
           <p class="Pp">
-            Definition at line <b>88</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>109</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
-            <b>crypto_handshake_server_send_parameters()</b>,
-            <b>crypto_handshake_server_start()</b>, and
-            <b>peer_crypto_create()</b>.
+            <b>browser_session_create()</b>,
+            <b>crypto_handshake_server_send_parameters()</b>, and
+            <b>crypto_handshake_server_start()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>public_key_t</b> crypto_handshake_context_t::server_public_key
+            <b>public_key_t</b>
+            crypto_handshake_context_t::server_public_key
           </h2>
           <p class="Pp">
             Server identity (server only) Server's long-term Ed25519 public key
             (identity)
           </p>
           <p class="Pp">
-            Definition at line <b>87</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>107</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
-            <b>crypto_handshake_server_start()</b>, and
-            <b>peer_crypto_create()</b>.
+            <b>browser_session_create()</b>, and
+            <b>crypto_handshake_server_start()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_handshake_context_t::server_uses_client_auth
+          <h2
+            class="Ss"
+            id="bool_crypto_handshake_context_t::server_uses_client_auth"
+          >
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::server_uses_client_auth"
+            >bool crypto_handshake_context_t::server_uses_client_auth</a>
           </h2>
           <p class="Pp">
             Client: whether server requested client authentication
           </p>
           <p class="Pp">
-            Definition at line <b>112</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>151</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_client_key_exchange()</b>,
@@ -724,16 +752,20 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>crypto_handshake_state_t</b> crypto_handshake_context_t::state
+            <b>crypto_handshake_state_t</b>
+            crypto_handshake_context_t::state
           </h2>
           <p class="Pp">Current handshake state (validated by each function)</p>
           <p class="Pp">
-            Definition at line <b>81</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>99</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acds_handshake_receive()</b>,
             <b>acip_security_receive()</b>, <b>acip_security_start()</b>,
+            <b>browser_client_acds_handshake_receive()</b>,
+            <b>browser_client_generate_keypair()</b>,
+            <b>browser_client_public_key_bytes()</b>,
             <b>crypto_handshake_client_auth_response()</b>,
             <b>crypto_handshake_client_complete()</b>,
             <b>crypto_handshake_client_key_exchange()</b>,
@@ -747,21 +779,28 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> crypto_handshake_context_t::verify_server_key
+          <h2
+            class="Ss"
+            id="bool_crypto_handshake_context_t::verify_server_key"
+          >
+            <a
+              class="permalink"
+              href="#bool_crypto_handshake_context_t::verify_server_key"
+            >bool crypto_handshake_context_t::verify_server_key</a>
           </h2>
           <p class="Pp">Client: verify server key against known_hosts</p>
           <p class="Pp">
-            Definition at line <b>109</b> of file
-            <b>crypto/handshake/common.h</b>.
+            Definition at line <b>145</b> of file
+            <b>include/ascii-chat/crypto/handshake/common.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
-            <b>acip_security_receive()</b>, <b>client_crypto_init()</b>,
+            <b>acip_security_receive()</b>, <b>browser_session_create()</b>,
+            <b>browser_session_receive()</b>, <b>client_crypto_init()</b>,
             <b>crypto_handshake_client_key_exchange()</b>,
             <b>crypto_handshake_init()</b>,
             <b>crypto_handshake_init_with_password()</b>, and
-            <b>peer_crypto_create()</b>.
+            <b>discovery_session_start()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -775,7 +814,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

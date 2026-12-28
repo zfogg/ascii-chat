@@ -18,28 +18,15 @@ if(PLATFORM_IOS OR USE_MUSL)
   function(asciichat_build_bzip2)
     asciichat_dependency_defaults()
     dependency_cache_declare(
-      bzip2
-      URL
-      https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
-      URL_HASH
-      SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
-      DOWNLOAD_EXTRACT_TIMESTAMP
-      TRUE)
+      bzip2 URL https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz URL_HASH
+      SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269 DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
     fetchcontent_getproperties(bzip2)
     if(NOT bzip2_POPULATED)
       dependency_cache_populate(bzip2)
     endif()
-    include(
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-    asciichat_cached_child_library(
-      bzip2
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/bzip2"
-      "${bzip2_SOURCE_DIR}"
-      BZIP2_SOURCE_DIR
-      bzip2
-      bzip2
-      bz2
-      _bzip2_child_binary)
+    include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    asciichat_cached_child_library(bzip2 "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/bzip2" "${bzip2_SOURCE_DIR}"
+                                   BZIP2_SOURCE_DIR bzip2 bzip2 bz2 _bzip2_child_binary)
     target_include_directories(bzip2 INTERFACE "${bzip2_SOURCE_DIR}")
     get_target_property(_bzip2_archive bzip2 IMPORTED_LOCATION)
     set(BZIP2_LIBRARY "${_bzip2_archive}" PARENT_SCOPE)
@@ -66,30 +53,21 @@ endif()
 # module finder against that staged triplet; Strawberry Perl's pkg-config is
 # not a usable fallback on the Windows runners.
 if(WIN32)
-  set(_asciichat_bzip2_vcpkg_root
-      "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
+  set(_asciichat_bzip2_vcpkg_root "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
   if(NOT EXISTS "${_asciichat_bzip2_vcpkg_root}")
-    set(_asciichat_bzip2_vcpkg_root
-        "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
+    set(_asciichat_bzip2_vcpkg_root "${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}")
   endif()
   if(NOT EXISTS "${_asciichat_bzip2_vcpkg_root}/include/bzlib.h")
-    message(
-      FATAL_ERROR
-        "Windows BZip2 vcpkg triplet is missing bzlib.h: ${_asciichat_bzip2_vcpkg_root}"
-    )
+    message(FATAL_ERROR "Windows BZip2 vcpkg triplet is missing bzlib.h: ${_asciichat_bzip2_vcpkg_root}")
   endif()
   list(PREPEND CMAKE_PREFIX_PATH "${_asciichat_bzip2_vcpkg_root}")
   find_package(BZip2 MODULE REQUIRED)
   if(NOT TARGET BZip2::BZip2)
     message(FATAL_ERROR "Windows BZip2 module did not provide BZip2::BZip2")
   endif()
-  string(FIND "${BZIP2_INCLUDE_DIR}" "${_asciichat_bzip2_vcpkg_root}"
-         _asciichat_bzip2_include_match)
+  string(FIND "${BZIP2_INCLUDE_DIR}" "${_asciichat_bzip2_vcpkg_root}" _asciichat_bzip2_include_match)
   if(_asciichat_bzip2_include_match LESS 0)
-    message(
-      FATAL_ERROR
-        "Windows BZip2 resolved outside the staged vcpkg triplet: ${BZIP2_INCLUDE_DIR}"
-    )
+    message(FATAL_ERROR "Windows BZip2 resolved outside the staged vcpkg triplet: ${BZIP2_INCLUDE_DIR}")
   endif()
 else()
   # Debian and Ubuntu ship headers and the library without a bzip2.pc file.
@@ -100,17 +78,13 @@ else()
   endif()
   # Clang's compiler ABI probe does not always populate the Debian multiarch
   # suffix. Ask the host packaging tools when the normal search missed it.
-  if(NOT TARGET BZip2::BZip2
-     AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT CMAKE_CROSSCOMPILING)
+  if(NOT TARGET BZip2::BZip2 AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT CMAKE_CROSSCOMPILING)
     find_program(_dpkg_architecture dpkg-architecture)
     if(_dpkg_architecture)
       execute_process(
-        COMMAND "${_dpkg_architecture}" -qDEB_HOST_MULTIARCH
-        OUTPUT_VARIABLE _bzip2_arch OUTPUT_STRIP_TRAILING_WHITESPACE)
-      find_library(
-        BZIP2_LIBRARY_RELEASE
-        NAMES bz2
-        HINTS "/usr/lib/${_bzip2_arch}")
+        COMMAND "${_dpkg_architecture}" -qDEB_HOST_MULTIARCH OUTPUT_VARIABLE _bzip2_arch
+                                                                             OUTPUT_STRIP_TRAILING_WHITESPACE)
+      find_library(BZIP2_LIBRARY_RELEASE NAMES bz2 HINTS "/usr/lib/${_bzip2_arch}")
       find_path(BZIP2_INCLUDE_DIR bzlib.h HINTS /usr/include)
       if(BZIP2_LIBRARY_RELEASE AND BZIP2_INCLUDE_DIR)
         find_package(BZip2 REQUIRED MODULE)

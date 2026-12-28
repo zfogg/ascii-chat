@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>turn(3)</title>
   </head>
@@ -58,12 +30,46 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">turn - Turn</p>
+        <p class="Pp">turn - TURN</p>
+        <p class="Pp">
+          <br />
+          - TURN relay credentials and configuration.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>turn_credentials.c</b>
+            <br />
+            TURN server credential generation implementation. file
+            <b>turn_credentials.h</b>
+            <br />
+            TURN server credential generation for WebRTC.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>turn_server_t</b>
+            <br />
+            struct <b>turn_credentials_t</b>
+            <br />
+            TURN server credentials (username + password).
+            <br />
+          </p>
+        </section>
         <section class="Ss">
           <h2 class="Ss" id="Macros">
             <a class="permalink" href="#Macros">Macros</a>
@@ -77,6 +83,12 @@
             <br />
             #define <b>TURN_CREDENTIAL_BUFFER_SIZE</b> 64
             <br />
+            #define <b>NETWORK_WEBRTC_TURN_CREDENTIALS_USERNAME_BUFFER_SIZE</b>
+            128
+            <br />
+            #define <b>NETWORK_WEBRTC_TURN_CREDENTIALS_PASSWORD_BUFFER_SIZE</b>
+            128
+            <br />
             <br />
           </p>
         </section>
@@ -86,19 +98,15 @@
           </h2>
           <br />
           <p class="Pp">
-            struct <b>__attribute__</b> ((packed))
+            <b>asciichat_error_t</b> <b>turn_generate_credentials</b> (const
+            char *<b>session_id</b>, const char *secret, <b>uint32_t</b>
+            validity_seconds, <b>turn_credentials_t</b> *out_credentials)
             <br />
+            Generate time-limited TURN credentials. bool <b
+            >turn_credentials_expired</b>
+            (const <b>turn_credentials_t</b> *credentials)
             <br />
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Variables">
-            <a class="permalink" href="#Variables">Variables</a>
-          </h2>
-          <br />
-          <p class="Pp">
-            <b>turn_server_t</b>
-            <br />
+            Check if TURN credentials have expired.
             <br />
           </p>
         </section>
@@ -109,13 +117,7 @@
           </h2>
           <br />
           <p class="Pp">
-            #define <b>TURN_DEFAULT_PORT</b> 3478
-            <br />
-            Standard TURN port (RFC 5766). #define
-            <b>TURN_TLS_DEFAULT_PORT</b> 5349
-            <br />
-            TURN over TLS port (RFC 5766). #define
-            <b>TURN_CREDENTIAL_EXPIRY_SECS</b> (24 * 60 * 60)
+            #define <b>TURN_CREDENTIAL_EXPIRY_SECS</b> (24 * 60 * 60)
             <br />
             Recommended credential expiration time (seconds).
             <br />
@@ -128,6 +130,21 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
+          TURN (Traversal Using Relays around NAT) Protocol Support .
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Discovery defaults to
+          <b>TURN</b>:discovery.ascii-chat.com:3479<b>. A discovery service
+            configured with a shared TURN secret issues time-limited credentials
+            to authorized WebRTC participants, including when the host IP is
+            withheld. Coturn must use the same secret for REST authentication.
+            The standard port 3478 remains available for the existing static
+            TURN users. Explicit TURN server and credential options override the
+            defaults.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
           This module defines TURN server configuration structures for WebRTC
           connectivity. TURN servers act as relay servers when direct
           peer-to-peer connections are not possible due to restrictive NAT or
@@ -135,14 +152,15 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp">
-          <b>RFC 5766</b>: Traversal Using Relays around NAT (TURN)
-          <b>RFC 8656</b>: TURN Extensions for IPv6
+          <b>RFC 5766</b>: Traversal Using Relays around NAT (TURN) <b>RFC
+            8656</b>: TURN Extensions for IPv6
         </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="TURN_SERVER_ROLE:">
-          <a class="permalink" href="#TURN_SERVER_ROLE:">TURN SERVER ROLE: </a>
+          <a class="permalink" href="#TURN_SERVER_ROLE:">TURN SERVER ROLE:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>Relays media traffic when direct P2P connection fails</li>
@@ -153,7 +171,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="USAGE_IN_ACDS:">
-          <a class="permalink" href="#USAGE_IN_ACDS:">USAGE IN ACDS: </a>
+          <a class="permalink" href="#USAGE_IN_ACDS:">USAGE IN ACDS:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -193,6 +212,46 @@
           >Macro Definition Documentation</a>
         </h1>
         <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_NETWORK_WEBRTC_TURN_CREDENTIALS_PASSWORD_BUFFER_SIZE___128"
+          >
+            <a
+              class="permalink"
+              href="#_define_NETWORK_WEBRTC_TURN_CREDENTIALS_PASSWORD_BUFFER_SIZE___128"
+            >#define NETWORK_WEBRTC_TURN_CREDENTIALS_PASSWORD_BUFFER_SIZE
+              128</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/turn_credentials.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>31</b> of file
+            <b>turn_credentials.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_NETWORK_WEBRTC_TURN_CREDENTIALS_USERNAME_BUFFER_SIZE___128"
+          >
+            <a
+              class="permalink"
+              href="#_define_NETWORK_WEBRTC_TURN_CREDENTIALS_USERNAME_BUFFER_SIZE___128"
+            >#define NETWORK_WEBRTC_TURN_CREDENTIALS_USERNAME_BUFFER_SIZE
+              128</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/webrtc/turn_credentials.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>30</b> of file
+            <b>turn_credentials.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="_define_TURN_CREDENTIAL_BUFFER_SIZE___64">
             <a
               class="permalink"
@@ -203,7 +262,7 @@
             #include &lt;<b
             >include/ascii-chat/network/webrtc/turn.h</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>97</b> of file <b>turn.h</b>.</p>
+          <p class="Pp">Definition at line <b>101</b> of file <b>turn.h</b>.</p>
         </section>
         <section class="Ss">
           <h2
@@ -219,32 +278,7 @@
             #include &lt;<b
             >include/ascii-chat/network/webrtc/turn.h</b>&gt;<b></b>
           </p>
-          <p class="Pp">Recommended credential expiration time (seconds).</p>
           <p class="Pp">Definition at line <b>121</b> of file <b>turn.h</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_TURN_DEFAULT_PORT___3478">
-            <a class="permalink" href="#_define_TURN_DEFAULT_PORT___3478"
-            >#define TURN_DEFAULT_PORT 3478</a>
-          </h2>
-          <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/webrtc/turn.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">Standard TURN port (RFC 5766).</p>
-          <p class="Pp">Definition at line <b>115</b> of file <b>turn.h</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_TURN_TLS_DEFAULT_PORT___5349">
-            <a class="permalink" href="#_define_TURN_TLS_DEFAULT_PORT___5349"
-            >#define TURN_TLS_DEFAULT_PORT 5349</a>
-          </h2>
-          <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/webrtc/turn.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">TURN over TLS port (RFC 5766).</p>
-          <p class="Pp">Definition at line <b>118</b> of file <b>turn.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_TURN_URL_BUFFER_SIZE___64">
@@ -252,13 +286,10 @@
             >#define TURN_URL_BUFFER_SIZE 64</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/webrtc/turn.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            TURN server configuration with credentials. Used in ACDS
-            SESSION_CREATED response to provide WebRTC relay information.
-            Includes time-limited credentials for secure TURN access.
+            #include &lt;<b>include/ascii-chat/network/webrtc/turn.h</b>&gt;<b
+            >Used in ACDS SESSION_CREATED response to provide WebRTC relay
+              information. Includes time-limited credentials for secure TURN
+              access.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Protocol Format</b>:</p>
@@ -275,15 +306,15 @@
           <p class="Pp"><b>URL Format Examples</b>:</p>
           <ul class="Bl-bullet">
             <li>
-              <b>Turn</b>:discovery.ascii.chat:3478<b> (standard TURN)</b>
+              <b>TURN</b>:discovery.ascii.chat:3478<b> (standard TURN)</b>
             </li>
             <li>turns:discovery.ascii.chat:5349 (TURN over TLS)</li>
             <li>
-              <b>Turn</b>:relay.example.com:3478?transport=udp<b>
+              <b>TURN</b>:relay.example.com:3478?transport=udp<b>
                 (UDP transport)</b>
             </li>
             <li>
-              <b>Turn</b>:relay.example.com:3478?transport=tcp<b>
+              <b>TURN</b>:relay.example.com:3478?transport=tcp<b>
                 (TCP transport)</b>
             </li>
           </ul>
@@ -295,8 +326,7 @@
           </ul>
           <p class="Pp"><b>Wire Format</b> (163 bytes total):</p>
           <p class="Pp"></p>
-          <pre>
-+---------+----------------+---------------+----------------+--------------+
+          <pre>+---------+----------------+---------------+----------------+--------------+
 | url_len |    url[64]     | username_len  |  username[32]  |credential_len|
 +---------+----------------+---------------+----------------+--------------+
 | 1 byte  |   64 bytes     |    1 byte     |   32 bytes     |   1 byte     |
@@ -310,7 +340,7 @@
             <br />
             TURN wire string capacities in bytes, including NUL.
           </p>
-          <p class="Pp">Definition at line <b>95</b> of file <b>turn.h</b>.</p>
+          <p class="Pp">Definition at line <b>99</b> of file <b>turn.h</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_define_TURN_USERNAME_BUFFER_SIZE___32">
@@ -321,7 +351,7 @@
             #include &lt;<b
             >include/ascii-chat/network/webrtc/turn.h</b>&gt;<b></b>
           </p>
-          <p class="Pp">Definition at line <b>96</b> of file <b>turn.h</b>.</p>
+          <p class="Pp">Definition at line <b>100</b> of file <b>turn.h</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -330,57 +360,173 @@
           >Function Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="struct___attribute___((packed)_)">
-            <a class="permalink" href="#struct___attribute___((packed)_)"
-            >struct __attribute__ ((packed) )</a>
+          <h2 class="Ss" id="bool_turn_credentials_expired_(const_">
+            <a class="permalink" href="#bool_turn_credentials_expired_(const_"
+            >bool turn_credentials_expired (const <b>turn_credentials_t</b> *
+              credentials)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/webrtc/turn.h</b>&gt;<b
-            >&lt; Length of URL string (actual length)</b>
+            #include &lt;<b>lib/network/webrtc/turn_credentials.c</b>&gt;<b></b>
           </p>
-          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>credentials</i> Credentials to check</div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">true if expired, false if still valid</div>
           <p class="Pp">
-            &lt; TURN server URL (e.g.,
-            &quot;turn:discovery.ascii.chat:3478&quot;)
+            Definition at line <b>230</b> of file
+            <b>turn_credentials.c</b>.
           </p>
-          <p class="Pp"></p>
-          <p class="Pp">&lt; Length of username string</p>
-          <p class="Pp"></p>
-          <p class="Pp">&lt; TURN authentication username</p>
-          <p class="Pp"></p>
-          <p class="Pp">&lt; Length of credential string</p>
-          <p class="Pp"></p>
-          <p class="Pp">&lt; Time-limited TURN credential/password</p>
-          <p class="Pp">Definition at line <b>1</b> of file <b>turn.h</b>.</p>
-          <pre>
-99                                        {
-100   uint8_t url_len;
-101   char url[TURN_URL_BUFFER_SIZE];
-102   uint8_t username_len;
-103   char username[TURN_USERNAME_BUFFER_SIZE];
-104   uint8_t credential_len;
-105   char credential[TURN_CREDENTIAL_BUFFER_SIZE];
-106 } turn_server_t;</pre>
+          <pre>230                                                                      {
+231   if (!credentials) {
+232     return true;
+233   }
+234
+235   time_t now = time(NULL);
+236   return now &gt;= credentials-&gt;expires_at;
+237 }</pre>
           <pre></pre>
           <p class="Pp"></p>
+          <p class="Pp">References <b>turn_credentials_t::expires_at</b>.</p>
         </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Variable_Documentation">
-          <a class="permalink" href="#Variable_Documentation"
-          >Variable Documentation</a>
-        </h1>
         <section class="Ss">
-          <h2 class="Ss" id="turn_server_t">
-            <a class="permalink" href="#turn_server_t">turn_server_t</a>
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> turn_generate_credentials (const char *
+            session_id, const char * secret, <b>uint32_t</b> validity_seconds,
+            <b>turn_credentials_t</b> * out_credentials)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/webrtc/turn.h</b>&gt;<b></b>
+            #include &lt;<b>lib/network/webrtc/turn_credentials.c</b>&gt;<b
+            >Creates TURN authentication credentials using HMAC-SHA1 with a
+              shared secret. The username includes a timestamp for automatic
+              expiration.</b>
           </p>
-          <p class="Pp">Definition at line <b>106</b> of file <b>turn.h</b>.</p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>session_id</i> Session identifier (e.g.,
+            &quot;swift-river-mountain&quot;)
+            <br />
+            <i>secret</i> Shared secret configured on TURN server
+            <br />
+            <i>validity_seconds</i> How long credentials remain valid (default:
+            86400 = 24 hours)
+            <br />
+            <i>out_credentials</i> Output credentials structure
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            The secret must match the static-auth-secret configured on the TURN
+            server
+          </div>
+          <p class="Pp">Example:</p>
+          <p class="Pp"></p>
+          <pre>turn_credentials_t creds;
+asciichat_error_t result = turn_generate_credentials(
+<br/>
+    &quot;swift-river-mountain&quot;,
+<br/>
+    &quot;my-turn-secret&quot;,
+<br/>
+    86400,  // 24 hours
+<br/>
+    &amp;creds
+);
+if (result == ASCIICHAT_OK) {
+<br/>
+    printf(&quot;Username: %s\n&quot;, creds.username);
+<br/>
+    printf(&quot;Password: %s\n&quot;, creds.password);
+}
+</pre>
           <p class="Pp">
-            Referenced by <b>webrtc_create_peer_connection()</b>.
+            Definition at line <b>155</b> of file
+            <b>turn_credentials.c</b>.
+          </p>
+          <pre>157                                                                {
+158   if (!session_id || !secret || !out_credentials) {
+159     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;TURN credentials: NULL parameter&quot;);
+160   }
+161
+162   if (validity_seconds == 0) {
+163     return SET_ERRNO(ERROR_INVALID_PARAM,
+164                      &quot;TURN credentials: validity_seconds must be &gt; 0&quot;);
+165   }
+166
+167   // Calculate expiration timestamp
+168   time_t now = time(NULL);
+169   time_t expires_at = now + (time_t)validity_seconds;
+170
+171   // Keep REST usernames within the 32-byte TURN wire field. A keyed digest
+172   // preserves session separation without exposing or truncating session names.
+173   uint8_t session_digest[SHA1_DIGEST_LENGTH];
+174   unsigned int session_digest_len = 0;
+175   asciichat_error_t session_result = hmac_sha1(
+176       (const uint8_t *)session_id, strlen(session_id), (const uint8_t *)secret,
+177       strlen(secret), session_digest, &amp;session_digest_len);
+178   if (session_result != ASCIICHAT_OK)
+179     return session_result;
+180   if (session_digest_len != SHA1_DIGEST_LENGTH)
+181     return SET_ERRNO(ERROR_CRYPTO, &quot;TURN session digest has unexpected length&quot;);
+182
+183   int username_len = safe_snprintf(
+184       out_credentials-&gt;username, sizeof(out_credentials-&gt;username),
+185       &quot;%ld:%02x%02x%02x%02x%02x%02x%02x%02x&quot;, (long)expires_at,
+186       session_digest[0], session_digest[1], session_digest[2],
+187       session_digest[3], session_digest[4], session_digest[5],
+188       session_digest[6], session_digest[7]);
+189   if (username_len &lt; 0 ||
+190       (size_t)username_len &gt;= sizeof(out_credentials-&gt;username)) {
+191     return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+192                      &quot;TURN credentials: username too long&quot;);
+193   }
+194
+195   // Compute HMAC-SHA1(secret, username)
+196   uint8_t hmac_result[SHA1_DIGEST_LENGTH];
+197   unsigned int hmac_len = 0;
+198
+199   asciichat_error_t result = hmac_sha1(
+200       (const uint8_t *)out_credentials-&gt;username, (size_t)username_len,
+201       (const uint8_t *)secret, strlen(secret), hmac_result, &amp;hmac_len);
+202   if (result != ASCIICHAT_OK) {
+203     return result;
+204   }
+205
+206   if (hmac_len != SHA1_DIGEST_LENGTH) {
+207     return SET_ERRNO(
+208         ERROR_CRYPTO,
+209         &quot;TURN credentials: unexpected HMAC length %u (expected %u)&quot;, hmac_len,
+210         SHA1_DIGEST_LENGTH);
+211   }
+212
+213   // Base64-encode the HMAC to get the password
+214   size_t encoded_len =
+215       base64_encode(hmac_result, hmac_len, out_credentials-&gt;password,
+216                     sizeof(out_credentials-&gt;password));
+217   if (encoded_len == 0) {
+218     return SET_ERRNO(ERROR_BUFFER_OVERFLOW,
+219                      &quot;TURN credentials: password encoding failed&quot;);
+220   }
+221
+222   out_credentials-&gt;expires_at = expires_at;
+223
+224   log_debug(&quot;Generated TURN credentials: username=%s, expires_at=%ld&quot;,
+225             out_credentials-&gt;username, (long)expires_at);
+226
+227   return ASCIICHAT_OK;
+228 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_BUFFER_OVERFLOW</b>,
+            <b>ERROR_CRYPTO</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>turn_credentials_t::expires_at</b>, <b>log_debug</b>,
+            <b>turn_credentials_t::password</b>, <b>session_id</b>, <b
+            >SET_ERRNO</b>,
+            <b>SHA1_DIGEST_LENGTH</b>, and <b>turn_credentials_t::username</b>.
           </p>
         </section>
       </section>
@@ -393,7 +539,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

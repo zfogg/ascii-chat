@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server_main(3)</title>
   </head>
@@ -58,11 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">server_main - Server Main Entry Point</p>
+        <p class="Pp">server_main - Server Entry Point</p>
         <p class="Pp">
           <br />
-          - &#x1F680; Server initialization, signal handling, and connection
-          management
+          - Server startup and top-level lifecycle.
         </p>
         <p class="Pp"></p>
       </section>
@@ -76,7 +47,12 @@
           </h2>
           <br />
           <p class="Pp">
-            file <b>main.h</b>
+            file <b>main.c</b>
+            <br />
+            &#x1F5A5;&#xFE0F; Server main entry point: multi-client connection
+            manager with per-client rendering threads (60fps video + 172fps
+            audio) file
+            <b>main.h</b>
             <br />
             ascii-chat Server Mode Entry Point Header
             <br />
@@ -88,6 +64,20 @@
           </h2>
           <br />
           <p class="Pp">
+            struct <b>server_stats_visit_t</b>
+            <br />
+            struct <b>server_discovery_policy_t</b>
+            <br />
+            server stats visit is intentionally a small, concrete record. Fields
+            such as view, active, queued give callers the identity and current
+            value they need. It is normally borrowed from, or owned by, the
+            surrounding subsystem&#x2014;not independently managed. struct
+            <b>server_discovery_startup_t</b>
+            <br />
+            This is the handoff point for server discovery policy. Callers fill
+            password, has_password, has_identity, explicit_expose before passing
+            it on; consumers read the values during the operation and return
+            ownership only where the member contract explicitly says they do.
             struct <b>server_context_t</b>
             <br />
             Server context - encapsulates all server state.
@@ -107,20 +97,53 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int <b>server_main</b> (void)
+            <br />
+            server context keeps the values that move through the subsystem:
+            <b>network_server</b><b>, </b>rate_limiter<b>, </b>client_manager<b
+            >,
+            </b>client_manager_rwlock<b>. Some members are pointers into caller-
+              or subsystem-owned memory, so lifetime follows the API that
+              populated them rather than the struct copy itself.
+            </b>
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Variables">
             <a class="permalink" href="#Variables">Variables</a>
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>g_server_encryption_enabled</b> = <b>false</b>
+            <b>mixer_t</b> *volatile <b>g_audio_mixer</b> = NULL
             <br />
-            Global flag indicating if server encryption is enabled.
-            <b>private_key_t</b> <b>g_server_private_key</b> = {0}
+            Global audio mixer instance for multi-client audio processing.
+            <b>h265_server_context_t</b> *volatile <b>g_h265_server</b> = NULL
+            <br />
+            Global H.265 codec server context. <b>static_cond_t</b> <b
+            >g_shutdown_cond</b>
+            = <b>STATIC_COND_INIT</b>
+            <br />
+            Global shutdown condition variable for waking blocked threads.
+            <b>rate_limiter_t</b> * <b>g_rate_limiter</b> = NULL
+            <br />
+            Global rate limiter for connection attempts and packet processing.
+            bool
+            <b>g_server_encryption_enabled</b> = false
+            <br />
+            Global flag indicating if server encryption is enabled. <b
+            >private_key_t</b>
+            <b>g_server_private_key</b> = {0}
             <br />
             Global server private key (first identity key, for backward
             compatibility).
-            <b>private_key_t</b>
-            <b>g_server_identity_keys</b> [<b>MAX_SESSION_KEYS</b>] = {0}
+            <b>private_key_t</b> <b>g_server_identity_keys</b> [<b
+            >MAX_SESSION_KEYS</b>] = {0}
             <br />
             Global server identity keys array (multi-key support). size_t
             <b>g_num_server_identity_keys</b> = 0
@@ -128,8 +151,44 @@
             Number of loaded server identity keys. <b>public_key_t</b>
             <b>g_client_whitelist</b> [<b>MAX_CLIENTS</b>] = {0}
             <br />
-            Global client public key whitelist. size_t
-            <b>g_num_whitelisted_clients</b> = 0
+            Global client public key whitelist. size_t <b
+            >g_num_whitelisted_clients</b> = 0
+            <br />
+            Number of whitelisted clients. atomic_t <b>g_should_exit</b>
+            <br />
+            Global application exit flag (shared across all modes). <b
+            >rate_limiter_t</b>
+            * <b>g_rate_limiter</b>
+            <br />
+            Global connection rate limiter. <b>client_manager_t</b>
+            <b>g_client_manager</b>
+            <br />
+            Global client manager. rwlock_t <b>g_client_manager_rwlock</b>
+            <br />
+            Read-write lock protecting client manager. <b>mixer_t</b> *volatile
+            <b>g_audio_mixer</b>
+            <br />
+            Global audio mixer. <b>h265_server_context_t</b> *volatile
+            <b>g_h265_server</b>
+            <br />
+            Global H.265 codec server context. bool <b
+            >g_server_encryption_enabled</b>
+            <br />
+            Server encryption enabled flag. <b>private_key_t</b>
+            <b>g_server_private_key</b>
+            <br />
+            Server's private key. <b>private_key_t</b> <b
+            >g_server_identity_keys</b>
+            [<b>MAX_SESSION_KEYS</b>]
+            <br />
+            Array of server identity keys. size_t <b
+            >g_num_server_identity_keys</b>
+            <br />
+            Number of server identity keys in use. <b>public_key_t</b>
+            <b>g_client_whitelist</b> [<b>MAX_CLIENTS</b>]
+            <br />
+            Whitelist of allowed client public keys. size_t
+            <b>g_num_whitelisted_clients</b>
             <br />
             Number of whitelisted clients.
             <br />
@@ -141,12 +200,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F680; Server initialization, signal handling, and connection
-          management
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Typedef_Documentation">
@@ -160,19 +213,19 @@
               href="#typedef_struct_server_context_t_server_context_t"
             >typedef struct server_context_t server_context_t</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/server/main.h</b>&gt;<b></b></p>
           <p class="Pp">
-            Server context - encapsulates all server state. This structure holds
-            all server-wide state that was previously stored in global
-            variables. It's passed to client handlers via network runtime
-            callback context, reducing global state and improving modularity.
+            #include &lt;<b>src/server/main.h</b>&gt;<b>This structure holds all
+              server-wide state that was previously stored in global variables.
+              It's passed to client handlers via network runtime callback
+              context, reducing global state and improving modularity.</b>
           </p>
           <p class="Pp"></p>
         </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="DESIGN_RATIONALE:">
-          <a class="permalink" href="#DESIGN_RATIONALE:">DESIGN RATIONALE: </a>
+          <a class="permalink" href="#DESIGN_RATIONALE:">DESIGN RATIONALE:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>Reduces global state: All server state in one place</li>
@@ -186,12 +239,13 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="LIFETIME:">
-          <a class="permalink" href="#LIFETIME:">LIFETIME: </a>
+          <a class="permalink" href="#LIFETIME:">LIFETIME:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>
-            Created in <b>server_main()</b> before
-            <b>network_server_create()</b>
+            Created in <b>server_main()</b> before <b
+            >network_server_create()</b>
           </li>
           <li>Passed to the network runtime via config.user_data</li>
           <li>
@@ -204,18 +258,360 @@
         </ul>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_server_main_(void_)">
+            <a class="permalink" href="#int_server_main_(void_)"
+            >int server_main (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Server mode entry point
+              for unified binary</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            This function implements the complete server lifecycle including:
+          </p>
+          <ul class="Bl-bullet">
+            <li>Server-specific initialization (crypto, shutdown callback)</li>
+            <li>Network socket setup and binding</li>
+            <li>Main connection accept loop</li>
+            <li>Client lifecycle management</li>
+            <li>Graceful shutdown and cleanup</li>
+          </ul>
+          <p class="Pp">
+            Options are already parsed by the main dispatcher before this
+            function is called, so they are available via global opt_*
+            variables.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            0 on success, non-zero error code on failure
+          </div>
+          <p class="Pp"><b>Example</b></p>
+          <div class="Bd-indent">
+            <p class="Pp"></p>
+            <p class="Pp"></p>
+            <pre># Invoked by dispatcher after options are parsed:
+ascii-chat server --port 8080
+# Options parsed in main.c, then server_main() called
+</pre>
+          </div>
+          <p class="Pp">
+            Definition at line <b>2274</b> of file <b>server/main.c</b>.
+          </p>
+          <pre>2274                       {
+2275   // Common initialization (options, logging, lock debugging) now happens in
+2276   // main.c before dispatch
+2277
+2278   // Register atomic for debug tracking
+2279   ATOMIC_REGISTER_AUTO(g_should_exit, NULL);
+2280
+2281   // Register shutdown check callback for library code
+2282   shutdown_register_callback(check_shutdown);
+2283
+2284   // Initialize crypto after logging is ready
+2285   log_debug(&quot;Initializing crypto...&quot;);
+2286   if (init_server_crypto() != 0) {
+2287     LOG_ERRNO_IF_SET(&quot;Crypto initialization failed&quot;);
+2288     FATAL(ERROR_CRYPTO, &quot;Crypto initialization failed&quot;);
+2289   }
+2290   log_debug(&quot;Crypto initialized successfully&quot;);
+2291
+2292   log_info(&quot;ascii-chat server starting...&quot;);
+2293
+2294   int port = GET_OPTION(port);
+2295   if (port &lt; 1 || port &gt; 65535) {
+2296     log_error(&quot;Invalid port configuration: %d&quot;, port);
+2297     FATAL(ERROR_CONFIG, &quot;Invalid port configuration: %d&quot;, port);
+2298   }
+2299
+2300   ascii_simd_init();
+2301   precalc_rgb_palettes(weight_red, weight_green, weight_blue);
+2302
+2303 #ifndef NDEBUG
+2304   if (stats_init() != 0) {
+2305     FATAL(ERROR_THREAD, &quot;Statistics system initialization failed&quot;);
+2306   }
+2307 #endif
+2308
+2309   // Create background worker thread pool for server operations
+2310   g_server_worker_pool = thread_pool_create(&quot;server_workers&quot;);
+2311   if (!g_server_worker_pool) {
+2312     LOG_ERRNO_IF_SET(&quot;Failed to create server worker thread pool&quot;);
+2313     FATAL(ERROR_MEMORY, &quot;Failed to create server worker thread pool&quot;);
+2314   }
+2315
+2316   // Spawn statistics logging thread in worker pool
+2317   if (thread_pool_spawn(g_server_worker_pool, stats_logger_thread, NULL, 0,
+2318                         &quot;stats_logger&quot;) != ASCIICHAT_OK) {
+2319     LOG_ERRNO_IF_SET(&quot;Statistics logger thread creation failed&quot;);
+2320   } else {
+2321     log_debug(&quot;Statistics logger thread started&quot;);
+2322   }
+2323
+2324   // Initialize static server context (populated further in server_init_fn)
+2325   // H.265 context is initialized in server_init_fn, not here
+2326   g_server_ctx = (server_context_t){
+2327       .network_server = NULL, // Set in server_init_fn after TCP server is ready
+2328       .rate_limiter = g_rate_limiter,
+2329       .client_manager = &amp;g_client_manager,
+2330       .client_manager_rwlock = &amp;g_client_manager_rwlock,
+2331       .server_should_exit = &amp;g_should_exit,
+2332       .audio_mixer = g_audio_mixer,
+2333       .stats = &amp;g_stats,
+2334       .stats_mutex = &amp;g_stats_mutex,
+2335       .encryption_enabled = g_server_encryption_enabled,
+2336       .server_private_key = &amp;g_server_private_key,
+2337       .client_whitelist = g_client_whitelist,
+2338       .num_whitelisted_clients = g_num_whitelisted_clients,
+2339       .session_host = NULL,
+2340       .h265_server = NULL, // Initialized in server_init_fn
+2341   };
+2342
+2343   session_server_like_config_t config = {
+2344       .init_fn = server_init_fn,
+2345       .ready_fn = windows_service_ready,
+2346       .tick_fn = server_tick_fn,
+2347       .init_user_data = NULL,
+2348       .interrupt_fn = server_handle_sigint,
+2349       .cleanup_fn = server_cleanup_fn,
+2350       .cleanup_user_data = NULL,
+2351       .status_fn = server_status_fn,
+2352       .status_user_data = NULL,
+2353       .connections = server_network_callbacks,
+2354       .connection_user_data = &amp;g_server_ctx,
+2355       .websocket_enabled = true,
+2356       .partial_timeout_ms = 30000,
+2357       .mdns =
+2358           {
+2359               .enabled = !GET_OPTION(no_mdns_advertise),
+2360               .service_name = NULL, // Deferred: advertised after ACDS or mDNS
+2361                                     // session string is ready
+2362               .service_type = &quot;_ascii-chat._tcp&quot;,
+2363           },
+2364       .upnp =
+2365           {
+2366               .enabled = GET_OPTION(enable_upnp),
+2367               .description = &quot;ascii-chat Server&quot;,
+2368           },
+2369       // Raise FD limit for high-client-count scenarios (matches
+2370       // discovery-service policy) Server accepts MAX_CLIENTS connections plus
+2371       // WebSocket, TCP, UPnP, mDNS, etc. Each client may use multiple FDs
+2372       // (socket, media buffers, file handles) Raising to 65536 ensures we don't
+2373       // hit system limits under load
+2374       .raise_fd_limit = true,
+2375       .fd_limit_target = 65536,
+2376   };
+2377
+2378   set_interrupt_callback(session_server_like_request_shutdown);
+2379   asciichat_error_t result = session_server_like_run(&amp;config);
+2380   set_interrupt_callback(NULL);
+2381   return (result == ASCIICHAT_OK) ? 0 : 1;
+2382 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_simd_init()</b>, <b>ASCIICHAT_OK</b>,
+            <b>ERROR_CONFIG</b>, <b>ERROR_CRYPTO</b>, <b>ERROR_MEMORY</b>,
+            <b>ERROR_THREAD</b>, <b>FATAL</b>, <b>g_audio_mixer</b>,
+            <b>g_client_manager</b>, <b>g_client_manager_rwlock</b>,
+            <b>g_client_whitelist</b>, <b>g_num_whitelisted_clients</b>,
+            <b>g_rate_limiter</b>, <b>g_server_encryption_enabled</b>,
+            <b>g_server_private_key</b>, <b>g_should_exit</b>, <b
+            >g_stats_mutex</b>,
+            <b>GET_OPTION</b>, <b>log_debug</b>, <b>LOG_ERRNO_IF_SET</b>,
+            <b>log_error</b>, <b>log_info</b>, <b>precalc_rgb_palettes()</b>,
+            <b>server_network_callbacks</b>,
+            <b>session_server_like_request_shutdown()</b>,
+            <b>session_server_like_run()</b>, <b>set_interrupt_callback()</b>,
+            <b>shutdown_register_callback()</b>, <b>stats_init()</b>,
+            <b>stats_logger_thread()</b>, <b>thread_pool_create()</b>,
+            <b>thread_pool_spawn()</b>, <b>weight_blue</b>, <b>weight_green</b>,
+            and
+            <b>weight_red</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Variable_Documentation">
           <a class="permalink" href="#Variable_Documentation"
           >Variable Documentation</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss"><b>mixer_t</b>* volatile g_audio_mixer = NULL</h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Global audio mixer.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The mixer combines audio streams from multiple clients, excluding
+            each client's own audio from their outbound stream (preventing
+            echo). Created once during server initialization and shared by all
+            audio render threads.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            THREAD SAFETY: The mixer itself is thread-safe and can be used
+            concurrently by multiple render.c audio threads without external
+            synchronization. During shutdown, set to NULL before destroying to
+            prevent use-after-free.
+          </p>
+          <p class="Pp">
+            Definition at line <b>209</b> of file <b>server/main.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>client_audio_render_thread()</b>,
+            <b>handle_stream_start_packet()</b>, and <b>server_main()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>mixer_t</b>* volatile g_audio_mixer [extern]</h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Volatile pointer to the
+              multi-client audio mixer instance. Used to mix audio from multiple
+              clients for playback.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Global audio mixer.</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The mixer combines audio streams from multiple clients, excluding
+            each client's own audio from their outbound stream (preventing
+            echo). Created once during server initialization and shared by all
+            audio render threads.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            THREAD SAFETY: The mixer itself is thread-safe and can be used
+            concurrently by multiple render.c audio threads without external
+            synchronization. During shutdown, set to NULL before destroying to
+            prevent use-after-free.
+          </p>
+          <p class="Pp">
+            Definition at line <b>209</b> of file <b>server/main.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>client_audio_render_thread()</b>,
+            <b>handle_stream_start_packet()</b>, and <b>server_main()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>client_manager_t</b> g_client_manager [extern]</h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Registry for all
+              connected clients. Used to track client state, routing, and
+              lifecycle management across server threads.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Global client manager.</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Global client manager singleton - central coordination point
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            This is the primary data structure for managing all connected
+            clients. It serves as the bridge between main.c's connection accept
+            loop and the per-client threading architecture.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">STRUCTURE COMPONENTS:</p>
+          <ul class="Bl-bullet">
+            <li>
+              clients[]: Array backing storage for <b>client_info_t</b> structs
+            </li>
+            <li>
+              client_hashtable: O(1) lookup table for client_id -&gt;
+              client_info_t*
+            </li>
+            <li>client_count: Current number of active clients</li>
+            <li>mutex: Legacy mutex (mostly replaced by rwlock)</li>
+            <li>
+              next_client_id: Monotonic counter for unique client identification
+            </li>
+          </ul>
+          <p class="Pp">
+            THREAD SAFETY: Protected by g_client_manager_rwlock for concurrent
+            access
+          </p>
+          <p class="Pp">
+            Definition at line <b>193</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>add_transport_client()</b>,
+            <b>any_clients_sending_video()</b>, <b>find_client_by_id()</b>,
+            <b>send_server_state_to_client()</b>, <b>server_main()</b>, and
+            <b>stats_logger_thread()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="rwlock_t_g_client_manager_rwlock">
+            <a class="permalink" href="#rwlock_t_g_client_manager_rwlock"
+            >rwlock_t g_client_manager_rwlock [extern]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Protects concurrent
+              access to g_client_manager from server threads. Use
+              rwlock_rdlock() for reads, rwlock_wrlock() for writes.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Read-write lock protecting client manager.</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            This lock enables high-performance concurrent access patterns:
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              Multiple threads can read client data simultaneously (stats,
+              rendering)
+            </li>
+            <li>
+              Only one thread can modify client data at a time (add/remove
+              operations)
+            </li>
+            <li>Eliminates contention between read-heavy operations</li>
+          </ul>
+          <p class="Pp">USAGE PATTERN:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Read operations: rwlock_rdlock() for client lookups, stats
+              gathering
+            </li>
+            <li>
+              Write operations: rwlock_wrlock() for <b
+              >add_transport_client()</b>,
+              <b>remove_client()</b>
+            </li>
+            <li>
+              Always acquire THIS lock before per-client mutexes (lock ordering)
+            </li>
+          </ul>
+          <p class="Pp">
+            Definition at line <b>209</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>209 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>add_transport_client()</b>,
+            <b>find_client_by_id()</b>, <b>server_main()</b>, and
+            <b>stats_logger_thread()</b>.
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss">
             <b>public_key_t</b> g_client_whitelist[<b>MAX_CLIENTS</b>] = {0}
           </h2>
-          <p class="Pp">#include &lt;<b>src/server/main.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Global client public key whitelist. Whitelist of allowed client
-            public keys.
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Whitelist of allowed
+              client public keys.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -230,26 +626,105 @@
             <p class="Pp"></p>
             <p class="Pp">Accessed from crypto.c for client authentication</p>
           </div>
-          <p class="Pp">Global client public key whitelist.</p>
+          <p class="Pp">
+            Definition at line <b>444</b> of file <b>server/main.c</b>.
+          </p>
+          <pre>444 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>public_key_t</b> g_client_whitelist[<b>MAX_CLIENTS</b>] [extern]
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Array of allowed client
+              Ed25519 public keys for authentication. Size is limited by
+              MAX_CLIENTS.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Whitelist of allowed client public keys.</p>
           <p class="Pp"></p>
           <p class="Pp">
-            Array of allowed client Ed25519 public keys for authentication. Size
-            is limited by MAX_CLIENTS.
+            Array of public keys for clients that are authorized to connect to
+            the server. Used for client authentication when whitelist mode is
+            enabled. Sized to hold up to MAX_CLIENTS entries.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Only used when client authentication is enabled
+            <p class="Pp"></p>
+            <p class="Pp">Accessed from crypto.c for client authentication</p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>444</b> of file <b>server/main.c</b>.
+          </p>
+          <pre>444 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>h265_server_context_t</b>* volatile g_h265_server = NULL
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Shared H.265 decoding
+              context used by all packet handlers to decode client H.265 frames.
+              Each client gets its own decoder instance.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            THREAD SAFETY: The h265_server context is thread-safe and can be
+            used concurrently by multiple client handlers. Decoders are
+            per-client. During shutdown, set to NULL before destroying to
+            prevent use-after-free.
           </p>
           <p class="Pp">
-            Definition at line <b>424</b> of file <b>server/main.c</b>.
+            Definition at line <b>221</b> of file <b>server/main.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>handle_image_frame_h265_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>h265_server_context_t</b>* volatile g_h265_server [extern]
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Shared H.265 decoding
+              context used by all packet handlers to decode client H.265 frames.
+              Each client gets its own decoder instance.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Shared H.265 decoding context used by all packet handlers to decode
+            client H.265 frames. Each client gets its own decoder instance.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            THREAD SAFETY: The h265_server context is thread-safe and can be
+            used concurrently by multiple client handlers. Decoders are
+            per-client. During shutdown, set to NULL before destroying to
+            prevent use-after-free.
+          </p>
+          <p class="Pp">
+            Definition at line <b>221</b> of file <b>server/main.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>handle_image_frame_h265_packet()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_g_num_server_identity_keys_=_0">
             <a class="permalink" href="#size_t_g_num_server_identity_keys_=_0"
             >size_t g_num_server_identity_keys = 0</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/server/main.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Number of loaded server identity keys. Number of server identity
-            keys in use.
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Number of server
+              identity keys in use.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -257,14 +732,29 @@
             flags. Zero means server is running in simple mode (no identity
             key).
           </p>
+          <p class="Pp">
+            Definition at line <b>431</b> of file <b>server/main.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_g_num_server_identity_keys">
+            <a class="permalink" href="#size_t_g_num_server_identity_keys"
+            >size_t g_num_server_identity_keys [extern]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Tracks how many keys in
+              g_server_identity_keys are valid.</b>
+          </p>
           <p class="Pp"></p>
-          <p class="Pp">Number of loaded server identity keys.</p>
+          <p class="Pp">Number of server identity keys in use.</p>
           <p class="Pp"></p>
           <p class="Pp">
-            Tracks how many keys in g_server_identity_keys are valid.
+            Tracks how many identity keys were successfully loaded from --key
+            flags. Zero means server is running in simple mode (no identity
+            key).
           </p>
           <p class="Pp">
-            Definition at line <b>411</b> of file <b>server/main.c</b>.
+            Definition at line <b>431</b> of file <b>server/main.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -272,29 +762,125 @@
             <a class="permalink" href="#size_t_g_num_whitelisted_clients_=_0"
             >size_t g_num_whitelisted_clients = 0</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/server/main.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Number of whitelisted clients. Tracks the current number of entries
-            in g_client_whitelist that are valid and active. Used to iterate the
-            whitelist and check authorization.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Tracks how many keys in g_client_whitelist are valid.
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Tracks the current
+              number of entries in g_client_whitelist that are valid and active.
+              Used to iterate the whitelist and check authorization.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>434</b> of file <b>server/main.c</b>.
+            Definition at line <b>454</b> of file <b>server/main.c</b>.
           </p>
           <p class="Pp">Referenced by <b>server_main()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> g_server_encryption_enabled = <b>false</b>
+          <h2 class="Ss" id="size_t_g_num_whitelisted_clients">
+            <a class="permalink" href="#size_t_g_num_whitelisted_clients"
+            >size_t g_num_whitelisted_clients [extern]</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/server/main.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Global flag indicating if server encryption is enabled. Server
-            encryption enabled flag.
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Tracks how many keys in
+              g_client_whitelist are valid.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Tracks the current number of entries in g_client_whitelist that are
+            valid and active. Used to iterate the whitelist and check
+            authorization.
+          </p>
+          <p class="Pp">
+            Definition at line <b>454</b> of file <b>server/main.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>rate_limiter_t</b>* g_rate_limiter = NULL</h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Global connection rate
+              limiter.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            In-memory rate limiter to prevent connection flooding and DoS
+            attacks. Tracks connection attempts and packet rates per IP address
+            with configurable limits.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Default limits (from <b>rate_limit.c</b>):</p>
+          <ul class="Bl-bullet">
+            <li>RATE_EVENT_CONNECTION: 50 connections per 60 seconds</li>
+            <li>RATE_EVENT_IMAGE_FRAME: 144 FPS (8640 frames/min)</li>
+            <li>RATE_EVENT_AUDIO: 172 FPS (10320 packets/min)</li>
+            <li>RATE_EVENT_PING: 2 Hz (120 pings/min)</li>
+            <li>RATE_EVENT_CLIENT_JOIN: 10 joins per 60 seconds</li>
+            <li>RATE_EVENT_CONTROL: 100 control packets per 60 seconds</li>
+          </ul>
+          <p class="Pp">
+            THREAD SAFETY: The rate limiter is thread-safe and can be used
+            concurrently from the main accept loop and packet handlers without
+            external synchronization.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">main.h for extern declaration</div>
+          <p class="Pp">
+            Definition at line <b>253</b> of file <b>server/main.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>process_decrypted_packet()</b>, and
+            <b>server_main()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>rate_limiter_t</b>* g_rate_limiter [extern]</h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Shared rate limiter
+              instance used by packet handlers to prevent DoS attacks. Tracks
+              connection attempts and packet rates per IP address.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Global connection rate limiter.</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            In-memory rate limiter to prevent connection flooding and DoS
+            attacks. Tracks connection attempts and packet rates per IP address
+            with configurable limits.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Default limits (from <b>rate_limit.c</b>):</p>
+          <ul class="Bl-bullet">
+            <li>RATE_EVENT_CONNECTION: 50 connections per 60 seconds</li>
+            <li>RATE_EVENT_IMAGE_FRAME: 144 FPS (8640 frames/min)</li>
+            <li>RATE_EVENT_AUDIO: 172 FPS (10320 packets/min)</li>
+            <li>RATE_EVENT_PING: 2 Hz (120 pings/min)</li>
+            <li>RATE_EVENT_CLIENT_JOIN: 10 joins per 60 seconds</li>
+            <li>RATE_EVENT_CONTROL: 100 control packets per 60 seconds</li>
+          </ul>
+          <p class="Pp">
+            THREAD SAFETY: The rate limiter is thread-safe and can be used
+            concurrently from the main accept loop and packet handlers without
+            external synchronization.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">main.h for extern declaration</div>
+          <p class="Pp">
+            Definition at line <b>253</b> of file <b>server/main.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>process_decrypted_packet()</b>, and
+            <b>server_main()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_g_server_encryption_enabled_=_false">
+            <a
+              class="permalink"
+              href="#bool_g_server_encryption_enabled_=_false"
+            >bool g_server_encryption_enabled = false</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Server encryption
+              enabled flag.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -308,26 +894,45 @@
             Accessed from crypto.c for server-side crypto operations
           </div>
           <p class="Pp">
-            Global flag indicating if server encryption is enabled.
+            Definition at line <b>392</b> of file <b>server/main.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_g_server_encryption_enabled">
+            <a class="permalink" href="#bool_g_server_encryption_enabled"
+            >bool g_server_encryption_enabled [extern]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Indicates whether
+              end-to-end encryption is enabled for this server.</b>
           </p>
           <p class="Pp"></p>
+          <p class="Pp">Server encryption enabled flag.</p>
+          <p class="Pp"></p>
           <p class="Pp">
-            Indicates whether end-to-end encryption is enabled for this server.
+            Set to true when the server is configured to use encryption and has
+            successfully loaded a private key. Controls whether the server
+            performs cryptographic handshakes with clients.
           </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Accessed from crypto.c for server-side crypto operations
+          </div>
           <p class="Pp">
-            Definition at line <b>375</b> of file <b>server/main.c</b>.
+            Definition at line <b>392</b> of file <b>server/main.c</b>.
           </p>
           <p class="Pp">Referenced by <b>server_main()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>private_key_t</b> g_server_identity_keys[<b>MAX_SESSION_KEYS</b>]
-            = {0}
+            <b>private_key_t</b>
+            g_server_identity_keys[<b>MAX_SESSION_KEYS</b>] = {0}
           </h2>
-          <p class="Pp">#include &lt;<b>src/server/main.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Global server identity keys array (multi-key support). Array of
-            server identity keys.
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Array of server identity
+              keys.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -343,23 +948,49 @@
             compatibility
           </div>
           <p class="Pp">
-            Global server identity keys array (multi-key support).
+            Definition at line <b>421</b> of file <b>server/main.c</b>.
+          </p>
+          <pre>421 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>private_key_t</b>
+            g_server_identity_keys[<b>MAX_SESSION_KEYS</b>] [extern]
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Additional server
+              identity keys for multi-key support. Size is limited by
+              MAX_SESSION_KEYS.</b>
           </p>
           <p class="Pp"></p>
+          <p class="Pp">Array of server identity keys.</p>
+          <p class="Pp"></p>
           <p class="Pp">
-            Additional server identity keys for multi-key support. Size is
-            limited by MAX_SESSION_KEYS.
+            Stores all server identity keys loaded from multiple --key flags.
+            Enables servers to present different keys (SSH, GPG) based on client
+            expectations. Server selects the appropriate key during handshake
+            based on what the client downloaded from ACDS.
           </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            g_server_private_key points to g_server_identity_keys[0] for
+            compatibility
+          </div>
           <p class="Pp">
-            Definition at line <b>401</b> of file <b>server/main.c</b>.
+            Definition at line <b>421</b> of file <b>server/main.c</b>.
           </p>
+          <pre>421 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>private_key_t</b> g_server_private_key = {0}</h2>
-          <p class="Pp">#include &lt;<b>src/server/main.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Global server private key (first identity key, for backward
-            compatibility). Server's private key.
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Server's private
+              key.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -379,18 +1010,84 @@
             </p>
           </div>
           <p class="Pp">
-            Global server private key (first identity key, for backward
-            compatibility).
+            Definition at line <b>407</b> of file <b>server/main.c</b>.
+          </p>
+          <pre>407 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>private_key_t</b> g_server_private_key [extern]</h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Server's Ed25519 private
+              key used for digital signatures and key exchange.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Server's private key.</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Stores the server's primary private key loaded from the first --key
+            flag. Used for cryptographic handshakes and packet
+            encryption/decryption. Initialized during server startup from the
+            configured key file path.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This is an alias to g_server_identity_keys[0] for backward
+            compatibility
+            <p class="Pp"></p>
+            <p class="Pp">
+              Accessed from crypto.c for server-side crypto operations
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>407</b> of file <b>server/main.c</b>.
+          </p>
+          <pre>407 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_g_should_exit">
+            <a class="permalink" href="#atomic_t_g_should_exit"
+            >atomic_t g_should_exit [extern]</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.h</b>&gt;<b>Set by signal handlers
+              to request graceful shutdown. Used by all server threads to check
+              if they should exit their loops.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            Server's Ed25519 private key used for digital signatures and key
-            exchange.
+            Global shutdown flag referenced by lib/logging.c and
+            lib/debug/lock.c In production builds, this is defined in main.c and
+            set during shutdown. For tests, we stub it out as false (tests don't
+            perform shutdown).
           </p>
           <p class="Pp">
-            Definition at line <b>388</b> of file <b>server/main.c</b>.
+            Definition at line <b>37</b> of file <b>globals.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>server_main()</b>.</p>
+          <pre>37 {0};</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>static_cond_t</b> g_shutdown_cond =
+            <b>STATIC_COND_INIT</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/main.c</b>&gt;<b>Used to wake up threads
+              that might be blocked on condition variables (like packet queues)
+              during shutdown. This ensures responsive shutdown even when
+              threads are waiting on blocking operations.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>230</b> of file <b>server/main.c</b>.
+          </p>
         </section>
       </section>
       <section class="Sh">
@@ -402,7 +1099,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

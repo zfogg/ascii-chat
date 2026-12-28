@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>TestPatternBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">TestPatternBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">TestPatternBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">TestPatternBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>TestPatternBinding</b> (int <b>width</b>, int <b>height</b>)
+            <br />
+            <b>~TestPatternBinding</b> ()
+            <br />
+            <b>TestPatternBinding</b> (const <b>TestPatternBinding</b>
+            &amp;)=delete
+            <br />
+            <b>TestPatternBinding</b> &amp; <b>operator=</b> (const
+            <b>TestPatternBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            bool <b>render</b> (int <b>width</b>, int <b>height</b>, int index,
+            double time, bool cadence, PatternPixels output)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>22</b> of file <b>test_pattern.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="TestPatternBinding::TestPatternBinding_(int_width,_int_height)"
+          >
+            <a
+              class="permalink"
+              href="#TestPatternBinding::TestPatternBinding_(int_width,_int_height)"
+            >TestPatternBinding::TestPatternBinding (int width, int height)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>24</b> of file <b>test_pattern.cpp</b>.
+          </p>
+          <pre>24                                             {
+25     if (test_pattern_create(width, height, &amp;pattern_) != ASCIICHAT_OK)
+26       pattern_ = nullptr;
+27   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>height</b>,
+            <b>test_pattern_create()</b>, and <b>width</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>operator=()</b>, and
+            <b>TestPatternBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="TestPatternBinding::_TestPatternBinding_()">
+            <a
+              class="permalink"
+              href="#TestPatternBinding::_TestPatternBinding_()"
+            >TestPatternBinding::~TestPatternBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>test_pattern.cpp</b>.
+          </p>
+          <pre>28 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="TestPatternBinding::TestPatternBinding_(const_">
+            <a
+              class="permalink"
+              href="#TestPatternBinding::TestPatternBinding_(const_"
+            >TestPatternBinding::TestPatternBinding (const <b
+              >TestPatternBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>TestPatternBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_TestPatternBinding::close_()">
+            <a class="permalink" href="#void_TestPatternBinding::close_()"
+            >void TestPatternBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>33</b> of file <b>test_pattern.cpp</b>.
+          </p>
+          <pre>33                {
+34     if (!pattern_)
+35       return;
+36     test_pattern_destroy(pattern_);
+37     pattern_ = nullptr;
+38   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>test_pattern_destroy()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~TestPatternBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_TestPatternBinding::error_()_const">
+            <a class="permalink" href="#int_TestPatternBinding::error_()_const"
+            >int TestPatternBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>test_pattern.cpp</b>.
+          </p>
+          <pre>32 { return valid() ? 0 : ERROR_INIT; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ERROR_INIT</b>, and <b>valid()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>TestPatternBinding</b> &amp; TestPatternBinding::operator= (const
+            <b>TestPatternBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>TestPatternBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_TestPatternBinding::render_(int_width,_int_height,_int_index,_double_time,_bool_cadence,_PatternPixels_output)"
+          >
+            <a
+              class="permalink"
+              href="#bool_TestPatternBinding::render_(int_width,_int_height,_int_index,_double_time,_bool_cadence,_PatternPixels_output)"
+            >bool TestPatternBinding::render (int width, int height, int index,
+              double time, bool cadence, PatternPixels output) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>39</b> of file <b>test_pattern.cpp</b>.
+          </p>
+          <pre>40                                     {
+41     if (!pattern_) {
+42       SET_ERRNO(ERROR_INVALID_STATE, &quot;Test pattern is not initialized&quot;);
+43       return false;
+44     }
+45     if (width &lt;= 0 || height &lt;= 0 ||
+46         static_cast&lt;uint64_t&gt;(width) * static_cast&lt;uint64_t&gt;(height) * 4 !=
+47             output[&quot;length&quot;].as&lt;size_t&gt;()) {
+48       SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid test pattern image: %dx%d&quot;, width,
+49                 height);
+50       return false;
+51     }
+52     if (test_pattern_resize(pattern_, width, height) != ASCIICHAT_OK ||
+53         test_pattern_render(pattern_, index, time, cadence) != ASCIICHAT_OK)
+54       return false;
+55     const uint8_t *pixels = test_pattern_rgba(pattern_);
+56     if (!pixels)
+57       return false;
+58     output.call&lt;void&gt;(&quot;set&quot;, emscripten::val(emscripten::typed_memory_view(
+59                                  output[&quot;length&quot;].as&lt;size_t&gt;(), pixels)));
+60     return true;
+61   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b>height</b>, <b>SET_ERRNO</b>,
+            <b>test_pattern_render()</b>, <b>test_pattern_resize()</b>,
+            <b>test_pattern_rgba()</b>, and <b>width</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_TestPatternBinding::valid_()_const">
+            <a class="permalink" href="#bool_TestPatternBinding::valid_()_const"
+            >bool TestPatternBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>test_pattern.cpp</b>.
+          </p>
+          <pre>31 { return pattern_ != nullptr; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>error()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

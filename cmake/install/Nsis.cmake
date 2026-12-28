@@ -21,30 +21,17 @@ include(${CMAKE_SOURCE_DIR}/cmake/utils/CPackGenerator.cmake)
 
 option(ASCIICHAT_ENABLE_NSIS "Enable the optional NSIS Windows installer" ON)
 if(NOT ASCIICHAT_ENABLE_NSIS)
-  message(
-    STATUS "${Yellow}CPack:${ColorReset} NSIS disabled by ASCIICHAT_ENABLE_NSIS"
-  )
+  message(STATUS "${Yellow}CPack:${ColorReset} NSIS disabled by ASCIICHAT_ENABLE_NSIS")
   return()
 endif()
 
 # NSIS is x86-only; skip on ARM64
-if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64"
-   OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
-  message(
-    STATUS
-      "${Yellow}CPack:${ColorReset} NSIS skipped on ARM64 (x86-only toolset)")
+if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64" OR VCPKG_TARGET_TRIPLET MATCHES "^arm64-")
+  message(STATUS "${Yellow}CPack:${ColorReset} NSIS skipped on ARM64 (x86-only toolset)")
   return()
 endif()
 
-enable_cpack_generator(
-  NAME
-  "NSIS"
-  PLATFORM
-  WIN32
-  REQUIRED_TOOL
-  ASCIICHAT_NSIS_EXECUTABLE
-  TOOL_DISPLAY_NAME
-  "makensis")
+enable_cpack_generator(NAME "NSIS" PLATFORM WIN32 REQUIRED_TOOL ASCIICHAT_NSIS_EXECUTABLE TOOL_DISPLAY_NAME "makensis")
 
 if(NOT NSIS_GENERATOR_ENABLED)
   return()
@@ -72,12 +59,8 @@ set(CPACK_NSIS_MODIFY_PATH ON)
 set(CPACK_NSIS_EXECUTABLES_DIRECTORY "bin")
 
 if(BUILD_CLI)
-  configure_file(
-    "${CMAKE_CURRENT_LIST_DIR}/WindowsServices.ps1.in"
-    "${CMAKE_BINARY_DIR}/WindowsServices.ps1"
-    @ONLY)
-  set(CPACK_ASCIICHAT_NSIS_SERVICES_SCRIPT
-      "${CMAKE_BINARY_DIR}/WindowsServices.ps1")
+  configure_file("${CMAKE_CURRENT_LIST_DIR}/WindowsServices.ps1.in" "${CMAKE_BINARY_DIR}/WindowsServices.ps1" @ONLY)
+  set(CPACK_ASCIICHAT_NSIS_SERVICES_SCRIPT "${CMAKE_BINARY_DIR}/WindowsServices.ps1")
 endif()
 
 # =============================================================================
@@ -93,8 +76,7 @@ set(CPACK_NSIS_COMPONENT_INSTALL ON)
 
 # Custom installer icon
 set(CPACK_NSIS_MUI_ICON "${CMAKE_SOURCE_DIR}/images/installer_icon.ico")
-set(CPACK_NSIS_INSTALLED_ICON_NAME
-    "${CMAKE_SOURCE_DIR}/images/installer_icon.ico")
+set(CPACK_NSIS_INSTALLED_ICON_NAME "${CMAKE_SOURCE_DIR}/images/installer_icon.ico")
 
 # =============================================================================
 # Start Menu Shortcuts

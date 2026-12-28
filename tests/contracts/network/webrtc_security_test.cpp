@@ -339,9 +339,9 @@ static void setup(void) {
 static void teardown(void) {
   buffer_stats_t stats;
   buffer_domain_stats(buffer_default_domain(), &stats);
-  REQUIRE((stats.outstanding) == (0));
+  CHECK((stats.outstanding) == (0));
   buffer_system_cleanup();
-  REQUIRE((buffer_process_reserved()) == (0));
+  CHECK((buffer_process_reserved()) == (0));
   log_destroy();
 }
 

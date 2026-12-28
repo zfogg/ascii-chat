@@ -21,35 +21,17 @@ set(ABSL_ENABLE_INSTALL ON)
 set(ABSL_BUILD_TESTING OFF)
 set(ABSL_PROPAGATE_CXX_STD ON)
 add_subdirectory("${ABSEIL_SOURCE_DIR}" a EXCLUDE_FROM_ALL)
-export(
-  EXPORT abslTargets
-  NAMESPACE absl::
-  FILE "${CMAKE_BINARY_DIR}/abseil-targets.cmake")
+export(EXPORT abslTargets NAMESPACE absl:: FILE "${CMAKE_BINARY_DIR}/abseil-targets.cmake")
 function(collect_archives directory)
   get_property(_targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
   foreach(_target IN LISTS _targets)
     get_target_property(_type "${_target}" TYPE)
     if(_type STREQUAL "STATIC_LIBRARY" OR _type STREQUAL "SHARED_LIBRARY")
-      set_property(
-        GLOBAL
-        APPEND
-        PROPERTY
-          ASCIICHAT_ABSEIL_ARCHIVE_EXPRESSIONS "$<TARGET_FILE:${_target}>")
-      set_property(
-        GLOBAL
-        APPEND
-        PROPERTY ASCIICHAT_ABSEIL_TARGET_NAMES "absl::${_target}")
-      set_property(
-        GLOBAL
-        APPEND
-        PROPERTY ASCIICHAT_ABSEIL_BUILD_TARGETS "${_target}")
+      set_property(GLOBAL APPEND PROPERTY ASCIICHAT_ABSEIL_ARCHIVE_EXPRESSIONS "$<TARGET_FILE:${_target}>")
+      set_property(GLOBAL APPEND PROPERTY ASCIICHAT_ABSEIL_TARGET_NAMES "absl::${_target}")
+      set_property(GLOBAL APPEND PROPERTY ASCIICHAT_ABSEIL_BUILD_TARGETS "${_target}")
       if(WIN32 AND _type STREQUAL "SHARED_LIBRARY")
-        set_property(
-          GLOBAL
-          APPEND
-          PROPERTY
-            ASCIICHAT_ABSEIL_ARCHIVE_EXPRESSIONS
-            "$<TARGET_LINKER_FILE:${_target}>")
+        set_property(GLOBAL APPEND PROPERTY ASCIICHAT_ABSEIL_ARCHIVE_EXPRESSIONS "$<TARGET_LINKER_FILE:${_target}>")
       endif()
     endif()
   endforeach()
@@ -72,10 +54,7 @@ foreach(_name IN LISTS _names)
   string(APPEND _manifest "  [==[${_name}]==]\n")
 endforeach()
 string(APPEND _manifest ")\n")
-file(
-  GENERATE
-  OUTPUT "${CMAKE_BINARY_DIR}/abseil-archives.cmake"
-  CONTENT "${_manifest}")
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/abseil-archives.cmake" CONTENT "${_manifest}")
 add_custom_command(
   OUTPUT "${CMAKE_BINARY_DIR}/abseil-ready.stamp"
   COMMAND "${CMAKE_COMMAND}" -E touch "${CMAKE_BINARY_DIR}/abseil-ready.stamp"

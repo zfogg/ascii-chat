@@ -1,5 +1,6 @@
 """Process, network, and CLI fixtures for integration tests."""
 
+import base64
 import contextlib
 import os
 import signal
@@ -21,6 +22,22 @@ def hidden_console_options():
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = subprocess.SW_HIDE
     return {"creationflags": subprocess.CREATE_NEW_CONSOLE, "startupinfo": startup}
+
+
+def write_acds_test_key(directory, name="acds-test-key"):
+    """Write the loopback RFC 8032 Ed25519 ACDS fixture keypair (private, ssh .pub)."""
+    directory = Path(directory)
+    identity = directory / name
+    # Public RFC 8032 test vector, restricted to isolated loopback fixtures.
+    raw = bytes.fromhex(
+        "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
+        "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+    )
+    identity.write_bytes(raw)
+    public_key = directory / f"{name}.pub"
+    blob = b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20" + raw[-32:]
+    public_key.write_bytes(b"ssh-ed25519 " + base64.b64encode(blob) + b"\n")
+    return identity, public_key
 
 
 def free_port():

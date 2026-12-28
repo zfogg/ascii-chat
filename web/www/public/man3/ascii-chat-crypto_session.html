@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>crypto_session(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">crypto_session(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">crypto_session(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          crypto_session - For crypto session, this is the live record that ties
+          <b>owner</b><b>, </b><b>mutex</b><b>, </b><b>records</b><b>,
+          </b><b>rotation</b><b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record.</b>
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;include/ascii-chat/crypto/session.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>crypto_context_t</b> * <b>owner</b>
+            <br />
+            mutex_t <b>mutex</b>
+            <br />
+            <b>crypto_record_t</b> <b>records</b>
+            <br />
+            <b>crypto_rekey_session_t</b> <b>rotation</b>
+            <br />
+            <b>crypto_session_message_t</b> <b>messages</b> [16]
+            <br />
+            size_t <b>head</b>
+            <br />
+            size_t <b>count</b>
+            <br />
+            <b>asciichat_error_t</b> <b>failure</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>41</b> of file
+          <b>include/ascii-chat/crypto/session.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_crypto_session::count">
+            <a class="permalink" href="#size_t_crypto_session::count"
+            >size_t crypto_session::count</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>47</b> of file
+            <b>include/ascii-chat/crypto/session.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_security_next_control()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>asciichat_error_t</b> crypto_session::failure</h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file
+            <b>include/ascii-chat/crypto/session.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_session_lock()</b>,
+            <b>crypto_session_receive()</b>, and <b>crypto_session_tick()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_crypto_session::head">
+            <a class="permalink" href="#size_t_crypto_session::head"
+            >size_t crypto_session::head</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>47</b> of file
+            <b>include/ascii-chat/crypto/session.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_security_next_control()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>crypto_session_message_t</b> crypto_session::messages[16]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>46</b> of file
+            <b>include/ascii-chat/crypto/session.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_security_next_control()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="mutex_t_crypto_session::mutex">
+            <a class="permalink" href="#mutex_t_crypto_session::mutex"
+            >mutex_t crypto_session::mutex</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file
+            <b>include/ascii-chat/crypto/session.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_session_create()</b>,
+            <b>crypto_session_destroy()</b>, <b>crypto_session_lock()</b>, and
+            <b>crypto_session_unlock()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>crypto_context_t</b>* crypto_session::owner</h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file
+            <b>include/ascii-chat/crypto/session.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_session_create()</b>, and
+            <b>crypto_session_lock()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>crypto_record_t</b> crypto_session::records</h2>
+          <p class="Pp">
+            Definition at line <b>44</b> of file
+            <b>include/ascii-chat/crypto/session.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_packet_encrypt()</b>,
+            <b>acip_packet_plan()</b>, <b>acip_security_decrypt()</b>,
+            <b>acip_security_next_control()</b>, <b>acip_security_seal()</b>,
+            <b>browser_transport_security_epoch()</b>, <b
+            >crypto_session_destroy()</b>, and <b>crypto_session_lock()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>crypto_rekey_session_t</b> crypto_session::rotation
+          </h2>
+          <p class="Pp">
+            Definition at line <b>45</b> of file
+            <b>include/ascii-chat/crypto/session.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_request_rekey()</b>,
+            <b>crypto_session_destroy()</b>, <b>crypto_session_lock()</b>,
+            <b>crypto_session_receive()</b>, and <b>crypto_session_tick()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

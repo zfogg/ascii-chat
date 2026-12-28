@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>common.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">common.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">common.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">common.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>ascii_frame_t</b>
+            <br />
+            When code needs to work with ascii frame, it keeps <b>output</b><b>,
+            </b><b>output_target</b><b>, </b><b>width</b><b>,
+            </b><b>source_height</b><b>
+              here instead of scattering it across globals. Initialization
+              establishes the handles and sizes; teardown must release any
+              allocation, lock, thread, or callback context recorded in those
+              fields.
+            </b>
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>ASCII_INLINE_SCRATCH_COLUMNS</b> 512
+            <br />
+            #define <b>ASCII_SCRATCH_PLANES</b> 6
+            <br />
+            #define <b>ASCII_FRAME_DECLARED</b>
+            <br />
+            #define <b>DECLARE_ASCII_PROCESSOR</b>(isa)
+            <br />
+            #define <b>DECLARE_HALF_PROCESSOR</b>(isa)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>ascii_frame_init</b>
+            (<b>ascii_frame_t</b> *frame, const <b>image_t</b> *<b>image</b>,
+            const char *palette)
+            <br />
+            void <b>ascii_frame_emit_row</b> (<b>ascii_frame_t</b> *frame,
+            <b>ascii_color_t</b> mode, bool background, bool more_rows, const
+            <b>simd_cells_t</b> *ops)
+            <br />
+            char * <b>ascii_frame_finish</b> (<b>ascii_frame_t</b> *frame)
+            <br />
+            char * <b>render_ascii_cells_sse2</b> (const <b>image_t</b> *, const
+            char *,
+            <b>ascii_color_t</b>, bool)
+            <br />
+            char * <b>render_ascii_cells_ssse3</b> (const <b>image_t</b> *,
+            const char *,
+            <b>ascii_color_t</b>, bool)
+            <br />
+            char * <b>render_ascii_cells_avx2</b> (const <b>image_t</b> *, const
+            char *,
+            <b>ascii_color_t</b>, bool)
+            <br />
+            char * <b>render_ascii_cells_neon</b> (const <b>image_t</b> *, const
+            char *,
+            <b>ascii_color_t</b>, bool)
+            <br />
+            char * <b>render_ascii_cells_sve</b> (const <b>image_t</b> *, const
+            char *,
+            <b>ascii_color_t</b>, bool)
+            <br />
+            <b>asciichat_error_t</b> <b>ascii_half_frame_init</b> (<b
+            >ascii_frame_t</b>
+            *frame, const <b>uint8_t</b> *rgb, int <b>width</b>, int <b
+            >height</b>, int *stride, <b>ascii_color_t</b> mode)
+            <br />
+            void <b>ascii_frame_emit_halfrow</b> (<b>ascii_frame_t</b> *frame,
+            <b>ascii_color_t</b> mode, bool more_rows, const <b>simd_cells_t</b>
+            *ops)
+            <br />
+            char * <b>render_halfblocks_sse2</b> (const <b>uint8_t</b> *, int,
+            int, int,
+            <b>ascii_color_t</b>)
+            <br />
+            char * <b>render_halfblocks_ssse3</b> (const <b>uint8_t</b> *, int,
+            int, int,
+            <b>ascii_color_t</b>)
+            <br />
+            char * <b>render_halfblocks_avx2</b> (const <b>uint8_t</b> *, int,
+            int, int,
+            <b>ascii_color_t</b>)
+            <br />
+            char * <b>render_halfblocks_neon</b> (const <b>uint8_t</b> *, int,
+            int, int,
+            <b>ascii_color_t</b>)
+            <br />
+            char * <b>render_halfblocks_sve</b> (const <b>uint8_t</b> *, int,
+            int, int,
+            <b>ascii_color_t</b>)
+            <br />
+            void <b>ascii_emit_prepared_row</b> (<b>outbuf_t</b> *out,
+            <b>ascii_color_t</b> mode, const <b>simd_cells_t</b> *ops, const
+            <b>uint32_t</b> *glyph, const <b>uint32_t</b> *fg, const <b
+            >uint32_t</b>
+            *bg, size_t <b>width</b>)
+            <br />
+            <b>uint32_t</b> <b>ascii_background_contrast</b> (<b
+            >ascii_color_t</b> mode,
+            <b>uint32_t</b> color, <b>uint8_t</b> luma)
+            <br />
+            void <b>ascii_stabilizer_frame_row</b> (<b>ascii_frame_t</b> *frame,
+            <b>ascii_color_t</b> mode, bool background, const <b
+            >simd_cells_t</b> *ops)
+            <br />
+            void <b>ascii_stabilizer_halfrow</b> (<b>ascii_frame_t</b> *frame,
+            <b>ascii_color_t</b> mode, const <b>simd_cells_t</b> *ops)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

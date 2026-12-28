@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>main.c(3)</title>
   </head>
@@ -87,10 +59,6 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Local media mirror mode: view webcam or media files as ASCII art
-          without network.
-        </p>
-        <p class="Pp">
           Mirror mode is a standalone, self-contained ASCII video viewer that
           requires no server or network connection. It's ideal for:
         </p>
@@ -114,44 +82,7 @@
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>mirror_main()
-<br/>
-    &#x2193;
-session_client_like_run()  [Shared initialization]
-<br/>
-    &#x251C;&#x2500; Terminal setup (TTY detection, control handler)
-<br/>
-    &#x251C;&#x2500; Media source creation (webcam/file/stdin/test pattern)
-<br/>
-    &#x251C;&#x2500; FPS probing (automatically detect frame rate)
-<br/>
-    &#x251C;&#x2500; Audio initialization (optional, from media or microphone)
-<br/>
-    &#x251C;&#x2500; Display context creation (palette, color mode, terminal capabilities)
-<br/>
-    &#x251C;&#x2500; Splash screen animation
-<br/>
-    &#x2514;&#x2500; Mirror mode main loop
-<br/>
-        &#x2193;
-<br/>
-    mirror_run()
-<br/>
-        &#x2193;
-<br/>
-    session_render_loop()  [Unified render loop]
-<br/>
-        &#x251C;&#x2500; Frame capture via session_capture_read_frame()
-<br/>
-        &#x251C;&#x2500; Frame rate limiting via session_capture_sleep_for_fps()
-<br/>
-        &#x251C;&#x2500; ASCII conversion via session_display_convert_to_ascii()
-<br/>
-        &#x251C;&#x2500; Terminal rendering via session_display_render_frame()
-<br/>
-        &#x251C;&#x2500; Keyboard input polling (if handler provided)
-<br/>
-        &#x2514;&#x2500; Loop until user Ctrl+C or media EOF</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Frame_Processing_Pipeline">
@@ -180,18 +111,7 @@ session_client_like_run()  [Shared initialization]
           </ul>
           <p class="Pp">Configuration:</p>
           <p class="Pp"></p>
-          <pre>session_capture_config_t {
-<br/>
-  .type = MEDIA_SOURCE_WEBCAM,  // or FILE, STDIN, TEST
-<br/>
-  .path = &quot;0&quot;,                   // device index or file path
-<br/>
-  .target_fps = 60,              // desired frame rate
-<br/>
-  .loop = false,                 // repeat on EOF
-<br/>
-  .resize_for_network = false    // local rendering, no resize
-}
+          <pre>
 </pre>
           <p class="Pp">Captured frame: Raw RGB image from media source.</p>
           <p class="Pp"></p>
@@ -298,19 +218,7 @@ session_client_like_run()  [Shared initialization]
           <h2 class="Ss" id="Usage_Examples">
             <a class="permalink" href="#Usage_Examples">Usage Examples</a>
           </h2>
-          <pre>
-// Local webcam (live view)
-ascii-chat mirror
-// Video file (with loop)
-ascii-chat mirror --file video.mp4 --loop
-// Streaming URL (YouTube, Twitch, etc. - requires yt-dlp)
-ascii-chat mirror --url &quot;https://www.youtube.com/watch?v=dQw4w9WgXcQ&quot;
-// Snapshot mode (single frame, then exit)
-ascii-chat mirror --snapshot --snapshot-delay 0
-// Custom FPS and palette
-ascii-chat mirror --file video.mp4 --fps 30 --palette compact
-// With audio from file
-ascii-chat mirror --file video.mp4 --enable-audio</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Integration_with_Session_Library">
@@ -401,38 +309,7 @@ ascii-chat mirror --file video.mp4 --enable-audio</pre>
           <h2 class="Ss" id="Example_Workflow">
             <a class="permalink" href="#Example_Workflow">Example Workflow</a>
           </h2>
-          <pre>// User runs:
-$ ascii-chat mirror --file movie.mp4
-// Internal flow:
-1. mirror_main() called from binary main()
-2. session_client_like_run() initializes:
-<br/>
-   - Opens FFmpeg decoder for movie.mp4
-<br/>
-   - Probes FPS (e.g., 24 FPS)
-<br/>
-   - Creates display context with 256-color palette
-<br/>
-   - Shows splash screen with animation
-3. mirror_run() invokes session_render_loop()
-4. Each iteration:
-<br/>
-   - Reads frame from FFmpeg decoder
-<br/>
-   - Sleeps to maintain 24 FPS
-<br/>
-   - Converts to ASCII (luminance mapping + color codes)
-<br/>
-   - Renders to terminal with cursor optimization
-<br/>
-   - Polls for keyboard input (q to quit)
-5. On Ctrl+C or EOF:
-<br/>
-   - Clean exit from render loop
-<br/>
-   - Destroy display, audio, media source
-<br/>
-   - Print newline to separate from shell prompt</pre>
+          <pre></pre>
           <p class="Pp"><b>Author</b></p>
           <div class="Bd-indent">Zachary Fogg me@zfo.gg</div>
           <p class="Pp"><b>Date</b></p>
@@ -444,14 +321,14 @@ $ ascii-chat mirror --file movie.mp4
             <p class="Pp"><b>session/render.h</b> - Unified render loop</p>
             <p class="Pp"></p>
             <p class="Pp">
-              <b>session/capture.h</b> - Media source abstraction
+              <b>session/capture.h</b> - Media <b>source</b> abstraction
             </p>
             <p class="Pp"></p>
             <p class="Pp"><b>session/display.h</b> - Terminal rendering</p>
             <p class="Pp"></p>
             <p class="Pp">
-              lib/media/source.h - Media source types (<b>Webcam Module</b>,
-              file, etc.)
+              lib/media/source.h - Media <b>source</b> types (<b>Webcam
+                Module</b>, file, etc.)
             </p>
             <p class="Pp"></p>
             <p class="Pp">
@@ -459,152 +336,6 @@ $ ascii-chat mirror --file movie.mp4
             </p>
           </div>
           <p class="Pp">Definition in file <b>mirror/main.c</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="int_mirror_main_(void_)">
-            <a class="permalink" href="#int_mirror_main_(void_)"
-            >int mirror_main (void )</a>
-          </h2>
-          <p class="Pp">
-            Run mirror mode main loop. Initializes webcam and terminal, then
-            continuously captures frames, converts them to ASCII art, and
-            displays them locally.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            Uses the session library for unified capture and display management.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            0 on success, non-zero error code on failure
-          </div>
-          <p class="Pp">
-            Entry point for mirror mode. Initializes media source (webcam or
-            file), sets up terminal display, and then continuously captures
-            frames, converts them to ASCII art, and displays them locally. The
-            function runs until the user presses Ctrl+C, the media reaches EOF,
-            or an error occurs.
-          </p>
-          <p class="Pp"></p>
-          <p class="Pp">
-            The function uses the unified session library for initialization:
-          </p>
-          <ul class="Bl-bullet">
-            <li>
-              Detects and opens media source (webcam, file, URL, test pattern)
-            </li>
-            <li>Probes frame rate automatically</li>
-            <li>Initializes terminal with capability detection</li>
-            <li>Sets up audio if available and enabled</li>
-            <li>Shows splash screen animation</li>
-            <li>
-              Runs the main render loop (frame capture &#x2192; ASCII conversion
-              &#x2192; display)
-            </li>
-            <li>Performs proper cleanup on exit</li>
-          </ul>
-          <p class="Pp">
-            All settings are read from command-line options (e.g., --file,
-            --url, --fps, etc.). No parameters are required - configuration is
-            global.
-          </p>
-          <p class="Pp"></p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Return_Value">
-            <a class="permalink" href="#Return_Value">Return Value</a>
-          </h2>
-          <ul class="Bl-bullet">
-            <li>0: Success (Ctrl+C, EOF, or snapshot complete)</li>
-            <li>
-              Non-zero: Error code (ASCIICHAT_OK is 0, other codes indicate
-              failure)
-            </li>
-          </ul>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="Example_Flow">
-            <a class="permalink" href="#Example_Flow">Example Flow</a>
-          </h2>
-          <pre>$ ascii-chat mirror --file video.mp4 --enable-audio
-1. Media source created (FFmpeg decoder for video.mp4)
-2. FPS detected (e.g., 24 FPS)
-3. Terminal initialized (e.g., 256-color palette)
-4. Audio initialized (from video.mp4)
-5. Splash screen shown (5 seconds with animation)
-6. Render loop starts:
-<br/>
-   - Read frame from FFmpeg
-<br/>
-   - Convert to ASCII (luminance + color codes)
-<br/>
-   - Render to terminal
-<br/>
-   - Sleep to maintain 24 FPS
-<br/>
-   - Poll keyboard for 'q' to quit
-7. On EOF or Ctrl+C:
-<br/>
-   - Destroy display, audio, media source
-<br/>
-   - Return 0</pre>
-          <p class="Pp"><b>Returns</b></p>
-          <div class="Bd-indent">
-            0 on success (clean exit or Ctrl+C)
-            <p class="Pp"></p>
-            <p class="Pp">Non-zero error code on failure</p>
-          </div>
-          <p class="Pp"><b>See also</b></p>
-          <div class="Bd-indent">
-            <b>src/mirror/main.c</b> - Full implementation
-            <p class="Pp"></p>
-            <p class="Pp">
-              <b>src/common/session/client_like.h</b> - Shared initialization
-            </p>
-          </div>
-          <p class="Pp">
-            Definition at line <b>298</b> of file <b>mirror/main.c</b>.
-          </p>
-          <pre>
-298                       {
-299
-300   // Configure mode-specific session settings
-301   session_client_like_config_t config = {
-302       .run_fn = mirror_run,
-303       .run_user_data = NULL,
-304       .kind = SESSION_CLIENT_LIKE_KIND_MIRROR,
-305       .keyboard_handler = mirror_keyboard_handler,
-306       .print_newline_on_tty_exit = true, // Mirror prints newline to separate frame from prompt
-307   };
-308
-309   // Run shared initialization/teardown with mode-specific loop
-310   asciichat_error_t result = session_client_like_run(&amp;config);
-311   log_debug(&quot;session_client_like_run returned with result=%d&quot;, result);
-312
-313   if (result != ASCIICHAT_OK) {
-314     log_set_terminal_output(true);
-315     NOTICE(WARNING, &quot;MIRROR FAILED&quot;, &quot;%s&quot;, asciichat_error_format(&quot;Mirror mode failed&quot;, result));
-316   }
-317
-318   return (int)result;
-319 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>asciichat_error_format()</b>, <b>ASCIICHAT_OK</b>,
-            <b>log_debug</b>, <b>log_set_terminal_output()</b>,
-            <b>mirror_main()</b>, <b>NOTICE</b>,
-            <b>SESSION_CLIENT_LIKE_KIND_MIRROR</b>, and
-            <b>session_client_like_run()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>mirror_main()</b>.</p>
         </section>
       </section>
       <section class="Sh">
@@ -616,7 +347,7 @@ $ ascii-chat mirror --file movie.mp4
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

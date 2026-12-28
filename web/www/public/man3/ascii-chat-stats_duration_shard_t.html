@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>stats_duration_shard_t(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">stats_duration_shard_t</p>
+        <p class="Pp">
+          stats_duration_shard_t - For stats duration cell, this is the live
+          record that ties sequence, observations, total_ns, min_ns together.
+          The owning code creates it, updates it while work is active, and
+          releases its handles and pointed-to storage before freeing the record.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -72,8 +50,8 @@
           <p class="Pp">
             _Atomic <b>uint64_t</b> <b>owner</b>
             <br />
-            <b>stats_duration_cell_t</b>
-            <b>durations</b> [<b>STATS_DURATION_COUNT</b>]
+            <b>stats_duration_cell_t</b> <b>durations</b> [<b
+            >STATS_DURATION_COUNT</b>]
             <br />
             <br />
           </p>
@@ -85,7 +63,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>18</b> of file <b>lib/stats/stats.c</b>.
+          Definition at line <b>38</b> of file <b>lib/stats/stats.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -99,7 +77,7 @@
             stats_duration_shard_t::durations[<b>STATS_DURATION_COUNT</b>]
           </h2>
           <p class="Pp">
-            Definition at line <b>20</b> of file <b>lib/stats/stats.c</b>.
+            Definition at line <b>40</b> of file <b>lib/stats/stats.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>stats_duration_record()</b>, and
@@ -109,10 +87,11 @@
         <section class="Ss">
           <h2 class="Ss" id="_Atomic_">
             <a class="permalink" href="#_Atomic_"
-            >_Atomic <b>uint64_t</b> stats_duration_shard_t::owner</a>
+            >_Atomic
+              <b>uint64_t</b> stats_duration_shard_t::owner</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>19</b> of file <b>lib/stats/stats.c</b>.
+            Definition at line <b>39</b> of file <b>lib/stats/stats.c</b>.
           </p>
           <p class="Pp">Referenced by <b>stats_scope_snapshot()</b>.</p>
           <p class="Pp"></p>
@@ -127,7 +106,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

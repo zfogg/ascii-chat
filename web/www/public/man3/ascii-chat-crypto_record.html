@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>crypto_record(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">crypto_record(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">crypto_record(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          crypto_record - When code needs to work with crypto record, it keeps
+          <b>crypto</b><b>, </b><b>key_epoch</b><b>,
+          </b><b>last_receive_epoch</b><b>, </b><b>previous_crypto</b><b>
+            here instead of scattering it across globals. Initialization
+            establishes the handles and sizes; teardown must release any
+            allocation, lock, thread, or callback context recorded in those
+            fields. The caller serializes operations and keeps the borrowed
+            crypto context alive. One previous receive epoch survives until each
+            channel crosses its marker.</b>
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;include/ascii-chat/crypto/record.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>crypto_context_t</b> * <b>crypto</b>
+            <br />
+            <b>uint64_t</b> <b>key_epoch</b>
+            <br />
+            <b>uint64_t</b> <b>last_receive_epoch</b>
+            <br />
+            <b>crypto_context_t</b> <b>previous_crypto</b>
+            <br />
+            <b>uint64_t</b> <b>previous_epoch</b>
+            <br />
+            bool <b>previous_valid</b>
+            <br />
+            bool <b>pending_prepared</b>
+            <br />
+            bool <b>previous_allowed</b> [3]
+            <br />
+            <b>uint64_t</b> <b>send_sequence</b> [3][2]
+            <br />
+            <b>uint64_t</b> <b>receive_high</b> [3][2]
+            <br />
+            <b>uint64_t</b> <b>datagram_seen</b> [3]
+            <br />
+            unsigned <b>last_receive_channel</b>
+            <br />
+            unsigned <b>last_receive_delivery</b>
+            <br />
+            bool <b>server</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Authenticated records over independent ordered channels and unordered
+          delivery.
+        </p>
+        <p class="Pp">Definition at line <b>40</b> of file <b>record.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>crypto_context_t</b>* crypto_record::crypto</h2>
+          <p class="Pp">
+            Definition at line <b>41</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_packet_seal()</b>,
+            <b>crypto_record_commit_epoch()</b>, <b>crypto_record_init()</b>,
+            <b>crypto_record_open_sequence()</b>, <b
+            >crypto_record_prepare_epoch()</b>,
+            <b>crypto_record_seal_into_domain()</b>,
+            <b>crypto_rekey_session_cleanup()</b>, <b
+            >crypto_rekey_session_init()</b>,
+            <b>crypto_rekey_session_receive()</b>, <b
+            >crypto_rekey_session_tick()</b>, and <b>crypto_session_lock()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> crypto_record::datagram_seen[3]</h2>
+          <p class="Pp">
+            Definition at line <b>49</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>crypto_record_open_sequence()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> crypto_record::key_epoch</h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_transport_security_epoch()</b>,
+            <b>crypto_record_commit_epoch()</b>, <b
+            >crypto_record_open_sequence()</b>,
+            <b>crypto_record_prepare_epoch()</b>,
+            <b>crypto_record_retire_epoch_flow()</b>,
+            <b>crypto_record_seal_into_domain()</b>, <b
+            >crypto_rekey_session_init()</b>, and <b
+            >crypto_rekey_session_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_crypto_record::last_receive_channel">
+            <a
+              class="permalink"
+              href="#unsigned_crypto_record::last_receive_channel"
+            >unsigned crypto_record::last_receive_channel</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>50</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_security_decrypt()</b>, and
+            <b>crypto_record_open_sequence()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_crypto_record::last_receive_delivery">
+            <a
+              class="permalink"
+              href="#unsigned_crypto_record::last_receive_delivery"
+            >unsigned crypto_record::last_receive_delivery</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>50</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>crypto_record_open_sequence()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> crypto_record::last_receive_epoch</h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_record_open_sequence()</b>, and
+            <b>crypto_rekey_session_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_crypto_record::pending_prepared">
+            <a class="permalink" href="#bool_crypto_record::pending_prepared"
+            >bool crypto_record::pending_prepared</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_record_commit_epoch()</b>,
+            <b>crypto_record_open_sequence()</b>, <b
+            >crypto_record_prepare_epoch()</b>, and <b
+            >crypto_rekey_session_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_crypto_record::previous_allowed_3_">
+            <a class="permalink" href="#bool_crypto_record::previous_allowed_3_"
+            >bool crypto_record::previous_allowed[3]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_record_commit_epoch()</b>,
+            <b>crypto_record_open_sequence()</b>,
+            <b>crypto_record_retire_epoch_flow()</b>, and
+            <b>crypto_rekey_session_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>crypto_context_t</b> crypto_record::previous_crypto
+          </h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_record_commit_epoch()</b>,
+            <b>crypto_record_open_sequence()</b>, and
+            <b>crypto_record_retire_epoch_flow()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> crypto_record::previous_epoch</h2>
+          <p class="Pp">
+            Definition at line <b>44</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_record_commit_epoch()</b>, and
+            <b>crypto_record_open_sequence()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_crypto_record::previous_valid">
+            <a class="permalink" href="#bool_crypto_record::previous_valid"
+            >bool crypto_record::previous_valid</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_record_commit_epoch()</b>,
+            <b>crypto_record_open_sequence()</b>, <b
+            >crypto_record_prepare_epoch()</b>,
+            <b>crypto_record_retire_epoch_flow()</b>, and
+            <b>crypto_rekey_session_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> crypto_record::receive_high[3][2]</h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>crypto_record_open_sequence()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> crypto_record::send_sequence[3][2]</h2>
+          <p class="Pp">
+            Definition at line <b>47</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_record_seal_into_domain()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_crypto_record::server">
+            <a class="permalink" href="#bool_crypto_record::server"
+            >bool crypto_record::server</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>record.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_record_open_sequence()</b>,
+            <b>crypto_record_seal_into_domain()</b>,
+            <b>crypto_rekey_session_receive()</b>, and
+            <b>crypto_rekey_session_tick()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

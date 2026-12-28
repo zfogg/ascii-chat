@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>async_packet(3)</title>
   </head>
@@ -76,6 +48,8 @@
             <br />
             size_t <b>size</b>
             <br />
+            bool <b>pooled</b>
+            <br />
             <br />
           </p>
         </section>
@@ -85,7 +59,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>13</b> of file <b>async.c</b>.</p>
+        <p class="Pp">Definition at line <b>28</b> of file <b>async.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -97,21 +71,29 @@
             <a class="permalink" href="#void*_async_packet::data"
             >void* async_packet::data</a>
           </h2>
-          <p class="Pp">Definition at line <b>15</b> of file <b>async.c</b>.</p>
+          <p class="Pp">Definition at line <b>30</b> of file <b>async.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="struct_">
             <a class="permalink" href="#struct_"
-            >struct <b>async_packet</b>* async_packet::next</a>
+            >struct
+              <b>async_packet</b>* async_packet::next</a>
           </h2>
-          <p class="Pp">Definition at line <b>14</b> of file <b>async.c</b>.</p>
+          <p class="Pp">Definition at line <b>29</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_async_packet::pooled">
+            <a class="permalink" href="#bool_async_packet::pooled"
+            >bool async_packet::pooled</a>
+          </h2>
+          <p class="Pp">Definition at line <b>32</b> of file <b>async.c</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_async_packet::size">
             <a class="permalink" href="#size_t_async_packet::size"
             >size_t async_packet::size</a>
           </h2>
-          <p class="Pp">Definition at line <b>16</b> of file <b>async.c</b>.</p>
+          <p class="Pp">Definition at line <b>31</b> of file <b>async.c</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -124,7 +106,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ui_help_menu_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">ui_help_menu_t</p>
+        <p class="Pp">
+          ui_help_menu_t - ui help entry keeps the values that move through the
+          subsystem: <b>Key Management</b><b>, </b>description<b>. Some members
+            are pointers into caller- or subsystem-owned memory, so lifetime
+            follows the API that populated them rather than the struct copy
+            itself.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -95,7 +74,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>7</b> of file <b>help_menu.h</b>.
+          Definition at line <b>29</b> of file <b>help_menu.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -109,7 +88,7 @@
             >size_t ui_help_menu_t::count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>10</b> of file <b>help_menu.h</b>.
+            Definition at line <b>32</b> of file <b>help_menu.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_help_menu_measure()</b>, and
@@ -119,10 +98,11 @@
         <section class="Ss">
           <h2 class="Ss" id="const_">
             <a class="permalink" href="#const_"
-            >const <b>ui_help_entry_t</b>* ui_help_menu_t::entries</a>
+            >const
+              <b>ui_help_entry_t</b>* ui_help_menu_t::entries</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>9</b> of file <b>help_menu.h</b>.
+            Definition at line <b>31</b> of file <b>help_menu.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_help_menu_measure()</b>, and
@@ -135,7 +115,7 @@
             >const char* ui_help_menu_t::footer</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>13</b> of file <b>help_menu.h</b>.
+            Definition at line <b>35</b> of file <b>help_menu.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_help_menu_measure()</b>, and
@@ -150,7 +130,7 @@
             >const char* const* ui_help_menu_t::settings</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>11</b> of file <b>help_menu.h</b>.
+            Definition at line <b>33</b> of file <b>help_menu.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_help_menu_measure()</b>, and
@@ -163,7 +143,7 @@
             >size_t ui_help_menu_t::settings_count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>12</b> of file <b>help_menu.h</b>.
+            Definition at line <b>34</b> of file <b>help_menu.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_help_menu_measure()</b>, and
@@ -176,7 +156,7 @@
             >const char* ui_help_menu_t::title</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>8</b> of file <b>help_menu.h</b>.
+            Definition at line <b>30</b> of file <b>help_menu.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_help_menu_measure()</b>, and
@@ -189,7 +169,7 @@
             >int ui_help_menu_t::top_margin</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>14</b> of file <b>help_menu.h</b>.
+            Definition at line <b>36</b> of file <b>help_menu.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_help_menu_measure()</b>, and
@@ -207,7 +187,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

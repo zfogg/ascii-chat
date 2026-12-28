@@ -11,14 +11,10 @@ foreach(_selection USE_MUSL BUILD_SHARED_LIBS)
     string(APPEND _asciichat_identity "|${_selection}=OFF")
   endif()
 endforeach()
-if(DEFINED ASCIICHAT_BUILD_IDENTITY
-   AND NOT ASCIICHAT_BUILD_IDENTITY STREQUAL _asciichat_identity)
+if(DEFINED ASCIICHAT_BUILD_IDENTITY AND NOT ASCIICHAT_BUILD_IDENTITY STREQUAL _asciichat_identity)
   message(
-    FATAL_ERROR
-      "This build directory belongs to another toolchain or dependency ABI.\n"
-      "Previous: ${ASCIICHAT_BUILD_IDENTITY}\n"
-      "Requested: ${_asciichat_identity}\n"
-      "Use the matching preset, a separate -B directory, or cmake --fresh.")
+    FATAL_ERROR "This build directory belongs to another toolchain or dependency ABI.\n"
+                "Previous: ${ASCIICHAT_BUILD_IDENTITY}\n" "Requested: ${_asciichat_identity}\n"
+                "Use the matching preset, a separate -B directory, or cmake --fresh.")
 endif()
-set(ASCIICHAT_BUILD_IDENTITY "${_asciichat_identity}"
-    CACHE INTERNAL "Compiler and dependency ABI for this build tree")
+set(ASCIICHAT_BUILD_IDENTITY "${_asciichat_identity}" CACHE INTERNAL "Compiler and dependency ABI for this build tree")

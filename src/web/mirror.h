@@ -13,7 +13,10 @@
 
 #include <ascii-chat/video/anim/digital_rain.h>
 #include <ascii-chat/video/ascii/render/render.h>
+#include <ascii-chat/video/face_follow.h>
+#include <ascii-chat/video/rgba/image.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -25,6 +28,14 @@ typedef struct mirror_render_context {
   double last_rain_update_time;
   uint32_t frame_count;
   ascii_stabilizer_t stabilizer;
+  image_t *resize_workspace;
+  rgb_pixel_t *rgb_workspace;
+  size_t rgb_workspace_pixels;
+  unsigned char *rain_face_results;
+  unsigned char *rain_face_bgr;
+  face_follow_rect_t rain_faces[FACE_FOLLOW_MAX_DETECTIONS];
+  size_t rain_face_count;
+  uint32_t rain_face_frame_counter;
   int source_width, source_height, output_width, output_height;
   int renderer_mode, render_mode, palette_type, contain;
   int color_filter;

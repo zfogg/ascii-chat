@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii_query::HttpServer(3)</title>
   </head>
@@ -91,20 +63,20 @@
             >RouteHandler</b>
             handler)
             <br />
-            Set a default handler for unmatched routes. <b>bool</b>
-            <b>start</b> (<b>uint16_t</b>
-            port)
+            Set a default handler for unmatched routes. bool <b>start</b> (<b
+            >uint16_t</b>
+            <b>port</b>)
             <br />
             Start the server. void <b>stop</b> ()
             <br />
-            Stop the server. <b>bool</b> <b>isRunning</b> () const
+            Stop the server. bool <b>isRunning</b> () const
             <br />
             Check if server is running. <b>uint16_t</b> <b>port</b> () const
             <br />
             Get the port the server is listening on. const std::string &amp;
             <b>lastError</b> () const
             <br />
-            Get the last error message. <b>bool</b> <b>processOneRequest</b> ()
+            Get the last error message. bool <b>processOneRequest</b> ()
             <br />
             Process one request (blocking).
             <br />
@@ -116,9 +88,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Simple single-threaded HTTP server.</p>
         <p class="Pp">
-          Definition at line <b>162</b> of file <b>http_server.h</b>.
+          Definition at line <b>182</b> of file <b>http_server.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -134,19 +105,20 @@
             >ascii_query::HttpServer::HttpServer ()</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>114</b> of file <b>http_server.cpp</b>.
+            Definition at line <b>121</b> of file <b>http_server.cpp</b>.
           </p>
-          <pre>
-114                        {
-115 #if defined(_WIN32)
-116   // Initialize Winsock
-117   WSADATA wsa_data;
-118   WSAStartup(MAKEWORD(2, 2), &amp;wsa_data);
-119 #endif
-120
-121   // Default 404 handler
-122   default_handler_ = [](const HttpRequest &amp;) { return HttpResponse::notFound(); };
-123 }</pre>
+          <pre>121                        {
+122 #if defined(_WIN32)
+123   // Initialize Winsock
+124   WSADATA wsa_data;
+125   WSAStartup(MAKEWORD(2, 2), &amp;wsa_data);
+126 #endif
+127
+128   // Default 404 handler
+129   default_handler_ = [](const HttpRequest &amp;) {
+130     return HttpResponse::notFound();
+131   };
+132 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -162,16 +134,15 @@
             >ascii_query::HttpServer::~HttpServer ()</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>125</b> of file <b>http_server.cpp</b>.
+            Definition at line <b>134</b> of file <b>http_server.cpp</b>.
           </p>
-          <pre>
-125                         {
-126   stop();
-127
-128 #if defined(_WIN32)
-129   WSACleanup();
-130 #endif
-131 }</pre>
+          <pre>134                         {
+135   stop();
+136
+137 #if defined(_WIN32)
+138   WSACleanup();
+139 #endif
+140 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>stop()</b>.</p>
@@ -204,10 +175,9 @@
               class="permalink"
               href="#void_ascii_query::HttpServer::addRoute_(const_std::string_&amp;_method,_const_std::string_&amp;_path,_"
             >void ascii_query::HttpServer::addRoute (const std::string &amp;
-              method, const std::string &amp; path,
-              <b>RouteHandler</b> handler)</a>
+              method, const std::string &amp; path, <b>RouteHandler</b>
+              handler)</a>
           </h2>
-          <p class="Pp">Add a route handler.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>method</i> HTTP method (GET, POST, etc.)
@@ -217,29 +187,26 @@
             <i>handler</i> Handler function
           </div>
           <p class="Pp">
-            Definition at line <b>133</b> of file <b>http_server.cpp</b>.
+            Definition at line <b>142</b> of file <b>http_server.cpp</b>.
           </p>
-          <pre>
-133                                                                                               {
-134   routes_.push_back({method, path, std::move(handler)});
-135 }</pre>
+          <pre>143                                                 {
+144   routes_.push_back({method, path, std::move(handler)});
+145 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::HttpServer::isRunning () const [inline],
-            [nodiscard]
+          <h2 class="Ss" id="bool_ascii_query::HttpServer::isRunning_()_const">
+            <a
+              class="permalink"
+              href="#bool_ascii_query::HttpServer::isRunning_()_const"
+            >bool ascii_query::HttpServer::isRunning () const [inline],
+              [nodiscard]</a>
           </h2>
-          <p class="Pp">Check if server is running.</p>
           <p class="Pp">
-            Definition at line <b>200</b> of file <b>http_server.h</b>.
+            Definition at line <b>221</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-200                                        {
-201     return running_;
-202   }</pre>
+          <pre>221 { return running_; }</pre>
           <pre></pre>
           <p class="Pp"></p>
         </section>
@@ -254,14 +221,10 @@
             >const std::string &amp; ascii_query::HttpServer::lastError () const
               [inline], [nodiscard]</a>
           </h2>
-          <p class="Pp">Get the last error message.</p>
           <p class="Pp">
-            Definition at line <b>214</b> of file <b>http_server.h</b>.
+            Definition at line <b>231</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-214                                                    {
-215     return last_error_;
-216   }</pre>
+          <pre>231 { return last_error_; }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">Referenced by <b>main()</b>.</p>
@@ -271,24 +234,17 @@
             <b>HttpServer</b> &amp; ascii_query::HttpServer::operator= (const
             <b>HttpServer</b> &amp; ) [delete]
           </h2>
-          <p class="Pp">
-            References <b>addRoute()</b>, <b>HttpServer()</b>, <b>port()</b>,
-            <b>setDefaultHandler()</b>, <b>start()</b>, and <b>stop()</b>.
-          </p>
+          <p class="Pp">References <b>HttpServer()</b>, and <b>port()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint16_t</b> ascii_query::HttpServer::port () const [inline],
             [nodiscard]
           </h2>
-          <p class="Pp">Get the port the server is listening on.</p>
           <p class="Pp">
-            Definition at line <b>207</b> of file <b>http_server.h</b>.
+            Definition at line <b>226</b> of file <b>http_server.h</b>.
           </p>
-          <pre>
-207                                       {
-208     return port_;
-209   }</pre>
+          <pre>226 { return port_; }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -296,12 +252,17 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::HttpServer::processOneRequest ()
+          <h2
+            class="Ss"
+            id="bool_ascii_query::HttpServer::processOneRequest_()"
+          >
+            <a
+              class="permalink"
+              href="#bool_ascii_query::HttpServer::processOneRequest_()"
+            >bool ascii_query::HttpServer::processOneRequest ()</a>
           </h2>
           <p class="Pp">
-            Process one request (blocking). Used for testing or manual control.
-            Normally you'd call
+            Used for testing or manual control. Normally you'd call
             <b>start()</b> instead.
           </p>
           <p class="Pp"><b>Returns</b></p>
@@ -309,26 +270,27 @@
             true if a request was processed, false on error
           </div>
           <p class="Pp">
-            Definition at line <b>235</b> of file <b>http_server.cpp</b>.
+            Definition at line <b>249</b> of file <b>http_server.cpp</b>.
           </p>
-          <pre>
-235                                    {
-236   if (server_socket_ &lt; 0) {
-237     return false;
-238   }
-239
-240   struct sockaddr_in client_addr{};
-241   socklen_t client_len = sizeof(client_addr);
-242
-243   socket_t client_socket = accept(server_socket_, reinterpret_cast&lt;struct sockaddr *&gt;(&amp;client_addr), &amp;client_len);
-244
-245   if (client_socket == INVALID_SOCKET_VAL) {
-246     return false;
-247   }
-248
-249   handleClient(static_cast&lt;int&gt;(client_socket));
-250   return true;
-251 }</pre>
+          <pre>249                                    {
+250   if (server_socket_ &lt; 0) {
+251     return false;
+252   }
+253
+254   struct sockaddr_in client_addr{};
+255   socklen_t client_len = sizeof(client_addr);
+256
+257   socket_t client_socket =
+258       accept(server_socket_, reinterpret_cast&lt;struct sockaddr *&gt;(&amp;client_addr),
+259              &amp;client_len);
+260
+261   if (client_socket == INVALID_SOCKET_VAL) {
+262     return false;
+263   }
+264
+265   handleClient(static_cast&lt;int&gt;(client_socket));
+266   return true;
+267 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>INVALID_SOCKET_VAL</b>.</p>
@@ -342,130 +304,125 @@
               >RouteHandler</b>
               handler)</a>
           </h2>
-          <p class="Pp">Set a default handler for unmatched routes.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>handler</i> Handler function</div>
           <p class="Pp">
-            Definition at line <b>137</b> of file <b>http_server.cpp</b>.
+            Definition at line <b>147</b> of file <b>http_server.cpp</b>.
           </p>
-          <pre>
-137                                                        {
-138   default_handler_ = std::move(handler);
-139 }</pre>
+          <pre>147                                                        {
+148   default_handler_ = std::move(handler);
+149 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">Referenced by <b>operator=()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> ascii_query::HttpServer::start (<b>uint16_t</b> port)
+          <h2 class="Ss" id="bool_ascii_query::HttpServer::start_(">
+            <a class="permalink" href="#bool_ascii_query::HttpServer::start_("
+            >bool ascii_query::HttpServer::start (<b>uint16_t</b> port)</a>
           </h2>
-          <p class="Pp">Start the server.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent"><i>port</i> Port to listen on</div>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">true if server started successfully</div>
           <p class="Pp">
-            Definition at line <b>141</b> of file <b>http_server.cpp</b>.
+            Definition at line <b>151</b> of file <b>http_server.cpp</b>.
           </p>
-          <pre>
-141                                     {
-142   if (running_) {
-143     last_error_ = &quot;Server already running&quot;;
-144     return false;
-145   }
-146
-147   // Create socket
-148   server_socket_ = static_cast&lt;int&gt;(socket(AF_INET, SOCK_STREAM, 0));
-149   if (server_socket_ == INVALID_SOCKET_VAL) {
-150     last_error_ = &quot;Failed to create socket&quot;;
-151     return false;
-152   }
-153
-154   // Set SO_REUSEADDR
-155   int opt = 1;
-156 #if defined(_WIN32)
-157   setsockopt(server_socket_, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast&lt;const char *&gt;(&amp;opt), sizeof(opt));
-158 #else
-159   setsockopt(server_socket_, SOL_SOCKET, SO_REUSEADDR, &amp;opt, sizeof(opt));
-160 #endif
-161
-162   // Bind
-163   struct sockaddr_in addr{};
-164   addr.sin_family = AF_INET;
-165   addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK); // localhost only for security
-166   addr.sin_port = htons(port);
-167
-168   if (bind(server_socket_, reinterpret_cast&lt;struct sockaddr *&gt;(&amp;addr), sizeof(addr)) &lt; 0) {
-169     last_error_ = &quot;Failed to bind to port &quot; + std::to_string(port);
-170     close_socket(server_socket_);
-171     server_socket_ = -1;
-172     return false;
-173   }
-174
-175   // Listen
-176   if (listen(server_socket_, 10) &lt; 0) {
-177     last_error_ = &quot;Failed to listen on socket&quot;;
-178     close_socket(server_socket_);
-179     server_socket_ = -1;
-180     return false;
-181   }
-182
-183   port_ = port;
-184   running_ = true;
-185
-186   // Start server thread
-187   server_thread_ = std::thread(&amp;HttpServer::serverLoop, this);
-188
-189   return true;
-190 }</pre>
+          <pre>151                                     {
+152   if (running_) {
+153     last_error_ = &quot;Server already running&quot;;
+154     return false;
+155   }
+156
+157   // Create socket
+158   server_socket_ = static_cast&lt;int&gt;(socket(AF_INET, SOCK_STREAM, 0));
+159   if (server_socket_ == INVALID_SOCKET_VAL) {
+160     last_error_ = &quot;Failed to create socket&quot;;
+161     return false;
+162   }
+163
+164   // Set SO_REUSEADDR
+165   int opt = 1;
+166 #if defined(_WIN32)
+167   setsockopt(server_socket_, SOL_SOCKET, SO_REUSEADDR,
+168              reinterpret_cast&lt;const char *&gt;(&amp;opt), sizeof(opt));
+169 #else
+170   setsockopt(server_socket_, SOL_SOCKET, SO_REUSEADDR, &amp;opt, sizeof(opt));
+171 #endif
+172
+173   // Bind
+174   struct sockaddr_in addr{};
+175   addr.sin_family = AF_INET;
+176   addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK); // localhost only for security
+177   addr.sin_port = htons(port);
+178
+179   if (bind(server_socket_, reinterpret_cast&lt;struct sockaddr *&gt;(&amp;addr),
+180            sizeof(addr)) &lt; 0) {
+181     last_error_ = &quot;Failed to bind to port &quot; + std::to_string(port);
+182     close_socket(server_socket_);
+183     server_socket_ = -1;
+184     return false;
+185   }
+186
+187   // Listen
+188   if (listen(server_socket_, 10) &lt; 0) {
+189     last_error_ = &quot;Failed to listen on socket&quot;;
+190     close_socket(server_socket_);
+191     server_socket_ = -1;
+192     return false;
+193   }
+194
+195   port_ = port;
+196   running_ = true;
+197
+198   // Start server thread
+199   server_thread_ = std::thread(&amp;HttpServer::serverLoop, this);
+200
+201   return true;
+202 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>close_socket</b>, <b>INVALID_SOCKET_VAL</b>, and
             <b>port()</b>.
           </p>
-          <p class="Pp">Referenced by <b>main()</b>, and <b>operator=()</b>.</p>
+          <p class="Pp">Referenced by <b>main()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_ascii_query::HttpServer::stop_()">
             <a class="permalink" href="#void_ascii_query::HttpServer::stop_()"
             >void ascii_query::HttpServer::stop ()</a>
           </h2>
-          <p class="Pp">Stop the server.</p>
           <p class="Pp">
-            Definition at line <b>192</b> of file <b>http_server.cpp</b>.
+            Definition at line <b>204</b> of file <b>http_server.cpp</b>.
           </p>
-          <pre>
-192                       {
-193   if (!running_) {
-194     return;
-195   }
-196
-197   running_ = false;
-198
-199   // Close server socket to unblock accept()
-200   if (server_socket_ &gt;= 0) {
-201 #if defined(_WIN32)
-202     shutdown(server_socket_, SD_BOTH);
-203 #else
-204     shutdown(server_socket_, SHUT_RDWR);
-205 #endif
-206     close_socket(server_socket_);
-207     server_socket_ = -1;
-208   }
-209
-210   // Wait for server thread
-211   if (server_thread_.joinable()) {
-212     server_thread_.join();
-213   }
-214 }</pre>
+          <pre>204                       {
+205   if (!running_) {
+206     return;
+207   }
+208
+209   running_ = false;
+210
+211   // Close server socket to unblock accept()
+212   if (server_socket_ &gt;= 0) {
+213 #if defined(_WIN32)
+214     shutdown(server_socket_, SD_BOTH);
+215 #else
+216     shutdown(server_socket_, SHUT_RDWR);
+217 #endif
+218     close_socket(server_socket_);
+219     server_socket_ = -1;
+220   }
+221
+222   // Wait for server thread
+223   if (server_thread_.joinable()) {
+224     server_thread_.join();
+225   }
+226 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">References <b>close_socket</b>.</p>
           <p class="Pp">
-            Referenced by <b>main()</b>, <b>operator=()</b>, and
-            <b>~HttpServer()</b>.
+            Referenced by <b>main()</b>, and <b>~HttpServer()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -479,7 +436,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

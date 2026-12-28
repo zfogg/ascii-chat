@@ -17,23 +17,12 @@ endif()
 file(WRITE "${CMAKE_BINARY_DIR}/freetype-link-libraries.cmake"
      "set(ASCIICHAT_FREETYPE_LINK_LIBRARIES [==[${_freetype_links}]==])\n")
 set_target_properties(
-  freetype
-  PROPERTIES
-    OUTPUT_NAME
-    freetype
-    DEBUG_POSTFIX
-    ""
-    ARCHIVE_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/bin")
+  freetype PROPERTIES OUTPUT_NAME freetype DEBUG_POSTFIX "" ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                      LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib" RUNTIME_OUTPUT_DIRECTORY
+                      "${CMAKE_BINARY_DIR}/bin")
 foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    freetype
-    PROPERTIES
-      "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
+    freetype PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                        "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                        "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
 endforeach()

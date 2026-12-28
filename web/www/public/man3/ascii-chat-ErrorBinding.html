@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>ErrorBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">ErrorBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">ErrorBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">ErrorBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Static_Public_Member_Functions">
+            <a class="permalink" href="#Static_Public_Member_Functions"
+            >Static Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            static void <b>dismiss</b> ()
+            <br />
+            static unsigned <b>snapshot</b> ()
+            <br />
+            static ErrorFrameResult <b>frame</b> (size_t index)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>176</b> of file <b>key_parser.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_ErrorBinding::dismiss_()">
+            <a class="permalink" href="#void_ErrorBinding::dismiss_()"
+            >void ErrorBinding::dismiss () [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>178</b> of file <b>key_parser.cpp</b>.
+          </p>
+          <pre>178 { browser_error_dismiss(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>browser_error_dismiss()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="ErrorFrameResult_ErrorBinding::frame_(size_t_index)"
+          >
+            <a
+              class="permalink"
+              href="#ErrorFrameResult_ErrorBinding::frame_(size_t_index)"
+            >ErrorFrameResult ErrorBinding::frame (size_t index) [inline],
+              [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>180</b> of file <b>key_parser.cpp</b>.
+          </p>
+          <pre>180                                               {
+181     emscripten::val result = emscripten::val::object();
+182     result.set(&quot;code&quot;, browser_error_code(index));
+183     result.set(&quot;message&quot;, std::string(browser_error_message(index)));
+184     result.set(&quot;file&quot;, std::string(browser_error_file(index)));
+185     result.set(&quot;fullFile&quot;, std::string(browser_error_full_file(index)));
+186     result.set(&quot;function&quot;, std::string(browser_error_function(index)));
+187     result.set(&quot;line&quot;, browser_error_line(index));
+188     return ErrorFrameResult(result);
+189   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>browser_error_code()</b>,
+            <b>browser_error_file()</b>, <b>browser_error_full_file()</b>,
+            <b>browser_error_function()</b>, <b>browser_error_line()</b>, and
+            <b>browser_error_message()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_ErrorBinding::snapshot_()">
+            <a class="permalink" href="#unsigned_ErrorBinding::snapshot_()"
+            >unsigned ErrorBinding::snapshot () [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>179</b> of file <b>key_parser.cpp</b>.
+          </p>
+          <pre>179 { return browser_error_snapshot(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>browser_error_snapshot()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

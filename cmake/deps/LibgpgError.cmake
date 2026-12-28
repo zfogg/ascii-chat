@@ -19,11 +19,8 @@ if(TARGET libgpg-error)
 endif()
 
 set(_libgpg_error_version "1.55")
-set(_libgpg_error_url
-    "https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-${_libgpg_error_version}.tar.bz2"
-)
-set(_libgpg_error_hash
-    "SHA256=95b178148863f07d45df0cea67e880a79b9ef71f5d230baddc0071128516ef78")
+set(_libgpg_error_url "https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-${_libgpg_error_version}.tar.bz2")
+set(_libgpg_error_hash "SHA256=95b178148863f07d45df0cea67e880a79b9ef71f5d230baddc0071128516ef78")
 
 if(WIN32)
   include("${CMAKE_CURRENT_LIST_DIR}/../utils/SourceDependency.cmake")
@@ -31,15 +28,8 @@ if(WIN32)
 
   function(asciichat_build_libgpg_error_windows)
     asciichat_dependency_defaults()
-    dependency_cache_declare(
-      libgpg-error
-      URL
-      "${_libgpg_error_url}"
-      URL_HASH
-      "${_libgpg_error_hash}"
-      DOWNLOAD_EXTRACT_TIMESTAMP
-      TRUE
-      EXCLUDE_FROM_ALL)
+    dependency_cache_declare(libgpg-error URL "${_libgpg_error_url}" URL_HASH "${_libgpg_error_hash}"
+                             DOWNLOAD_EXTRACT_TIMESTAMP TRUE EXCLUDE_FROM_ALL)
     fetchcontent_getproperties(libgpg-error)
     if(NOT libgpg-error_POPULATED)
       dependency_cache_populate(libgpg-error)
@@ -47,20 +37,11 @@ if(WIN32)
     set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
     set(ASCIICHAT_CACHED_LIBRARY_SHARED OFF)
     asciichat_cached_child_library(
-      libgpg-error
-      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libgpg-error"
-      "${libgpg-error_SOURCE_DIR}"
-      LIBGPG_ERROR_SOURCE_DIR
-      gpg-error
-      libgpg-error
-      gpg-error
-      _libgpg_error_child_binary)
-    target_include_directories(
-      libgpg-error
-      INTERFACE "${_libgpg_error_child_binary}/interface")
+      libgpg-error "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/libgpg-error" "${libgpg-error_SOURCE_DIR}"
+      LIBGPG_ERROR_SOURCE_DIR gpg-error libgpg-error gpg-error _libgpg_error_child_binary)
+    target_include_directories(libgpg-error INTERFACE "${_libgpg_error_child_binary}/interface")
     target_link_libraries(libgpg-error INTERFACE ws2_32 advapi32)
-    set(LIBGPG_ERROR_INCLUDE_DIR "${_libgpg_error_child_binary}/interface"
-        PARENT_SCOPE)
+    set(LIBGPG_ERROR_INCLUDE_DIR "${_libgpg_error_child_binary}/interface" PARENT_SCOPE)
   endfunction()
 
   asciichat_build_libgpg_error_windows()
@@ -110,21 +91,8 @@ endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/../utils/FindDependency.cmake")
 
-find_dependency_library(
-  NAME
-  LIBGPG_ERROR
-  VCPKG_NAMES
-  gpg-error
-  libgpg-error
-  HEADER
-  gpg-error.h
-  PKG_CONFIG
-  gpg-error
-  HOMEBREW_PKG
-  libgpg-error
-  STATIC_LIB_NAME
-  libgpg-error.a
-  REQUIRED)
+find_dependency_library(NAME LIBGPG_ERROR VCPKG_NAMES gpg-error libgpg-error HEADER gpg-error.h PKG_CONFIG gpg-error
+                        HOMEBREW_PKG libgpg-error STATIC_LIB_NAME libgpg-error.a REQUIRED)
 
 if(TARGET libgpg_error AND NOT TARGET libgpg-error)
   add_library(libgpg-error INTERFACE)

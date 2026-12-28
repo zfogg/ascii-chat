@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ui_discovery_view_t(3)</title>
   </head>
@@ -71,9 +43,9 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>enabled</b>
+            bool <b>enabled</b>
             <br />
-            <b>bool</b> <b>joining</b>
+            bool <b>joining</b>
             <br />
             char <b>session_string</b> [256]
             <br />
@@ -91,7 +63,7 @@
           effects.
         </p>
         <p class="Pp">
-          Definition at line <b>14</b> of file
+          Definition at line <b>33</b> of file
           <b>include/ascii-chat/tui/session.h</b>.
         </p>
       </section>
@@ -101,9 +73,12 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_discovery_view_t::enabled</h2>
+          <h2 class="Ss" id="bool_ui_discovery_view_t::enabled">
+            <a class="permalink" href="#bool_ui_discovery_view_t::enabled"
+            >bool ui_discovery_view_t::enabled</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>15</b> of file
+            Definition at line <b>34</b> of file
             <b>include/ascii-chat/tui/session.h</b>.
           </p>
           <p class="Pp">
@@ -112,9 +87,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_discovery_view_t::joining</h2>
+          <h2 class="Ss" id="bool_ui_discovery_view_t::joining">
+            <a class="permalink" href="#bool_ui_discovery_view_t::joining"
+            >bool ui_discovery_view_t::joining</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>16</b> of file
+            Definition at line <b>35</b> of file
             <b>include/ascii-chat/tui/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_session_splash_render()</b>.</p>
@@ -127,7 +105,7 @@
             >char ui_discovery_view_t::session_string[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>17</b> of file
+            Definition at line <b>36</b> of file
             <b>include/ascii-chat/tui/session.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_session_splash_render()</b>.</p>
@@ -143,7 +121,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

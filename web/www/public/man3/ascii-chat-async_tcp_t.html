@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>async_tcp_t(3)</title>
   </head>
@@ -72,7 +44,55 @@
           <p class="Pp">
             <b>platform_event_stream_t</b> * <b>stream</b>
             <br />
-            <b>mutex_t</b> <b>mutex</b>
+            mutex_t <b>mutex</b>
+            <br />
+            mutex_t <b>receive_mutex</b>
+            <br />
+            atomic_t <b>closed</b>
+            <br />
+            <b>platform_event_loop_t</b> * <b>loop</b>
+            <br />
+            platform_thread_t <b>thread</b>
+            <br />
+            bool <b>thread_started</b>
+            <br />
+            bool <b>queued_receive</b>
+            <br />
+            <b>acip_transport_t</b> * <b>destroy_on_close</b>
+            <br />
+            cond_t <b>received</b>
+            <br />
+            bool <b>receive_lock_held</b>
+            <br />
+            cond_t <b>writable</b>
+            <br />
+            <b>packet_decoder_t</b> <b>decoder</b>
+            <br />
+            <b>ringbuffer_t</b> * <b>receive_queue</b>
+            <br />
+            <b>ringbuffer_t</b> * <b>receive_free</b>
+            <br />
+            <b>async_packet_t</b> * <b>head</b>
+            <br />
+            <b>async_packet_t</b> * <b>tail</b>
+            <br />
+            <b>async_packet_t</b> * <b>recycled</b>
+            <br />
+            <b>async_packet_t</b> * <b>held</b>
+            <br />
+            size_t <b>recycled_count</b>
+            <br />
+            atomic_t <b>received_bytes</b>
+            <br />
+            atomic_t <b>received_count</b>
+            <br />
+            <b>buffer_workspace_t</b> <b>ciphertext</b>
+            <br />
+            atomic_t <b>queued_wire_bytes</b>
+            <br />
+            bool <b>packet_received</b>
+            <br />
+            atomic_t <b>interrupted</b>
             <br />
             <br />
           </p>
@@ -83,7 +103,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>19</b> of file <b>async.c</b>.</p>
+        <p class="Pp">Definition at line <b>38</b> of file <b>async.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -91,23 +111,197 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> async_tcp_t::mutex</h2>
-          <p class="Pp">Definition at line <b>21</b> of file <b>async.c</b>.</p>
+          <h2 class="Ss"><b>buffer_workspace_t</b> async_tcp_t::ciphertext</h2>
+          <p class="Pp">Definition at line <b>60</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_async_tcp_t::closed">
+            <a class="permalink" href="#atomic_t_async_tcp_t::closed"
+            >atomic_t async_tcp_t::closed</a>
+          </h2>
+          <p class="Pp">Definition at line <b>42</b> of file <b>async.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_async_tcp_accepted_create()</b>, and
+            <b>acip_async_tcp_transport_detach()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>packet_decoder_t</b> async_tcp_t::decoder</h2>
+          <p class="Pp">Definition at line <b>51</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>acip_transport_t</b>* async_tcp_t::destroy_on_close
+          </h2>
+          <p class="Pp">Definition at line <b>47</b> of file <b>async.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_async_tcp_accepted_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>async_packet_t</b>* async_tcp_t::head</h2>
+          <p class="Pp">Definition at line <b>54</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>async_packet_t</b>* async_tcp_t::held</h2>
+          <p class="Pp">Definition at line <b>56</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_async_tcp_t::interrupted">
+            <a class="permalink" href="#atomic_t_async_tcp_t::interrupted"
+            >atomic_t async_tcp_t::interrupted</a>
+          </h2>
+          <p class="Pp">Definition at line <b>63</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>platform_event_loop_t</b>* async_tcp_t::loop</h2>
+          <p class="Pp">Definition at line <b>43</b> of file <b>async.c</b>.</p>
+          <p class="Pp">Referenced by <b>acip_async_tcp_client_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="mutex_t_async_tcp_t::mutex">
+            <a class="permalink" href="#mutex_t_async_tcp_t::mutex"
+            >mutex_t async_tcp_t::mutex</a>
+          </h2>
+          <p class="Pp">Definition at line <b>40</b> of file <b>async.c</b>.</p>
           <p class="Pp">
             Referenced by <b>acip_async_tcp_transport_create()</b>, and
             <b>acip_async_tcp_transport_detach()</b>.
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="bool_async_tcp_t::packet_received">
+            <a class="permalink" href="#bool_async_tcp_t::packet_received"
+            >bool async_tcp_t::packet_received</a>
+          </h2>
+          <p class="Pp">Definition at line <b>62</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_async_tcp_t::queued_receive">
+            <a class="permalink" href="#bool_async_tcp_t::queued_receive"
+            >bool async_tcp_t::queued_receive</a>
+          </h2>
+          <p class="Pp">Definition at line <b>46</b> of file <b>async.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_async_tcp_accepted_create()</b>, and
+            <b>acip_async_tcp_client_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_async_tcp_t::queued_wire_bytes">
+            <a class="permalink" href="#atomic_t_async_tcp_t::queued_wire_bytes"
+            >atomic_t async_tcp_t::queued_wire_bytes</a>
+          </h2>
+          <p class="Pp">Definition at line <b>61</b> of file <b>async.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_async_tcp_transport_queued()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>ringbuffer_t</b>* async_tcp_t::receive_free</h2>
+          <p class="Pp">Definition at line <b>53</b> of file <b>async.c</b>.</p>
+          <p class="Pp">Referenced by <b>acip_async_tcp_client_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_async_tcp_t::receive_lock_held">
+            <a class="permalink" href="#bool_async_tcp_t::receive_lock_held"
+            >bool async_tcp_t::receive_lock_held</a>
+          </h2>
+          <p class="Pp">Definition at line <b>49</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="mutex_t_async_tcp_t::receive_mutex">
+            <a class="permalink" href="#mutex_t_async_tcp_t::receive_mutex"
+            >mutex_t async_tcp_t::receive_mutex</a>
+          </h2>
+          <p class="Pp">Definition at line <b>41</b> of file <b>async.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_async_tcp_transport_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>ringbuffer_t</b>* async_tcp_t::receive_queue</h2>
+          <p class="Pp">Definition at line <b>52</b> of file <b>async.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_async_tcp_transport_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="cond_t_async_tcp_t::received">
+            <a class="permalink" href="#cond_t_async_tcp_t::received"
+            >cond_t async_tcp_t::received</a>
+          </h2>
+          <p class="Pp">Definition at line <b>48</b> of file <b>async.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_async_tcp_accepted_create()</b>, and
+            <b>acip_async_tcp_client_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_async_tcp_t::received_bytes">
+            <a class="permalink" href="#atomic_t_async_tcp_t::received_bytes"
+            >atomic_t async_tcp_t::received_bytes</a>
+          </h2>
+          <p class="Pp">Definition at line <b>58</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_async_tcp_t::received_count">
+            <a class="permalink" href="#atomic_t_async_tcp_t::received_count"
+            >atomic_t async_tcp_t::received_count</a>
+          </h2>
+          <p class="Pp">Definition at line <b>59</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>async_packet_t</b>* async_tcp_t::recycled</h2>
+          <p class="Pp">Definition at line <b>55</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_async_tcp_t::recycled_count">
+            <a class="permalink" href="#size_t_async_tcp_t::recycled_count"
+            >size_t async_tcp_t::recycled_count</a>
+          </h2>
+          <p class="Pp">Definition at line <b>57</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss">
             <b>platform_event_stream_t</b>* async_tcp_t::stream
           </h2>
-          <p class="Pp">Definition at line <b>20</b> of file <b>async.c</b>.</p>
+          <p class="Pp">Definition at line <b>39</b> of file <b>async.c</b>.</p>
           <p class="Pp">
             Referenced by <b>acip_async_tcp_accepted_create()</b>,
             <b>acip_async_tcp_client_create()</b>,
             <b>acip_async_tcp_transport_create()</b>, and
             <b>acip_async_tcp_transport_detach()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>async_packet_t</b> * async_tcp_t::tail</h2>
+          <p class="Pp">Definition at line <b>54</b> of file <b>async.c</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="platform_thread_t_async_tcp_t::thread">
+            <a class="permalink" href="#platform_thread_t_async_tcp_t::thread"
+            >platform_thread_t async_tcp_t::thread</a>
+          </h2>
+          <p class="Pp">Definition at line <b>44</b> of file <b>async.c</b>.</p>
+          <p class="Pp">Referenced by <b>acip_async_tcp_client_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_async_tcp_t::thread_started">
+            <a class="permalink" href="#bool_async_tcp_t::thread_started"
+            >bool async_tcp_t::thread_started</a>
+          </h2>
+          <p class="Pp">Definition at line <b>45</b> of file <b>async.c</b>.</p>
+          <p class="Pp">Referenced by <b>acip_async_tcp_client_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="cond_t_async_tcp_t::writable">
+            <a class="permalink" href="#cond_t_async_tcp_t::writable"
+            >cond_t async_tcp_t::writable</a>
+          </h2>
+          <p class="Pp">Definition at line <b>50</b> of file <b>async.c</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acip_async_tcp_transport_create()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -121,7 +315,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

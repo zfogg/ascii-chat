@@ -35,7 +35,12 @@ import tempfile
 import time
 
 from ascii_chat_tests.terminal import Terminal
-from ascii_chat_tests.process import Service, free_port, server_options
+from ascii_chat_tests.process import (
+    Service,
+    free_port,
+    server_options,
+    write_acds_test_key,
+)
 
 
 from ascii_chat_tests.terminal import capture_sync as capture
@@ -485,13 +490,7 @@ def main():
             if args.mirror_only:
                 return
             tcp, ws, acds_tcp, acds_ws = [free_port() for _ in range(4)]
-            identity = root / "acds-key"
-            identity.write_bytes(
-                bytes.fromhex(
-                    "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
-                    "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
-                )
-            )
+            identity, acds_public_key = write_acds_test_key(root, "acds-key")
             acds = Service(
                 binary,
                 root,
@@ -518,6 +517,8 @@ def main():
             services.append(acds)
             acds.wait_for("Server accepting connections")
             discovery = [
+                "--discovery-service-key",
+                str(acds_public_key),
                 "--discovery-service",
                 "127.0.0.1",
                 "--discovery-service-port",
@@ -532,7 +533,6 @@ def main():
                 + discovery
                 + [
                     "--discovery",
-                    "--webrtc",
                     "--password",
                     "sync-test-password",
                     "--grep",

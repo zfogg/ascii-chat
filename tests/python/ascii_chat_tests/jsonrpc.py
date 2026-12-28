@@ -7,16 +7,15 @@ import threading
 import time
 from typing import IO, cast
 
-from .toon import decode_toon
+from ascii_chat_tests import toon
 
 
 class JsonRpcProcess:
-    """Exchange JSON requests and JSON/TOON responses with a child process."""
+    """Exchange JSON messages with a child process and capture its stderr."""
 
     def __init__(
         self, command, stderr_path, *, cwd=None, env=None, count_notifications=True
     ):
-        self.binary = command[0] if command else None
         self.stderr = open(stderr_path, "wb")
         try:
             self.process = subprocess.Popen(
@@ -56,10 +55,14 @@ class JsonRpcProcess:
         while True:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
+                if chunks:
+                    break
                 raise TimeoutError("Timed out waiting for JSON-RPC response")
             try:
                 line = self.lines.get(timeout=remaining)
             except queue.Empty as exc:
+                if chunks:
+                    break
                 raise TimeoutError("Timed out waiting for JSON-RPC response") from exc
             if line is None:
                 if chunks:
@@ -68,27 +71,22 @@ class JsonRpcProcess:
                 raise EOFError(
                     f"JSON-RPC process exited (status {self.process.poll()})"
                 )
-            if not chunks:
-                stripped = line.strip()
-                if not stripped:
-                    continue
-                if stripped.startswith(b"{"):
-                    try:
-                        return json.loads(stripped)
-                    except (ValueError, UnicodeDecodeError) as exc:
-                        raise ValueError(f"Non-JSON stdout: {line!r}") from exc
-                chunks.append(line)
+            stripped = line.strip()
+            if not stripped:
+                if chunks:
+                    break
                 continue
-            if line in (b"\n", b"\r\n"):
-                break
             chunks.append(line)
+            # Single-line JSON responses complete immediately.
+            if len(chunks) == 1 and stripped.startswith((b"{", b"[")):
+                break
         payload = b"".join(chunks)
         try:
-            decoded = decode_toon(payload, binary=self.binary)
+            decoded = toon.loads(payload)
         except (ValueError, UnicodeDecodeError) as exc:
-            raise ValueError(f"Non-JSON stdout: {payload[:200]!r}") from exc
+            raise ValueError(f"Non-JSON stdout: {payload!r}") from exc
         if not isinstance(decoded, dict):
-            raise ValueError(f"Non-JSON stdout: {payload[:200]!r}")
+            raise ValueError(f"Non-JSON stdout: {payload!r}")
         return decoded
 
     def request(

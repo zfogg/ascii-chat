@@ -20,9 +20,7 @@ endif()
 string(FIND "${_whisper}" "${_context_block}" _context_location)
 string(FIND "${_whisper}" "${_anchor}" _anchor_location)
 if(_anchor_location LESS 0 OR _context_location LESS _anchor_location)
-  message(
-    FATAL_ERROR
-      "Cannot move the pinned Whisper audio context before language detection")
+  message(FATAL_ERROR "Cannot move the pinned Whisper audio context before language detection")
 endif()
 string(REPLACE "${_context_block}" "" _whisper "${_whisper}")
 string(REPLACE "${_anchor}" "${_patched}" _whisper "${_whisper}")

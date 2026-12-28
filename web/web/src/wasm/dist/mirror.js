@@ -1,66 +1,9 @@
 async function MirrorModule(moduleArg = {}) {
   var Module = moduleArg;
-  (function() {
-    function humanReadableVersionToPacked(str) {
-      str = str.split("-")[0];
-      let vers = str.split(".").slice(0, 3);
-      while (vers.length < 3) vers.push("00");
-      vers = vers.map(n => n.padStart(2, "0"));
-      return vers.join("");
-    }
-    const packedVersionToHumanReadable = n => [n / 1e4 | 0, (n / 100 | 0) % 100, n % 100].join(".");
-    if (typeof process !== "undefined" && !process.versions?.bun && typeof Deno === "undefined") {
-      const currentNodeVersion = process.versions?.node
-        ? humanReadableVersionToPacked(process.versions.node)
-        : 2147483647;
-      if (currentNodeVersion < 2147483647) {
-        throw new Error(
-          "not compiled for this environment (did you build to HTML and try to run it not on the web, or set ENVIRONMENT to something - like node - and run it someplace else - like on the web?)",
-        );
-      }
-      if (currentNodeVersion < 2147483647) {
-        throw new Error(
-          `This emscripten-generated code requires node v${packedVersionToHumanReadable(2147483647)} (detected v${
-            packedVersionToHumanReadable(currentNodeVersion)
-          })`,
-        );
-      }
-    }
-    const userAgent = typeof navigator !== "undefined" && navigator.userAgent;
-    if (!userAgent) return;
-    const currentSafariVersion =
-      userAgent.includes("Safari/") && !userAgent.includes("Chrome/") && userAgent.match(/Version\/(\d+\.?\d*\.?\d*)/)
-        ? humanReadableVersionToPacked(userAgent.match(/Version\/(\d+\.?\d*\.?\d*)/)[1])
-        : 2147483647;
-    if (currentSafariVersion < 15e4) {
-      throw new Error(
-        `This emscripten-generated code requires Safari v${
-          packedVersionToHumanReadable(15e4)
-        } (detected v${currentSafariVersion})`,
-      );
-    }
-    const currentFirefoxVersion = userAgent.match(/Firefox\/(\d+(?:\.\d+)?)/)
-      ? parseFloat(userAgent.match(/Firefox\/(\d+(?:\.\d+)?)/)[1])
-      : 2147483647;
-    if (currentFirefoxVersion < 114) {
-      throw new Error(`This emscripten-generated code requires Firefox v114 (detected v${currentFirefoxVersion})`);
-    }
-    const currentChromeVersion = userAgent.match(/Chrome\/(\d+(?:\.\d+)?)/)
-      ? parseFloat(userAgent.match(/Chrome\/(\d+(?:\.\d+)?)/)[1])
-      : 2147483647;
-    if (currentChromeVersion < 85) {
-      throw new Error(`This emscripten-generated code requires Chrome v85 (detected v${currentChromeVersion})`);
-    }
-  })();
   var ENVIRONMENT_IS_WEB = !!globalThis.window;
   var ENVIRONMENT_IS_WORKER = !!globalThis.WorkerGlobalScope;
-  var ENVIRONMENT_IS_NODE = globalThis.process?.versions?.node && globalThis.process?.type != "renderer";
-  var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIRONMENT_IS_WORKER;
-  var ENVIRONMENT_IS_PTHREAD = ENVIRONMENT_IS_WORKER && globalThis.name?.startsWith("em-pthread");
-  if (ENVIRONMENT_IS_PTHREAD) {
-    assert(!globalThis.moduleLoaded, "module should only be loaded once on each pthread worker");
-    globalThis.moduleLoaded = true;
-  }
+  globalThis.process?.versions?.node && globalThis.process;
+  var ENVIRONMENT_IS_PTHREAD = ENVIRONMENT_IS_WORKER && globalThis.name == "em-pthread";
   var thisProgram = "./this.program";
   var quit_ = (status, toThrow) => {
     throw toThrow;
@@ -72,16 +15,10 @@ async function MirrorModule(moduleArg = {}) {
     return scriptDirectory + path;
   }
   var readAsync, readBinary;
-  if (ENVIRONMENT_IS_SHELL);
-  else if (ENVIRONMENT_IS_WEB || ENVIRONMENT_IS_WORKER) {
+  if (ENVIRONMENT_IS_WEB || ENVIRONMENT_IS_WORKER) {
     try {
       scriptDirectory = new URL(".", _scriptName).href;
     } catch {}
-    if (!(globalThis.window || globalThis.WorkerGlobalScope)) {
-      throw new Error(
-        "not compiled for this environment (did you build to HTML and try to run it not on the web, or set ENVIRONMENT to something - like node - and run it someplace else - like on the web?)",
-      );
-    }
     if (ENVIRONMENT_IS_WORKER) {
       readBinary = url => {
         var xhr = new XMLHttpRequest();
@@ -92,209 +29,20 @@ async function MirrorModule(moduleArg = {}) {
       };
     }
     readAsync = async url => {
-      assert(!isFileURI(url), "readAsync does not work with file:// URLs");
       var response = await fetch(url, { credentials: "same-origin" });
       if (response.ok) return response.arrayBuffer();
       throw new Error(response.status + " : " + response.url);
     };
-  } else throw new Error("environment detection error");
+  }
   var out = console.log.bind(console);
   var err = console.error.bind(console);
-  assert(
-    ENVIRONMENT_IS_WEB || ENVIRONMENT_IS_WORKER || ENVIRONMENT_IS_NODE,
-    "pthreads do not work in this environment yet (need Web Workers, or an alternative to them)",
-  );
-  assert(
-    !ENVIRONMENT_IS_NODE,
-    "node environment detected but not enabled at build time (add `node` to `-sENVIRONMENT` to enable)",
-  );
-  assert(
-    !ENVIRONMENT_IS_SHELL,
-    "shell environment detected but not enabled at build time (add `shell` to `-sENVIRONMENT` to enable)",
-  );
-  if (!globalThis.WebAssembly) err("no native wasm support detected");
   var wasmModule;
   var ABORT = false;
   var EXITSTATUS;
-  function assert(condition, text) {
-    if (!condition) abort("Assertion failed" + (text ? ": " + text : ""));
-  }
-  var isFileURI = filename => filename.startsWith("file://");
   class EmscriptenEH {}
   class EmscriptenSjLj extends EmscriptenEH {}
-  function dbg(...args) {
-    if (false) return;
-    console.warn(...args);
-  }
-  (() => {
-    const h16 = new Int16Array(1);
-    const h8 = new Int8Array(h16.buffer);
-    h16[0] = 25459;
-    if (h8[0] !== 115 || h8[1] !== 99) {
-      abort("Runtime error: expected the system to be little-endian! (Run with -sSUPPORT_BIG_ENDIAN to bypass)");
-    }
-  })();
-  function consumedModuleProp(prop) {
-    let value = Module[prop];
-    const msg =
-      `Attempt to modify \`Module.${prop}\` after it has already been processed.  This can happen, for example, when code is injected via '--post-js' rather than '--pre-js'`;
-    if (Array.isArray(value)) {
-      value = new Proxy(value, {
-        set(target, key, val) {
-          abort(msg);
-          return false;
-        },
-        defineProperty(target, key, descriptor) {
-          abort(msg);
-          return false;
-        },
-        deleteProperty(target, key) {
-          abort(msg);
-          return false;
-        },
-      });
-    }
-    Object.defineProperty(Module, prop, {
-      configurable: true,
-      get() {
-        return value;
-      },
-      set() {
-        abort(msg);
-      },
-    });
-  }
-  function makeInvalidEarlyAccess(name) {
-    return () => assert(false, `call to '${name}' via reference taken before Wasm module initialization`);
-  }
-  function ignoredModuleProp(prop) {
-    if (Object.getOwnPropertyDescriptor(Module, prop)) {
-      abort(`\`Module.${prop}\` was supplied but \`${prop}\` not included in INCOMING_MODULE_JS_API`);
-    }
-  }
-  function isExportedByForceFilesystem(name) {
-    return name === "FS_createPath" || name === "FS_createDataFile" || name === "FS_createPreloadedFile"
-      || name === "FS_preloadFile" || name === "FS_unlink" || name === "addRunDependency"
-      || name === "FS_createLazyFile" || name === "FS_createDevice" || name === "removeRunDependency";
-  }
-  function unexportedRuntimeSymbol(sym) {
-    if (ENVIRONMENT_IS_PTHREAD) return;
-    if (!Object.getOwnPropertyDescriptor(Module, sym)) {
-      Object.defineProperty(Module, sym, {
-        configurable: true,
-        get() {
-          let msg = `'${sym}' was not exported. add it to EXPORTED_RUNTIME_METHODS (see the Emscripten FAQ)`;
-          if (isExportedByForceFilesystem(sym)) {
-            msg += ". Alternatively, forcing filesystem support (-sFORCE_FILESYSTEM) can export this for you";
-          }
-          abort(msg);
-        },
-      });
-    }
-  }
-  (function() {
-    function getLogPrefix() {
-      let t = 0;
-      if (runtimeInitialized && typeof _pthread_self !== "undefined") t = _pthread_self();
-      return `w:${workerID},t:${ptrToString(t)}:`;
-    }
-    const origDbg = dbg;
-    dbg = (...args) => origDbg(getLogPrefix(), ...args);
-  })();
-  function writeStackCookie() {
-    let max = _emscripten_stack_get_end();
-    assert((max & 3) == 0);
-    if (max == 0) max += 4;
-    (growMemViews(), HEAPU32)[max >> 2] = 34821223;
-    (growMemViews(), HEAPU32)[max + 4 >> 2] = 2310721022;
-    (growMemViews(), HEAPU32)[0] = 1668509029;
-  }
-  function u32ToHexString(num) {
-    return "0x" + (num >>> 0).toString(16).padStart(8, "0");
-  }
-  function checkStackCookie() {
-    if (ABORT) return;
-    let max = _emscripten_stack_get_end();
-    if (max == 0) max += 4;
-    const val1 = (growMemViews(), HEAPU32)[max >> 2];
-    const val2 = (growMemViews(), HEAPU32)[max + 4 >> 2];
-    if (val1 != 34821223 || val2 != 2310721022) {
-      abort(
-        `Stack overflow! Stack cookie has been overwritten at ${ptrToString(max)}, expected hex dwords ${
-          u32ToHexString(2310721022)
-        } and ${u32ToHexString(34821223)}, but received ${u32ToHexString(val2)} ${u32ToHexString(val1)}`,
-      );
-    }
-    if ((growMemViews(), HEAPU32)[0] != 1668509029) {
-      abort("Runtime error: The application has corrupted its heap memory area (address zero)!");
-    }
-  }
   function growMemViews() {
     if (wasmMemory.buffer != HEAP8.buffer) updateMemoryViews();
-  }
-  var workerID = 0;
-  var startWorker;
-  if (ENVIRONMENT_IS_PTHREAD) {
-    var initializedJS = false;
-    self.onunhandledrejection = e => {
-      throw e.reason || e;
-    };
-    self.onmessage = function handleMessage(e) {
-      try {
-        var msgData = e.data;
-        var cmd = msgData.cmd;
-        if (cmd == 1) {
-          workerID = msgData.workerID;
-          let messageQueue = [];
-          self.onmessage = e => messageQueue.push(e);
-          startWorker = () => {
-            postMessage({ cmd: 3 });
-            for (let msg of messageQueue) handleMessage(msg);
-            self.onmessage = handleMessage;
-          };
-          for (const handler of msgData.handlers) {
-            if (!Module[handler] || Module[handler].proxy) {
-              Module[handler] = (...args) => {
-                postMessage({ cmd: 9, handler, args });
-              };
-              if (handler == "print") out = Module[handler];
-              if (handler == "printErr") err = Module[handler];
-            }
-          }
-          wasmMemory = msgData.wasmMemory;
-          updateMemoryViews();
-          wasmModule = msgData.wasmModule;
-          createWasm();
-          run();
-          startWorker();
-        } else if (cmd == 2) {
-          assert(msgData.pthread_ptr);
-          assert(wasmMemory, "CMD_RUN received before CMD_LOAD");
-          establishStackSpace(msgData.pthread_ptr);
-          __emscripten_thread_init(msgData.pthread_ptr, 0, 0, 1, 0, 0);
-          PThread.threadInitTLS();
-          __emscripten_thread_mailbox_await(msgData.pthread_ptr);
-          if (!initializedJS) {
-            __embind_initialize_bindings();
-            initializedJS = true;
-          }
-          try {
-            invokeEntryPoint(msgData.start_routine, msgData.arg);
-          } catch (ex) {
-            if (ex != "unwind") throw ex;
-          }
-        } else if (cmd == 4) { if (initializedJS) checkMailbox(); }
-        else if (cmd) {
-          err(`worker: received unknown command ${cmd}`);
-          err(msgData);
-        }
-      } catch (ex) {
-        err(`worker: onmessage() captured an uncaught exception: ${ex}`);
-        if (ex?.stack) err(ex.stack);
-        if (runtimeInitialized) __emscripten_thread_crashed();
-        throw ex;
-      }
-    };
   }
   var runtimeInitialized = false;
   function getMemoryBuffer() {
@@ -314,39 +62,28 @@ async function MirrorModule(moduleArg = {}) {
     HEAP64 = new BigInt64Array(b);
     HEAPU64 = new BigUint64Array(b);
   }
-  assert(
-    globalThis.Int32Array && globalThis.Float64Array && Int32Array.prototype.subarray && Int32Array.prototype.set,
-    "JS engine does not provide full typed array support",
-  );
   function preRun() {
-    assert(!ENVIRONMENT_IS_PTHREAD);
     var preRun = Module["preRun"];
     if (preRun) {
       if (typeof preRun === "function") preRun = [preRun];
       onPreRuns.push(...preRun);
     }
-    consumedModuleProp("preRun");
     callRuntimeCallbacks(onPreRuns);
   }
   function initRuntime() {
-    assert(!runtimeInitialized);
     runtimeInitialized = true;
     if (ENVIRONMENT_IS_PTHREAD) return;
-    checkStackCookie();
     if (!Module["noFSInit"] && !FS.initialized) FS.init();
     TTY.init();
-    wasmExports["__wasm_call_ctors"]();
+    wasmExports["ta"]();
     FS.ignorePermissions = false;
-    checkStackCookie();
   }
   function postRun() {
-    checkStackCookie();
     var postRun = Module["postRun"];
     if (postRun) {
       if (typeof postRun === "function") postRun = [postRun];
       onPostRuns.push(...postRun);
     }
-    consumedModuleProp("postRun");
     callRuntimeCallbacks(onPostRuns);
   }
   function abort(what) {
@@ -354,15 +91,8 @@ async function MirrorModule(moduleArg = {}) {
     what = `Aborted(${what})`;
     err(what);
     ABORT = true;
+    what += ". Build with -sASSERTIONS for more info.";
     throw new WebAssembly.RuntimeError(what);
-  }
-  function createExportWrapper(name, func, nargs) {
-    assert(func);
-    return (...args) => {
-      assert(runtimeInitialized, `native function \`${name}\` called before runtime initialization`);
-      assert(args.length <= nargs, `native function \`${name}\` called with ${args.length} args but expects ${nargs}`);
-      return func(...args);
-    };
   }
   var wasmBinaryFile;
   function findWasmBinary() {
@@ -376,8 +106,7 @@ async function MirrorModule(moduleArg = {}) {
   async function getWasmBinary(binaryFile) {
     if (true) {
       try {
-        var response = await readAsync(binaryFile);
-        return new Uint8Array(response);
+        return await readAsync(binaryFile);
       } catch {}
     }
     return getBinarySync(binaryFile);
@@ -389,11 +118,6 @@ async function MirrorModule(moduleArg = {}) {
       return instance;
     } catch (reason) {
       err(`failed to asynchronously prepare wasm: ${reason}`);
-      if (isFileURI(binaryFile)) {
-        err(
-          `warning: Loading from a file URI (${binaryFile}) is not supported in most browsers. See https://emscripten.org/docs/getting_started/FAQ.html#how-do-i-run-a-local-webserver-for-testing-why-does-my-program-stall-in-downloading-or-preparing`,
-        );
-      }
       abort(reason);
     }
   }
@@ -412,46 +136,34 @@ async function MirrorModule(moduleArg = {}) {
   }
   function getWasmImports() {
     assignWasmImports();
-    var imports = { env: wasmImports, wasi_snapshot_preview1: wasmImports };
+    var imports = { a: wasmImports };
     return imports;
   }
   async function createWasm() {
-    function receiveInstance(instance, module) {
+    function receiveInstance(instance) {
       wasmExports = instance.exports;
-      registerTLSInit(wasmExports["_emscripten_tls_init"]);
+      registerTLSInit(wasmExports["Ga"]);
       assignWasmExports(wasmExports);
-      wasmModule = module;
       return wasmExports;
     }
-    var trueModule = Module;
     var info = getWasmImports();
     var instantiateWasm = Module["instantiateWasm"];
     if (instantiateWasm) {
       return new Promise(resolve => {
-        try {
-          instantiateWasm(info, (inst, mod) => resolve(receiveInstance(inst, mod)));
-        } catch (e) {
-          err(`Module.instantiateWasm callback failed with error: ${e}`);
-          throw e;
-        }
+        instantiateWasm(info, (inst, mod) => {
+          wasmModule = mod;
+          resolve(receiveInstance(inst));
+        });
       });
     }
     if (ENVIRONMENT_IS_PTHREAD) {
-      assert(wasmModule, "wasmModule should have been received via postMessage");
       var instance = new WebAssembly.Instance(wasmModule, getWasmImports());
-      return receiveInstance(instance, wasmModule);
+      return receiveInstance(instance);
     }
     wasmBinaryFile ??= findWasmBinary();
     var result = await instantiateAsync(void 0, wasmBinaryFile, info);
-    var exports = function(result) {
-      assert(
-        Module === trueModule,
-        "the Module object should not be replaced during async compilation - perhaps the order of HTML elements is wrong?",
-      );
-      trueModule = null;
-      return receiveInstance(result["instance"], result["module"]);
-    }(result);
-    return exports;
+    wasmModule = result.module;
+    return receiveInstance(result.instance);
   }
   class ExitStatus {
     name = "ExitStatus";
@@ -460,101 +172,38 @@ async function MirrorModule(moduleArg = {}) {
       this.status = status;
     }
   }
-  var HEAP32;
   var HEAP8;
-  var HEAPU32;
-  var terminateWorker = worker => {
-    worker.terminate();
-    worker.onmessage = e => {
-      var cmd = e.data.cmd;
-      err(`received "${cmd}" command from terminated worker: ${worker.workerID}`);
-    };
-  };
-  var cleanupThread = pthread_ptr => {
-    assert(!ENVIRONMENT_IS_PTHREAD, "cleanupThread() should only be called from the main thread");
-    assert(pthread_ptr, "null pthread_ptr passed to cleanupThread");
-    var worker = PThread.pthreads[pthread_ptr];
-    assert(worker);
-    PThread.returnWorkerToPool(worker);
-  };
+  var HEAP32;
   var callRuntimeCallbacks = callbacks => {
     while (callbacks.length > 0) callbacks.shift()(Module);
   };
   var onPreRuns = [];
   var addOnPreRun = cb => onPreRuns.push(cb);
   var dependenciesPromise = null;
+  var dependenciesPromiseResolve = null;
   var resolveRunDependencies = async () => dependenciesPromise;
   var runDependencies = 0;
-  var dependenciesPromiseResolve = null;
-  var runDependencyTracking = {};
-  var runDependencyWatcher = null;
-  var removeRunDependency = id => {
+  var removeRunDependency = () => {
     runDependencies--;
     Module["monitorRunDependencies"]?.(runDependencies);
-    assert(id, "removeRunDependency requires an ID");
-    assert(runDependencyTracking[id]);
-    delete runDependencyTracking[id];
-    if (!runDependencies) {
-      if (runDependencyWatcher !== null) {
-        clearInterval(runDependencyWatcher);
-        runDependencyWatcher = null;
-      }
-      dependenciesPromiseResolve();
-    }
+    if (!runDependencies) dependenciesPromiseResolve();
   };
-  var addRunDependency = id => {
+  var addRunDependency = () => {
     if (!runDependencies) dependenciesPromise = new Promise(resolve => dependenciesPromiseResolve = resolve);
     runDependencies++;
     Module["monitorRunDependencies"]?.(runDependencies);
-    assert(id, "addRunDependency requires an ID");
-    assert(!runDependencyTracking[id]);
-    runDependencyTracking[id] = 1;
-    if (!runDependencyWatcher && globalThis.setInterval) {
-      runDependencyWatcher = setInterval(() => {
-        if (ABORT) {
-          clearInterval(runDependencyWatcher);
-          runDependencyWatcher = null;
-          return;
-        }
-        var shown = false;
-        for (var dep in runDependencyTracking) {
-          if (!shown) {
-            shown = true;
-            err("still waiting on run dependencies:");
-          }
-          err(`dependency: ${dep}`);
-        }
-        if (shown) err("(end of list)");
-      }, 1e4);
-    }
   };
-  var spawnThread = threadParams => {
-    assert(!ENVIRONMENT_IS_PTHREAD, "spawnThread() should only be called from the main thread");
-    assert(threadParams.pthread_ptr, "spawnThread called with null pthread ptr");
-    var worker = PThread.getNewWorker();
-    if (!worker) return 6;
-    assert(!worker.pthread_ptr);
-    PThread.pthreads[threadParams.pthread_ptr] = worker;
-    worker.pthread_ptr = threadParams.pthread_ptr;
-    var msg = {
-      cmd: 2,
-      start_routine: threadParams.startRoutine,
-      arg: threadParams.arg,
-      pthread_ptr: threadParams.pthread_ptr,
-    };
-    worker.postMessage(msg, threadParams.transferList);
-    return 0;
+  var handleException = e => {
+    if (e instanceof ExitStatus || e == "unwind") return EXITSTATUS;
+    quit_(0, e);
   };
   var runtimeKeepaliveCounter = 0;
   var keepRuntimeAlive = () => noExitRuntime || runtimeKeepaliveCounter > 0;
-  var stackSave = () => _emscripten_stack_get_current();
-  var stackRestore = val => __emscripten_stack_restore(val);
-  var stackAlloc = sz => __emscripten_stack_alloc(sz);
-  var HEAPF64;
   var HEAP64;
-  var proxyToMainThread = (funcIndex, emAsmAddr, proxyMode, ...callArgs) => {
+  var HEAPF64;
+  var stackAlloc = sz => __emscripten_stack_alloc(sz);
+  var serializeProxiedArgs = callArgs => {
     var bufSize = 8 * callArgs.length * 2;
-    var sp = stackSave();
     var args = stackAlloc(bufSize);
     var b = args >> 3;
     for (var arg of callArgs) {
@@ -566,12 +215,27 @@ async function MirrorModule(moduleArg = {}) {
         (growMemViews(), HEAPF64)[b++] = arg;
       }
     }
-    var rtn = __emscripten_run_js_on_main_thread(funcIndex, emAsmAddr, bufSize, args, proxyMode);
-    stackRestore(sp);
-    return rtn;
+    return [args, bufSize];
   };
+  var stackRestore = val => __emscripten_stack_restore(val);
+  var stackSave = () => _emscripten_stack_get_current();
+  var withStackSave = f => {
+    var stack = stackSave();
+    var ret = f();
+    stackRestore(stack);
+    return ret;
+  };
+  var proxyToMainThread = (funcIndex, emAsmAddr, proxyMode, ...callArgs) =>
+    withStackSave(() => {
+      var [bufPtr, bufSize] = serializeProxiedArgs(callArgs);
+      return __emscripten_run_js_on_main_thread(funcIndex, emAsmAddr, bufSize, bufPtr, proxyMode);
+    });
+  function exitOnMainThread(returnCode) {
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(0, 0, 0, returnCode);
+    _exit(returnCode);
+  }
   function _proc_exit(code) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(0, 0, 1, code);
+    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(1, 0, 1, code);
     EXITSTATUS = code;
     if (!keepRuntimeAlive()) {
       PThread.terminateAllThreads();
@@ -580,37 +244,73 @@ async function MirrorModule(moduleArg = {}) {
     }
     quit_(0, new ExitStatus(code));
   }
-  function exitOnMainThread(returnCode) {
-    if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(1, 0, 0, returnCode);
-    _exit(returnCode);
-  }
-  var _exit = (status, implicit) => {
-    EXITSTATUS = status;
-    checkUnflushedContent();
-    if (ENVIRONMENT_IS_PTHREAD) {
-      assert(!implicit);
-      exitOnMainThread(status);
-      throw "unwind";
+  var maybeExit = () => {
+    if (!keepRuntimeAlive()) {
+      try {
+        if (ENVIRONMENT_IS_PTHREAD) {
+          if (_pthread_self()) __emscripten_thread_exit(EXITSTATUS);
+          return;
+        }
+        _exit(EXITSTATUS);
+      } catch (e) {
+        handleException(e);
+      }
     }
-    if (keepRuntimeAlive() && !implicit) {
-      var msg =
-        `program exited (with status: ${status}), but keepRuntimeAlive() is set (counter=${runtimeKeepaliveCounter}) due to an async operation, so halting execution but not exiting the runtime or preventing further async execution (you can use emscripten_force_exit, if you want to force a true shutdown)`;
-      err(msg);
-    }
-    _proc_exit(status);
   };
-  var waitAsyncPolyfilled = !Atomics.waitAsync
-    || globalThis.navigator?.userAgent && Number((navigator.userAgent.match(/Chrom(e|ium)\/([0-9]+)\./) || [])[2]) < 91;
-  function ptrToString(ptr) {
-    assert(typeof ptr === "number", "ptrToString expects a number, got " + typeof ptr);
-    ptr >>>= 0;
-    return "0x" + ptr.toString(16).padStart(8, "0");
-  }
+  var callUserCallback = (func, ...args) => {
+    if (ABORT) return;
+    try {
+      return func(...args);
+    } catch (e) {
+      handleException(e);
+    } finally {
+      maybeExit();
+    }
+  };
+  var waitAsyncPolyfilled = !Atomics.waitAsync;
+  var __emscripten_thread_mailbox_await = pthread_ptr => {
+    if (!waitAsyncPolyfilled) {
+      var wait = Atomics.waitAsync((growMemViews(), HEAP32), pthread_ptr >> 2, pthread_ptr);
+      wait.value.then(checkMailbox);
+      var waitingAsync = pthread_ptr + 144;
+      Atomics.store((growMemViews(), HEAP32), waitingAsync >> 2, 1);
+    }
+  };
+  var checkMailbox = () => {
+    var pthread_ptr = _pthread_self();
+    if (!pthread_ptr) return;
+    callUserCallback(() => {
+      __emscripten_thread_mailbox_await(pthread_ptr);
+      __emscripten_check_mailbox();
+    });
+  };
+  var cleanupThread = pthread_ptr => {
+    var worker = PThread.pthreads[pthread_ptr];
+    PThread.returnWorkerToPool(worker);
+  };
+  var spawnThread = threadParams => {
+    var worker = PThread.getNewWorker();
+    if (!worker) return 6;
+    PThread.pthreads[threadParams.pthread_ptr] = worker;
+    worker.pthread_ptr = threadParams.pthread_ptr;
+    var msg = {
+      cmd: 2,
+      start_routine: threadParams.startRoutine,
+      arg: threadParams.arg,
+      pthread_ptr: threadParams.pthread_ptr,
+    };
+    worker.postMessage(msg, threadParams.transferList);
+    return 0;
+  };
+  var terminateWorker = worker => {
+    worker.terminate();
+    worker.onmessage = () => {};
+  };
+  var wasmMemory;
   var PThread = {
     unusedWorkers: [],
     tlsInitFunctions: [],
     pthreads: {},
-    nextWorkerID: 1,
     init() {
       if (!ENVIRONMENT_IS_PTHREAD) PThread.initMainThread();
     },
@@ -619,13 +319,12 @@ async function MirrorModule(moduleArg = {}) {
       while (pthreadPoolSize--) PThread.allocateUnusedWorker();
       addOnPreRun(async () => {
         var pthreadPoolReady = PThread.loadWasmModuleToAllWorkers();
-        addRunDependency("loading-workers");
+        addRunDependency();
         await pthreadPoolReady;
-        removeRunDependency("loading-workers");
+        removeRunDependency();
       });
     },
     terminateAllThreads: () => {
-      assert(!ENVIRONMENT_IS_PTHREAD, "terminateAllThreads() should only be called from the main thread");
       for (var worker of Object.values(PThread.pthreads)) terminateWorker(worker);
       for (var worker of PThread.unusedWorkers) terminateWorker(worker);
       PThread.unusedWorkers = [];
@@ -635,7 +334,6 @@ async function MirrorModule(moduleArg = {}) {
       if (!waitAsyncPolyfilled) Atomics.notify((growMemViews(), HEAP32), pthread_ptr >> 2);
     },
     terminateRuntime: () => {
-      assert(!ENVIRONMENT_IS_PTHREAD, "terminateRuntime() should only be called from the main thread");
       PThread.terminateAllThreads();
       var pthread_ptr = _pthread_self();
       ___set_thread_state(0, 0, 0, 1);
@@ -654,12 +352,10 @@ async function MirrorModule(moduleArg = {}) {
     },
     loadWasmModuleToWorker: worker =>
       new Promise(onFinishedLoading => {
-        worker.onmessage = e => {
-          var d = e.data;
+        worker.onmessage = ({ data: d }) => {
           var cmd = d.cmd;
           if (d.targetThread && d.targetThread != _pthread_self()) {
             var targetWorker = PThread.pthreads[d.targetThread];
-            if (!targetWorker) err(`worker sent message (${cmd}) to pthread (${d.targetThread}) that no longer exists`);
             targetWorker?.postMessage(d);
             return;
           }
@@ -688,18 +384,14 @@ async function MirrorModule(moduleArg = {}) {
           }
         };
         worker.onerror = e => {
-          var message = "worker sent an error!";
-          if (worker.pthread_ptr) message = `Pthread ${ptrToString(worker.pthread_ptr)} sent an error!`;
-          err(`${message} ${e.filename}:${e.lineno}: ${e.message}`);
+          err(`worker sent an error! ${e.filename}:${e.lineno}: ${e.message}`);
           throw e;
         };
-        assert(wasmMemory instanceof WebAssembly.Memory, "wasmMemory should have been loaded by now");
-        assert(wasmModule instanceof WebAssembly.Module, "wasmModule should have been loaded by now");
         var handlers = [];
         for (var handler of ["onExit", "onAbort", "print", "printErr"]) {
           if (Module.propertyIsEnumerable(handler)) handlers.push(handler);
         }
-        worker.postMessage({ cmd: 1, handlers, wasmMemory, wasmModule, workerID: worker.workerID });
+        worker.postMessage({ cmd: 1, handlers, wasmMemory, wasmModule });
       }),
     async loadWasmModuleToAllWorkers() {
       if (ENVIRONMENT_IS_PTHREAD) return;
@@ -708,19 +400,12 @@ async function MirrorModule(moduleArg = {}) {
     },
     allocateUnusedWorker() {
       var worker;
-      worker = new Worker(new URL("mirror.js", import.meta.url), {
-        type: "module",
-        name: "em-pthread-" + PThread.nextWorkerID,
-      });
-      worker.workerID = PThread.nextWorkerID++;
+      worker = new Worker(new URL("mirror.js", import.meta.url), { type: "module", name: "em-pthread" });
       PThread.unusedWorkers.push(worker);
       return worker;
     },
     getNewWorker() {
       if (PThread.unusedWorkers.length == 0) {
-        err(
-          "Tried to spawn a new thread, but the thread pool is exhausted.\nThis might result in a deadlock unless some threads eventually exit or the code explicitly breaks out to the event loop.\nIf you want to increase the pool size, use setting `-sPTHREAD_POOL_SIZE=...`.\nIf you want to throw an explicit error instead of the risk of deadlocking in those cases, use setting `-sPTHREAD_POOL_SIZE_STRICT=2`.",
-        );
         var newWorker = PThread.allocateUnusedWorker();
         PThread.loadWasmModuleToWorker(newWorker);
       }
@@ -728,29 +413,24 @@ async function MirrorModule(moduleArg = {}) {
     },
   };
   var onPostRuns = [];
+  var HEAPU32;
   function establishStackSpace(pthread_ptr) {
     var stackHigh = (growMemViews(), HEAPU32)[pthread_ptr + 48 >> 2];
     var stackSize = (growMemViews(), HEAPU32)[pthread_ptr + 52 >> 2];
     var stackLow = stackHigh - stackSize;
-    assert(stackHigh != 0);
-    assert(stackLow != 0);
-    assert(stackHigh > stackLow, "stackHigh must be higher then stackLow");
     _emscripten_stack_set_limits(stackHigh, stackLow);
     stackRestore(stackHigh);
-    writeStackCookie();
   }
   var wasmTableMirror = [];
   var getWasmTableEntry = funcPtr => {
     var func = wasmTableMirror[funcPtr];
     if (!func) wasmTableMirror[funcPtr] = func = wasmTable.get(funcPtr);
-    assert(wasmTable.get(funcPtr) == func, "table mirror is out of date");
     return func;
   };
   var invokeEntryPoint = (ptr, arg) => {
     runtimeKeepaliveCounter = 0;
     noExitRuntime = 0;
     var result = getWasmTableEntry(ptr)(arg);
-    checkStackCookie();
     (function(result) {
       if (keepRuntimeAlive()) {
         EXITSTATUS = result;
@@ -761,74 +441,6 @@ async function MirrorModule(moduleArg = {}) {
   };
   var noExitRuntime = true;
   var registerTLSInit = tlsInitFunc => PThread.tlsInitFunctions.push(tlsInitFunc);
-  var warnOnce = text => {
-    warnOnce.shown ||= {};
-    if (!warnOnce.shown[text]) {
-      warnOnce.shown[text] = 1;
-      err(text);
-    }
-  };
-  var wasmMemory;
-  var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
-  var findStringEnd = (heapOrArray, idx, maxBytesToRead, ignoreNul) => {
-    var maxIdx = idx + maxBytesToRead;
-    if (ignoreNul) return maxIdx;
-    while (heapOrArray[idx] && !(idx >= maxIdx)) ++idx;
-    return idx;
-  };
-  var UTF8ArrayToString = (heapOrArray, idx = 0, maxBytesToRead, ignoreNul) => {
-    var endPtr = findStringEnd(heapOrArray, idx, maxBytesToRead, ignoreNul);
-    if (endPtr - idx > 16 && heapOrArray.buffer && UTF8Decoder) {
-      return UTF8Decoder.decode(
-        heapOrArray.buffer instanceof ArrayBuffer ? heapOrArray.subarray(idx, endPtr) : heapOrArray.slice(idx, endPtr),
-      );
-    }
-    var str = "";
-    while (idx < endPtr) {
-      var u0 = heapOrArray[idx++];
-      if (!(u0 & 128)) {
-        str += String.fromCharCode(u0);
-        continue;
-      }
-      var u1 = heapOrArray[idx++] & 63;
-      if ((u0 & 224) == 192) {
-        str += String.fromCharCode((u0 & 31) << 6 | u1);
-        continue;
-      }
-      var u2 = heapOrArray[idx++] & 63;
-      if ((u0 & 240) == 224) u0 = (u0 & 15) << 12 | u1 << 6 | u2;
-      else {
-        if ((u0 & 248) != 240) {
-          warnOnce(
-            `Invalid UTF-8 leading byte ${
-              ptrToString(u0)
-            } encountered when deserializing a UTF-8 string in wasm memory to a JS string!`,
-          );
-        }
-        u0 = (u0 & 7) << 18 | u1 << 12 | u2 << 6 | heapOrArray[idx++] & 63;
-      }
-      if (u0 < 65536) str += String.fromCharCode(u0);
-      else {
-        var ch = u0 - 65536;
-        str += String.fromCharCode(55296 | ch >> 10, 56320 | ch & 1023);
-      }
-    }
-    return str;
-  };
-  var HEAPU8;
-  var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
-    assert(typeof ptr === "number", `UTF8ToString expects a number (got ${typeof ptr})`);
-    return ptr ? UTF8ArrayToString((growMemViews(), HEAPU8), ptr, maxBytesToRead, ignoreNul) : "";
-  };
-  var ___assert_fail = (condition, filename, line, func) =>
-    abort(
-      `Assertion failed: ${UTF8ToString(condition)}, at: `
-        + [
-          filename ? UTF8ToString(filename) : "unknown filename",
-          line,
-          func ? UTF8ToString(func) : "unknown function",
-        ],
-    );
   class ExceptionInfo {
     constructor(excPtr) {
       this.excPtr = excPtr;
@@ -874,10 +486,7 @@ async function MirrorModule(moduleArg = {}) {
   }
   var uncaughtExceptionCount = 0;
   var __Unwind_RaiseException = () => {
-    assert(
-      false,
-      "Exception thrown, but exception catching is not enabled. Compile with -sNO_DISABLE_EXCEPTION_CATCHING or -sEXCEPTION_CATCHING_ALLOWED=[..] to catch.",
-    );
+    abort();
   };
   var ___cxa_throw = (ptr, type, destructor) => {
     var info = new ExceptionInfo(ptr);
@@ -891,10 +500,7 @@ async function MirrorModule(moduleArg = {}) {
   }
   var _emscripten_has_threading_support = () => !!globalThis.SharedArrayBuffer;
   var ___pthread_create_js = (pthread_ptr, attr, startRoutine, arg) => {
-    if (!_emscripten_has_threading_support()) {
-      dbg("pthread_create: environment does not support SharedArrayBuffer, pthreads are not available");
-      return 6;
-    }
+    if (!_emscripten_has_threading_support()) return 6;
     var transferList = [];
     if (ENVIRONMENT_IS_PTHREAD && (!transferList.length || 0)) {
       return pthreadCreateProxied(pthread_ptr, attr, startRoutine, arg);
@@ -907,6 +513,19 @@ async function MirrorModule(moduleArg = {}) {
       return 0;
     }
     return spawnThread(threadParams);
+  };
+  const EBADF = 8;
+  const EFBIG = 22;
+  const EINVAL = 28;
+  const ENOSYS = 52;
+  const ENOTTY = 59;
+  const FS_MAX_OPEN_FDS = 4096;
+  var FS_createDataFile = (...args) => FS.createDataFile(...args);
+  var preloadPlugins = [];
+  var FS_handledByPreloadPlugin = async (byteArray, fullname) => {
+    if (typeof Browser !== "undefined") Browser.init();
+    for (var plugin of preloadPlugins) if (plugin["canHandle"](fullname)) return plugin["handle"](byteArray, fullname);
+    return byteArray;
   };
   var PATH = {
     isAbs: path => path.charAt(0) === "/",
@@ -944,8 +563,6 @@ async function MirrorModule(moduleArg = {}) {
     join: (...paths) => PATH.normalize(paths.join("/")),
     join2: (l, r) => PATH.normalize(l + "/" + r),
   };
-  var initRandomFill = () => view => (view.set(crypto.getRandomValues(new Uint8Array(view.byteLength))), 0);
-  var randomFill = view => (randomFill = initRandomFill())(view);
   var PATH_FS = {
     resolve: (...args) => {
       var resolvedPath = "", resolvedAbsolute = false;
@@ -986,22 +603,40 @@ async function MirrorModule(moduleArg = {}) {
       return outputParts.join("/");
     },
   };
-  var FS_stdin_getChar_buffer = [];
+  var asyncLoad = async url => {
+    var arrayBuffer = await readAsync(url);
+    return new Uint8Array(arrayBuffer);
+  };
+  var getUniqueRunDependency = id => id;
+  var FS_preloadFile = async (parent, name, url, canRead, canWrite, dontCreateFile, canOwn, preFinish) => {
+    var fullname = name ? PATH_FS.resolve(PATH.join2(parent, name)) : parent;
+    getUniqueRunDependency(`cp ${fullname}`);
+    addRunDependency();
+    try {
+      var byteArray = url;
+      if (typeof url === "string") byteArray = await asyncLoad(url);
+      byteArray = await FS_handledByPreloadPlugin(byteArray, fullname);
+      preFinish?.();
+      if (!dontCreateFile) FS_createDataFile(parent, name, byteArray, canRead, canWrite, canOwn);
+    } finally {
+      removeRunDependency();
+    }
+  };
   var lengthBytesUTF8 = str => {
     var len = 0;
     for (var i = 0; i < str.length; ++i) {
-      var c = str.charCodeAt(i);
-      if (c <= 127) len++;
-      else if (c <= 2047) len += 2;
-      else if (c >= 55296 && c <= 57343) {
+      var u = str.codePointAt(i);
+      if (u <= 127) len++;
+      else if (u <= 2047) len += 2;
+      else if (u <= 65535) len += 3;
+      else {
         len += 4;
-        ++i;
-      } else len += 3;
+        i++;
+      }
     }
     return len;
   };
   var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
-    assert(typeof str === "string", `stringToUTF8Array expects a string (got ${typeof str})`);
     if (!(maxBytesToWrite > 0)) return 0;
     var startIdx = outIdx;
     var endIdx = outIdx + maxBytesToWrite - 1;
@@ -1021,13 +656,6 @@ async function MirrorModule(moduleArg = {}) {
         heap[outIdx++] = 128 | u & 63;
       } else {
         if (outIdx + 3 >= endIdx) break;
-        if (u > 1114111) {
-          warnOnce(
-            `Invalid Unicode code point ${
-              ptrToString(u)
-            } encountered when serializing a JS string to a UTF-8 string in wasm memory! (Valid unicode code points should be in range 0-0x10FFFF).`,
-          );
-        }
         heap[outIdx++] = 240 | u >> 18;
         heap[outIdx++] = 128 | u >> 12 & 63;
         heap[outIdx++] = 128 | u >> 6 & 63;
@@ -1045,6 +673,263 @@ async function MirrorModule(moduleArg = {}) {
     if (dontAddNull) u8array.length = numBytesWritten;
     return u8array;
   };
+  var FS_fileDataToTypedArray = data => {
+    if (typeof data === "string") data = intArrayFromString(data, true);
+    if (!data.subarray) data = new Uint8Array(data);
+    return data;
+  };
+  var FS_getMode = (canRead, canWrite) => {
+    var mode = 0;
+    if (canRead) mode |= 365;
+    if (canWrite) mode |= 146;
+    return mode;
+  };
+  const O_APPEND = 1024;
+  const O_CREAT = 64;
+  var FS_modeStringToFlags = str => {
+    if (typeof str !== "string") return str;
+    var flagModes = {
+      r: 0,
+      "r+": 2,
+      w: 513 | O_CREAT,
+      "w+": 514 | O_CREAT,
+      a: O_APPEND | O_CREAT | 1,
+      "a+": O_APPEND | O_CREAT | 2,
+    };
+    var flags = flagModes[str];
+    if (typeof flags === "undefined") throw new Error(`Unknown file open mode: ${str}`);
+    return flags;
+  };
+  var alignMemory = (size, alignment) => Math.ceil(size / alignment) * alignment;
+  var HEAPU8;
+  var zeroMemory = (ptr, size) => (growMemViews(), HEAPU8).fill(0, ptr, ptr + size);
+  var mmapAlloc = size => {
+    size = alignMemory(size, 65536);
+    var ptr = _emscripten_builtin_memalign(65536, size);
+    if (ptr) zeroMemory(ptr, size);
+    return ptr;
+  };
+  var MEMFS = {
+    ops_table: null,
+    mount(mount) {
+      return MEMFS.createNode(null, "/", 16895, 0);
+    },
+    createNode(parent, name, mode, dev) {
+      if (FS.isBlkdev(mode) || FS.isFIFO(mode)) throw new FS.ErrnoError(63);
+      MEMFS.ops_table ||= {
+        dir: {
+          node: {
+            getattr: MEMFS.node_ops.getattr,
+            setattr: MEMFS.node_ops.setattr,
+            lookup: MEMFS.node_ops.lookup,
+            mknod: MEMFS.node_ops.mknod,
+            rename: MEMFS.node_ops.rename,
+            unlink: MEMFS.node_ops.unlink,
+            rmdir: MEMFS.node_ops.rmdir,
+            readdir: MEMFS.node_ops.readdir,
+            symlink: MEMFS.node_ops.symlink,
+          },
+          stream: { llseek: MEMFS.stream_ops.llseek },
+        },
+        file: {
+          node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr },
+          stream: {
+            llseek: MEMFS.stream_ops.llseek,
+            read: MEMFS.stream_ops.read,
+            write: MEMFS.stream_ops.write,
+            mmap: MEMFS.stream_ops.mmap,
+            msync: MEMFS.stream_ops.msync,
+          },
+        },
+        link: {
+          node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr, readlink: MEMFS.node_ops.readlink },
+          stream: {},
+        },
+        chrdev: {
+          node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr },
+          stream: FS.chrdev_stream_ops,
+        },
+      };
+      var node = FS.createNode(parent, name, mode, dev);
+      if (FS.isDir(node.mode)) {
+        node.node_ops = MEMFS.ops_table.dir.node;
+        node.stream_ops = MEMFS.ops_table.dir.stream;
+        node.contents = {};
+      } else if (FS.isFile(node.mode)) {
+        node.node_ops = MEMFS.ops_table.file.node;
+        node.stream_ops = MEMFS.ops_table.file.stream;
+        node.usedBytes = 0;
+        node.contents = MEMFS.emptyFileContents ??= new Uint8Array(0);
+      } else if (FS.isLink(node.mode)) {
+        node.node_ops = MEMFS.ops_table.link.node;
+        node.stream_ops = MEMFS.ops_table.link.stream;
+      } else if (FS.isChrdev(node.mode)) {
+        node.node_ops = MEMFS.ops_table.chrdev.node;
+        node.stream_ops = MEMFS.ops_table.chrdev.stream;
+      }
+      node.atime = node.mtime = node.ctime = Date.now();
+      if (parent) {
+        parent.contents[name] = node;
+        parent.atime = parent.mtime = parent.ctime = node.atime;
+      }
+      return node;
+    },
+    getFileDataAsTypedArray(node) {
+      return node.contents.subarray(0, node.usedBytes);
+    },
+    expandFileStorage(node, newCapacity) {
+      var prevCapacity = node.contents.length;
+      if (prevCapacity >= newCapacity) return;
+      newCapacity = Math.max(newCapacity, prevCapacity * (prevCapacity < 1048576 ? 2 : 1.125) >>> 0);
+      if (prevCapacity) newCapacity = Math.max(newCapacity, 256);
+      var oldContents = MEMFS.getFileDataAsTypedArray(node);
+      node.contents = new Uint8Array(newCapacity);
+      node.contents.set(oldContents);
+    },
+    resizeFileStorage(node, newSize) {
+      if (node.usedBytes == newSize) return;
+      var oldContents = node.contents;
+      node.contents = new Uint8Array(newSize);
+      node.contents.set(oldContents.subarray(0, Math.min(newSize, node.usedBytes)));
+      node.usedBytes = newSize;
+    },
+    node_ops: {
+      getattr(node) {
+        var attr = {};
+        attr.dev = FS.isChrdev(node.mode) ? node.id : 1;
+        attr.ino = node.id;
+        attr.mode = node.mode;
+        attr.nlink = 1;
+        attr.uid = 0;
+        attr.gid = 0;
+        attr.rdev = node.rdev;
+        if (FS.isDir(node.mode)) attr.size = 4096;
+        else if (FS.isFile(node.mode)) attr.size = node.usedBytes;
+        else if (FS.isLink(node.mode)) attr.size = node.link.length;
+        else attr.size = 0;
+        attr.atime = new Date(node.atime);
+        attr.mtime = new Date(node.mtime);
+        attr.ctime = new Date(node.ctime);
+        attr.blksize = 4096;
+        attr.blocks = Math.ceil(attr.size / attr.blksize);
+        return attr;
+      },
+      setattr(node, attr) {
+        for (const key of ["mode", "atime", "mtime", "ctime"]) if (attr[key] != null) node[key] = attr[key];
+        if (attr.size !== void 0) MEMFS.resizeFileStorage(node, attr.size);
+      },
+      lookup(parent, name) {
+        if (!MEMFS.doesNotExistError) {
+          MEMFS.doesNotExistError = new FS.ErrnoError(44);
+          MEMFS.doesNotExistError.stack = "<generic error, no stack>";
+        }
+        throw MEMFS.doesNotExistError;
+      },
+      mknod(parent, name, mode, dev) {
+        return MEMFS.createNode(parent, name, mode, dev);
+      },
+      rename(old_node, new_dir, new_name) {
+        var new_node;
+        try {
+          new_node = FS.lookupNode(new_dir, new_name);
+        } catch (e) {}
+        if (new_node && FS.isDir(old_node.mode)) { for (var i in new_node.contents) throw new FS.ErrnoError(55); }
+        delete old_node.parent.contents[old_node.name];
+        new_dir.contents[new_name] = old_node;
+        old_node.name = new_name;
+        new_dir.ctime =
+          new_dir.mtime =
+          old_node.parent.ctime =
+          old_node.parent.mtime =
+            Date.now();
+      },
+      unlink(parent, name) {
+        delete parent.contents[name];
+        parent.ctime = parent.mtime = Date.now();
+      },
+      rmdir(parent, name) {
+        var node = FS.lookupNode(parent, name);
+        for (var i in node.contents) throw new FS.ErrnoError(55);
+        delete parent.contents[name];
+        parent.ctime = parent.mtime = Date.now();
+      },
+      readdir(node) {
+        return [".", "..", ...Object.keys(node.contents)];
+      },
+      symlink(parent, newname, oldpath) {
+        var node = MEMFS.createNode(parent, newname, 41471, 0);
+        node.link = oldpath;
+        return node;
+      },
+      readlink(node) {
+        if (!FS.isLink(node.mode)) throw new FS.ErrnoError(EINVAL);
+        return node.link;
+      },
+    },
+    stream_ops: {
+      read(stream, buffer, offset, length, position) {
+        var contents = stream.node.contents;
+        if (position >= stream.node.usedBytes) return 0;
+        var size = Math.min(stream.node.usedBytes - position, length);
+        buffer.set(contents.subarray(position, position + size), offset);
+        return size;
+      },
+      write(stream, buffer, offset, length, position, canOwn) {
+        if (buffer.buffer === (growMemViews(), HEAP8).buffer) canOwn = false;
+        if (!length) return 0;
+        var node = stream.node;
+        node.mtime = node.ctime = Date.now();
+        if (canOwn) {
+          node.contents = buffer.subarray(offset, offset + length);
+          node.usedBytes = length;
+        } else if (!node.usedBytes && !position) {
+          node.contents = buffer.slice(offset, offset + length);
+          node.usedBytes = length;
+        } else {
+          MEMFS.expandFileStorage(node, position + length);
+          node.contents.set(buffer.subarray(offset, offset + length), position);
+          node.usedBytes = Math.max(node.usedBytes, position + length);
+        }
+        return length;
+      },
+      llseek(stream, offset, whence) {
+        var position = offset;
+        if (whence === 1) position += stream.position;
+        else if (whence === 2) { if (FS.isFile(stream.node.mode)) position += stream.node.usedBytes; }
+        if (position < 0) throw new FS.ErrnoError(EINVAL);
+        return position;
+      },
+      mmap(stream, length, position, prot, flags) {
+        if (!FS.isFile(stream.node.mode)) throw new FS.ErrnoError(43);
+        var ptr;
+        var allocated;
+        var contents = stream.node.contents;
+        if (!(flags & 2) && contents.buffer === (growMemViews(), HEAP8).buffer) {
+          allocated = false;
+          ptr = contents.byteOffset;
+        } else {
+          allocated = true;
+          ptr = mmapAlloc(length);
+          if (!ptr) throw new FS.ErrnoError(48);
+          if (contents) {
+            if (position > 0 || position + length < contents.length) {
+              if (contents.subarray) contents = contents.subarray(position, position + length);
+              else contents = contents.slice(position, position + length);
+            }
+            (growMemViews(), HEAP8).set(contents, ptr);
+          }
+        }
+        return { ptr, allocated };
+      },
+      msync(stream, buffer, offset, length, mmapFlags) {
+        MEMFS.stream_ops.write(stream, buffer, 0, length, offset, false);
+        return 0;
+      },
+    },
+  };
+  const PROT_WRITE = 2;
+  const SEEK_SET = 0;
+  var FS_stdin_getChar_buffer = [];
   var FS_stdin_getChar = () => {
     if (!FS_stdin_getChar_buffer.length) {
       var result = null;
@@ -1056,6 +941,43 @@ async function MirrorModule(moduleArg = {}) {
       FS_stdin_getChar_buffer = intArrayFromString(result, true);
     }
     return FS_stdin_getChar_buffer.shift();
+  };
+  var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
+  var findStringEnd = (heapOrArray, idx, maxBytesToRead, ignoreNul) => {
+    var maxIdx = idx + maxBytesToRead;
+    if (ignoreNul) return maxIdx;
+    while (heapOrArray[idx] && !(idx >= maxIdx)) ++idx;
+    return idx;
+  };
+  var UTF8ArrayToString = (heapOrArray, idx = 0, maxBytesToRead, ignoreNul) => {
+    var endPtr = findStringEnd(heapOrArray, idx, maxBytesToRead, ignoreNul);
+    if (endPtr - idx > 16 && heapOrArray.buffer && UTF8Decoder) {
+      return UTF8Decoder.decode(
+        heapOrArray.buffer instanceof ArrayBuffer ? heapOrArray.subarray(idx, endPtr) : heapOrArray.slice(idx, endPtr),
+      );
+    }
+    var str = "";
+    while (idx < endPtr) {
+      var u0 = heapOrArray[idx++];
+      if (!(u0 & 128)) {
+        str += String.fromCharCode(u0);
+        continue;
+      }
+      var u1 = heapOrArray[idx++] & 63;
+      if ((u0 & 224) == 192) {
+        str += String.fromCharCode((u0 & 31) << 6 | u1);
+        continue;
+      }
+      var u2 = heapOrArray[idx++] & 63;
+      if ((u0 & 240) == 224) u0 = (u0 & 15) << 12 | u1 << 6 | u2;
+      else u0 = (u0 & 7) << 18 | u1 << 12 | u2 << 6 | heapOrArray[idx++] & 63;
+      if (u0 < 65536) str += String.fromCharCode(u0);
+      else {
+        var ch = u0 - 65536;
+        str += String.fromCharCode(55296 | ch >> 10, 56320 | ch & 1023);
+      }
+    }
+    return str;
   };
   var TTY = {
     ttys: [],
@@ -1188,417 +1110,8 @@ async function MirrorModule(moduleArg = {}) {
       },
     },
   };
-  var zeroMemory = (ptr, size) => (growMemViews(), HEAPU8).fill(0, ptr, ptr + size);
-  var alignMemory = (size, alignment) => {
-    assert(alignment, "alignment argument is required");
-    return Math.ceil(size / alignment) * alignment;
-  };
-  var mmapAlloc = size => {
-    size = alignMemory(size, 65536);
-    var ptr = _emscripten_builtin_memalign(65536, size);
-    if (ptr) zeroMemory(ptr, size);
-    return ptr;
-  };
-  var MEMFS = {
-    ops_table: null,
-    mount(mount) {
-      return MEMFS.createNode(null, "/", 16895, 0);
-    },
-    createNode(parent, name, mode, dev) {
-      if (FS.isBlkdev(mode) || FS.isFIFO(mode)) throw new FS.ErrnoError(63);
-      MEMFS.ops_table ||= {
-        dir: {
-          node: {
-            getattr: MEMFS.node_ops.getattr,
-            setattr: MEMFS.node_ops.setattr,
-            lookup: MEMFS.node_ops.lookup,
-            mknod: MEMFS.node_ops.mknod,
-            rename: MEMFS.node_ops.rename,
-            unlink: MEMFS.node_ops.unlink,
-            rmdir: MEMFS.node_ops.rmdir,
-            readdir: MEMFS.node_ops.readdir,
-            symlink: MEMFS.node_ops.symlink,
-          },
-          stream: { llseek: MEMFS.stream_ops.llseek },
-        },
-        file: {
-          node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr },
-          stream: {
-            llseek: MEMFS.stream_ops.llseek,
-            read: MEMFS.stream_ops.read,
-            write: MEMFS.stream_ops.write,
-            mmap: MEMFS.stream_ops.mmap,
-            msync: MEMFS.stream_ops.msync,
-          },
-        },
-        link: {
-          node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr, readlink: MEMFS.node_ops.readlink },
-          stream: {},
-        },
-        chrdev: {
-          node: { getattr: MEMFS.node_ops.getattr, setattr: MEMFS.node_ops.setattr },
-          stream: FS.chrdev_stream_ops,
-        },
-      };
-      var node = FS.createNode(parent, name, mode, dev);
-      if (FS.isDir(node.mode)) {
-        node.node_ops = MEMFS.ops_table.dir.node;
-        node.stream_ops = MEMFS.ops_table.dir.stream;
-        node.contents = {};
-      } else if (FS.isFile(node.mode)) {
-        node.node_ops = MEMFS.ops_table.file.node;
-        node.stream_ops = MEMFS.ops_table.file.stream;
-        node.usedBytes = 0;
-        node.contents = MEMFS.emptyFileContents ??= new Uint8Array(0);
-      } else if (FS.isLink(node.mode)) {
-        node.node_ops = MEMFS.ops_table.link.node;
-        node.stream_ops = MEMFS.ops_table.link.stream;
-      } else if (FS.isChrdev(node.mode)) {
-        node.node_ops = MEMFS.ops_table.chrdev.node;
-        node.stream_ops = MEMFS.ops_table.chrdev.stream;
-      }
-      node.atime = node.mtime = node.ctime = Date.now();
-      if (parent) {
-        parent.contents[name] = node;
-        parent.atime = parent.mtime = parent.ctime = node.atime;
-      }
-      return node;
-    },
-    getFileDataAsTypedArray(node) {
-      assert(FS.isFile(node.mode), "getFileDataAsTypedArray called on non-file");
-      return node.contents.subarray(0, node.usedBytes);
-    },
-    expandFileStorage(node, newCapacity) {
-      var prevCapacity = node.contents.length;
-      if (prevCapacity >= newCapacity) return;
-      newCapacity = Math.max(newCapacity, prevCapacity * (prevCapacity < 1048576 ? 2 : 1.125) >>> 0);
-      if (prevCapacity) newCapacity = Math.max(newCapacity, 256);
-      var oldContents = MEMFS.getFileDataAsTypedArray(node);
-      node.contents = new Uint8Array(newCapacity);
-      node.contents.set(oldContents);
-    },
-    resizeFileStorage(node, newSize) {
-      if (node.usedBytes == newSize) return;
-      var oldContents = node.contents;
-      node.contents = new Uint8Array(newSize);
-      node.contents.set(oldContents.subarray(0, Math.min(newSize, node.usedBytes)));
-      node.usedBytes = newSize;
-    },
-    node_ops: {
-      getattr(node) {
-        var attr = {};
-        attr.dev = FS.isChrdev(node.mode) ? node.id : 1;
-        attr.ino = node.id;
-        attr.mode = node.mode;
-        attr.nlink = 1;
-        attr.uid = 0;
-        attr.gid = 0;
-        attr.rdev = node.rdev;
-        if (FS.isDir(node.mode)) attr.size = 4096;
-        else if (FS.isFile(node.mode)) attr.size = node.usedBytes;
-        else if (FS.isLink(node.mode)) attr.size = node.link.length;
-        else attr.size = 0;
-        attr.atime = new Date(node.atime);
-        attr.mtime = new Date(node.mtime);
-        attr.ctime = new Date(node.ctime);
-        attr.blksize = 4096;
-        attr.blocks = Math.ceil(attr.size / attr.blksize);
-        return attr;
-      },
-      setattr(node, attr) {
-        for (const key of ["mode", "atime", "mtime", "ctime"]) if (attr[key] != null) node[key] = attr[key];
-        if (attr.size !== void 0) MEMFS.resizeFileStorage(node, attr.size);
-      },
-      lookup(parent, name) {
-        throw new FS.ErrnoError(44);
-      },
-      mknod(parent, name, mode, dev) {
-        return MEMFS.createNode(parent, name, mode, dev);
-      },
-      rename(old_node, new_dir, new_name) {
-        var new_node;
-        try {
-          new_node = FS.lookupNode(new_dir, new_name);
-        } catch (e) {}
-        if (new_node && FS.isDir(old_node.mode)) { for (var i in new_node.contents) throw new FS.ErrnoError(55); }
-        delete old_node.parent.contents[old_node.name];
-        new_dir.contents[new_name] = old_node;
-        old_node.name = new_name;
-        new_dir.ctime =
-          new_dir.mtime =
-          old_node.parent.ctime =
-          old_node.parent.mtime =
-            Date.now();
-      },
-      unlink(parent, name) {
-        delete parent.contents[name];
-        parent.ctime = parent.mtime = Date.now();
-      },
-      rmdir(parent, name) {
-        var node = FS.lookupNode(parent, name);
-        for (var i in node.contents) throw new FS.ErrnoError(55);
-        delete parent.contents[name];
-        parent.ctime = parent.mtime = Date.now();
-      },
-      readdir(node) {
-        return [".", "..", ...Object.keys(node.contents)];
-      },
-      symlink(parent, newname, oldpath) {
-        var node = MEMFS.createNode(parent, newname, 41471, 0);
-        node.link = oldpath;
-        return node;
-      },
-      readlink(node) {
-        if (!FS.isLink(node.mode)) throw new FS.ErrnoError(28);
-        return node.link;
-      },
-    },
-    stream_ops: {
-      read(stream, buffer, offset, length, position) {
-        var contents = stream.node.contents;
-        if (position >= stream.node.usedBytes) return 0;
-        var size = Math.min(stream.node.usedBytes - position, length);
-        assert(size >= 0);
-        buffer.set(contents.subarray(position, position + size), offset);
-        return size;
-      },
-      write(stream, buffer, offset, length, position, canOwn) {
-        assert(buffer.subarray, "FS.write expects a TypedArray");
-        if (buffer.buffer === (growMemViews(), HEAP8).buffer) canOwn = false;
-        if (!length) return 0;
-        var node = stream.node;
-        node.mtime = node.ctime = Date.now();
-        if (canOwn) {
-          assert(!position, "canOwn must imply no weird position inside the file");
-          node.contents = buffer.subarray(offset, offset + length);
-          node.usedBytes = length;
-        } else if (!node.usedBytes && !position) {
-          node.contents = buffer.slice(offset, offset + length);
-          node.usedBytes = length;
-        } else {
-          MEMFS.expandFileStorage(node, position + length);
-          node.contents.set(buffer.subarray(offset, offset + length), position);
-          node.usedBytes = Math.max(node.usedBytes, position + length);
-        }
-        return length;
-      },
-      llseek(stream, offset, whence) {
-        var position = offset;
-        if (whence === 1) position += stream.position;
-        else if (whence === 2) { if (FS.isFile(stream.node.mode)) position += stream.node.usedBytes; }
-        if (position < 0) throw new FS.ErrnoError(28);
-        return position;
-      },
-      mmap(stream, length, position, prot, flags) {
-        if (!FS.isFile(stream.node.mode)) throw new FS.ErrnoError(43);
-        var ptr;
-        var allocated;
-        var contents = stream.node.contents;
-        if (!(flags & 2) && contents.buffer === (growMemViews(), HEAP8).buffer) {
-          allocated = false;
-          ptr = contents.byteOffset;
-        } else {
-          allocated = true;
-          ptr = mmapAlloc(length);
-          if (!ptr) throw new FS.ErrnoError(48);
-          if (contents) {
-            if (position > 0 || position + length < contents.length) {
-              if (contents.subarray) contents = contents.subarray(position, position + length);
-              else contents = Array.prototype.slice.call(contents, position, position + length);
-            }
-            (growMemViews(), HEAP8).set(contents, ptr);
-          }
-        }
-        return { ptr, allocated };
-      },
-      msync(stream, buffer, offset, length, mmapFlags) {
-        MEMFS.stream_ops.write(stream, buffer, 0, length, offset, false);
-        return 0;
-      },
-    },
-  };
-  var FS_modeStringToFlags = str => {
-    if (typeof str !== "string") return str;
-    var flags = { r: 0, "r+": 2, w: 577, "w+": 578, a: 1089, "a+": 1090 }[str];
-    if (typeof flags === "undefined") throw new Error(`Unknown file open mode: ${str}`);
-    return flags;
-  };
-  var FS_fileDataToTypedArray = data => {
-    if (typeof data === "string") data = intArrayFromString(data, true);
-    if (!data.subarray) data = new Uint8Array(data);
-    return data;
-  };
-  var FS_getMode = (canRead, canWrite) => {
-    var mode = 0;
-    if (canRead) mode |= 365;
-    if (canWrite) mode |= 146;
-    return mode;
-  };
-  var strError = errno => UTF8ToString(_strerror(errno));
-  var ERRNO_CODES = {
-    EPERM: 63,
-    ENOENT: 44,
-    ESRCH: 71,
-    EINTR: 27,
-    EIO: 29,
-    ENXIO: 60,
-    E2BIG: 1,
-    ENOEXEC: 45,
-    EBADF: 8,
-    ECHILD: 12,
-    EAGAIN: 6,
-    EWOULDBLOCK: 6,
-    ENOMEM: 48,
-    EACCES: 2,
-    EFAULT: 21,
-    ENOTBLK: 105,
-    EBUSY: 10,
-    EEXIST: 20,
-    EXDEV: 75,
-    ENODEV: 43,
-    ENOTDIR: 54,
-    EISDIR: 31,
-    EINVAL: 28,
-    ENFILE: 41,
-    EMFILE: 33,
-    ENOTTY: 59,
-    ETXTBSY: 74,
-    EFBIG: 22,
-    ENOSPC: 51,
-    ESPIPE: 70,
-    EROFS: 69,
-    EMLINK: 34,
-    EPIPE: 64,
-    EDOM: 18,
-    ERANGE: 68,
-    ENOMSG: 49,
-    EIDRM: 24,
-    ECHRNG: 106,
-    EL2NSYNC: 156,
-    EL3HLT: 107,
-    EL3RST: 108,
-    ELNRNG: 109,
-    EUNATCH: 110,
-    ENOCSI: 111,
-    EL2HLT: 112,
-    EDEADLK: 16,
-    ENOLCK: 46,
-    EBADE: 113,
-    EBADR: 114,
-    EXFULL: 115,
-    ENOANO: 104,
-    EBADRQC: 103,
-    EBADSLT: 102,
-    EDEADLOCK: 16,
-    EBFONT: 101,
-    ENOSTR: 100,
-    ENODATA: 116,
-    ETIME: 117,
-    ENOSR: 118,
-    ENONET: 119,
-    ENOPKG: 120,
-    EREMOTE: 121,
-    ENOLINK: 47,
-    EADV: 122,
-    ESRMNT: 123,
-    ECOMM: 124,
-    EPROTO: 65,
-    EMULTIHOP: 36,
-    EDOTDOT: 125,
-    EBADMSG: 9,
-    ENOTUNIQ: 126,
-    EBADFD: 127,
-    EREMCHG: 128,
-    ELIBACC: 129,
-    ELIBBAD: 130,
-    ELIBSCN: 131,
-    ELIBMAX: 132,
-    ELIBEXEC: 133,
-    ENOSYS: 52,
-    ENOTEMPTY: 55,
-    ENAMETOOLONG: 37,
-    ELOOP: 32,
-    EOPNOTSUPP: 138,
-    EPFNOSUPPORT: 139,
-    ECONNRESET: 15,
-    ENOBUFS: 42,
-    EAFNOSUPPORT: 5,
-    EPROTOTYPE: 67,
-    ENOTSOCK: 57,
-    ENOPROTOOPT: 50,
-    ESHUTDOWN: 140,
-    ECONNREFUSED: 14,
-    EADDRINUSE: 3,
-    ECONNABORTED: 13,
-    ENETUNREACH: 40,
-    ENETDOWN: 38,
-    ETIMEDOUT: 73,
-    EHOSTDOWN: 142,
-    EHOSTUNREACH: 23,
-    EINPROGRESS: 26,
-    EALREADY: 7,
-    EDESTADDRREQ: 17,
-    EMSGSIZE: 35,
-    EPROTONOSUPPORT: 66,
-    ESOCKTNOSUPPORT: 137,
-    EADDRNOTAVAIL: 4,
-    ENETRESET: 39,
-    EISCONN: 30,
-    ENOTCONN: 53,
-    ETOOMANYREFS: 141,
-    EUSERS: 136,
-    EDQUOT: 19,
-    ESTALE: 72,
-    ENOTSUP: 138,
-    ENOMEDIUM: 148,
-    EILSEQ: 25,
-    EOVERFLOW: 61,
-    ECANCELED: 11,
-    ENOTRECOVERABLE: 56,
-    EOWNERDEAD: 62,
-    ESTRPIPE: 135,
-  };
-  var asyncLoad = async url => {
-    var arrayBuffer = await readAsync(url);
-    assert(arrayBuffer, `Loading data file "${url}" failed (no arrayBuffer).`);
-    return new Uint8Array(arrayBuffer);
-  };
-  var FS_createDataFile = (...args) => FS.createDataFile(...args);
-  var getUniqueRunDependency = id => {
-    var orig = id;
-    while (1) {
-      if (!runDependencyTracking[id]) return id;
-      id = orig + Math.random();
-    }
-  };
-  var preloadPlugins = [];
-  var FS_handledByPreloadPlugin = async (byteArray, fullname) => {
-    if (typeof Browser !== "undefined") Browser.init();
-    for (var plugin of preloadPlugins) {
-      if (plugin["canHandle"](fullname)) {
-        assert(
-          plugin["handle"].constructor.name === "AsyncFunction",
-          "Filesystem plugin handlers must be async functions (See #24914)",
-        );
-        return plugin["handle"](byteArray, fullname);
-      }
-    }
-    return byteArray;
-  };
-  var FS_preloadFile = async (parent, name, url, canRead, canWrite, dontCreateFile, canOwn, preFinish) => {
-    var fullname = name ? PATH_FS.resolve(PATH.join2(parent, name)) : parent;
-    var dep = getUniqueRunDependency(`cp ${fullname}`);
-    addRunDependency(dep);
-    try {
-      var byteArray = url;
-      if (typeof url === "string") byteArray = await asyncLoad(url);
-      byteArray = await FS_handledByPreloadPlugin(byteArray, fullname);
-      preFinish?.();
-      if (!dontCreateFile) FS_createDataFile(parent, name, byteArray, canRead, canWrite, canOwn);
-    } finally {
-      removeRunDependency(dep);
-    }
-  };
+  var initRandomFill = () => view => (view.set(crypto.getRandomValues(new Uint8Array(view.byteLength))), 0);
+  var randomFill = view => (randomFill = initRandomFill())(view);
   var FS = {
     root: null,
     mounts: [],
@@ -1610,17 +1123,10 @@ async function MirrorModule(moduleArg = {}) {
     initialized: false,
     ignorePermissions: true,
     syncFSRequests: 0,
-    ErrnoError: class extends Error {
+    ErrnoError: class {
       name = "ErrnoError";
       constructor(errno) {
-        super(runtimeInitialized ? strError(errno) : "");
         this.errno = errno;
-        for (var key in ERRNO_CODES) {
-          if (ERRNO_CODES[key] === errno) {
-            this.code = key;
-            break;
-          }
-        }
       }
     },
     FSStream: class {
@@ -1638,7 +1144,7 @@ async function MirrorModule(moduleArg = {}) {
         return (this.flags & 2097155) !== 0;
       }
       get isAppend() {
-        return this.flags & 1024;
+        return this.flags & O_APPEND;
       }
       get flags() {
         return this.shared.flags;
@@ -1737,7 +1243,7 @@ async function MirrorModule(moduleArg = {}) {
           }
           if (FS.isMountpoint(current) && (!islast || opts.follow_mount)) current = current.mounted.root;
           if (FS.isLink(current.mode) && (!islast || opts.follow)) {
-            if (!current.node_ops.readlink) throw new FS.ErrnoError(52);
+            if (!current.node_ops.readlink) throw new FS.ErrnoError(ENOSYS);
             var link = current.node_ops.readlink(current);
             if (!PATH.isAbs(link)) link = PATH.dirname(current_path) + "/" + link;
             path = link + "/" + parts.slice(i + 1).join("/");
@@ -1795,7 +1301,6 @@ async function MirrorModule(moduleArg = {}) {
       return FS.lookup(parent, name);
     },
     createNode(parent, name, mode, rdev) {
-      assert(typeof parent === "object");
       var node = new FS.FSNode(parent, name, mode, rdev);
       FS.hashAddNode(node);
       return node;
@@ -1876,26 +1381,24 @@ async function MirrorModule(moduleArg = {}) {
       if (!node) return 44;
       if (FS.isLink(node.mode)) return 32;
       var mode = FS.flagsToPermissionString(flags);
-      if (FS.isDir(node.mode)) { if (mode !== "r" || flags & 576) return 31; }
+      if (FS.isDir(node.mode)) { if (mode !== "r" || flags & (512 | O_CREAT)) return 31; }
       return FS.nodePermissions(node, mode);
     },
     checkOpExists(op, err) {
       if (!op) throw new FS.ErrnoError(err);
       return op;
     },
-    MAX_OPEN_FDS: 4096,
     nextfd() {
-      for (var fd = 0; fd <= FS.MAX_OPEN_FDS; fd++) if (!FS.streams[fd]) return fd;
+      for (var fd = 0; fd <= FS_MAX_OPEN_FDS; fd++) if (!FS.streams[fd]) return fd;
       throw new FS.ErrnoError(33);
     },
     getStreamChecked(fd) {
       var stream = FS.getStream(fd);
-      if (!stream) throw new FS.ErrnoError(8);
+      if (!stream) throw new FS.ErrnoError(EBADF);
       return stream;
     },
     getStream: fd => FS.streams[fd],
     createStream(stream, fd = -1) {
-      assert(fd >= -1);
       stream = Object.assign(new FS.FSStream(), stream);
       if (fd == -1) fd = FS.nextfd();
       stream.fd = fd;
@@ -1918,7 +1421,7 @@ async function MirrorModule(moduleArg = {}) {
       try {
         setattr(arg, attr);
       } catch (e) {
-        if (e instanceof RangeError) throw new FS.ErrnoError(22);
+        if (e instanceof RangeError) throw new FS.ErrnoError(EFBIG);
         throw e;
       }
     },
@@ -1961,7 +1464,6 @@ async function MirrorModule(moduleArg = {}) {
       var mounts = FS.getMounts(FS.root.mount);
       var completed = 0;
       function doCallback(errCode) {
-        assert(FS.syncFSRequests > 0);
         FS.syncFSRequests--;
         return callback(errCode);
       }
@@ -1981,7 +1483,6 @@ async function MirrorModule(moduleArg = {}) {
       }
     },
     mount(type, opts, mountpoint) {
-      if (typeof type === "string") throw type;
       var root = mountpoint === "/";
       var pseudo = !mountpoint;
       var node;
@@ -2006,7 +1507,7 @@ async function MirrorModule(moduleArg = {}) {
     },
     unmount(mountpoint) {
       var lookup = FS.lookupPath(mountpoint, { follow_mount: false });
-      if (!FS.isMountpoint(lookup.node)) throw new FS.ErrnoError(28);
+      if (!FS.isMountpoint(lookup.node)) throw new FS.ErrnoError(EINVAL);
       var node = lookup.node;
       var mount = node.mounted;
       var mounts = FS.getMounts(mount);
@@ -2019,7 +1520,6 @@ async function MirrorModule(moduleArg = {}) {
       }
       node.mounted = null;
       var idx = node.mount.mounts.indexOf(mount);
-      assert(idx !== -1);
       node.mount.mounts.splice(idx, 1);
     },
     lookup(parent, name) {
@@ -2029,7 +1529,7 @@ async function MirrorModule(moduleArg = {}) {
       var lookup = FS.lookupPath(path, { parent: true });
       var parent = lookup.node;
       var name = PATH.basename(path);
-      if (!name) throw new FS.ErrnoError(28);
+      if (!name) throw new FS.ErrnoError(EINVAL);
       if (name === "." || name === "..") throw new FS.ErrnoError(20);
       var errCode = FS.mayCreate(parent, name);
       if (errCode) throw new FS.ErrnoError(errCode);
@@ -2125,7 +1625,7 @@ async function MirrorModule(moduleArg = {}) {
       if (old_dir.mount !== new_dir.mount) throw new FS.ErrnoError(75);
       var old_node = FS.lookupNode(old_dir, old_name);
       var relative = PATH_FS.relative(old_path, new_dirname);
-      if (relative.charAt(0) !== ".") throw new FS.ErrnoError(28);
+      if (relative.charAt(0) !== ".") throw new FS.ErrnoError(EINVAL);
       relative = PATH_FS.relative(new_path, old_dirname);
       if (relative.charAt(0) !== ".") throw new FS.ErrnoError(55);
       var new_node;
@@ -2190,7 +1690,7 @@ async function MirrorModule(moduleArg = {}) {
       var lookup = FS.lookupPath(path);
       var link = lookup.node;
       if (!link) throw new FS.ErrnoError(44);
-      if (!link.node_ops.readlink) throw new FS.ErrnoError(28);
+      if (!link.node_ops.readlink) throw new FS.ErrnoError(EINVAL);
       return link.node_ops.readlink(link);
     },
     stat(path, dontFollow = false) {
@@ -2249,13 +1749,13 @@ async function MirrorModule(moduleArg = {}) {
     },
     doTruncate(stream, node, len) {
       if (FS.isDir(node.mode)) throw new FS.ErrnoError(31);
-      if (!FS.isFile(node.mode)) throw new FS.ErrnoError(28);
+      if (!FS.isFile(node.mode)) throw new FS.ErrnoError(EINVAL);
       var errCode = FS.nodePermissions(node, "w");
       if (errCode) throw new FS.ErrnoError(errCode);
       FS.doSetAttr(stream, node, { size: len, timestamp: Date.now() });
     },
     truncate(path, len) {
-      if (len < 0) throw new FS.ErrnoError(28);
+      if (len < 0) throw new FS.ErrnoError(EINVAL);
       var node;
       if (typeof path === "string") {
         var lookup = FS.lookupPath(path, { follow: true });
@@ -2265,7 +1765,7 @@ async function MirrorModule(moduleArg = {}) {
     },
     ftruncate(fd, len) {
       var stream = FS.getStreamChecked(fd);
-      if (len < 0 || (stream.flags & 2097155) === 0) throw new FS.ErrnoError(28);
+      if (len < 0 || (stream.flags & 2097155) === 0) throw new FS.ErrnoError(EINVAL);
       FS.doTruncate(stream, stream.node, len);
     },
     utime(path, atime, mtime, dontFollow = false) {
@@ -2275,19 +1775,17 @@ async function MirrorModule(moduleArg = {}) {
     open(path, flags, mode = 438) {
       if (path === "") throw new FS.ErrnoError(44);
       flags = FS_modeStringToFlags(flags);
-      if (flags & 64) mode = mode & 4095 | 32768;
+      if (flags & O_CREAT) mode = mode & 4095 | 32768;
       else mode = 0;
       var node;
       var isDirPath;
       if (typeof path === "object") node = path;
       else {
         isDirPath = path.endsWith("/");
-        var lookup = FS.lookupPath(path, { follow: !(flags & 131072), noent_okay: true });
-        node = lookup.node;
-        path = lookup.path;
+        ({ node, path } = FS.lookupPath(path, { follow: !(flags & 131072), noent_okay: true }));
       }
       var created = false;
-      if (flags & 64) {
+      if (flags & O_CREAT) {
         if (node) { if (flags & 128) throw new FS.ErrnoError(20); }
         else if (isDirPath) throw new FS.ErrnoError(31);
         else {
@@ -2319,7 +1817,7 @@ async function MirrorModule(moduleArg = {}) {
       return stream;
     },
     close(stream) {
-      if (FS.isClosed(stream)) throw new FS.ErrnoError(8);
+      if (FS.isClosed(stream)) throw new FS.ErrnoError(EBADF);
       if (stream.getdents) stream.getdents = null;
       stream.node?.notifyListeners(32);
       try {
@@ -2335,20 +1833,19 @@ async function MirrorModule(moduleArg = {}) {
       return stream.fd === null;
     },
     llseek(stream, offset, whence) {
-      if (FS.isClosed(stream)) throw new FS.ErrnoError(8);
+      if (FS.isClosed(stream)) throw new FS.ErrnoError(EBADF);
       if (!stream.seekable || !stream.stream_ops.llseek) throw new FS.ErrnoError(70);
-      if (whence != 0 && whence != 1 && whence != 2) throw new FS.ErrnoError(28);
+      if (whence != SEEK_SET && whence != 1 && whence != 2) throw new FS.ErrnoError(EINVAL);
       stream.position = stream.stream_ops.llseek(stream, offset, whence);
       stream.ungotten = [];
       return stream.position;
     },
     read(stream, buffer, offset, length, position) {
-      assert(offset >= 0);
-      if (length < 0 || position < 0) throw new FS.ErrnoError(28);
-      if (FS.isClosed(stream)) throw new FS.ErrnoError(8);
-      if ((stream.flags & 2097155) === 1) throw new FS.ErrnoError(8);
+      if (length < 0 || position < 0) throw new FS.ErrnoError(EINVAL);
+      if (FS.isClosed(stream)) throw new FS.ErrnoError(EBADF);
+      if ((stream.flags & 2097155) === 1) throw new FS.ErrnoError(EBADF);
       if (FS.isDir(stream.node.mode)) throw new FS.ErrnoError(31);
-      if (!stream.stream_ops.read) throw new FS.ErrnoError(28);
+      if (!stream.stream_ops.read) throw new FS.ErrnoError(EINVAL);
       var seeking = typeof position !== "undefined";
       if (!seeking) position = stream.position;
       else if (!stream.seekable) throw new FS.ErrnoError(70);
@@ -2357,14 +1854,12 @@ async function MirrorModule(moduleArg = {}) {
       return bytesRead;
     },
     write(stream, buffer, offset, length, position, canOwn) {
-      assert(offset >= 0);
-      assert(buffer.subarray, "FS.write expects a TypedArray");
-      if (length < 0 || position < 0) throw new FS.ErrnoError(28);
-      if (FS.isClosed(stream)) throw new FS.ErrnoError(8);
-      if ((stream.flags & 2097155) === 0) throw new FS.ErrnoError(8);
+      if (length < 0 || position < 0) throw new FS.ErrnoError(EINVAL);
+      if (FS.isClosed(stream)) throw new FS.ErrnoError(EBADF);
+      if ((stream.flags & 2097155) === 0) throw new FS.ErrnoError(EBADF);
       if (FS.isDir(stream.node.mode)) throw new FS.ErrnoError(31);
-      if (!stream.stream_ops.write) throw new FS.ErrnoError(28);
-      if (stream.seekable && stream.flags & 1024) FS.llseek(stream, 0, 2);
+      if (!stream.stream_ops.write) throw new FS.ErrnoError(EINVAL);
+      if (stream.seekable && stream.flags & O_APPEND) FS.llseek(stream, 0, 2);
       var seeking = typeof position !== "undefined";
       if (!seeking) position = stream.position;
       else if (!stream.seekable) throw new FS.ErrnoError(70);
@@ -2373,19 +1868,18 @@ async function MirrorModule(moduleArg = {}) {
       return bytesWritten;
     },
     mmap(stream, length, position, prot, flags) {
-      if (prot & 2 && !(flags & 2) && (stream.flags & 2097155) !== 2) throw new FS.ErrnoError(2);
+      if (prot & PROT_WRITE && !(flags & 2) && (stream.flags & 2097155) !== 2) throw new FS.ErrnoError(2);
       if ((stream.flags & 2097155) === 1) throw new FS.ErrnoError(2);
       if (!stream.stream_ops.mmap) throw new FS.ErrnoError(43);
-      if (!length) throw new FS.ErrnoError(28);
+      if (!length) throw new FS.ErrnoError(EINVAL);
       return stream.stream_ops.mmap(stream, length, position, prot, flags);
     },
     msync(stream, buffer, offset, length, mmapFlags) {
-      assert(offset >= 0);
       if (!stream.stream_ops.msync) return 0;
       return stream.stream_ops.msync(stream, buffer, offset, length, mmapFlags);
     },
     ioctl(stream, cmd, arg) {
-      if (!stream.stream_ops.ioctl) throw new FS.ErrnoError(59);
+      if (!stream.stream_ops.ioctl) throw new FS.ErrnoError(ENOTTY);
       return stream.stream_ops.ioctl(stream, cmd, arg);
     },
     readFile(path, opts = {}) {
@@ -2402,7 +1896,7 @@ async function MirrorModule(moduleArg = {}) {
       return buf;
     },
     writeFile(path, data, opts = {}) {
-      opts.flags ??= 577;
+      opts.flags ??= 513 | O_CREAT;
       var stream = FS.open(path, opts.flags, opts.mode);
       data = FS_fileDataToTypedArray(data);
       FS.write(stream, data, 0, data.byteLength, void 0, opts.canOwn);
@@ -2487,12 +1981,9 @@ async function MirrorModule(moduleArg = {}) {
       else FS.symlink("/dev/tty", "/dev/stdout");
       if (error) FS.createDevice("/dev", "stderr", null, error);
       else FS.symlink("/dev/tty1", "/dev/stderr");
-      var stdin = FS.open("/dev/stdin", 0);
-      var stdout = FS.open("/dev/stdout", 1);
-      var stderr = FS.open("/dev/stderr", 1);
-      assert(stdin.fd === 0, `invalid handle for stdin (${stdin.fd})`);
-      assert(stdout.fd === 1, `invalid handle for stdout (${stdout.fd})`);
-      assert(stderr.fd === 2, `invalid handle for stderr (${stderr.fd})`);
+      FS.open("/dev/stdin", 0);
+      FS.open("/dev/stdout", 1);
+      FS.open("/dev/stderr", 1);
     },
     staticInit() {
       FS.nameTable.length = 4096;
@@ -2502,10 +1993,6 @@ async function MirrorModule(moduleArg = {}) {
       FS.createSpecialDirectories();
     },
     init(input, output, error) {
-      assert(
-        !FS.initialized,
-        "FS.init was previously called. If you want to initialize later with custom parameters, remove any earlier calls (note that one is automatically added to the generated code)",
-      );
       FS.initialized = true;
       input ??= Module["stdin"];
       output ??= Module["stdout"];
@@ -2514,11 +2001,9 @@ async function MirrorModule(moduleArg = {}) {
     },
     quit() {
       FS.initialized = false;
-      _fflush(0);
       for (var stream of FS.streams) if (stream) FS.close(stream);
     },
     analyzePath(path, dontResolveLastLink = false) {
-      warnOnce("FS.analyzePath is deprecated; use FS.lookupPath or FS.stat instead");
       try {
         var lookup = FS.lookupPath(path, { follow: !dontResolveLastLink });
         path = lookup.path;
@@ -2583,7 +2068,7 @@ async function MirrorModule(moduleArg = {}) {
       if (data) {
         data = FS_fileDataToTypedArray(data);
         FS.chmod(node, mode | 146);
-        var stream = FS.open(node, 577);
+        var stream = FS.open(node, 513 | O_CREAT);
         FS.write(stream, data, 0, data.length, 0, canOwn);
         FS.close(stream);
         FS.chmod(node, mode);
@@ -2748,7 +2233,6 @@ async function MirrorModule(moduleArg = {}) {
         var contents = stream.node.contents;
         if (position >= contents.length) return 0;
         var size = Math.min(contents.length - position, length);
-        assert(size >= 0);
         if (contents.slice) { for (var i = 0; i < size; i++) buffer[offset + i] = contents[position + i]; }
         else for (i = 0; i < size; i++) buffer[offset + i] = contents.get(position + i);
         return size;
@@ -2767,6 +2251,17 @@ async function MirrorModule(moduleArg = {}) {
       node.stream_ops = stream_ops;
       return node;
     },
+  };
+  var UTF8ToString_cache = {};
+  var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
+    var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 1699285;
+    if (useCache) {
+      var rtn = UTF8ToString_cache[ptr];
+      if (rtn != null) return rtn;
+    }
+    rtn = ptr ? UTF8ArrayToString((growMemViews(), HEAPU8), ptr, maxBytesToRead, ignoreNul) : "";
+    if (useCache) UTF8ToString_cache[ptr] = rtn;
+    return rtn;
   };
   var SYSCALLS = {
     currentUmask: 18,
@@ -2844,62 +2339,75 @@ async function MirrorModule(moduleArg = {}) {
       return -e.errno;
     }
   }
+  const O_CLOEXEC = 524288;
   function ___syscall_dup3(fd, newfd, flags) {
     if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(4, 0, 1, fd, newfd, flags);
     try {
-      if (fd === newfd) return -28;
-      if (flags & -524289) return -28;
+      if (fd === newfd) return -EINVAL;
+      if (flags & ~O_CLOEXEC) return -EINVAL;
       var old = SYSCALLS.getStreamFromFD(fd);
-      if (newfd < 0 || newfd >= FS.MAX_OPEN_FDS) return -8;
+      if (newfd < 0 || newfd >= FS_MAX_OPEN_FDS) return -EBADF;
       var existing = FS.getStream(newfd);
       if (existing) FS.close(existing);
       var stream = FS.dupStream(old, newfd);
-      if (flags & 524288) stream.flags |= 524288;
+      if (flags & O_CLOEXEC) stream.flags |= O_CLOEXEC;
       return stream.fd;
     } catch (e) {
       if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
       return -e.errno;
     }
   }
+  const F_DUPFD = 0;
+  const F_GETFD = 1;
+  const F_GETFL = 3;
+  const F_GETLK = 12;
+  const F_SETFD = 2;
+  const F_SETFL = 4;
+  const F_SETLK = 13;
+  const F_SETLKW = 14;
+  const F_UNLCK = 2;
+  var HEAP16;
+  const O_ASYNC = 8192;
+  const O_DIRECT = 16384;
+  const O_NOATIME = 262144;
+  const O_NONBLOCK = 2048;
   var syscallGetVarargI = () => {
-    assert(SYSCALLS.varargs != void 0);
     var ret = (growMemViews(), HEAP32)[+SYSCALLS.varargs >> 2];
     SYSCALLS.varargs += 4;
     return ret;
   };
-  var syscallGetVarargP = syscallGetVarargI;
-  var HEAP16;
   function ___syscall_fcntl64(fd, cmd, varargs) {
     if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(5, 0, 1, fd, cmd, varargs);
     SYSCALLS.varargs = varargs;
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       switch (cmd) {
-        case 0:
+        case F_DUPFD:
           var arg = syscallGetVarargI();
-          if (arg < 0) return -28;
+          if (arg < 0) return -EINVAL;
           while (FS.streams[arg]) arg++;
           var newStream;
           newStream = FS.dupStream(stream, arg);
           return newStream.fd;
-        case 1:
-        case 2:
+        case F_GETFD:
+        case F_SETFD:
           return 0;
-        case 3:
+        case F_GETFL:
           return stream.flags;
-        case 4:
+        case F_SETFL:
           arg = syscallGetVarargI();
-          stream.flags = stream.flags & -289793 | arg & 289792;
+          var mask = O_APPEND | O_ASYNC | O_DIRECT | O_NOATIME | O_NONBLOCK;
+          stream.flags = stream.flags & ~mask | arg & mask;
           return 0;
-        case 12:
+        case F_GETLK:
           arg = syscallGetVarargP();
-          (growMemViews(), HEAP16)[arg + 0 >> 1] = 2;
+          (growMemViews(), HEAP16)[arg + 0 >> 1] = F_UNLCK;
           return 0;
-        case 13:
-        case 14:
+        case F_SETLK:
+        case F_SETLKW:
           return 0;
       }
-      return -28;
+      return -EINVAL;
     } catch (e) {
       if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
       return -e.errno;
@@ -2914,17 +2422,33 @@ async function MirrorModule(moduleArg = {}) {
       return -e.errno;
     }
   }
+  const FIONBIO = 21537;
+  const FIONREAD = 21531;
+  const NCCS = 32;
+  const TCFLSH = 21515;
+  const TCGETA = 21509;
+  const TCGETS = 21505;
+  const TCSETA = 21510;
+  const TCSETAF = 21512;
+  const TCSETAW = 21511;
+  const TCSETS = 21506;
+  const TCSETSF = 21508;
+  const TCSETSW = 21507;
+  const TIOCGPGRP = 21519;
+  const TIOCGWINSZ = 21523;
+  const TIOCSPGRP = 21520;
+  const TIOCSWINSZ = 21524;
   function ___syscall_ioctl(fd, op, varargs) {
     if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(7, 0, 1, fd, op, varargs);
     SYSCALLS.varargs = varargs;
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
       switch (op) {
-        case 21509:
-          if (!stream.tty) return -59;
+        case TCGETA:
+          if (!stream.tty) return -ENOTTY;
           return 0;
-        case 21505:
-          if (!stream.tty) return -59;
+        case TCGETS:
+          if (!stream.tty) return -ENOTTY;
           if (stream.tty.ops.ioctl_tcgets) {
             var termios = stream.tty.ops.ioctl_tcgets(stream);
             var argp = syscallGetVarargP();
@@ -2932,19 +2456,19 @@ async function MirrorModule(moduleArg = {}) {
             (growMemViews(), HEAP32)[argp + 4 >> 2] = termios.c_oflag || 0;
             (growMemViews(), HEAP32)[argp + 8 >> 2] = termios.c_cflag || 0;
             (growMemViews(), HEAP32)[argp + 12 >> 2] = termios.c_lflag || 0;
-            for (var i = 0; i < 32; i++) (growMemViews(), HEAP8)[argp + i + 17] = termios.c_cc[i] || 0;
+            for (var i = 0; i < NCCS; i++) (growMemViews(), HEAP8)[argp + i + 17] = termios.c_cc[i] || 0;
             return 0;
           }
           return 0;
-        case 21510:
-        case 21511:
-        case 21512:
-          if (!stream.tty) return -59;
+        case TCSETA:
+        case TCSETAW:
+        case TCSETAF:
+          if (!stream.tty) return -ENOTTY;
           return 0;
-        case 21506:
-        case 21507:
-        case 21508:
-          if (!stream.tty) return -59;
+        case TCSETS:
+        case TCSETSW:
+        case TCSETSF:
+          if (!stream.tty) return -ENOTTY;
           if (stream.tty.ops.ioctl_tcsets) {
             argp = syscallGetVarargP();
             var c_iflag = (growMemViews(), HEAP32)[argp >> 2];
@@ -2952,24 +2476,24 @@ async function MirrorModule(moduleArg = {}) {
             var c_cflag = (growMemViews(), HEAP32)[argp + 8 >> 2];
             var c_lflag = (growMemViews(), HEAP32)[argp + 12 >> 2];
             var c_cc = [];
-            for (i = 0; i < 32; i++) c_cc.push((growMemViews(), HEAP8)[argp + i + 17]);
+            for (i = 0; i < NCCS; i++) c_cc.push((growMemViews(), HEAP8)[argp + i + 17]);
             return stream.tty.ops.ioctl_tcsets(stream.tty, op, { c_iflag, c_oflag, c_cflag, c_lflag, c_cc });
           }
           return 0;
-        case 21519:
-          if (!stream.tty) return -59;
+        case TIOCGPGRP:
+          if (!stream.tty) return -ENOTTY;
           argp = syscallGetVarargP();
           (growMemViews(), HEAP32)[argp >> 2] = 0;
           return 0;
-        case 21520:
-          if (!stream.tty) return -59;
-          return -28;
-        case 21537:
-        case 21531:
+        case TIOCSPGRP:
+          if (!stream.tty) return -ENOTTY;
+          return -EINVAL;
+        case FIONBIO:
+        case FIONREAD:
           argp = syscallGetVarargP();
           return FS.ioctl(stream, op, argp);
-        case 21523:
-          if (!stream.tty) return -59;
+        case TIOCGWINSZ:
+          if (!stream.tty) return -ENOTTY;
           if (stream.tty.ops.ioctl_tiocgwinsz) {
             var winsize = stream.tty.ops.ioctl_tiocgwinsz(stream.tty);
             argp = syscallGetVarargP();
@@ -2977,14 +2501,14 @@ async function MirrorModule(moduleArg = {}) {
             (growMemViews(), HEAP16)[argp + 2 >> 1] = winsize[1];
           }
           return 0;
-        case 21524:
-          if (!stream.tty) return -59;
+        case TIOCSWINSZ:
+          if (!stream.tty) return -ENOTTY;
           return 0;
-        case 21515:
-          if (!stream.tty) return -59;
+        case TCFLSH:
+          if (!stream.tty) return -ENOTTY;
           return 0;
         default:
-          return -28;
+          return -EINVAL;
       }
     } catch (e) {
       if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -3001,14 +2525,16 @@ async function MirrorModule(moduleArg = {}) {
       return -e.errno;
     }
   }
+  const AT_EMPTY_PATH = 4096;
+  const AT_NO_AUTOMOUNT = 2048;
+  const AT_SYMLINK_NOFOLLOW = 256;
   function ___syscall_newfstatat(dirfd, path, buf, flags) {
     if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(9, 0, 1, dirfd, path, buf, flags);
     try {
       path = SYSCALLS.getStr(path);
-      var nofollow = flags & 256;
-      var allowEmpty = flags & 4096;
-      flags &= -6401;
-      assert(!flags, `unknown flags in __syscall_newfstatat: ${flags}`);
+      var nofollow = flags & AT_SYMLINK_NOFOLLOW;
+      var allowEmpty = flags & AT_EMPTY_PATH;
+      flags &= ~(AT_SYMLINK_NOFOLLOW | AT_EMPTY_PATH | AT_NO_AUTOMOUNT);
       path = SYSCALLS.calculateAt(dirfd, path, allowEmpty);
       return SYSCALLS.writeStat(buf, nofollow ? FS.lstat(path) : FS.stat(path));
     } catch (e) {
@@ -3023,7 +2549,7 @@ async function MirrorModule(moduleArg = {}) {
       path = SYSCALLS.getStr(path);
       path = SYSCALLS.calculateAt(dirfd, path);
       var mode = varargs ? syscallGetVarargI() : 0;
-      if (flags & 64) mode &= ~SYSCALLS.currentUmask;
+      if (flags & O_CREAT) mode &= ~SYSCALLS.currentUmask;
       return FS.open(path, flags, mode).fd;
     } catch (e) {
       if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -3040,59 +2566,39 @@ async function MirrorModule(moduleArg = {}) {
       return -e.errno;
     }
   }
+  const AT_REMOVEDIR = 512;
   function ___syscall_unlinkat(dirfd, path, flags) {
     if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(12, 0, 1, dirfd, path, flags);
     try {
       path = SYSCALLS.getStr(path);
       path = SYSCALLS.calculateAt(dirfd, path);
       if (!flags) FS.unlink(path);
-      else if (flags === 512) FS.rmdir(path);
-      else return -28;
+      else if (flags === AT_REMOVEDIR) FS.rmdir(path);
+      else return -EINVAL;
       return 0;
     } catch (e) {
       if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
       return -e.errno;
     }
   }
-  var __abort_js = () => abort("native code called abort()");
+  var __abort_js = () => abort("");
+  var AsciiToString_cache = {};
   var AsciiToString = ptr => {
+    var origPtr = ptr;
+    var useCache = ptr >= 1024 && ptr < 1699285;
+    if (useCache) {
+      var rtn = AsciiToString_cache[origPtr];
+      if (rtn != null) return rtn;
+    }
     var str = "";
     while (1) {
       var ch = (growMemViews(), HEAPU8)[ptr++];
-      if (!ch) return str;
+      if (!ch) break;
       str += String.fromCharCode(ch);
     }
+    if (useCache) AsciiToString_cache[origPtr] = str;
+    return str;
   };
-  var awaitingDependencies = {};
-  var registeredTypes = {};
-  var typeDependencies = {};
-  class BindingError extends Error {
-    constructor(message) {
-      super(message);
-      this.name = "BindingError";
-    }
-  }
-  var throwBindingError = message => {
-    throw new BindingError(message);
-  };
-  function sharedRegisterType(rawType, registeredInstance, options = {}) {
-    var name = registeredInstance.name;
-    if (!rawType) throwBindingError(`type "${name}" must have a positive integer typeid pointer`);
-    if (registeredTypes.hasOwnProperty(rawType)) {
-      if (options.ignoreDuplicateRegistrations) return;
-      else throwBindingError(`Cannot register type '${name}' twice`);
-    }
-    registeredTypes[rawType] = registeredInstance;
-    delete typeDependencies[rawType];
-    if (awaitingDependencies.hasOwnProperty(rawType)) {
-      var callbacks = awaitingDependencies[rawType];
-      delete awaitingDependencies[rawType];
-      callbacks.forEach(cb => cb());
-    }
-  }
-  function registerType(rawType, registeredInstance, options = {}) {
-    return sharedRegisterType(rawType, registeredInstance, options);
-  }
   var HEAPU16;
   var HEAPU64;
   var integerReadValueFromPointer = (name, width, signed) => {
@@ -3115,22 +2621,37 @@ async function MirrorModule(moduleArg = {}) {
         throw new TypeError(`invalid integer width (${width}): ${name}`);
     }
   };
-  var embindRepr = v => {
-    if (v === null) return "null";
-    var t = typeof v;
-    if (t === "object" || t === "array" || t === "function") return v.toString();
-    else return "" + v;
-  };
-  var assertIntegerRange = (typeName, value, minRange, maxRange) => {
-    if (value < minRange || value > maxRange) {
-      throw new TypeError(
-        `Passing a number "${
-          embindRepr(value)
-        }" from JS side to C/C++ side to an argument of type "${typeName}", which is outside the valid range [${minRange}, ${maxRange}]!`,
-      );
+  var awaitingDependencies = {};
+  var registeredTypes = {};
+  class BindingError extends Error {
+    constructor(message) {
+      super(message);
+      this.name = "BindingError";
     }
+  }
+  var throwBindingError = message => {
+    throw new BindingError(message);
   };
-  var __embind_register_bigint = (primitiveType, name, size, minRange, maxRange) => {
+  var typeDependencies = {};
+  function sharedRegisterType(typeID, registeredInstance, options = {}) {
+    var name = registeredInstance.name;
+    if (!typeID) throwBindingError(`type "${name}" must have a positive integer typeid pointer`);
+    if (registeredTypes[typeID]) {
+      if (options.ignoreDuplicateRegistrations) return;
+      else throwBindingError(`Cannot register type '${name}' twice`);
+    }
+    registeredTypes[typeID] = registeredInstance;
+    delete typeDependencies[typeID];
+    if (awaitingDependencies[typeID]) {
+      var callbacks = awaitingDependencies[typeID];
+      delete awaitingDependencies[typeID];
+      callbacks.forEach(cb => cb());
+    }
+  }
+  function registerType(typeID, registeredInstance, options = {}) {
+    return sharedRegisterType(typeID, registeredInstance, options);
+  }
+  var __embind_register_bigint = (typeID, name, size, minRange, maxRange) => {
     name = AsciiToString(name);
     const isUnsignedType = minRange === 0n;
     let fromWireType = value => value;
@@ -3139,22 +2660,19 @@ async function MirrorModule(moduleArg = {}) {
       fromWireType = value => BigInt.asUintN(bitSize, value);
       maxRange = fromWireType(maxRange);
     }
-    registerType(primitiveType, {
+    registerType(typeID, {
       name,
       fromWireType,
       toWireType: (destructors, value) => {
         if (typeof value === "number") value = BigInt(value);
-        else if (typeof value !== "bigint") throw new TypeError(`Cannot convert "${embindRepr(value)}" to ${name}`);
-        assertIntegerRange(name, value, minRange, maxRange);
         return value;
       },
       readValueFromPointer: integerReadValueFromPointer(name, size, !isUnsignedType),
-      destructorFunction: null,
     });
   };
-  var __embind_register_bool = (rawType, name, trueValue, falseValue) => {
+  var __embind_register_bool = (typeID, name, trueValue, falseValue) => {
     name = AsciiToString(name);
-    registerType(rawType, {
+    registerType(typeID, {
       name,
       fromWireType: function(wt) {
         return !!wt;
@@ -3165,8 +2683,46 @@ async function MirrorModule(moduleArg = {}) {
       readValueFromPointer: function(pointer) {
         return this.fromWireType((growMemViews(), HEAPU8)[pointer]);
       },
-      destructorFunction: null,
     });
+  };
+  var finalizationRegistry = false;
+  var detachFinalizer = () => {};
+  var runDestructor = $$ => {
+    if ($$.smartPtr) $$.smartPtrType.rawDestructor($$.smartPtr);
+    else $$.ptrType.registeredClass.rawDestructor($$.ptr);
+  };
+  var releaseClassHandle = $$ => {
+    $$.count.value -= 1;
+    var toDelete = 0 === $$.count.value;
+    if (toDelete) runDestructor($$);
+  };
+  var attachFinalizer = handle => {
+    if (!globalThis.FinalizationRegistry) {
+      attachFinalizer = handle => handle;
+      return handle;
+    }
+    finalizationRegistry = new FinalizationRegistry(info => {
+      releaseClassHandle(info.$$);
+    });
+    attachFinalizer = handle => {
+      var $$ = handle.$$;
+      var hasSmartPtr = !!$$.smartPtr;
+      if (hasSmartPtr) {
+        var info = { $$ };
+        finalizationRegistry.register(handle, info, handle);
+      }
+      return handle;
+    };
+    detachFinalizer = handle => finalizationRegistry.unregister(handle);
+    return attachFinalizer(handle);
+  };
+  var deletionQueue = [];
+  var flushPendingDeletes = () => {
+    while (deletionQueue.length) {
+      var obj = deletionQueue.pop();
+      obj.$$.deleteScheduled = false;
+      obj["delete"]();
+    }
   };
   var shallowCopyInternalPointer = o => ({
     count: o.count,
@@ -3184,181 +2740,7 @@ async function MirrorModule(moduleArg = {}) {
       }(obj) + " instance already deleted",
     );
   };
-  var finalizationRegistry = false;
-  var detachFinalizer = () => {};
-  var runDestructor = $$ => {
-    if ($$.smartPtr) $$.smartPtrType.rawDestructor($$.smartPtr);
-    else $$.ptrType.registeredClass.rawDestructor($$.ptr);
-  };
-  var releaseClassHandle = $$ => {
-    $$.count.value -= 1;
-    var toDelete = 0 === $$.count.value;
-    if (toDelete) runDestructor($$);
-  };
-  var downcastPointer = (ptr, ptrClass, desiredClass) => {
-    if (ptrClass === desiredClass) return ptr;
-    if (void 0 === desiredClass.baseClass) return null;
-    var rv = downcastPointer(ptr, ptrClass, desiredClass.baseClass);
-    if (rv === null) return null;
-    return desiredClass.downcast(rv);
-  };
-  var registeredPointers = {};
-  var registeredInstances = {};
-  var getBasestPointer = (class_, ptr) => {
-    if (ptr === void 0) throwBindingError("ptr should not be undefined");
-    while (class_.baseClass) {
-      ptr = class_.upcast(ptr);
-      class_ = class_.baseClass;
-    }
-    return ptr;
-  };
-  var getInheritedInstance = (class_, ptr) => {
-    ptr = getBasestPointer(class_, ptr);
-    return registeredInstances[ptr];
-  };
-  class InternalError extends Error {
-    constructor(message) {
-      super(message);
-      this.name = "InternalError";
-    }
-  }
-  var throwInternalError = message => {
-    throw new InternalError(message);
-  };
-  var makeClassHandle = (prototype, record) => {
-    if (!record.ptrType || !record.ptr) throwInternalError("makeClassHandle requires ptr and ptrType");
-    var hasSmartPtrType = !!record.smartPtrType;
-    var hasSmartPtr = !!record.smartPtr;
-    if (hasSmartPtrType !== hasSmartPtr) throwInternalError("Both smartPtrType and smartPtr must be specified");
-    record.count = { value: 1 };
-    return attachFinalizer(Object.create(prototype, { $$: { value: record, writable: true } }));
-  };
-  function RegisteredPointer_fromWireType(ptr) {
-    var rawPointer = this.getPointee(ptr);
-    if (!rawPointer) {
-      this.destructor(ptr);
-      return null;
-    }
-    var registeredInstance = getInheritedInstance(this.registeredClass, rawPointer);
-    if (void 0 !== registeredInstance) {
-      if (0 === registeredInstance.$$.count.value) {
-        registeredInstance.$$.ptr = rawPointer;
-        registeredInstance.$$.smartPtr = ptr;
-        return registeredInstance["clone"]();
-      } else {
-        var rv = registeredInstance["clone"]();
-        this.destructor(ptr);
-        return rv;
-      }
-    }
-    function makeDefaultHandle() {
-      if (this.isSmartPointer) {
-        return makeClassHandle(this.registeredClass.instancePrototype, {
-          ptrType: this.pointeeType,
-          ptr: rawPointer,
-          smartPtrType: this,
-          smartPtr: ptr,
-        });
-      } else return makeClassHandle(this.registeredClass.instancePrototype, { ptrType: this, ptr });
-    }
-    var actualType = this.registeredClass.getActualType(rawPointer);
-    var registeredPointerRecord = registeredPointers[actualType];
-    if (!registeredPointerRecord) return makeDefaultHandle.call(this);
-    var toType;
-    if (this.isConst) toType = registeredPointerRecord.constPointerType;
-    else toType = registeredPointerRecord.pointerType;
-    var dp = downcastPointer(rawPointer, this.registeredClass, toType.registeredClass);
-    if (dp === null) return makeDefaultHandle.call(this);
-    if (this.isSmartPointer) {
-      return makeClassHandle(toType.registeredClass.instancePrototype, {
-        ptrType: toType,
-        ptr: dp,
-        smartPtrType: this,
-        smartPtr: ptr,
-      });
-    } else return makeClassHandle(toType.registeredClass.instancePrototype, { ptrType: toType, ptr: dp });
-  }
-  var attachFinalizer = handle => {
-    if (!globalThis.FinalizationRegistry) {
-      attachFinalizer = handle => handle;
-      return handle;
-    }
-    finalizationRegistry = new FinalizationRegistry(info => {
-      console.warn(info.leakWarning);
-      releaseClassHandle(info.$$);
-    });
-    attachFinalizer = handle => {
-      var $$ = handle.$$;
-      var hasSmartPtr = !!$$.smartPtr;
-      if (hasSmartPtr) {
-        var info = { $$ };
-        var cls = $$.ptrType.registeredClass;
-        var err = new Error(
-          `Embind found a leaked C++ instance ${cls.name} <${
-            ptrToString($$.ptr)
-          }>.\nWe'll free it automatically in this case, but this functionality is not reliable across various environments.\nMake sure to invoke .delete() manually once you're done with the instance instead.\nOriginally allocated`,
-        );
-        if ("captureStackTrace" in Error) Error.captureStackTrace(err, RegisteredPointer_fromWireType);
-        info.leakWarning = err.stack.replace(/^Error: /, "");
-        finalizationRegistry.register(handle, info, handle);
-      }
-      return handle;
-    };
-    detachFinalizer = handle => finalizationRegistry.unregister(handle);
-    return attachFinalizer(handle);
-  };
-  var deletionQueue = [];
-  var flushPendingDeletes = () => {
-    while (deletionQueue.length) {
-      var obj = deletionQueue.pop();
-      obj.$$.deleteScheduled = false;
-      obj["delete"]();
-    }
-  };
   function ClassHandle() {}
-  var createNamedFunction = (name, func) => Object.defineProperty(func, "name", { value: name });
-  var ensureOverloadTable = (proto, methodName, humanName) => {
-    if (void 0 === proto[methodName].overloadTable) {
-      var prevFunc = proto[methodName];
-      proto[methodName] = function(...args) {
-        if (!proto[methodName].overloadTable.hasOwnProperty(args.length)) {
-          throwBindingError(
-            `Function '${humanName}' called with an invalid number of arguments (${args.length}) - expects one of (${
-              proto[methodName].overloadTable
-            })!`,
-          );
-        }
-        return proto[methodName].overloadTable[args.length].apply(this, args);
-      };
-      proto[methodName].overloadTable = [];
-      proto[methodName].overloadTable[prevFunc.argCount] = prevFunc;
-    }
-  };
-  var exposePublicSymbol = (name, value, numArguments) => {
-    if (Module.hasOwnProperty(name)) {
-      if (
-        void 0 === numArguments
-        || void 0 !== Module[name].overloadTable && void 0 !== Module[name].overloadTable[numArguments]
-      ) throwBindingError(`Cannot register public name '${name}' twice`);
-      ensureOverloadTable(Module, name, name);
-      if (Module[name].overloadTable.hasOwnProperty(numArguments)) {
-        throwBindingError(
-          `Cannot register multiple overloads of a function with the same number of arguments (${numArguments})!`,
-        );
-      }
-      Module[name].overloadTable[numArguments] = value;
-    } else {
-      Module[name] = value;
-      Module[name].argCount = numArguments;
-    }
-  };
-  var makeLegalFunctionName = name => {
-    assert(typeof name === "string");
-    name = name.replace(/[^a-zA-Z0-9_]/g, "$");
-    var f = name.charCodeAt(0);
-    if (f >= 48 && f <= 57) return `_${name}`;
-    return name;
-  };
   function RegisteredClass(
     name,
     constructor,
@@ -3379,6 +2761,12 @@ async function MirrorModule(moduleArg = {}) {
     this.downcast = downcast;
     this.pureVirtualFunctions = [];
   }
+  var embindRepr = v => {
+    if (v === null) return "null";
+    var t = typeof v;
+    if (t === "object" || t === "array" || t === "function") return v.toString();
+    else return "" + v;
+  };
   var upcastPointer = (ptr, ptrClass, desiredClass) => {
     while (ptrClass !== desiredClass) {
       if (!ptrClass.upcast) {
@@ -3400,6 +2788,32 @@ async function MirrorModule(moduleArg = {}) {
     var ptr = upcastPointer(handle.$$.ptr, handleClass, this.registeredClass);
     return ptr;
   }
+  var emval_freelist = [];
+  var emval_handles = [0, 1, , 1, null, 1, true, 1, false, 1];
+  var Emval = {
+    toValue: handle => {
+      if (!handle) throwBindingError(`Cannot use deleted val. handle = ${handle}`);
+      return emval_handles[handle];
+    },
+    toHandle: value => {
+      switch (value) {
+        case void 0:
+          return 2;
+        case null:
+          return 4;
+        case true:
+          return 6;
+        case false:
+          return 8;
+        default: {
+          const handle = emval_freelist.pop() || emval_handles.length;
+          emval_handles[handle] = value;
+          emval_handles[handle + 1] = 1;
+          return handle;
+        }
+      }
+    },
+  };
   function genericPointerToWireType(destructors, handle) {
     var ptr;
     if (handle === null) {
@@ -3451,6 +2865,92 @@ async function MirrorModule(moduleArg = {}) {
     }
     return ptr;
   }
+  var downcastPointer = (ptr, ptrClass, desiredClass) => {
+    if (ptrClass === desiredClass) return ptr;
+    if (void 0 === desiredClass.baseClass) return null;
+    var rv = downcastPointer(ptr, ptrClass, desiredClass.baseClass);
+    if (rv === null) return null;
+    return desiredClass.downcast(rv);
+  };
+  var getBasestPointer = (class_, ptr) => {
+    if (ptr === void 0) throwBindingError("ptr should not be undefined");
+    while (class_.baseClass) {
+      ptr = class_.upcast(ptr);
+      class_ = class_.baseClass;
+    }
+    return ptr;
+  };
+  var registeredInstances = new Map();
+  var getInheritedInstance = (class_, ptr) => {
+    ptr = getBasestPointer(class_, ptr);
+    return registeredInstances.get(ptr);
+  };
+  class InternalError extends Error {
+    constructor(message) {
+      super(message);
+      this.name = "InternalError";
+    }
+  }
+  var throwInternalError = message => {
+    throw new InternalError(message);
+  };
+  var makeClassHandle = (prototype, record) => {
+    if (!record.ptrType || !record.ptr) throwInternalError("makeClassHandle requires ptr and ptrType");
+    var hasSmartPtrType = !!record.smartPtrType;
+    var hasSmartPtr = !!record.smartPtr;
+    if (hasSmartPtrType !== hasSmartPtr) throwInternalError("Both smartPtrType and smartPtr must be specified");
+    record.count = { value: 1 };
+    return attachFinalizer(Object.create(prototype, { $$: { value: record, writable: true } }));
+  };
+  var registeredPointers = {};
+  function RegisteredPointer_fromWireType(ptr) {
+    var rawPointer = this.getPointee(ptr);
+    if (!rawPointer) {
+      this.destructor(ptr);
+      return null;
+    }
+    var registeredInstance = getInheritedInstance(this.registeredClass, rawPointer);
+    if (void 0 !== registeredInstance) {
+      if (0 === registeredInstance.$$.count.value) {
+        registeredInstance.$$.ptr = rawPointer;
+        registeredInstance.$$.smartPtr = ptr;
+        return registeredInstance["clone"]();
+      } else {
+        var rv = registeredInstance["clone"]();
+        this.destructor(ptr);
+        return rv;
+      }
+    }
+    function makeDefaultHandle() {
+      if (this.isSmartPointer) {
+        return makeClassHandle(this.registeredClass.instancePrototype, {
+          ptrType: this.pointeeType,
+          ptr: rawPointer,
+          smartPtrType: this,
+          smartPtr: ptr,
+        });
+      } else return makeClassHandle(this.registeredClass.instancePrototype, { ptrType: this, ptr });
+    }
+    var actualType = this.registeredClass.getActualType(rawPointer);
+    var registeredPointerRecord = registeredPointers[actualType];
+    if (!registeredPointerRecord) return makeDefaultHandle.call(this);
+    var toType;
+    if (this.isConst) toType = registeredPointerRecord.constPointerType;
+    else toType = registeredPointerRecord.pointerType;
+    var dp = downcastPointer(rawPointer, this.registeredClass, toType.registeredClass);
+    if (dp === null) return makeDefaultHandle.call(this);
+    if (this.isSmartPointer) {
+      return makeClassHandle(toType.registeredClass.instancePrototype, {
+        ptrType: toType,
+        ptr: dp,
+        smartPtrType: this,
+        smartPtr: ptr,
+      });
+    } else return makeClassHandle(toType.registeredClass.instancePrototype, { ptrType: toType, ptr: dp });
+  }
+  function readPointer(pointer) {
+    return this.fromWireType((growMemViews(), HEAPU32)[pointer >> 2]);
+  }
   function nonConstNoSmartPtrRawPointerToWireType(destructors, handle) {
     if (handle === null) {
       if (this.isReference) throwBindingError(`null is not a valid ${this.name}`);
@@ -3464,9 +2964,6 @@ async function MirrorModule(moduleArg = {}) {
     var handleClass = handle.$$.ptrType.registeredClass;
     var ptr = upcastPointer(handle.$$.ptr, handleClass, this.registeredClass);
     return ptr;
-  }
-  function readPointer(pointer) {
-    return this.fromWireType((growMemViews(), HEAPU32)[pointer >> 2]);
   }
   function RegisteredPointer(
     name,
@@ -3493,26 +2990,15 @@ async function MirrorModule(moduleArg = {}) {
     this.rawShare = rawShare;
     this.rawDestructor = rawDestructor;
     if (!isSmartPointer && registeredClass.baseClass === void 0) {
-      if (isConst) {
-        this.toWireType = constNoSmartPtrRawPointerToWireType;
-        this.destructorFunction = null;
-      } else {
-        this.toWireType = nonConstNoSmartPtrRawPointerToWireType;
-        this.destructorFunction = null;
-      }
-    } else this.toWireType = genericPointerToWireType;
-  }
-  var replacePublicSymbol = (name, value, numArguments) => {
-    if (!Module.hasOwnProperty(name)) throwInternalError("Replacing nonexistent public symbol");
-    if (void 0 !== Module[name].overloadTable && void 0 !== numArguments) {
-      Module[name].overloadTable[numArguments] = value;
+      if (isConst) this.toWireType = constNoSmartPtrRawPointerToWireType;
+      else this.toWireType = nonConstNoSmartPtrRawPointerToWireType;
     } else {
-      Module[name] = value;
-      Module[name].argCount = numArguments;
+      this.toWireType = genericPointerToWireType;
+      if (isSmartPointer) this.usesDestructor = true;
     }
-  };
-  var embind__requireFunction = (signature, rawFunction, isAsync = false) => {
-    assert(!isAsync, "async bindings are only supported with JSPI");
+  }
+  var createNamedFunction = (name, func) => Object.defineProperty(func, "name", { value: name });
+  var embind__requireFunction = (signature, rawFunction) => {
     signature = AsciiToString(signature);
     var fp = function() {
       var rtn = getWasmTableEntry(rawFunction);
@@ -3523,9 +3009,60 @@ async function MirrorModule(moduleArg = {}) {
     }
     return fp;
   };
+  var ensureOverloadTable = (proto, methodName, humanName) => {
+    if (void 0 === proto[methodName].overloadTable) {
+      var prevFunc = proto[methodName];
+      proto[methodName] = function(...args) {
+        if (!proto[methodName].overloadTable[args.length]) {
+          throwBindingError(
+            `Function '${humanName}' called with an invalid number of arguments (${args.length}) - expects one of (${
+              proto[methodName].overloadTable
+            })!`,
+          );
+        }
+        return proto[methodName].overloadTable[args.length].apply(this, args);
+      };
+      proto[methodName].overloadTable = [];
+      proto[methodName].overloadTable[prevFunc.argCount] = prevFunc;
+    }
+  };
+  var hasOwn = Object.hasOwn;
+  var exposePublicSymbol = (name, value, numArguments) => {
+    if (hasOwn(Module, name)) {
+      if (
+        void 0 === numArguments
+        || void 0 !== Module[name].overloadTable && void 0 !== Module[name].overloadTable[numArguments]
+      ) throwBindingError(`Cannot register public name '${name}' twice`);
+      ensureOverloadTable(Module, name, name);
+      if (Module[name].overloadTable[numArguments]) {
+        throwBindingError(
+          `Cannot register multiple overloads of a function with the same number of arguments (${numArguments})!`,
+        );
+      }
+      Module[name].overloadTable[numArguments] = value;
+    } else {
+      Module[name] = value;
+      Module[name].argCount = numArguments;
+    }
+  };
+  var makeLegalFunctionName = name => {
+    name = name.replace(/[^a-zA-Z0-9_]/g, "$");
+    var f = name.charCodeAt(0);
+    if (f >= 48 && f <= 57) return `_${name}`;
+    return name;
+  };
+  var replacePublicSymbol = (name, value, numArguments) => {
+    if (!hasOwn(Module, name)) throwInternalError("Replacing nonexistent public symbol");
+    if (void 0 !== Module[name].overloadTable && void 0 !== numArguments) {
+      Module[name].overloadTable[numArguments] = value;
+    } else {
+      Module[name] = value;
+      Module[name].argCount = numArguments;
+    }
+  };
   class UnboundTypeError extends Error {}
-  var getTypeName = type => {
-    var ptr = ___getTypeName(type);
+  var getTypeName = typeID => {
+    var ptr = ___getTypeName(typeID);
     var rv = AsciiToString(ptr);
     _free(ptr);
     return rv;
@@ -3556,11 +3093,10 @@ async function MirrorModule(moduleArg = {}) {
     var unregisteredTypes = [];
     var registered = 0;
     for (let [i, dt] of dependentTypes.entries()) {
-      if (registeredTypes.hasOwnProperty(dt)) typeConverters[i] = registeredTypes[dt];
+      if (registeredTypes[dt]) typeConverters[i] = registeredTypes[dt];
       else {
         unregisteredTypes.push(dt);
-        if (!awaitingDependencies.hasOwnProperty(dt)) awaitingDependencies[dt] = [];
-        awaitingDependencies[dt].push(() => {
+        (awaitingDependencies[dt] ??= []).push(() => {
           typeConverters[i] = registeredTypes[dt];
           ++registered;
           if (registered === unregisteredTypes.length) onComplete(typeConverters);
@@ -3570,10 +3106,10 @@ async function MirrorModule(moduleArg = {}) {
     if (0 === unregisteredTypes.length) onComplete(typeConverters);
   };
   var __embind_register_class = (
-    rawType,
-    rawPointerType,
-    rawConstPointerType,
-    baseClassRawType,
+    typeID,
+    pointerTypeID,
+    constPointerTypeID,
+    baseClassTypeID,
     getActualTypeSignature,
     getActualType,
     upcastSignature,
@@ -3591,16 +3127,16 @@ async function MirrorModule(moduleArg = {}) {
     rawDestructor = embind__requireFunction(destructorSignature, rawDestructor);
     var legalFunctionName = makeLegalFunctionName(name);
     exposePublicSymbol(legalFunctionName, function() {
-      throwUnboundTypeError(`Cannot construct ${name} due to unbound types`, [baseClassRawType]);
+      throwUnboundTypeError(`Cannot construct ${name} due to unbound types`, [baseClassTypeID]);
     });
     whenDependentTypesAreResolved(
-      [rawType, rawPointerType, rawConstPointerType],
-      baseClassRawType ? [baseClassRawType] : [],
+      [typeID, pointerTypeID, constPointerTypeID],
+      baseClassTypeID ? [baseClassTypeID] : [],
       base => {
         base = base[0];
         var baseClass;
         var basePrototype;
-        if (baseClassRawType) {
+        if (baseClassTypeID) {
           baseClass = base.registeredClass;
           basePrototype = baseClass.instancePrototype;
         } else basePrototype = ClassHandle.prototype;
@@ -3640,12 +3176,16 @@ async function MirrorModule(moduleArg = {}) {
         var referenceConverter = new RegisteredPointer(name, registeredClass, true, false, false);
         var pointerConverter = new RegisteredPointer(name + "*", registeredClass, false, false, false);
         var constPointerConverter = new RegisteredPointer(name + " const*", registeredClass, false, true, false);
-        registeredPointers[rawType] = { pointerType: pointerConverter, constPointerType: constPointerConverter };
+        registeredPointers[typeID] = { pointerType: pointerConverter, constPointerType: constPointerConverter };
         replacePublicSymbol(legalFunctionName, constructor);
         return [referenceConverter, pointerConverter, constPointerConverter];
       },
     );
   };
+  function argsUseStackAlloc(argTypes) {
+    for (var i = 1; i < argTypes.length; ++i) if (argTypes[i] !== null && argTypes[i].argStackAlloc) return true;
+    return false;
+  }
   var runDestructors = destructors => {
     while (destructors.length) {
       var ptr = destructors.pop();
@@ -3653,91 +3193,301 @@ async function MirrorModule(moduleArg = {}) {
       del(ptr);
     }
   };
+  var invokerFunctions = {
+    ftfn0: function(humanName, throwBindingError, invoker, fn, runDestructors, fromRetWire) {
+      return function() {
+        var rv = invoker(fn);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+    ftfn1: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+    ) {
+      return function(arg0) {
+        var arg0Wired = toArg0Wire(null, arg0);
+        var rv = invoker(fn, arg0Wired);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+    ftfn2: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+      toArg1Wire,
+    ) {
+      return function(arg0, arg1) {
+        var arg0Wired = toArg0Wire(null, arg0);
+        var arg1Wired = toArg1Wire(null, arg1);
+        var rv = invoker(fn, arg0Wired, arg1Wired);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+    ftfn5: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+      toArg1Wire,
+      toArg2Wire,
+      toArg3Wire,
+      toArg4Wire,
+    ) {
+      return function(arg0, arg1, arg2, arg3, arg4) {
+        var arg0Wired = toArg0Wire(null, arg0);
+        var arg1Wired = toArg1Wire(null, arg1);
+        var arg2Wired = toArg2Wire(null, arg2);
+        var arg3Wired = toArg3Wire(null, arg3);
+        var arg4Wired = toArg4Wire(null, arg4);
+        var rv = invoker(fn, arg0Wired, arg1Wired, arg2Wired, arg3Wired, arg4Wired);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+    tffn0: function(humanName, throwBindingError, invoker, fn, runDestructors, fromRetWire, toClassParamWire) {
+      return function() {
+        var thisWired = toClassParamWire(null, this);
+        invoker(fn, thisWired);
+      };
+    },
+    tffn1: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+    ) {
+      return function(arg0) {
+        var thisWired = toClassParamWire(null, this);
+        var arg0Wired = toArg0Wire(null, arg0);
+        invoker(fn, thisWired, arg0Wired);
+      };
+    },
+    tffn13: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+      toArg1Wire,
+      toArg2Wire,
+      toArg3Wire,
+      toArg4Wire,
+      toArg5Wire,
+      toArg6Wire,
+      toArg7Wire,
+      toArg8Wire,
+      toArg9Wire,
+      toArg10Wire,
+      toArg11Wire,
+      toArg12Wire,
+    ) {
+      return function(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12) {
+        var thisWired = toClassParamWire(null, this);
+        var arg0Wired = toArg0Wire(null, arg0);
+        var arg1Wired = toArg1Wire(null, arg1);
+        var arg2Wired = toArg2Wire(null, arg2);
+        var arg3Wired = toArg3Wire(null, arg3);
+        var arg4Wired = toArg4Wire(null, arg4);
+        var arg5Wired = toArg5Wire(null, arg5);
+        var arg6Wired = toArg6Wire(null, arg6);
+        var arg7Wired = toArg7Wire(null, arg7);
+        var arg8Wired = toArg8Wire(null, arg8);
+        var arg9Wired = toArg9Wire(null, arg9);
+        var arg10Wired = toArg10Wire(null, arg10);
+        var arg11Wired = toArg11Wire(null, arg11);
+        var arg12Wired = toArg12Wire(null, arg12);
+        invoker(
+          fn,
+          thisWired,
+          arg0Wired,
+          arg1Wired,
+          arg2Wired,
+          arg3Wired,
+          arg4Wired,
+          arg5Wired,
+          arg6Wired,
+          arg7Wired,
+          arg8Wired,
+          arg9Wired,
+          arg10Wired,
+          arg11Wired,
+          arg12Wired,
+        );
+      };
+    },
+    tffn2: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+      toArg1Wire,
+    ) {
+      return function(arg0, arg1) {
+        var thisWired = toClassParamWire(null, this);
+        var arg0Wired = toArg0Wire(null, arg0);
+        var arg1Wired = toArg1Wire(null, arg1);
+        invoker(fn, thisWired, arg0Wired, arg1Wired);
+      };
+    },
+    ttfn0: function(humanName, throwBindingError, invoker, fn, runDestructors, fromRetWire, toClassParamWire) {
+      return function() {
+        var thisWired = toClassParamWire(null, this);
+        var rv = invoker(fn, thisWired);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+    ttfn1: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+    ) {
+      return function(arg0) {
+        var thisWired = toClassParamWire(null, this);
+        var arg0Wired = toArg0Wire(null, arg0);
+        var rv = invoker(fn, thisWired, arg0Wired);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+    ttfn2: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+      toArg1Wire,
+    ) {
+      return function(arg0, arg1) {
+        var thisWired = toClassParamWire(null, this);
+        var arg0Wired = toArg0Wire(null, arg0);
+        var arg1Wired = toArg1Wire(null, arg1);
+        var rv = invoker(fn, thisWired, arg0Wired, arg1Wired);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+    ttfn3: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+      toArg1Wire,
+      toArg2Wire,
+    ) {
+      return function(arg0, arg1, arg2) {
+        var thisWired = toClassParamWire(null, this);
+        var arg0Wired = toArg0Wire(null, arg0);
+        var arg1Wired = toArg1Wire(null, arg1);
+        var arg2Wired = toArg2Wire(null, arg2);
+        var rv = invoker(fn, thisWired, arg0Wired, arg1Wired, arg2Wired);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+    ttfn4: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+      toArg1Wire,
+      toArg2Wire,
+      toArg3Wire,
+    ) {
+      return function(arg0, arg1, arg2, arg3) {
+        var thisWired = toClassParamWire(null, this);
+        var arg0Wired = toArg0Wire(null, arg0);
+        var arg1Wired = toArg1Wire(null, arg1);
+        var arg2Wired = toArg2Wire(null, arg2);
+        var arg3Wired = toArg3Wire(null, arg3);
+        var rv = invoker(fn, thisWired, arg0Wired, arg1Wired, arg2Wired, arg3Wired);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+    ttfn6: function(
+      humanName,
+      throwBindingError,
+      invoker,
+      fn,
+      runDestructors,
+      fromRetWire,
+      toClassParamWire,
+      toArg0Wire,
+      toArg1Wire,
+      toArg2Wire,
+      toArg3Wire,
+      toArg4Wire,
+      toArg5Wire,
+    ) {
+      return function(arg0, arg1, arg2, arg3, arg4, arg5) {
+        var thisWired = toClassParamWire(null, this);
+        var arg0Wired = toArg0Wire(null, arg0);
+        var arg1Wired = toArg1Wire(null, arg1);
+        var arg2Wired = toArg2Wire(null, arg2);
+        var arg3Wired = toArg3Wire(null, arg3);
+        var arg4Wired = toArg4Wire(null, arg4);
+        var arg5Wired = toArg5Wire(null, arg5);
+        var rv = invoker(fn, thisWired, arg0Wired, arg1Wired, arg2Wired, arg3Wired, arg4Wired, arg5Wired);
+        var ret = fromRetWire(rv);
+        return ret;
+      };
+    },
+  };
   function usesDestructorStack(argTypes) {
-    for (var i = 1; i < argTypes.length; ++i) {
-      if (argTypes[i] !== null && argTypes[i].destructorFunction === void 0) return true;
-    }
+    for (var i = 1; i < argTypes.length; ++i) if (argTypes[i]?.usesDestructor) return true;
     return false;
-  }
-  function argsUseStackAlloc(argTypes) {
-    for (var i = 1; i < argTypes.length; ++i) if (argTypes[i] !== null && argTypes[i].argStackAlloc) return true;
-    return false;
-  }
-  function checkArgCount(numArgs, minArgs, maxArgs, humanName, throwBindingError) {
-    if (numArgs < minArgs || numArgs > maxArgs) {
-      var argCountMessage = minArgs == maxArgs ? minArgs : `${minArgs} to ${maxArgs}`;
-      throwBindingError(`function ${humanName} called with ${numArgs} arguments, expected ${argCountMessage}`);
-    }
-  }
-  function createJsInvoker(argTypes, isClassMethodFunc, returns, isAsync) {
-    var needsDestructorStack = usesDestructorStack(argTypes);
-    var argsNeedStack = argsUseStackAlloc(argTypes);
-    var useStackFrame = argsNeedStack && !isAsync && !needsDestructorStack;
-    if (argsNeedStack && !useStackFrame) needsDestructorStack = true;
-    var argCount = argTypes.length - 2;
-    var argsList = [];
-    var argsListWired = ["fn"];
-    if (isClassMethodFunc) argsListWired.push("thisWired");
-    for (var i = 0; i < argCount; ++i) {
-      argsList.push(`arg${i}`);
-      argsListWired.push(`arg${i}Wired`);
-    }
-    argsList = argsList.join();
-    argsListWired = argsListWired.join();
-    var invokerFnBody = `return function (${argsList}) {\n`;
-    invokerFnBody += "checkArgCount(arguments.length, minArgs, maxArgs, humanName, throwBindingError);\n";
-    if (needsDestructorStack) invokerFnBody += "var destructors = [];\n";
-    if (useStackFrame) invokerFnBody += "var sp = stackSave();\ntry {\n";
-    var dtorStack = needsDestructorStack ? "destructors" : "null";
-    var args1 = [
-      "humanName",
-      "throwBindingError",
-      "invoker",
-      "fn",
-      "runDestructors",
-      "fromRetWire",
-      "toClassParamWire",
-    ];
-    if (useStackFrame) args1.push("stackSave", "stackRestore");
-    if (isClassMethodFunc) invokerFnBody += `var thisWired = toClassParamWire(${dtorStack}, this);\n`;
-    for (i = 0; i < argCount; ++i) {
-      var argName = `toArg${i}Wire`;
-      invokerFnBody += `var arg${i}Wired = ${argName}(${dtorStack}, arg${i});\n`;
-      args1.push(argName);
-    }
-    invokerFnBody += (returns || isAsync ? "var rv = " : "") + `invoker(${argsListWired});\n`;
-    if (useStackFrame) invokerFnBody += "} finally {\nstackRestore(sp);\n}\n";
-    if (needsDestructorStack) invokerFnBody += "runDestructors(destructors);\n";
-    else {
-      for (i = isClassMethodFunc ? 1 : 2; i < argTypes.length; ++i) {
-        var paramName = i === 1 ? "thisWired" : `arg${i - 2}Wired`;
-        if (argTypes[i].destructorFunction !== null) {
-          invokerFnBody += `${paramName}_dtor(${paramName});\n`;
-          args1.push(`${paramName}_dtor`);
-        }
-      }
-    }
-    if (returns) invokerFnBody += "var ret = fromRetWire(rv);\nreturn ret;\n";
-    invokerFnBody += "}\n";
-    args1.push("checkArgCount", "minArgs", "maxArgs");
-    invokerFnBody =
-      `if (arguments.length !== ${args1.length}){ throw new Error(humanName + "Expected ${args1.length} closure arguments " + arguments.length + " given."); }\n${invokerFnBody}`;
-    return new Function(args1, invokerFnBody);
-  }
-  function getRequiredArgCount(argTypes) {
-    var requiredArgCount = argTypes.length - 2;
-    for (var i = argTypes.length - 1; i >= 2; --i) {
-      if (!argTypes[i].optional) break;
-      requiredArgCount--;
-    }
-    return requiredArgCount;
   }
   function craftInvokerFunction(humanName, argTypes, classType, cppInvokerFunc, cppTargetFunc, isAsync) {
     var argCount = argTypes.length;
     if (argCount < 2) {
       throwBindingError("argTypes array size mismatch! Must at least get return value and receiver (this) types!");
     }
-    assert(!isAsync, "async bindings are only supported with JSPI");
     var isClassMethodFunc = argTypes[1] !== null && classType !== null;
     var needsDestructorStack = usesDestructorStack(argTypes);
     var argsNeedStack = argsUseStackAlloc(argTypes);
@@ -3745,7 +3495,6 @@ async function MirrorModule(moduleArg = {}) {
     if (argsNeedStack && !useStackFrame) needsDestructorStack = true;
     var returns = !argTypes[0].isVoid;
     var expectedArgCount = argCount - 2;
-    var minArgs = getRequiredArgCount(argTypes);
     var retType = argTypes[0];
     var instType = argTypes[1];
     var closureArgs = [
@@ -3762,30 +3511,27 @@ async function MirrorModule(moduleArg = {}) {
       var argType = argTypes[i];
       closureArgs.push(argType.toWireType.bind(argType));
     }
-    if (!needsDestructorStack) {
-      for (i = isClassMethodFunc ? 1 : 2; i < argTypes.length; ++i) {
-        if (argTypes[i].destructorFunction !== null) closureArgs.push(argTypes[i].destructorFunction);
-      }
-    }
-    closureArgs.push(checkArgCount, minArgs, expectedArgCount);
-    let invokerFactory = createJsInvoker(argTypes, isClassMethodFunc, returns, isAsync);
+    var cleanupMode = useStackFrame ? "s" : needsDestructorStack ? "d" : "n";
+    var signature = `${isClassMethodFunc ? "t" : "f"}${returns ? "t" : "f"}${
+      isAsync ? "t" : "f"
+    }${cleanupMode}${expectedArgCount}`;
+    var invokerFactory = invokerFunctions[signature];
     var invokerFn = invokerFactory(...closureArgs);
     return createNamedFunction(humanName, invokerFn);
   }
+  var getFunctionName = signature => {
+    signature = signature.trim();
+    const argsIndex = signature.indexOf("(");
+    if (argsIndex === -1) return signature;
+    return signature.slice(0, argsIndex);
+  };
   var heap32VectorToArray = (count, firstElement) => {
     var array = [];
     for (var i = 0; i < count; i++) array.push((growMemViews(), HEAPU32)[firstElement + i * 4 >> 2]);
     return array;
   };
-  var getFunctionName = signature => {
-    signature = signature.trim();
-    const argsIndex = signature.indexOf("(");
-    if (argsIndex === -1) return signature;
-    assert(signature.endsWith(")"), "Parentheses for argument names should match.");
-    return signature.slice(0, argsIndex);
-  };
   var __embind_register_class_class_function = (
-    rawClassType,
+    classTypeID,
     methodName,
     argCount,
     rawArgTypesAddr,
@@ -3794,15 +3540,15 @@ async function MirrorModule(moduleArg = {}) {
     fn,
     isAsync,
   ) => {
-    var rawArgTypes = heap32VectorToArray(argCount, rawArgTypesAddr);
+    var argTypeIDs = heap32VectorToArray(argCount, rawArgTypesAddr);
     methodName = AsciiToString(methodName);
     methodName = getFunctionName(methodName);
-    rawInvoker = embind__requireFunction(invokerSignature, rawInvoker, isAsync);
-    whenDependentTypesAreResolved([], [rawClassType], classType => {
+    rawInvoker = embind__requireFunction(invokerSignature, rawInvoker);
+    whenDependentTypesAreResolved([], [classTypeID], classType => {
       classType = classType[0];
       var humanName = `${classType.name}.${methodName}`;
       function unboundTypesHandler() {
-        throwUnboundTypeError(`Cannot call ${humanName} due to unbound types`, rawArgTypes);
+        throwUnboundTypeError(`Cannot call ${humanName} due to unbound types`, argTypeIDs);
       }
       if (methodName.startsWith("@@")) methodName = Symbol[methodName.substring(2)];
       var proto = classType.registeredClass.constructor;
@@ -3813,7 +3559,7 @@ async function MirrorModule(moduleArg = {}) {
         ensureOverloadTable(proto, methodName, humanName);
         proto[methodName].overloadTable[argCount - 1] = unboundTypesHandler;
       }
-      whenDependentTypesAreResolved([], rawArgTypes, argTypes => {
+      whenDependentTypesAreResolved([], argTypeIDs, argTypes => {
         var invokerArgsArray = [argTypes[0], null].concat(argTypes.slice(1));
         var func = craftInvokerFunction(humanName, invokerArgsArray, null, rawInvoker, fn, isAsync);
         if (void 0 === proto[methodName].overloadTable) {
@@ -3822,7 +3568,7 @@ async function MirrorModule(moduleArg = {}) {
         } else proto[methodName].overloadTable[argCount - 1] = func;
         if (classType.registeredClass.__derivedClasses) {
           for (const derivedClass of classType.registeredClass.__derivedClasses) {
-            if (!derivedClass.constructor.hasOwnProperty(methodName)) derivedClass.constructor[methodName] = func;
+            derivedClass.constructor[methodName] ??= func;
           }
         }
         return [];
@@ -3831,17 +3577,16 @@ async function MirrorModule(moduleArg = {}) {
     });
   };
   var __embind_register_class_constructor = (
-    rawClassType,
+    classTypeID,
     argCount,
     rawArgTypesAddr,
     invokerSignature,
     invoker,
     rawConstructor,
   ) => {
-    assert(argCount > 0);
-    var rawArgTypes = heap32VectorToArray(argCount, rawArgTypesAddr);
+    var argTypeIDs = heap32VectorToArray(argCount, rawArgTypesAddr);
     invoker = embind__requireFunction(invokerSignature, invoker);
-    whenDependentTypesAreResolved([], [rawClassType], classType => {
+    whenDependentTypesAreResolved([], [classTypeID], classType => {
       classType = classType[0];
       var humanName = `constructor ${classType.name}`;
       if (void 0 === classType.registeredClass.constructor_body) classType.registeredClass.constructor_body = [];
@@ -3853,9 +3598,9 @@ async function MirrorModule(moduleArg = {}) {
         );
       }
       classType.registeredClass.constructor_body[argCount - 1] = () => {
-        throwUnboundTypeError(`Cannot construct ${classType.name} due to unbound types`, rawArgTypes);
+        throwUnboundTypeError(`Cannot construct ${classType.name} due to unbound types`, argTypeIDs);
       };
-      whenDependentTypesAreResolved([], rawArgTypes, argTypes => {
+      whenDependentTypesAreResolved([], argTypeIDs, argTypes => {
         argTypes.splice(1, 0, null);
         classType.registeredClass.constructor_body[argCount - 1] = craftInvokerFunction(
           humanName,
@@ -3870,7 +3615,7 @@ async function MirrorModule(moduleArg = {}) {
     });
   };
   var __embind_register_class_function = (
-    rawClassType,
+    classTypeID,
     methodName,
     argCount,
     rawArgTypesAddr,
@@ -3880,17 +3625,17 @@ async function MirrorModule(moduleArg = {}) {
     isPureVirtual,
     isAsync,
   ) => {
-    var rawArgTypes = heap32VectorToArray(argCount, rawArgTypesAddr);
+    var argTypeIDs = heap32VectorToArray(argCount, rawArgTypesAddr);
     methodName = AsciiToString(methodName);
     methodName = getFunctionName(methodName);
-    rawInvoker = embind__requireFunction(invokerSignature, rawInvoker, isAsync);
-    whenDependentTypesAreResolved([], [rawClassType], classType => {
+    rawInvoker = embind__requireFunction(invokerSignature, rawInvoker);
+    whenDependentTypesAreResolved([], [classTypeID], classType => {
       classType = classType[0];
       var humanName = `${classType.name}.${methodName}`;
       if (methodName.startsWith("@@")) methodName = Symbol[methodName.substring(2)];
       if (isPureVirtual) classType.registeredClass.pureVirtualFunctions.push(methodName);
       function unboundTypesHandler() {
-        throwUnboundTypeError(`Cannot call ${humanName} due to unbound types`, rawArgTypes);
+        throwUnboundTypeError(`Cannot call ${humanName} due to unbound types`, argTypeIDs);
       }
       var proto = classType.registeredClass.instancePrototype;
       var method = proto[methodName];
@@ -3905,7 +3650,7 @@ async function MirrorModule(moduleArg = {}) {
         ensureOverloadTable(proto, methodName, humanName);
         proto[methodName].overloadTable[argCount - 2] = unboundTypesHandler;
       }
-      whenDependentTypesAreResolved([], rawArgTypes, argTypes => {
+      whenDependentTypesAreResolved([], argTypeIDs, argTypes => {
         var memberFunction = craftInvokerFunction(humanName, argTypes, classType, rawInvoker, context, isAsync);
         if (void 0 === proto[methodName].overloadTable) {
           memberFunction.argCount = argCount - 2;
@@ -3916,40 +3661,12 @@ async function MirrorModule(moduleArg = {}) {
       return [];
     });
   };
-  var emval_freelist = [];
-  var emval_handles = [0, 1, , 1, null, 1, true, 1, false, 1];
   var __emval_decref = handle => {
     if (handle > 9 && 0 === --emval_handles[handle + 1]) {
-      assert(emval_handles[handle] !== void 0, "decref for unallocated handle");
       emval_handles[handle];
       emval_handles[handle] = void 0;
       emval_freelist.push(handle);
     }
-  };
-  var Emval = {
-    toValue: handle => {
-      if (!handle) throwBindingError(`Cannot use deleted val. handle = ${handle}`);
-      assert(handle === 2 || emval_handles[handle] !== void 0 && handle % 2 === 0, `invalid handle: ${handle}`);
-      return emval_handles[handle];
-    },
-    toHandle: value => {
-      switch (value) {
-        case void 0:
-          return 2;
-        case null:
-          return 4;
-        case true:
-          return 6;
-        case false:
-          return 8;
-        default: {
-          const handle = emval_freelist.pop() || emval_handles.length;
-          emval_handles[handle] = value;
-          emval_handles[handle + 1] = 1;
-          return handle;
-        }
-      }
-    },
   };
   var EmValType = {
     name: "emscripten::val",
@@ -3960,9 +3677,8 @@ async function MirrorModule(moduleArg = {}) {
     },
     toWireType: (destructors, value) => Emval.toHandle(value),
     readValueFromPointer: readPointer,
-    destructorFunction: null,
   };
-  var __embind_register_emval = rawType => registerType(rawType, EmValType);
+  var __embind_register_emval = typeID => registerType(typeID, EmValType);
   var HEAPF32;
   var floatReadValueFromPointer = (name, width) => {
     switch (width) {
@@ -3978,30 +3694,24 @@ async function MirrorModule(moduleArg = {}) {
         throw new TypeError(`invalid float width (${width}): ${name}`);
     }
   };
-  var __embind_register_float = (rawType, name, size) => {
+  var __embind_register_float = (typeID, name, size) => {
     name = AsciiToString(name);
-    registerType(rawType, {
+    registerType(typeID, {
       name,
       fromWireType: value => value,
-      toWireType: (destructors, value) => {
-        if (typeof value !== "number" && typeof value !== "boolean") {
-          throw new TypeError(`Cannot convert ${embindRepr(value)} to ${name}`);
-        }
-        return value;
-      },
+      toWireType: (destructors, value) => value,
       readValueFromPointer: floatReadValueFromPointer(name, size),
-      destructorFunction: null,
     });
   };
   var __embind_register_function = (name, argCount, rawArgTypesAddr, signature, rawInvoker, fn, isAsync) => {
-    var argTypes = heap32VectorToArray(argCount, rawArgTypesAddr);
+    var argTypeIDs = heap32VectorToArray(argCount, rawArgTypesAddr);
     name = AsciiToString(name);
     name = getFunctionName(name);
-    rawInvoker = embind__requireFunction(signature, rawInvoker, isAsync);
+    rawInvoker = embind__requireFunction(signature, rawInvoker);
     exposePublicSymbol(name, function() {
-      throwUnboundTypeError(`Cannot call ${name} due to unbound types`, argTypes);
+      throwUnboundTypeError(`Cannot call ${name} due to unbound types`, argTypeIDs);
     }, argCount - 1);
-    whenDependentTypesAreResolved([], argTypes, argTypes => {
+    whenDependentTypesAreResolved([], argTypeIDs, argTypes => {
       var invokerArgsArray = [argTypes[0], null].concat(argTypes.slice(1));
       replacePublicSymbol(
         name,
@@ -4011,7 +3721,7 @@ async function MirrorModule(moduleArg = {}) {
       return [];
     });
   };
-  var __embind_register_integer = (primitiveType, name, size, minRange, maxRange) => {
+  var __embind_register_integer = (typeID, name, size, minRange, maxRange) => {
     name = AsciiToString(name);
     const isUnsignedType = minRange === 0;
     let fromWireType = value => value;
@@ -4020,21 +3730,14 @@ async function MirrorModule(moduleArg = {}) {
       fromWireType = value => value << bitshift >>> bitshift;
       maxRange = fromWireType(maxRange);
     }
-    registerType(primitiveType, {
+    registerType(typeID, {
       name,
       fromWireType,
-      toWireType: (destructors, value) => {
-        if (typeof value !== "number" && typeof value !== "boolean") {
-          throw new TypeError(`Cannot convert "${embindRepr(value)}" to ${name}`);
-        }
-        assertIntegerRange(name, value, minRange, maxRange);
-        return value;
-      },
+      toWireType: (destructors, value) => value,
       readValueFromPointer: integerReadValueFromPointer(name, size, minRange !== 0),
-      destructorFunction: null,
     });
   };
-  var __embind_register_memory_view = (rawType, dataTypeIndex, name) => {
+  var __embind_register_memory_view = (typeID, dataTypeIndex, name) => {
     var typeMapping = [
       Int8Array,
       Uint8Array,
@@ -4044,6 +3747,7 @@ async function MirrorModule(moduleArg = {}) {
       Uint32Array,
       Float32Array,
       Float64Array,
+      Uint8ClampedArray,
       BigInt64Array,
       BigUint64Array,
     ];
@@ -4055,25 +3759,20 @@ async function MirrorModule(moduleArg = {}) {
     }
     name = AsciiToString(name);
     registerType(
-      rawType,
+      typeID,
       { name, fromWireType: decodeMemoryView, readValueFromPointer: decodeMemoryView },
       { ignoreDuplicateRegistrations: true },
     );
   };
   var EmValOptionalType = Object.assign({ optional: true }, EmValType);
-  var __embind_register_optional = rawOptionalType => {
-    registerType(rawOptionalType, EmValOptionalType);
+  var __embind_register_optional = optionalTypeID => {
+    registerType(optionalTypeID, EmValOptionalType);
   };
-  var stringToUTF8 = (str, outPtr, maxBytesToWrite) => {
-    assert(
-      typeof maxBytesToWrite === "number",
-      "stringToUTF8 requires a third parameter that specifies the length of the output buffer",
-    );
-    return stringToUTF8Array(str, (growMemViews(), HEAPU8), outPtr, maxBytesToWrite);
-  };
-  var __embind_register_std_string = (rawType, name) => {
+  var stringToUTF8 = (str, outPtr, maxBytesToWrite) =>
+    stringToUTF8Array(str, (growMemViews(), HEAPU8), outPtr, maxBytesToWrite);
+  var __embind_register_std_string = (typeID, name) => {
     name = AsciiToString(name);
-    registerType(rawType, {
+    registerType(typeID, {
       name,
       fromWireType(value) {
         var length = (growMemViews(), HEAPU32)[value >> 2];
@@ -4112,20 +3811,15 @@ async function MirrorModule(moduleArg = {}) {
             }
           }
         } else (growMemViews(), HEAPU8).set(value, ptr);
-        if (destructors !== null) destructors.push(_free, base);
         return base;
       },
       readValueFromPointer: readPointer,
-      destructorFunction(ptr) {
-        _free(ptr);
-      },
     });
   };
   var UTF16Decoder = globalThis.TextDecoder ? new TextDecoder("utf-16le") : void 0;
   var UTF16ToString = (ptr, maxBytesToRead, ignoreNul) => {
-    assert(ptr % 2 == 0, "pointer passed to UTF16ToString must be 2-byte aligned");
     var idx = ptr >> 1;
-    var endIdx = findStringEnd((growMemViews(), HEAPU16), idx, maxBytesToRead / 2, ignoreNul);
+    var endIdx = findStringEnd((growMemViews(), HEAPU16), idx, Math.floor(maxBytesToRead / 2), ignoreNul);
     if (endIdx - idx > 16 && UTF16Decoder) return UTF16Decoder.decode((growMemViews(), HEAPU16).slice(idx, endIdx));
     var str = "";
     for (var i = idx; i < endIdx; ++i) {
@@ -4134,16 +3828,31 @@ async function MirrorModule(moduleArg = {}) {
     }
     return str;
   };
+  var UTF32ToString = (ptr, maxBytesToRead, ignoreNul) => {
+    var str = "";
+    var startIdx = ptr >> 2;
+    for (var i = 0; !(i * 4 + 4 > maxBytesToRead); i++) {
+      var utf32 = (growMemViews(), HEAPU32)[startIdx + i];
+      if (!utf32 && !ignoreNul) break;
+      str += String.fromCodePoint(utf32);
+    }
+    return str;
+  };
+  var lengthBytesUTF16 = str => str.length * 2;
+  var lengthBytesUTF32 = str => {
+    var len = 0;
+    for (var i = 0; i < str.length; ++i) {
+      var codePoint = str.codePointAt(i);
+      if (codePoint > 65535) i++;
+      len += 4;
+    }
+    return len;
+  };
   var stringToUTF16 = (str, outPtr, maxBytesToWrite = 2147483647) => {
-    assert(outPtr % 2 == 0, "pointer passed to stringToUTF16 must be 2-byte aligned");
-    assert(
-      typeof maxBytesToWrite === "number",
-      "stringToUTF16 requires a third parameter that specifies the length of the output buffer",
-    );
     if (maxBytesToWrite < 2) return 0;
     maxBytesToWrite -= 2;
     var startPtr = outPtr;
-    var numCharsToWrite = maxBytesToWrite < str.length * 2 ? maxBytesToWrite / 2 : str.length;
+    var numCharsToWrite = maxBytesToWrite < str.length * 2 ? Math.floor(maxBytesToWrite / 2) : str.length;
     for (var i = 0; i < numCharsToWrite; ++i) {
       var codeUnit = str.charCodeAt(i);
       (growMemViews(), HEAP16)[outPtr >> 1] = codeUnit;
@@ -4152,24 +3861,7 @@ async function MirrorModule(moduleArg = {}) {
     (growMemViews(), HEAP16)[outPtr >> 1] = 0;
     return outPtr - startPtr;
   };
-  var lengthBytesUTF16 = str => str.length * 2;
-  var UTF32ToString = (ptr, maxBytesToRead, ignoreNul) => {
-    assert(ptr % 4 == 0, "pointer passed to UTF32ToString must be 2-byte aligned");
-    var str = "";
-    var startIdx = ptr >> 2;
-    for (var i = 0; !(i >= maxBytesToRead / 4); i++) {
-      var utf32 = (growMemViews(), HEAPU32)[startIdx + i];
-      if (!utf32 && !ignoreNul) break;
-      str += String.fromCodePoint(utf32);
-    }
-    return str;
-  };
   var stringToUTF32 = (str, outPtr, maxBytesToWrite = 2147483647) => {
-    assert(outPtr % 4 == 0, "pointer passed to stringToUTF32 must be 4-byte aligned");
-    assert(
-      typeof maxBytesToWrite === "number",
-      "stringToUTF32 requires a third parameter that specifies the length of the output buffer",
-    );
     if (maxBytesToWrite < 4) return 0;
     var startPtr = outPtr;
     var endPtr = startPtr + maxBytesToWrite - 4;
@@ -4183,16 +3875,7 @@ async function MirrorModule(moduleArg = {}) {
     (growMemViews(), HEAP32)[outPtr >> 2] = 0;
     return outPtr - startPtr;
   };
-  var lengthBytesUTF32 = str => {
-    var len = 0;
-    for (var i = 0; i < str.length; ++i) {
-      var codePoint = str.codePointAt(i);
-      if (codePoint > 65535) i++;
-      len += 4;
-    }
-    return len;
-  };
-  var __embind_register_std_wstring = (rawType, charSize, name) => {
+  var __embind_register_std_wstring = (typeID, charSize, name) => {
     name = AsciiToString(name);
     var decodeString, encodeString, lengthBytesUTF;
     if (charSize === 2) {
@@ -4200,12 +3883,11 @@ async function MirrorModule(moduleArg = {}) {
       encodeString = stringToUTF16;
       lengthBytesUTF = lengthBytesUTF16;
     } else {
-      assert(charSize === 4, "only 2-byte and 4-byte strings are currently supported");
       decodeString = UTF32ToString;
       encodeString = stringToUTF32;
       lengthBytesUTF = lengthBytesUTF32;
     }
-    registerType(rawType, {
+    registerType(typeID, {
       name,
       fromWireType: value => {
         var length = (growMemViews(), HEAPU32)[value >> 2];
@@ -4219,21 +3901,17 @@ async function MirrorModule(moduleArg = {}) {
         var ptr = _malloc(4 + length + charSize);
         (growMemViews(), HEAPU32)[ptr >> 2] = length / charSize;
         encodeString(value, ptr + 4, length + charSize);
-        if (destructors !== null) destructors.push(_free, ptr);
         return ptr;
       },
       readValueFromPointer: readPointer,
-      destructorFunction(ptr) {
-        _free(ptr);
-      },
     });
   };
-  var __embind_register_user_type_definition = rawType => {
-    __embind_register_emval(rawType);
+  var __embind_register_user_type_definition = typeID => {
+    __embind_register_emval(typeID);
   };
-  var __embind_register_void = (rawType, name) => {
+  var __embind_register_void = (typeID, name) => {
     name = AsciiToString(name);
-    registerType(rawType, { isVoid: true, name, fromWireType: () => {}, toWireType: () => {} });
+    registerType(typeID, { isVoid: true, name, fromWireType: () => {}, toWireType: () => {} });
   };
   var __emscripten_init_main_thread_js = tb => {
     var can_block = !ENVIRONMENT_IS_WEB;
@@ -4244,68 +3922,12 @@ async function MirrorModule(moduleArg = {}) {
     __emscripten_thread_init(tb, !ENVIRONMENT_IS_WORKER, 1, can_block, 2097152, false);
     PThread.threadInitTLS();
   };
-  var handleException = e => {
-    if (e instanceof ExitStatus || e == "unwind") return EXITSTATUS;
-    checkStackCookie();
-    if (e instanceof WebAssembly.RuntimeError) {
-      if (_emscripten_stack_get_current() <= 0) {
-        err("Stack overflow detected.  You can try increasing -sSTACK_SIZE (currently set to 2097152)");
-      }
-    }
-    quit_(0, e);
-  };
-  var maybeExit = () => {
-    if (!keepRuntimeAlive()) {
-      try {
-        if (ENVIRONMENT_IS_PTHREAD) {
-          if (_pthread_self()) __emscripten_thread_exit(EXITSTATUS);
-          return;
-        }
-        _exit(EXITSTATUS);
-      } catch (e) {
-        handleException(e);
-      }
-    }
-  };
-  var callUserCallback = (func, ...args) => {
-    if (ABORT) {
-      err("user callback triggered after runtime exited or application aborted.  Ignoring.");
-      return;
-    }
-    try {
-      return func(...args);
-    } catch (e) {
-      handleException(e);
-    } finally {
-      maybeExit();
-    }
-  };
-  var __emscripten_thread_mailbox_await = pthread_ptr => {
-    if (!waitAsyncPolyfilled) {
-      var wait = Atomics.waitAsync((growMemViews(), HEAP32), pthread_ptr >> 2, pthread_ptr);
-      assert(wait.async);
-      wait.value.then(checkMailbox);
-      var waitingAsync = pthread_ptr + 112;
-      Atomics.store((growMemViews(), HEAP32), waitingAsync >> 2, 1);
-    }
-  };
-  var checkMailbox = () => {
-    var pthread_ptr = _pthread_self();
-    if (!pthread_ptr) return;
-    callUserCallback(() => {
-      __emscripten_thread_mailbox_await(pthread_ptr);
-      __emscripten_check_mailbox();
-    });
-  };
   var __emscripten_notify_mailbox_postmessage = (targetThread, currThreadId) => {
     if (targetThread == currThreadId) setTimeout(checkMailbox);
     else if (ENVIRONMENT_IS_PTHREAD) postMessage({ targetThread, cmd: 4 });
     else {
       var worker = PThread.pthreads[targetThread];
-      if (!worker) {
-        err(`Cannot send message to thread with ID ${targetThread}, unknown thread ID!`);
-        return;
-      }
+      if (!worker) return;
       worker.postMessage({ cmd: 4 });
     }
   };
@@ -4320,18 +3942,19 @@ async function MirrorModule(moduleArg = {}) {
       else arg = (growMemViews(), HEAPF64)[b++];
       proxiedJSCallArgs.push(arg);
     }
-    assert(!emAsmAddr);
     var func = proxiedFunctionTable[funcIndex];
-    assert(!(funcIndex && emAsmAddr));
-    assert(func.length == proxiedJSCallArgs.length, "Call args mismatch in _emscripten_receive_on_main_thread_js");
     PThread.currentProxiedOperationCallerThread = callingThread;
     var rtn = func(...proxiedJSCallArgs);
     PThread.currentProxiedOperationCallerThread = 0;
+    var coerceRtn = rtn => rtn;
     if (ctx) {
-      Promise.resolve(rtn).then(rtn => __emscripten_run_js_on_main_thread_done(ctx, ctxArgs, rtn));
+      Promise.resolve(rtn).then(
+        resolvedRtn => __emscripten_run_js_on_main_thread_done(ctx, ctxArgs, coerceRtn(resolvedRtn), true),
+        () => __emscripten_run_js_on_main_thread_done(ctx, ctxArgs, 0, false),
+      );
       return;
     }
-    assert(typeof rtn !== "bigint");
+    rtn = coerceRtn(rtn);
     return rtn;
   };
   var __emscripten_thread_cleanup = thread => {
@@ -4348,18 +3971,6 @@ async function MirrorModule(moduleArg = {}) {
     emval_methodCallers.push(caller);
     return id;
   };
-  var requireRegisteredType = (rawType, humanName) => {
-    var impl = registeredTypes[rawType];
-    if (void 0 === impl) throwBindingError(`${humanName} has unknown type ${getTypeName(rawType)}`);
-    return impl;
-  };
-  var emval_lookupTypes = (argCount, argTypes) => {
-    var a = new Array(argCount);
-    for (var i = 0; i < argCount; ++i) {
-      a[i] = requireRegisteredType((growMemViews(), HEAPU32)[argTypes + i * 4 >> 2], `parameter ${i}`);
-    }
-    return a;
-  };
   var emval_returnValue = (toReturnWire, destructorsRef, handle) => {
     var destructors = [];
     var result = toReturnWire(destructors, handle);
@@ -4372,41 +3983,62 @@ async function MirrorModule(moduleArg = {}) {
     if (symbol === void 0) return AsciiToString(address);
     return symbol;
   };
+  var emval_invokerFunctions = {
+    "1f1": argFromPtr0 => (handle, methodName, destructorsRef, args) => {
+      var obj = Emval.toValue(handle);
+      var a0 = argFromPtr0(args);
+      obj[getStringOrSymbol(methodName)](a0);
+    },
+    "1f2": (argFromPtr0, argFromPtr1) => (handle, methodName, destructorsRef, args) => {
+      var obj = Emval.toValue(handle);
+      var a0 = argFromPtr0(args);
+      var a1 = argFromPtr1(args + 8);
+      obj[getStringOrSymbol(methodName)](a0, a1);
+    },
+    "1t1": (toReturnWire, argFromPtr0) => (handle, methodName, destructorsRef, args) => {
+      var obj = Emval.toValue(handle);
+      var a0 = argFromPtr0(args);
+      return emval_returnValue(toReturnWire, destructorsRef, obj[getStringOrSymbol(methodName)](a0));
+    },
+    "1t2": (toReturnWire, argFromPtr0, argFromPtr1) => (handle, methodName, destructorsRef, args) => {
+      var obj = Emval.toValue(handle);
+      var a0 = argFromPtr0(args);
+      var a1 = argFromPtr1(args + 8);
+      return emval_returnValue(toReturnWire, destructorsRef, obj[getStringOrSymbol(methodName)](a0, a1));
+    },
+    "2t1": (toReturnWire, argFromPtr0) => (handle, methodName, destructorsRef, args) => {
+      var obj = Emval.toValue(handle);
+      var a0 = argFromPtr0(args);
+      return emval_returnValue(toReturnWire, destructorsRef, new obj(a0));
+    },
+    "3t1": (toReturnWire, argFromPtr0) => (handle, methodName, destructorsRef, args) => {
+      var a0 = argFromPtr0(args);
+      return emval_returnValue(toReturnWire, destructorsRef, a0);
+    },
+  };
+  var requireRegisteredType = (typeID, humanName) => {
+    var impl = registeredTypes[typeID];
+    if (void 0 === impl) throwBindingError(`${humanName} has unknown type ${getTypeName(typeID)}`);
+    return impl;
+  };
+  var emval_lookupTypes = (argCount, argTypes) => {
+    var a = new Array(argCount);
+    for (var i = 0; i < argCount; ++i) {
+      a[i] = requireRegisteredType((growMemViews(), HEAPU32)[argTypes + i * 4 >> 2], `parameter ${i}`);
+    }
+    return a;
+  };
+  var readEmValFromPointer = pointer => Emval.toValue((growMemViews(), HEAPU32)[pointer >> 2]);
   var __emval_create_invoker = (argCount, argTypesPtr, kind) => {
     var [retType, ...argTypes] = emval_lookupTypes(argCount, argTypesPtr);
-    var toReturnWire = retType.toWireType.bind(retType);
-    var argFromPtr = argTypes.map(type => type.readValueFromPointer.bind(type));
+    var argFromPtr = argTypes.map(type =>
+      type == EmValType ? readEmValFromPointer : type.readValueFromPointer.bind(type)
+    );
     argCount--;
-    var captures = { toValue: Emval.toValue };
-    var args = argFromPtr.map((argFromPtr, i) => {
-      var captureName = `argFromPtr${i}`;
-      captures[captureName] = argFromPtr;
-      return `${captureName}(args${i ? "+" + i * 8 : ""})`;
-    });
-    var functionBody;
-    switch (kind) {
-      case 0:
-        functionBody = "toValue(handle)";
-        break;
-      case 2:
-        functionBody = "new (toValue(handle))";
-        break;
-      case 3:
-        functionBody = "";
-        break;
-      case 1:
-        captures["getStringOrSymbol"] = getStringOrSymbol;
-        functionBody = "toValue(handle)[getStringOrSymbol(methodName)]";
-        break;
-    }
-    functionBody += `(${args})`;
-    if (!retType.isVoid) {
-      captures["toReturnWire"] = toReturnWire;
-      captures["emval_returnValue"] = emval_returnValue;
-      functionBody = `return emval_returnValue(toReturnWire, destructorsRef, ${functionBody})`;
-    }
-    functionBody = `return function (handle, methodName, destructorsRef, args) {\n${functionBody}\n}`;
-    var invokerFunction = new Function(Object.keys(captures), functionBody)(...Object.values(captures));
+    var signature = `${kind}${retType.isVoid ? "f" : "t"}${argCount}`;
+    var invokerFactory = emval_invokerFunctions[signature];
+    var closureArgs = retType.isVoid ? argFromPtr : [retType.toWireType.bind(retType), ...argFromPtr];
+    var invokerFunction = invokerFactory(...closureArgs);
     var functionName = `methodCaller<(${argTypes.map(t => t.name)}) => ${retType.name}>`;
     return emval_addMethodCaller(createNamedFunction(functionName, invokerFunction));
   };
@@ -4442,16 +4074,16 @@ async function MirrorModule(moduleArg = {}) {
     handle = Emval.toValue(handle);
     return Emval.toHandle(typeof handle);
   };
-  var isLeapYear = year => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  var bigintToI53Checked = num => num < -9007199254740992 || num > 9007199254740992 ? NaN : Number(num);
   var MONTH_DAYS_LEAP_CUMULATIVE = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
   var MONTH_DAYS_REGULAR_CUMULATIVE = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  var isLeapYear = year => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
   var ydayFromDate = date => {
     var leap = isLeapYear(date.getFullYear());
     var monthDaysCumulative = leap ? MONTH_DAYS_LEAP_CUMULATIVE : MONTH_DAYS_REGULAR_CUMULATIVE;
     var yday = monthDaysCumulative[date.getMonth()] + date.getDate() - 1;
     return yday;
   };
-  var bigintToI53Checked = num => num < -9007199254740992 || num > 9007199254740992 ? NaN : Number(num);
   function __localtime_js(time, tmPtr) {
     time = bigintToI53Checked(time);
     var date = new Date(time * 1e3);
@@ -4477,7 +4109,6 @@ async function MirrorModule(moduleArg = {}) {
     if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(13, 0, 1, len, prot, flags, fd, offset, allocated, addr);
     offset = bigintToI53Checked(offset);
     try {
-      assert(!isNaN(offset));
       var stream = SYSCALLS.getStreamFromFD(fd);
       var res = FS.mmap(stream, len, offset, prot, flags);
       var ptr = res.ptr;
@@ -4494,7 +4125,7 @@ async function MirrorModule(moduleArg = {}) {
     offset = bigintToI53Checked(offset);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
-      if (prot & 2) SYSCALLS.doMsync(addr, stream, len, flags, offset);
+      if (prot & PROT_WRITE) SYSCALLS.doMsync(addr, stream, len, flags, offset);
     } catch (e) {
       if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
       return -e.errno;
@@ -4518,10 +4149,6 @@ async function MirrorModule(moduleArg = {}) {
     };
     var winterName = extractZone(winterOffset);
     var summerName = extractZone(summerOffset);
-    assert(winterName);
-    assert(summerName);
-    assert(lengthBytesUTF8(winterName) <= 16, `timezone name truncated to fit in TZNAME_MAX (${winterName})`);
-    assert(lengthBytesUTF8(summerName) <= 16, `timezone name truncated to fit in TZNAME_MAX (${summerName})`);
     if (summerOffset < winterOffset) {
       stringToUTF8(winterName, std_name, 17);
       stringToUTF8(summerName, dst_name, 17);
@@ -4530,27 +4157,24 @@ async function MirrorModule(moduleArg = {}) {
       stringToUTF8(summerName, std_name, 17);
     }
   };
-  var _emscripten_get_now = () => performance.timeOrigin + performance.now();
+  const __WASI_CLOCKID_REALTIME = 0;
+  var checkWasiClock = clock_id => clock_id >= __WASI_CLOCKID_REALTIME && clock_id <= 3;
+  const nowIsMonotonic = 1;
   var _emscripten_date_now = () => Date.now();
-  var nowIsMonotonic = 1;
-  var checkWasiClock = clock_id => clock_id >= 0 && clock_id <= 3;
+  var timeOrigin = performance.timeOrigin;
+  var _emscripten_get_now = () => timeOrigin + performance.now();
   function _clock_time_get(clk_id, ignored_precision, ptime) {
     ignored_precision = bigintToI53Checked(ignored_precision);
-    if (!checkWasiClock(clk_id)) return 28;
+    if (!checkWasiClock(clk_id)) return EINVAL;
     var now;
-    if (clk_id === 0) now = _emscripten_date_now();
+    if (clk_id === __WASI_CLOCKID_REALTIME) now = _emscripten_date_now();
     else if (nowIsMonotonic) now = _emscripten_get_now();
-    else return 52;
+    else return ENOSYS;
     var nsec = Math.round(now * 1e6);
     (growMemViews(), HEAP64)[ptime >> 3] = BigInt(nsec);
     return 0;
   }
-  var _emscripten_check_blocking_allowed = () => {
-    if (ENVIRONMENT_IS_WORKER) return;
-    warnOnce(
-      "Blocking on the main thread is very dangerous, see https://emscripten.org/docs/porting/pthreads.html#blocking-on-the-main-browser-thread",
-    );
-  };
+  var _emscripten_check_blocking_allowed = () => {};
   var runtimeKeepalivePush = () => {
     runtimeKeepaliveCounter += 1;
   };
@@ -4568,19 +4192,14 @@ async function MirrorModule(moduleArg = {}) {
       wasmMemory.grow(pages);
       updateMemoryViews();
       return 1;
-    } catch (e) {
-      err(`growMemory: Attempted to grow heap from ${oldHeapSize} bytes to ${size} bytes, but got error: ${e}`);
-    }
+    } catch (e) {}
   };
   var _emscripten_resize_heap = requestedSize => {
     var oldSize = (growMemViews(), HEAPU8).length;
     requestedSize >>>= 0;
     if (requestedSize <= oldSize) return false;
     var maxHeapSize = getHeapMax();
-    if (requestedSize > maxHeapSize) {
-      err(`Cannot enlarge memory, requested ${requestedSize} bytes, but the limit is ${maxHeapSize} bytes!`);
-      return false;
-    }
+    if (requestedSize > maxHeapSize) return false;
     for (var cutDown = 1; cutDown <= 4; cutDown *= 2) {
       var overGrownHeapSize = oldSize * (1 + .2 / cutDown);
       overGrownHeapSize = Math.min(overGrownHeapSize, requestedSize + 100663296);
@@ -4588,7 +4207,6 @@ async function MirrorModule(moduleArg = {}) {
       var replacement = growMemory(newSize);
       if (replacement) return true;
     }
-    err(`Failed to grow the heap from ${oldSize} bytes to ${newSize} bytes, not enough memory!`);
     return false;
   };
   var ENV = {};
@@ -4647,11 +4265,21 @@ async function MirrorModule(moduleArg = {}) {
       return e.errno;
     }
   }
+  const __WASI_FILETYPE_CHARACTER_DEVICE = 2;
+  const __WASI_FILETYPE_DIRECTORY = 3;
+  const __WASI_FILETYPE_REGULAR_FILE = 4;
+  const __WASI_FILETYPE_SYMBOLIC_LINK = 7;
   function _fd_fdstat_get(fd, pbuf) {
     if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(18, 0, 1, fd, pbuf);
     try {
       var stream = SYSCALLS.getStreamFromFD(fd);
-      var type = stream.tty ? 2 : FS.isDir(stream.mode) ? 3 : FS.isLink(stream.mode) ? 7 : 4;
+      var type = stream.tty
+        ? __WASI_FILETYPE_CHARACTER_DEVICE
+        : FS.isDir(stream.mode)
+        ? __WASI_FILETYPE_DIRECTORY
+        : FS.isLink(stream.mode)
+        ? __WASI_FILETYPE_SYMBOLIC_LINK
+        : __WASI_FILETYPE_REGULAR_FILE;
       (growMemViews(), HEAP8)[pbuf] = type;
       (growMemViews(), HEAP16)[pbuf + 2 >> 1] = 0;
       (growMemViews(), HEAP64)[pbuf + 8 >> 3] = BigInt(0);
@@ -4697,11 +4325,11 @@ async function MirrorModule(moduleArg = {}) {
     if (ENVIRONMENT_IS_PTHREAD) return proxyToMainThread(20, 0, 1, fd, offset, whence, newOffset);
     offset = bigintToI53Checked(offset);
     try {
-      if (isNaN(offset)) return 22;
+      if (isNaN(offset)) return EFBIG;
       var stream = SYSCALLS.getStreamFromFD(fd);
       FS.llseek(stream, offset, whence);
       (growMemViews(), HEAP64)[newOffset >> 3] = BigInt(stream.position);
-      if (stream.getdents && !offset && whence === 0) stream.getdents = null;
+      if (stream.getdents && !offset && whence === SEEK_SET) stream.getdents = null;
       return 0;
     } catch (e) {
       if (typeof FS === "undefined" || !(e.name === "ErrnoError")) throw e;
@@ -4742,6 +4370,15 @@ async function MirrorModule(moduleArg = {}) {
       return e.errno;
     }
   }
+  var _exit = status => {
+    EXITSTATUS = status;
+    if (ENVIRONMENT_IS_PTHREAD) {
+      exitOnMainThread(status);
+      throw "unwind";
+    }
+    _proc_exit(status);
+  };
+  var syscallGetVarargP = syscallGetVarargI;
   PThread.init();
   FS.createPreloadedFile = (
     parent,
@@ -4758,7 +4395,7 @@ async function MirrorModule(moduleArg = {}) {
     FS_preloadFile(parent, name, url, canRead, canWrite, dontCreateFile, canOwn, preFinish).then(onload).catch(onerror);
   };
   FS.preloadFile = FS_preloadFile;
-  FS.staticInit();
+  if (!ENVIRONMENT_IS_PTHREAD) FS.staticInit();
   (() => {
     let proto = ClassHandle.prototype;
     Object.assign(proto, {
@@ -4836,585 +4473,27 @@ async function MirrorModule(moduleArg = {}) {
       fromWireType: RegisteredPointer_fromWireType,
     });
   })();
-  assert(emval_handles.length === 10);
   (function() {
     if (ENVIRONMENT_IS_PTHREAD) return;
-    assert(true, "INITIAL_MEMORY should be larger than STACK_SIZE, was 33554432! (STACK_SIZE=2097152)");
     wasmMemory = new WebAssembly.Memory({ initial: 512, maximum: 16384, shared: true });
     updateMemoryViews();
   })();
   if (Module["noExitRuntime"]) noExitRuntime = Module["noExitRuntime"];
   if (Module["print"]) out = Module["print"];
   if (Module["printErr"]) err = Module["printErr"];
-  (function() {
-    ignoredModuleProp("fetchSettings");
-    ignoredModuleProp("logReadFiles");
-    ignoredModuleProp("loadSplitModule");
-    ignoredModuleProp("onMalloc");
-    ignoredModuleProp("onRealloc");
-    ignoredModuleProp("onFree");
-    ignoredModuleProp("onSbrkGrow");
-    ignoredModuleProp("onCOSCacheHit");
-    ignoredModuleProp("onCOSCacheMiss");
-    ignoredModuleProp("onCOSStore");
-    ignoredModuleProp("GL_MAX_TEXTURE_IMAGE_UNITS");
-    ignoredModuleProp("SDL_canPlayWithWebAudio");
-    ignoredModuleProp("SDL_numSimultaneouslyQueuedBuffers");
-    ignoredModuleProp("freePreloadedMediaOnUse");
-    ignoredModuleProp("preinitializedWebGLContext");
-    ignoredModuleProp("keyboardListeningElement");
-    ignoredModuleProp("doNotCaptureKeyboard");
-    ignoredModuleProp("extraStackTrace");
-    ignoredModuleProp("preloadPlugins");
-    ignoredModuleProp("preMainLoop");
-    ignoredModuleProp("postMainLoop");
-    ignoredModuleProp("forcedAspectRatio");
-    ignoredModuleProp("mainScriptUrlOrBlob");
-    ignoredModuleProp("onFullScreen");
-    ignoredModuleProp("INITIAL_MEMORY");
-    ignoredModuleProp("wasmMemory");
-    ignoredModuleProp("wasmBinary");
-  })();
   if (Module["arguments"]) Module["arguments"];
   if (Module["thisProgram"]) thisProgram = Module["thisProgram"];
-  assert(
-    typeof Module["memoryInitializerPrefixURL"] === "undefined",
-    "Module.memoryInitializerPrefixURL option was removed, use Module.locateFile instead",
-  );
-  assert(
-    typeof Module["pthreadMainPrefixURL"] === "undefined",
-    "Module.pthreadMainPrefixURL option was removed, use Module.locateFile instead",
-  );
-  assert(
-    typeof Module["cdInitializerPrefixURL"] === "undefined",
-    "Module.cdInitializerPrefixURL option was removed, use Module.locateFile instead",
-  );
-  assert(
-    typeof Module["filePackagePrefixURL"] === "undefined",
-    "Module.filePackagePrefixURL option was removed, use Module.locateFile instead",
-  );
-  assert(typeof Module["read"] === "undefined", "Module.read option was removed");
-  assert(typeof Module["readAsync"] === "undefined", "Module.readAsync option was removed (modify readAsync in JS)");
-  assert(typeof Module["readBinary"] === "undefined", "Module.readBinary option was removed (modify readBinary in JS)");
-  assert(
-    typeof Module["setWindowTitle"] === "undefined",
-    "Module.setWindowTitle option was removed (modify emscripten_set_window_title in JS)",
-  );
-  assert(typeof Module["TOTAL_MEMORY"] === "undefined", "Module.TOTAL_MEMORY has been renamed Module.INITIAL_MEMORY");
-  assert(
-    typeof Module["ENVIRONMENT"] === "undefined",
-    "Module.ENVIRONMENT has been deprecated. To force the environment, use the ENVIRONMENT compile-time option (for example, -sENVIRONMENT=web or -sENVIRONMENT=node)",
-  );
-  assert(
-    typeof Module["STACK_SIZE"] === "undefined",
-    "STACK_SIZE can no longer be set at runtime.  Use -sSTACK_SIZE at link time",
-  );
   var preInit = Module["preInit"];
   if (preInit) {
     if (typeof preInit === "function") Module["preInit"] = preInit = [preInit];
     while (preInit.length > 0) preInit.shift()();
   }
-  consumedModuleProp("preInit");
   Module["UTF8ToString"] = UTF8ToString;
   Module["stringToUTF8"] = stringToUTF8;
   Module["FS"] = FS;
-  [
-    "writeI53ToI64",
-    "writeI53ToI64Clamped",
-    "writeI53ToI64Signaling",
-    "writeI53ToU64Clamped",
-    "writeI53ToU64Signaling",
-    "readI53FromI64",
-    "readI53FromU64",
-    "convertI32PairToI53",
-    "convertI32PairToI53Checked",
-    "convertU32PairToI53",
-    "getTempRet0",
-    "setTempRet0",
-    "withStackSave",
-    "inetPton4",
-    "inetNtop4",
-    "inetPton6",
-    "inetNtop6",
-    "readSockaddr",
-    "writeSockaddr",
-    "readEmAsmArgs",
-    "jstoi_q",
-    "autoResumeAudioContext",
-    "getDynCaller",
-    "dynCall",
-    "runtimeKeepalivePop",
-    "asmjsMangle",
-    "HandleAllocator",
-    "addOnInit",
-    "addOnPostCtor",
-    "addOnPreMain",
-    "addOnExit",
-    "STACK_SIZE",
-    "STACK_ALIGN",
-    "POINTER_SIZE",
-    "ASSERTIONS",
-    "ccall",
-    "cwrap",
-    "convertJsFunctionToWasm",
-    "getEmptyTableSlot",
-    "updateTableMap",
-    "getFunctionAddress",
-    "addFunction",
-    "removeFunction",
-    "setValue",
-    "getValue",
-    "intArrayToString",
-    "stringToAscii",
-    "stringToNewUTF8",
-    "stringToUTF8OnStack",
-    "writeArrayToMemory",
-    "registerKeyEventCallback",
-    "maybeCStringToJsString",
-    "findEventTarget",
-    "getBoundingClientRect",
-    "fillMouseEventData",
-    "registerMouseEventCallback",
-    "registerWheelEventCallback",
-    "registerUiEventCallback",
-    "registerFocusEventCallback",
-    "fillDeviceOrientationEventData",
-    "registerDeviceOrientationEventCallback",
-    "fillDeviceMotionEventData",
-    "registerDeviceMotionEventCallback",
-    "screenOrientation",
-    "fillOrientationChangeEventData",
-    "registerOrientationChangeEventCallback",
-    "fillFullscreenChangeEventData",
-    "registerFullscreenChangeEventCallback",
-    "callCanvasResizedCallback",
-    "JSEvents_requestFullscreen",
-    "JSEvents_resizeCanvasForFullscreen",
-    "registerRestoreOldStyle",
-    "hideEverythingExceptGivenElement",
-    "restoreHiddenElements",
-    "setLetterbox",
-    "currentFullscreenStrategy",
-    "softFullscreenResizeWebGLRenderTarget",
-    "doRequestFullscreen",
-    "fillPointerlockChangeEventData",
-    "registerPointerlockChangeEventCallback",
-    "registerPointerlockErrorEventCallback",
-    "requestPointerLock",
-    "fillVisibilityChangeEventData",
-    "registerVisibilityChangeEventCallback",
-    "registerTouchEventCallback",
-    "fillGamepadEventData",
-    "registerGamepadEventCallback",
-    "registerBeforeUnloadEventCallback",
-    "fillBatteryEventData",
-    "registerBatteryEventCallback",
-    "setCanvasElementSizeCallingThread",
-    "setCanvasElementSizeMainThread",
-    "setCanvasElementSize",
-    "getCanvasSizeCallingThread",
-    "getCanvasSizeMainThread",
-    "getCanvasElementSize",
-    "jsStackTrace",
-    "getCallstack",
-    "convertPCtoSourceLocation",
-    "wasiRightsToMuslOFlags",
-    "wasiOFlagsToMuslOFlags",
-    "safeSetTimeout",
-    "safeClearTimeout",
-    "setImmediateWrapped",
-    "safeRequestAnimationFrame",
-    "clearImmediateWrapped",
-    "registerPostMainLoop",
-    "registerPreMainLoop",
-    "getPromise",
-    "makePromise",
-    "addPromise",
-    "idsToPromises",
-    "makePromiseCallback",
-    "findMatchingCatch",
-    "incrementUncaughtExceptionCount",
-    "decrementUncaughtExceptionCount",
-    "Browser_asyncPrepareDataCounter",
-    "arraySum",
-    "addDays",
-    "getSocketFromFD",
-    "getSocketAddress",
-    "FS_mkdirTree",
-    "_setNetworkCallback",
-    "heapObjectForWebGLType",
-    "toTypedArrayIndex",
-    "webgl_enable_ANGLE_instanced_arrays",
-    "webgl_enable_OES_vertex_array_object",
-    "webgl_enable_WEBGL_draw_buffers",
-    "webgl_enable_WEBGL_multi_draw",
-    "webgl_enable_EXT_polygon_offset_clamp",
-    "webgl_enable_EXT_clip_control",
-    "webgl_enable_WEBGL_polygon_mode",
-    "emscriptenWebGLGet",
-    "computeUnpackAlignedImageSize",
-    "colorChannelsInGlTextureFormat",
-    "emscriptenWebGLGetTexPixelData",
-    "emscriptenWebGLGetUniform",
-    "webglGetProgramUniformLocation",
-    "webglGetUniformLocation",
-    "webglPrepareUniformLocationsBeforeFirstUse",
-    "webglGetLeftBracePos",
-    "emscriptenWebGLGetVertexAttrib",
-    "__glGetActiveAttribOrUniform",
-    "writeGLArray",
-    "registerWebGlEventCallback",
-    "runAndAbortIfError",
-    "emscriptenWebGLGetIndexed",
-    "webgl_enable_WEBGL_draw_instanced_base_vertex_base_instance",
-    "webgl_enable_WEBGL_multi_draw_instanced_base_vertex_base_instance",
-    "writeStringToMemory",
-    "writeAsciiToMemory",
-    "allocateUTF8",
-    "allocateUTF8OnStack",
-    "demangle",
-    "stackTrace",
-    "getNativeTypeSize",
-    "getInheritedInstanceCount",
-    "getLiveInheritedInstances",
-    "getFunctionArgsName",
-    "createJsInvokerSignature",
-    "getEnumValueType",
-    "PureVirtualError",
-    "registerInheritedInstance",
-    "unregisterInheritedInstance",
-    "enumReadValueFromPointer",
-    "installIndexedIterator",
-    "setDelayFunction",
-    "validateThis",
-    "count_emval_handles",
-  ].forEach(function(sym) {
-    unexportedRuntimeSymbol(sym);
-  });
-  [
-    "run",
-    "out",
-    "err",
-    "callMain",
-    "abort",
-    "wasmExports",
-    "writeStackCookie",
-    "checkStackCookie",
-    "INT53_MAX",
-    "INT53_MIN",
-    "bigintToI53Checked",
-    "HEAP8",
-    "HEAP16",
-    "HEAPU16",
-    "HEAP32",
-    "HEAPU32",
-    "HEAPF64",
-    "HEAP64",
-    "HEAPU64",
-    "stackSave",
-    "stackRestore",
-    "stackAlloc",
-    "createNamedFunction",
-    "ptrToString",
-    "zeroMemory",
-    "exitJS",
-    "getHeapMax",
-    "growMemory",
-    "ENV",
-    "ERRNO_CODES",
-    "strError",
-    "DNS",
-    "Protocols",
-    "timers",
-    "warnOnce",
-    "readEmAsmArgsArray",
-    "getExecutableName",
-    "handleException",
-    "keepRuntimeAlive",
-    "runtimeKeepalivePush",
-    "callUserCallback",
-    "maybeExit",
-    "asyncLoad",
-    "alignMemory",
-    "mmapAlloc",
-    "wasmTable",
-    "wasmMemory",
-    "getUniqueRunDependency",
-    "noExitRuntime",
-    "addRunDependency",
-    "removeRunDependency",
-    "addOnPreRun",
-    "addOnPostRun",
-    "freeTableIndexes",
-    "functionsInTableMap",
-    "PATH",
-    "PATH_FS",
-    "UTF8Decoder",
-    "UTF8ArrayToString",
-    "stringToUTF8Array",
-    "lengthBytesUTF8",
-    "intArrayFromString",
-    "AsciiToString",
-    "UTF16Decoder",
-    "UTF16ToString",
-    "stringToUTF16",
-    "lengthBytesUTF16",
-    "UTF32ToString",
-    "stringToUTF32",
-    "lengthBytesUTF32",
-    "JSEvents",
-    "specialHTMLTargets",
-    "findCanvasEventTarget",
-    "restoreOldWindowedStyle",
-    "UNWIND_CACHE",
-    "ExitStatus",
-    "getEnvStrings",
-    "checkWasiClock",
-    "doReadv",
-    "doWritev",
-    "initRandomFill",
-    "randomFill",
-    "emSetImmediate",
-    "emClearImmediate",
-    "promiseMap",
-    "uncaughtExceptionCount",
-    "exceptionCaught",
-    "ExceptionInfo",
-    "Browser",
-    "requestFullscreen",
-    "setCanvasSize",
-    "createContext",
-    "wget",
-    "MONTH_DAYS_REGULAR",
-    "MONTH_DAYS_LEAP",
-    "MONTH_DAYS_REGULAR_CUMULATIVE",
-    "MONTH_DAYS_LEAP_CUMULATIVE",
-    "isLeapYear",
-    "ydayFromDate",
-    "SYSCALLS",
-    "preloadPlugins",
-    "FS_createPreloadedFile",
-    "FS_preloadFile",
-    "FS_modeStringToFlags",
-    "FS_getMode",
-    "FS_fileDataToTypedArray",
-    "FS_stdin_getChar_buffer",
-    "FS_stdin_getChar",
-    "FS_unlink",
-    "FS_createPath",
-    "FS_createDevice",
-    "FS_readFile",
-    "FS_root",
-    "FS_mounts",
-    "FS_devices",
-    "FS_streams",
-    "FS_nextInode",
-    "FS_nameTable",
-    "FS_currentPath",
-    "FS_initialized",
-    "FS_ignorePermissions",
-    "FS_syncFSRequests",
-    "FS_lookupPath",
-    "FS_getPath",
-    "FS_hashName",
-    "FS_hashAddNode",
-    "FS_hashRemoveNode",
-    "FS_lookupNode",
-    "FS_createNode",
-    "FS_destroyNode",
-    "FS_isRoot",
-    "FS_isMountpoint",
-    "FS_isFile",
-    "FS_isDir",
-    "FS_isLink",
-    "FS_isChrdev",
-    "FS_isBlkdev",
-    "FS_isFIFO",
-    "FS_isSocket",
-    "FS_flagsToPermissionString",
-    "FS_nodePermissions",
-    "FS_mayLookup",
-    "FS_mayCreate",
-    "FS_mayDelete",
-    "FS_mayOpen",
-    "FS_checkOpExists",
-    "FS_nextfd",
-    "FS_getStreamChecked",
-    "FS_getStream",
-    "FS_createStream",
-    "FS_closeStream",
-    "FS_dupStream",
-    "FS_doSetAttr",
-    "FS_chrdev_stream_ops",
-    "FS_major",
-    "FS_minor",
-    "FS_makedev",
-    "FS_registerDevice",
-    "FS_getDevice",
-    "FS_getMounts",
-    "FS_syncfs",
-    "FS_mount",
-    "FS_unmount",
-    "FS_lookup",
-    "FS_mknod",
-    "FS_statfs",
-    "FS_statfsStream",
-    "FS_statfsNode",
-    "FS_create",
-    "FS_mkdir",
-    "FS_mkdev",
-    "FS_symlink",
-    "FS_link",
-    "FS_rename",
-    "FS_rmdir",
-    "FS_readdir",
-    "FS_readlink",
-    "FS_stat",
-    "FS_fstat",
-    "FS_lstat",
-    "FS_doChmod",
-    "FS_chmod",
-    "FS_lchmod",
-    "FS_fchmod",
-    "FS_doChown",
-    "FS_chown",
-    "FS_lchown",
-    "FS_fchown",
-    "FS_doTruncate",
-    "FS_truncate",
-    "FS_ftruncate",
-    "FS_utime",
-    "FS_open",
-    "FS_close",
-    "FS_isClosed",
-    "FS_llseek",
-    "FS_read",
-    "FS_write",
-    "FS_mmap",
-    "FS_msync",
-    "FS_ioctl",
-    "FS_writeFile",
-    "FS_cwd",
-    "FS_chdir",
-    "FS_createDefaultDirectories",
-    "FS_createDefaultDevices",
-    "FS_createSpecialDirectories",
-    "FS_createStandardStreams",
-    "FS_staticInit",
-    "FS_init",
-    "FS_quit",
-    "FS_analyzePath",
-    "FS_createFile",
-    "FS_createDataFile",
-    "FS_forceLoadFile",
-    "FS_createLazyFile",
-    "MEMFS",
-    "TTY",
-    "PIPEFS",
-    "SOCKFS",
-    "tempFixedLengthArray",
-    "miniTempWebGLFloatBuffers",
-    "miniTempWebGLIntBuffers",
-    "GL",
-    "AL",
-    "GLUT",
-    "EGL",
-    "GLEW",
-    "IDBStore",
-    "SDL",
-    "SDL_gfx",
-    "waitAsyncPolyfilled",
-    "print",
-    "printErr",
-    "jstoi_s",
-    "PThread",
-    "terminateWorker",
-    "cleanupThread",
-    "registerTLSInit",
-    "spawnThread",
-    "exitOnMainThread",
-    "proxyToMainThread",
-    "proxiedJSCallArgs",
-    "invokeEntryPoint",
-    "checkMailbox",
-    "InternalError",
-    "BindingError",
-    "throwInternalError",
-    "throwBindingError",
-    "registeredTypes",
-    "awaitingDependencies",
-    "typeDependencies",
-    "tupleRegistrations",
-    "structRegistrations",
-    "sharedRegisterType",
-    "whenDependentTypesAreResolved",
-    "getTypeName",
-    "getFunctionName",
-    "heap32VectorToArray",
-    "requireRegisteredType",
-    "usesDestructorStack",
-    "argsUseStackAlloc",
-    "checkArgCount",
-    "getRequiredArgCount",
-    "createJsInvoker",
-    "UnboundTypeError",
-    "EmValType",
-    "EmValOptionalType",
-    "throwUnboundTypeError",
-    "ensureOverloadTable",
-    "exposePublicSymbol",
-    "replacePublicSymbol",
-    "embindRepr",
-    "registeredInstances",
-    "getBasestPointer",
-    "getInheritedInstance",
-    "registeredPointers",
-    "registerType",
-    "integerReadValueFromPointer",
-    "floatReadValueFromPointer",
-    "assertIntegerRange",
-    "readPointer",
-    "runDestructors",
-    "craftInvokerFunction",
-    "embind__requireFunction",
-    "genericPointerToWireType",
-    "constNoSmartPtrRawPointerToWireType",
-    "nonConstNoSmartPtrRawPointerToWireType",
-    "init_RegisteredPointer",
-    "RegisteredPointer",
-    "RegisteredPointer_fromWireType",
-    "runDestructor",
-    "releaseClassHandle",
-    "finalizationRegistry",
-    "detachFinalizer",
-    "attachFinalizer",
-    "makeClassHandle",
-    "init_ClassHandle",
-    "ClassHandle",
-    "throwInstanceAlreadyDeleted",
-    "deletionQueue",
-    "flushPendingDeletes",
-    "delayFunction",
-    "RegisteredClass",
-    "shallowCopyInternalPointer",
-    "downcastPointer",
-    "upcastPointer",
-    "char_0",
-    "char_9",
-    "makeLegalFunctionName",
-    "emval_freelist",
-    "emval_handles",
-    "emval_symbols",
-    "getStringOrSymbol",
-    "Emval",
-    "emval_returnValue",
-    "emval_lookupTypes",
-    "emval_methodCallers",
-    "emval_addMethodCaller",
-  ].forEach(unexportedRuntimeSymbol);
   var proxiedFunctionTable = [
-    _proc_exit,
     exitOnMainThread,
+    _proc_exit,
     pthreadCreateProxied,
     ___syscall_dup,
     ___syscall_dup3,
@@ -5436,6 +4515,14 @@ async function MirrorModule(moduleArg = {}) {
     _fd_seek,
     _fd_write,
   ];
+  function js_browser_input_prompt(prompt_ptr, buffer, max_len) {
+    if (typeof window === "undefined" || typeof window.prompt !== "function") return -2;
+    var message = prompt_ptr ? UTF8ToString(prompt_ptr) : "";
+    var answer = window.prompt(message);
+    if (answer === null) return -1;
+    stringToUTF8(answer, buffer, max_len);
+    return 0;
+  }
   function js_console_log(level, message) {
     const msg = UTF8ToString(message);
     switch (level) {
@@ -5455,283 +4542,132 @@ async function MirrorModule(moduleArg = {}) {
         console.log(msg);
     }
   }
-  var ___getTypeName = makeInvalidEarlyAccess("___getTypeName");
-  var __embind_initialize_bindings = makeInvalidEarlyAccess("__embind_initialize_bindings");
-  var _strerror = makeInvalidEarlyAccess("_strerror");
-  var _malloc = Module["_malloc"] = makeInvalidEarlyAccess("_malloc");
-  var _free = Module["_free"] = makeInvalidEarlyAccess("_free");
-  var _fflush = makeInvalidEarlyAccess("_fflush");
-  var _pthread_self = makeInvalidEarlyAccess("_pthread_self");
-  Module["_caption_reset"] = makeInvalidEarlyAccess("_caption_reset");
-  Module["_caption_close"] = makeInvalidEarlyAccess("_caption_close");
-  Module["_caption_begin"] = makeInvalidEarlyAccess("_caption_begin");
-  Module["_caption_feed"] = makeInvalidEarlyAccess("_caption_feed");
-  Module["_caption_finish"] = makeInvalidEarlyAccess("_caption_finish");
-  Module["_caption_text"] = makeInvalidEarlyAccess("_caption_text");
-  makeInvalidEarlyAccess("__emscripten_tls_init");
-  var _emscripten_builtin_memalign = makeInvalidEarlyAccess("_emscripten_builtin_memalign");
-  var __emscripten_thread_init = makeInvalidEarlyAccess("__emscripten_thread_init");
-  var ___set_thread_state = makeInvalidEarlyAccess("___set_thread_state");
-  var __emscripten_thread_crashed = makeInvalidEarlyAccess("__emscripten_thread_crashed");
-  var _emscripten_stack_get_end = makeInvalidEarlyAccess("_emscripten_stack_get_end");
-  makeInvalidEarlyAccess("_emscripten_stack_get_base");
-  var __emscripten_run_js_on_main_thread_done = makeInvalidEarlyAccess("__emscripten_run_js_on_main_thread_done");
-  var __emscripten_run_js_on_main_thread = makeInvalidEarlyAccess("__emscripten_run_js_on_main_thread");
-  var __emscripten_thread_free_data = makeInvalidEarlyAccess("__emscripten_thread_free_data");
-  var __emscripten_thread_exit = makeInvalidEarlyAccess("__emscripten_thread_exit");
-  var __emscripten_check_mailbox = makeInvalidEarlyAccess("__emscripten_check_mailbox");
-  var _setThrew = makeInvalidEarlyAccess("_setThrew");
-  var _emscripten_stack_init = makeInvalidEarlyAccess("_emscripten_stack_init");
-  var _emscripten_stack_set_limits = makeInvalidEarlyAccess("_emscripten_stack_set_limits");
-  makeInvalidEarlyAccess("_emscripten_stack_get_free");
-  var __emscripten_stack_restore = makeInvalidEarlyAccess("__emscripten_stack_restore");
-  var __emscripten_stack_alloc = makeInvalidEarlyAccess("__emscripten_stack_alloc");
-  var _emscripten_stack_get_current = makeInvalidEarlyAccess("_emscripten_stack_get_current");
-  makeInvalidEarlyAccess("__indirect_function_table");
-  var wasmTable = makeInvalidEarlyAccess("wasmTable");
+  var ___getTypeName,
+    __embind_initialize_bindings,
+    _malloc,
+    _free,
+    _pthread_self,
+    _emscripten_builtin_memalign,
+    __emscripten_thread_init,
+    ___set_thread_state,
+    __emscripten_thread_crashed,
+    __emscripten_run_js_on_main_thread_done,
+    __emscripten_run_js_on_main_thread,
+    __emscripten_thread_free_data,
+    __emscripten_thread_exit,
+    __emscripten_check_mailbox,
+    _setThrew,
+    _emscripten_stack_set_limits,
+    __emscripten_stack_restore,
+    __emscripten_stack_alloc,
+    _emscripten_stack_get_current,
+    wasmTable;
   function assignWasmExports(wasmExports) {
-    assert(typeof wasmExports["__getTypeName"] !== "undefined", "missing Wasm export: __getTypeName");
-    assert(
-      typeof wasmExports["_embind_initialize_bindings"] !== "undefined",
-      "missing Wasm export: _embind_initialize_bindings",
-    );
-    assert(typeof wasmExports["strerror"] !== "undefined", "missing Wasm export: strerror");
-    assert(typeof wasmExports["malloc"] !== "undefined", "missing Wasm export: malloc");
-    assert(typeof wasmExports["free"] !== "undefined", "missing Wasm export: free");
-    assert(typeof wasmExports["fflush"] !== "undefined", "missing Wasm export: fflush");
-    assert(typeof wasmExports["pthread_self"] !== "undefined", "missing Wasm export: pthread_self");
-    assert(typeof wasmExports["caption_reset"] !== "undefined", "missing Wasm export: caption_reset");
-    assert(typeof wasmExports["caption_close"] !== "undefined", "missing Wasm export: caption_close");
-    assert(typeof wasmExports["caption_begin"] !== "undefined", "missing Wasm export: caption_begin");
-    assert(typeof wasmExports["caption_feed"] !== "undefined", "missing Wasm export: caption_feed");
-    assert(typeof wasmExports["caption_finish"] !== "undefined", "missing Wasm export: caption_finish");
-    assert(typeof wasmExports["caption_text"] !== "undefined", "missing Wasm export: caption_text");
-    assert(typeof wasmExports["_emscripten_tls_init"] !== "undefined", "missing Wasm export: _emscripten_tls_init");
-    assert(
-      typeof wasmExports["emscripten_builtin_memalign"] !== "undefined",
-      "missing Wasm export: emscripten_builtin_memalign",
-    );
-    assert(
-      typeof wasmExports["_emscripten_thread_init"] !== "undefined",
-      "missing Wasm export: _emscripten_thread_init",
-    );
-    assert(typeof wasmExports["__set_thread_state"] !== "undefined", "missing Wasm export: __set_thread_state");
-    assert(
-      typeof wasmExports["_emscripten_thread_crashed"] !== "undefined",
-      "missing Wasm export: _emscripten_thread_crashed",
-    );
-    assert(
-      typeof wasmExports["emscripten_stack_get_end"] !== "undefined",
-      "missing Wasm export: emscripten_stack_get_end",
-    );
-    assert(
-      typeof wasmExports["emscripten_stack_get_base"] !== "undefined",
-      "missing Wasm export: emscripten_stack_get_base",
-    );
-    assert(
-      typeof wasmExports["_emscripten_run_js_on_main_thread_done"] !== "undefined",
-      "missing Wasm export: _emscripten_run_js_on_main_thread_done",
-    );
-    assert(
-      typeof wasmExports["_emscripten_run_js_on_main_thread"] !== "undefined",
-      "missing Wasm export: _emscripten_run_js_on_main_thread",
-    );
-    assert(
-      typeof wasmExports["_emscripten_thread_free_data"] !== "undefined",
-      "missing Wasm export: _emscripten_thread_free_data",
-    );
-    assert(
-      typeof wasmExports["_emscripten_thread_exit"] !== "undefined",
-      "missing Wasm export: _emscripten_thread_exit",
-    );
-    assert(
-      typeof wasmExports["_emscripten_check_mailbox"] !== "undefined",
-      "missing Wasm export: _emscripten_check_mailbox",
-    );
-    assert(typeof wasmExports["setThrew"] !== "undefined", "missing Wasm export: setThrew");
-    assert(typeof wasmExports["emscripten_stack_init"] !== "undefined", "missing Wasm export: emscripten_stack_init");
-    assert(
-      typeof wasmExports["emscripten_stack_set_limits"] !== "undefined",
-      "missing Wasm export: emscripten_stack_set_limits",
-    );
-    assert(
-      typeof wasmExports["emscripten_stack_get_free"] !== "undefined",
-      "missing Wasm export: emscripten_stack_get_free",
-    );
-    assert(
-      typeof wasmExports["_emscripten_stack_restore"] !== "undefined",
-      "missing Wasm export: _emscripten_stack_restore",
-    );
-    assert(
-      typeof wasmExports["_emscripten_stack_alloc"] !== "undefined",
-      "missing Wasm export: _emscripten_stack_alloc",
-    );
-    assert(
-      typeof wasmExports["emscripten_stack_get_current"] !== "undefined",
-      "missing Wasm export: emscripten_stack_get_current",
-    );
-    assert(
-      typeof wasmExports["__indirect_function_table"] !== "undefined",
-      "missing Wasm export: __indirect_function_table",
-    );
-    ___getTypeName = createExportWrapper("__getTypeName", wasmExports["__getTypeName"], 1);
-    __embind_initialize_bindings = createExportWrapper(
-      "_embind_initialize_bindings",
-      wasmExports["_embind_initialize_bindings"],
-      0,
-    );
-    _strerror = createExportWrapper("strerror", wasmExports["strerror"], 1);
-    _malloc = Module["_malloc"] = createExportWrapper("malloc", wasmExports["malloc"], 1);
-    _free = Module["_free"] = createExportWrapper("free", wasmExports["free"], 1);
-    _fflush = createExportWrapper("fflush", wasmExports["fflush"], 1);
-    _pthread_self = wasmExports["pthread_self"];
-    Module["_caption_reset"] = createExportWrapper("caption_reset", wasmExports["caption_reset"], 0);
-    Module["_caption_close"] = createExportWrapper("caption_close", wasmExports["caption_close"], 0);
-    Module["_caption_begin"] = createExportWrapper("caption_begin", wasmExports["caption_begin"], 4);
-    Module["_caption_feed"] = createExportWrapper("caption_feed", wasmExports["caption_feed"], 3);
-    Module["_caption_finish"] = createExportWrapper("caption_finish", wasmExports["caption_finish"], 0);
-    Module["_caption_text"] = createExportWrapper("caption_text", wasmExports["caption_text"], 0);
-    createExportWrapper("_emscripten_tls_init", wasmExports["_emscripten_tls_init"], 0);
-    _emscripten_builtin_memalign = createExportWrapper(
-      "emscripten_builtin_memalign",
-      wasmExports["emscripten_builtin_memalign"],
-      2,
-    );
-    __emscripten_thread_init = createExportWrapper(
-      "_emscripten_thread_init",
-      wasmExports["_emscripten_thread_init"],
-      6,
-    );
-    ___set_thread_state = createExportWrapper("__set_thread_state", wasmExports["__set_thread_state"], 4);
-    __emscripten_thread_crashed = createExportWrapper(
-      "_emscripten_thread_crashed",
-      wasmExports["_emscripten_thread_crashed"],
-      0,
-    );
-    _emscripten_stack_get_end = wasmExports["emscripten_stack_get_end"];
-    wasmExports["emscripten_stack_get_base"];
-    __emscripten_run_js_on_main_thread_done = createExportWrapper(
-      "_emscripten_run_js_on_main_thread_done",
-      wasmExports["_emscripten_run_js_on_main_thread_done"],
-      3,
-    );
-    __emscripten_run_js_on_main_thread = createExportWrapper(
-      "_emscripten_run_js_on_main_thread",
-      wasmExports["_emscripten_run_js_on_main_thread"],
-      5,
-    );
-    __emscripten_thread_free_data = createExportWrapper(
-      "_emscripten_thread_free_data",
-      wasmExports["_emscripten_thread_free_data"],
-      1,
-    );
-    __emscripten_thread_exit = createExportWrapper(
-      "_emscripten_thread_exit",
-      wasmExports["_emscripten_thread_exit"],
-      1,
-    );
-    __emscripten_check_mailbox = createExportWrapper(
-      "_emscripten_check_mailbox",
-      wasmExports["_emscripten_check_mailbox"],
-      0,
-    );
-    _setThrew = createExportWrapper("setThrew", wasmExports["setThrew"], 2);
-    _emscripten_stack_init = wasmExports["emscripten_stack_init"];
-    _emscripten_stack_set_limits = wasmExports["emscripten_stack_set_limits"];
-    wasmExports["emscripten_stack_get_free"];
-    __emscripten_stack_restore = wasmExports["_emscripten_stack_restore"];
-    __emscripten_stack_alloc = wasmExports["_emscripten_stack_alloc"];
-    _emscripten_stack_get_current = wasmExports["emscripten_stack_get_current"];
-    wasmTable = wasmExports["__indirect_function_table"];
+    ___getTypeName = wasmExports["ua"];
+    __embind_initialize_bindings = wasmExports["va"];
+    _malloc = Module["_malloc"] = wasmExports["xa"];
+    _free = Module["_free"] = wasmExports["ya"];
+    _pthread_self = wasmExports["za"];
+    Module["_caption_reset"] = wasmExports["Aa"];
+    Module["_caption_close"] = wasmExports["Ba"];
+    Module["_caption_begin"] = wasmExports["Ca"];
+    Module["_caption_feed"] = wasmExports["Da"];
+    Module["_caption_finish"] = wasmExports["Ea"];
+    Module["_caption_text"] = wasmExports["Fa"];
+    wasmExports["Ga"];
+    _emscripten_builtin_memalign = wasmExports["Ha"];
+    __emscripten_thread_init = wasmExports["Ia"];
+    ___set_thread_state = wasmExports["Ja"];
+    __emscripten_thread_crashed = wasmExports["Ka"];
+    __emscripten_run_js_on_main_thread_done = wasmExports["La"];
+    __emscripten_run_js_on_main_thread = wasmExports["Ma"];
+    __emscripten_thread_free_data = wasmExports["Na"];
+    __emscripten_thread_exit = wasmExports["Oa"];
+    __emscripten_check_mailbox = wasmExports["Pa"];
+    _setThrew = wasmExports["Qa"];
+    _emscripten_stack_set_limits = wasmExports["Ra"];
+    __emscripten_stack_restore = wasmExports["Sa"];
+    __emscripten_stack_alloc = wasmExports["Ta"];
+    _emscripten_stack_get_current = wasmExports["Ua"];
+    wasmTable = wasmExports["wa"];
   }
   var wasmImports;
   function assignWasmImports() {
     wasmImports = {
-      __assert_fail: ___assert_fail,
-      __cxa_throw: ___cxa_throw,
-      __pthread_create_js: ___pthread_create_js,
-      __syscall_dup: ___syscall_dup,
-      __syscall_dup3: ___syscall_dup3,
-      __syscall_fcntl64: ___syscall_fcntl64,
-      __syscall_fstat64: ___syscall_fstat64,
-      __syscall_ioctl: ___syscall_ioctl,
-      __syscall_lstat64: ___syscall_lstat64,
-      __syscall_newfstatat: ___syscall_newfstatat,
-      __syscall_openat: ___syscall_openat,
-      __syscall_stat64: ___syscall_stat64,
-      __syscall_unlinkat: ___syscall_unlinkat,
-      _abort_js: __abort_js,
-      _embind_register_bigint: __embind_register_bigint,
-      _embind_register_bool: __embind_register_bool,
-      _embind_register_class: __embind_register_class,
-      _embind_register_class_class_function: __embind_register_class_class_function,
-      _embind_register_class_constructor: __embind_register_class_constructor,
-      _embind_register_class_function: __embind_register_class_function,
-      _embind_register_emval: __embind_register_emval,
-      _embind_register_float: __embind_register_float,
-      _embind_register_function: __embind_register_function,
-      _embind_register_integer: __embind_register_integer,
-      _embind_register_memory_view: __embind_register_memory_view,
-      _embind_register_optional: __embind_register_optional,
-      _embind_register_std_string: __embind_register_std_string,
-      _embind_register_std_wstring: __embind_register_std_wstring,
-      _embind_register_user_type_definition: __embind_register_user_type_definition,
-      _embind_register_void: __embind_register_void,
-      _emscripten_init_main_thread_js: __emscripten_init_main_thread_js,
-      _emscripten_notify_mailbox_postmessage: __emscripten_notify_mailbox_postmessage,
-      _emscripten_receive_on_main_thread_js: __emscripten_receive_on_main_thread_js,
-      _emscripten_thread_cleanup: __emscripten_thread_cleanup,
-      _emscripten_thread_mailbox_await: __emscripten_thread_mailbox_await,
-      _emscripten_thread_set_strongref: __emscripten_thread_set_strongref,
-      _emscripten_throw_longjmp: __emscripten_throw_longjmp,
-      _emval_create_invoker: __emval_create_invoker,
-      _emval_decref: __emval_decref,
-      _emval_get_global: __emval_get_global,
-      _emval_get_property: __emval_get_property,
-      _emval_incref: __emval_incref,
-      _emval_invoke: __emval_invoke,
-      _emval_new_cstring: __emval_new_cstring,
-      _emval_new_object: __emval_new_object,
-      _emval_run_destructors: __emval_run_destructors,
-      _emval_set_property: __emval_set_property,
-      _emval_typeof: __emval_typeof,
-      _localtime_js: __localtime_js,
-      _mmap_js: __mmap_js,
-      _munmap_js: __munmap_js,
-      _tzset_js: __tzset_js,
-      clock_time_get: _clock_time_get,
-      emscripten_check_blocking_allowed: _emscripten_check_blocking_allowed,
-      emscripten_date_now: _emscripten_date_now,
-      emscripten_exit_with_live_runtime: _emscripten_exit_with_live_runtime,
-      emscripten_get_heap_max: _emscripten_get_heap_max,
-      emscripten_get_now: _emscripten_get_now,
-      emscripten_num_logical_cores: _emscripten_num_logical_cores,
-      emscripten_resize_heap: _emscripten_resize_heap,
-      environ_get: _environ_get,
-      environ_sizes_get: _environ_sizes_get,
-      exit: _exit,
-      fd_close: _fd_close,
-      fd_fdstat_get: _fd_fdstat_get,
-      fd_read: _fd_read,
-      fd_seek: _fd_seek,
-      fd_write: _fd_write,
-      invoke_iii,
-      invoke_iiiii,
-      invoke_viiii,
-      js_console_log,
-      memory: wasmMemory,
-      proc_exit: _proc_exit,
+      g: ___cxa_throw,
+      P: ___pthread_create_js,
+      ea: ___syscall_dup,
+      da: ___syscall_dup3,
+      x: ___syscall_fcntl64,
+      $: ___syscall_fstat64,
+      aa: ___syscall_ioctl,
+      Y: ___syscall_lstat64,
+      Z: ___syscall_newfstatat,
+      w: ___syscall_openat,
+      _: ___syscall_stat64,
+      L: ___syscall_unlinkat,
+      ga: __abort_js,
+      H: __embind_register_bigint,
+      qa: __embind_register_bool,
+      p: __embind_register_class,
+      m: __embind_register_class_class_function,
+      o: __embind_register_class_constructor,
+      c: __embind_register_class_function,
+      oa: __embind_register_emval,
+      G: __embind_register_float,
+      ma: __embind_register_function,
+      l: __embind_register_integer,
+      i: __embind_register_memory_view,
+      la: __embind_register_optional,
+      pa: __embind_register_std_string,
+      z: __embind_register_std_wstring,
+      r: __embind_register_user_type_definition,
+      ra: __embind_register_void,
+      V: __emscripten_init_main_thread_js,
+      M: __emscripten_notify_mailbox_postmessage,
+      C: __emscripten_receive_on_main_thread_js,
+      A: __emscripten_thread_cleanup,
+      U: __emscripten_thread_mailbox_await,
+      ca: __emscripten_thread_set_strongref,
+      I: __emscripten_throw_longjmp,
+      d: __emval_create_invoker,
+      b: __emval_decref,
+      n: __emval_get_global,
+      q: __emval_get_property,
+      j: __emval_incref,
+      f: __emval_invoke,
+      k: __emval_new_cstring,
+      y: __emval_new_object,
+      e: __emval_run_destructors,
+      t: __emval_set_property,
+      F: __emval_typeof,
+      S: __localtime_js,
+      Q: __mmap_js,
+      R: __munmap_js,
+      ha: __tzset_js,
+      fa: _clock_time_get,
+      B: _emscripten_check_blocking_allowed,
+      E: _emscripten_date_now,
+      ba: _emscripten_exit_with_live_runtime,
+      N: _emscripten_get_heap_max,
+      s: _emscripten_get_now,
+      O: _emscripten_num_logical_cores,
+      J: _emscripten_resize_heap,
+      W: _environ_get,
+      X: _environ_sizes_get,
+      h: _exit,
+      u: _fd_close,
+      K: _fd_fdstat_get,
+      D: _fd_read,
+      T: _fd_seek,
+      v: _fd_write,
+      ka: invoke_iii,
+      ja: invoke_iiiii,
+      sa: js_browser_input_prompt,
+      na: js_console_log,
+      a: wasmMemory,
+      ia: _proc_exit,
     };
-  }
-  function invoke_viiii(index, a1, a2, a3, a4) {
-    var sp = stackSave();
-    try {
-      getWasmTableEntry(index)(a1, a2, a3, a4);
-    } catch (e) {
-      stackRestore(sp);
-      if (!(e instanceof EmscriptenEH)) throw e;
-      _setThrew(1, 0);
-    }
   }
   function invoke_iii(index, a1, a2) {
     var sp = stackSave();
@@ -5753,20 +4689,69 @@ async function MirrorModule(moduleArg = {}) {
       _setThrew(1, 0);
     }
   }
-  var calledRun;
-  function stackCheckInit() {
-    assert(!ENVIRONMENT_IS_PTHREAD);
-    _emscripten_stack_init();
-    writeStackCookie();
+  var startWorker;
+  if (ENVIRONMENT_IS_PTHREAD) {
+    var initializedJS = false;
+    self.onunhandledrejection = e => {
+      throw e.reason || e;
+    };
+    self.onmessage = function handleMessage(e) {
+      try {
+        var msgData = e.data;
+        var cmd = msgData.cmd;
+        if (cmd == 1) {
+          let messageQueue = [];
+          self.onmessage = e => messageQueue.push(e);
+          startWorker = () => {
+            postMessage({ cmd: 3 });
+            for (let msg of messageQueue) handleMessage(msg);
+            self.onmessage = handleMessage;
+          };
+          for (const handler of msgData.handlers) {
+            if (!Module[handler] || Module[handler].proxy) {
+              Module[handler] = (...args) => {
+                postMessage({ cmd: 9, handler, args });
+              };
+              if (handler == "print") out = Module[handler];
+              if (handler == "printErr") err = Module[handler];
+            }
+          }
+          wasmMemory = msgData.wasmMemory;
+          updateMemoryViews();
+          wasmModule = msgData.wasmModule;
+          createWasm();
+          run();
+          startWorker();
+        } else if (cmd == 2) {
+          establishStackSpace(msgData.pthread_ptr);
+          __emscripten_thread_init(msgData.pthread_ptr, 0, 0, 1, 0, 0);
+          PThread.threadInitTLS();
+          __emscripten_thread_mailbox_await(msgData.pthread_ptr);
+          if (!initializedJS) {
+            __embind_initialize_bindings();
+            initializedJS = true;
+          }
+          try {
+            invokeEntryPoint(msgData.start_routine, msgData.arg);
+          } catch (ex) {
+            if (ex != "unwind") throw ex;
+          }
+        } else if (cmd == 4) { if (initializedJS) checkMailbox(); }
+        else if (cmd) {
+          err(`worker: received unknown command ${cmd}`);
+          err(msgData);
+        }
+      } catch (ex) {
+        if (runtimeInitialized) __emscripten_thread_crashed();
+        throw ex;
+      }
+    };
   }
   async function run() {
-    assert(!calledRun);
-    calledRun = true;
     if (ENVIRONMENT_IS_PTHREAD) {
       initRuntime();
       return;
     }
-    stackCheckInit();
     preRun();
     if (runDependencies) await resolveRunDependencies();
     var setStatus = Module["setStatus"];
@@ -5778,51 +4763,15 @@ async function MirrorModule(moduleArg = {}) {
     if (ABORT) return;
     initRuntime();
     Module["onRuntimeInitialized"]?.();
-    consumedModuleProp("onRuntimeInitialized");
-    assert(
-      !Module["_main"],
-      "compiled without a main, but one is present. if you added it from JS, use Module[\"onRuntimeInitialized\"]",
-    );
     postRun();
-  }
-  function checkUnflushedContent() {
-    var oldOut = out;
-    var oldErr = err;
-    var has = false;
-    out = err = () => {
-      has = true;
-    };
-    try {
-      _fflush(0);
-      for (var tty of Object.values(TTY.ttys)) if (tty.output.length) has = true;
-    } catch (e) {}
-    out = oldOut;
-    err = oldErr;
-    if (has) {
-      warnOnce(
-        "stdio streams had content in them that was not flushed. you should set EXIT_RUNTIME to 1 (see the Emscripten FAQ), or make sure to emit a newline when you printf etc.",
-      );
-    }
   }
   var wasmExports;
   if (!ENVIRONMENT_IS_PTHREAD) {
     wasmExports = await createWasm();
     await run();
   }
-  for (const prop of Object.keys(Module)) {
-    if (!(prop in moduleArg)) {
-      Object.defineProperty(moduleArg, prop, {
-        configurable: true,
-        get() {
-          abort(
-            `Access to module property ('${prop}') is no longer possible via the module constructor argument; Instead, use the result of the module constructor.`,
-          );
-        },
-      });
-    }
-  }
   return Module;
 }
 export default MirrorModule;
-var isPthread = globalThis.name?.startsWith("em-pthread");
+var isPthread = globalThis.name == "em-pthread";
 isPthread && MirrorModule();

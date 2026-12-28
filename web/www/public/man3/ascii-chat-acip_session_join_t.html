@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>acip_session_join_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">acip_session_join_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">acip_session_join_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          acip_session_join_t - SESSION_JOIN (PACKET_TYPE_ACIP_SESSION_JOIN) -
+          Join existing session.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/acip/acds.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>uint8_t</b> <b>session_string_len</b>
+            <br />
+            char <b>session_string</b> [<b>ACIP_MAX_SESSION_STRING_LEN</b>]
+            <br />
+            <b>uint8_t</b> <b>identity_pubkey</b> [32]
+            <br />
+            Joiner's Ed25519 public key. <b>uint8_t</b> <b>signature</b> [64]
+            <br />
+            session_string <b>uint64_t</b> <b>timestamp</b>
+            <br />
+            Unix ms. <b>uint8_t</b> <b>has_password</b>
+            <br />
+            char <b>password</b> [<b>ACIP_PASSWORD_SIZE</b>]
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Direction: Client -&gt; Discovery Server</p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Payload structure: <b>acip_session_join_t</b> (241 bytes fixed)
+        </p>
+        <p class="Pp"></p>
+        <section class="Ss">
+          <h2 class="Ss" id="Packet_Format">
+            <a class="permalink" href="#Packet_Format">Packet Format</a>
+          </h2>
+          <pre>Offset  Size  Field               Value/Description
+------  ----  -----               -----------------
+0       1     session_string_len  Length of session string
+1       48    session_string      Session ID to join
+49      32    identity_pubkey     Client's Ed25519 public key
+81      64    signature           Ed25519(type || timestamp ||
+session_string) 145     8     timestamp           Unix ms (replay protection,
+&#x00B1;5min window) 153     1     has_password        0=no password, 1=password
+provided 154     128   password            Cleartext password (TLS protects
+wire)
+------
+Total: 282 bytes</pre>
+          <p class="Pp"><b>Authentication Methods</b>:</p>
+          <ul class="Bl-bullet">
+            <li>
+              <b>Identity Signature</b>: Client signs (type || timestamp ||
+              session_string) with Ed25519
+            </li>
+            <li>
+              <b>Password</b>: Optional additional requirement, stored as
+              Argon2id hash on server
+            </li>
+            <li>
+              <b>Replay Protection</b>: Timestamp must be within &#x00B1;5
+              minute window of server time
+            </li>
+          </ul>
+          <p class="Pp">
+            <b>Response</b>: Server verifies credentials and responds with
+            SESSION_JOINED containing server IP:port and TURN credentials.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The client requests to join an existing session, providing identity
+            proof via Ed25519 signature and optionally a password. Server
+            responds with SESSION_JOINED containing server connection
+            information upon successful authentication.
+          </p>
+          <p class="Pp">Definition at line <b>428</b> of file <b>acds.h</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_join_t::has_password</h2>
+          <p class="Pp">Definition at line <b>437</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_join()</b>, and
+            <b>database_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_join_t::identity_pubkey[32]
+          </h2>
+          <p class="Pp">Definition at line <b>432</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_protocol_join()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_session_join_t::password_">
+            <a class="permalink" href="#char_acip_session_join_t::password_"
+            >char acip_session_join_t::password[<b>ACIP_PASSWORD_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">Cleartext password (TLS protects transport)</p>
+          <p class="Pp">Definition at line <b>438</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_join()</b>, and
+            <b>database_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_acip_session_join_t::session_string_">
+            <a
+              class="permalink"
+              href="#char_acip_session_join_t::session_string_"
+            >char acip_session_join_t::session_string[<b
+              >ACIP_MAX_SESSION_STRING_LEN</b>]</a>
+          </h2>
+          <p class="Pp">Definition at line <b>430</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_join()</b>,
+            <b>acip_server_validate_session_join()</b>, and
+            <b>database_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b> acip_session_join_t::session_string_len
+          </h2>
+          <p class="Pp">Definition at line <b>429</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_join()</b>,
+            <b>acip_server_validate_session_join()</b>, and
+            <b>database_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> acip_session_join_t::signature[64]</h2>
+          <p class="Pp">Signs: type || timestamp ||</p>
+          <p class="Pp">Definition at line <b>433</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_protocol_join()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> acip_session_join_t::timestamp</h2>
+          <p class="Pp">Definition at line <b>435</b> of file <b>acds.h</b>.</p>
+          <p class="Pp">Referenced by <b>acds_protocol_join()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

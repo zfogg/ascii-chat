@@ -36,31 +36,18 @@ function(asciichat_build_expat)
     set(EXPAT_CONTEXT_BYTES 1024)
   endif()
   dependency_cache_declare(
-    expat
-    BINARY_DIR
-    "${DEPENDENCY_CACHE_BUILD_DIR}/expat"
-    URL
-    https://github.com/libexpat/libexpat/releases/download/R_2_5_0/expat-2.5.0.tar.gz
-    DOWNLOAD_EXTRACT_TIMESTAMP
-    TRUE
+    expat BINARY_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/expat" URL
+    https://github.com/libexpat/libexpat/releases/download/R_2_5_0/expat-2.5.0.tar.gz DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     EXCLUDE_FROM_ALL)
   fetchcontent_getproperties(expat)
   if(NOT expat_POPULATED)
     dependency_cache_populate(expat)
   endif()
-  include(
-    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
   set(EXPAT_CACHE_SHARED "${BUILD_SHARED_LIBS}")
   set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
-  asciichat_cached_child_library(
-    expat
-    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/expat"
-    "${expat_SOURCE_DIR}"
-    EXPAT_SOURCE_DIR
-    expat
-    expat
-    expat
-    _expat_child_binary)
+  asciichat_cached_child_library(expat "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/expat" "${expat_SOURCE_DIR}" EXPAT_SOURCE_DIR
+                                 expat expat expat _expat_child_binary)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
   set(expat_BINARY_DIR "${_expat_child_binary}/upstream")
   file(MAKE_DIRECTORY "${expat_BINARY_DIR}")
@@ -74,23 +61,17 @@ function(asciichat_build_expat)
     if(BUILD_SHARED_LIBS)
       add_custom_target(
         expat-stage
-        COMMAND
-          "${CMAKE_COMMAND}" --install "${_expat_install_binary}" --prefix
-          "${_prefix}"
+        COMMAND "${CMAKE_COMMAND}" --install "${_expat_install_binary}" --prefix "${_prefix}"
         DEPENDS expat
         VERBATIM)
     else()
       add_custom_target(
         expat-stage
-        COMMAND
-          "${CMAKE_COMMAND}"
-          "-DINSTALL_BUILD=${_expat_install_binary}"
-          "-DINSTALL_PREFIX=${_prefix}"
-          "-DINPUT_ARCHIVE=$<TARGET_FILE:expat>"
-          "-DSTAGED_ARCHIVE=${_prefix}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}expat${CMAKE_STATIC_LIBRARY_SUFFIX}"
-          "-DSTAGED_HEADER=${_prefix}/include/expat.h"
-          -P
-          "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/StageCachedInstall.cmake"
+        COMMAND "${CMAKE_COMMAND}" "-DINSTALL_BUILD=${_expat_install_binary}" "-DINSTALL_PREFIX=${_prefix}"
+                "-DINPUT_ARCHIVE=$<TARGET_FILE:expat>"
+                "-DSTAGED_ARCHIVE=${_prefix}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}expat${CMAKE_STATIC_LIBRARY_SUFFIX}"
+                "-DSTAGED_HEADER=${_prefix}/include/expat.h" -P
+                "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/StageCachedInstall.cmake"
         DEPENDS expat
         VERBATIM)
     endif()
@@ -98,15 +79,11 @@ function(asciichat_build_expat)
 endfunction()
 asciichat_build_expat()
 if(TARGET expat)
-  target_include_directories(
-    expat
-    INTERFACE "${_asciichat_expat_source}/lib" "${_asciichat_expat_binary}")
+  target_include_directories(expat INTERFACE "${_asciichat_expat_source}/lib" "${_asciichat_expat_binary}")
 elseif(TARGET expat::expat)
   add_library(expat INTERFACE)
   target_link_libraries(expat INTERFACE expat::expat)
-  target_include_directories(
-    expat
-    INTERFACE "${_asciichat_expat_source}/lib" "${_asciichat_expat_binary}")
+  target_include_directories(expat INTERFACE "${_asciichat_expat_source}/lib" "${_asciichat_expat_binary}")
 else()
   message(FATAL_ERROR "Expat target is required")
 endif()

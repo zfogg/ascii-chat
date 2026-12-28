@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>client.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">client.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">client.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          client.c - WASM entry point for ascii-chat client mode.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>client_state</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>WEB_CLIENT_CRYPTO_PASSWORD_BUFFER_SIZE</b> 256
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>client_state</b> <b>client_state_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            bool <b>browser_client_ready</b> (<b>browser_transport_t</b>
+            *transport)
+            <br />
+            <b>asciichat_error_t</b> <b>browser_client_send_packet</b>
+            (<b>browser_transport_t</b> *transport, <b>uint32_t</b> type,
+            <b>uint32_t</b> client_id, bool encrypt, const <b>uint8_t</b>
+            *payload, size_t payload_length, <b>uint8_t</b> *output, size_t
+            output_capacity, size_t *output_length)
+            <br />
+            <b>asciichat_error_t</b> <b>browser_client_receive_packet</b>
+            (<b>browser_transport_t</b> *transport, bool discovery, const <b
+            >uint8_t</b>
+            *input, size_t input_length, <b>uint8_t</b> *payload, size_t
+            payload_capacity, <b>browser_client_packet_result_t</b> *result)
+            <br />
+            <b>asciichat_error_t</b> <b>browser_client_settings_receive</b>
+            (<b>browser_transport_t</b> *transport, const void *payload, size_t
+            length)
+            <br />
+            char * <b>browser_client_settings_values</b> (<b
+            >browser_transport_t</b>
+            *transport)
+            <br />
+            int <b>browser_client_configure_crypto_options</b> (<b
+            >browser_transport_t</b>
+            *transport, const char *password, const <b>uint8_t</b>
+            *identity_secret_key, const <b>uint8_t</b>
+            *expected_server_public_key)
+            <br />
+            int <b>browser_client_parse_ssh_private_key</b> (const char
+            *key_path,
+            <b>uint8_t</b> *secret_key_out)
+            <br />
+            int <b>browser_client_parse_ssh_public_key</b> (const char
+            *key_line,
+            <b>uint8_t</b> *public_key_out)
+            <br />
+            int <b>browser_client_parse_gpg_public_key</b> (const char
+            *armored_key,
+            <b>uint8_t</b> *public_key_out)
+            <br />
+            int <b>browser_client_parse_gpg_public_key_binary</b> (const <b
+            >uint8_t</b>
+            *key_data, size_t key_data_len, <b>uint8_t</b> *public_key_out)
+            <br />
+            int <b>browser_client_parse_gpg_private_key</b> (const char
+            *armored_key,
+            <b>uint8_t</b> *secret_key_out)
+            <br />
+            int <b>browser_client_parse_gpg_private_key_binary</b> (const <b
+            >uint8_t</b>
+            *key_data, size_t key_data_len, <b>uint8_t</b> *secret_key_out)
+            <br />
+            int <b>browser_client_get_crypto_error_message</b> (char *output,
+            size_t output_size)
+            <br />
+            int <b>browser_client_init</b> (<b>browser_transport_t</b>
+            *transport)
+            <br />
+            void <b>browser_client_cleanup</b> (<b>browser_transport_t</b>
+            *transport)
+            <br />
+            int <b>browser_client_generate_keypair</b> (<b
+            >browser_transport_t</b>
+            *transport)
+            <br />
+            int <b>browser_client_set_server_address</b> (<b
+            >browser_transport_t</b>
+            *transport, const char *server_host, int server_port)
+            <br />
+            const <b>uint8_t</b> * <b>browser_client_public_key_bytes</b>
+            (<b>browser_transport_t</b> *transport)
+            <br />
+            int <b>browser_client_encrypt_packet</b> (<b>browser_transport_t</b>
+            *transport, const <b>uint8_t</b> *plaintext, size_t plaintext_len,
+            <b>uint8_t</b> *ciphertext, size_t ciphertext_size, size_t *out_len)
+            <br />
+            int <b>browser_client_decrypt_packet</b> (<b>browser_transport_t</b>
+            *transport, const <b>uint8_t</b> *ciphertext, size_t ciphertext_len,
+            <b>uint8_t</b> *plaintext, size_t plaintext_size, size_t *out_len)
+            <br />
+            <b>asciichat_error_t</b> <b>browser_client_acds_handshake_begin</b>
+            (<b>browser_transport_t</b> *transport, <b>uint8_t</b> mode)
+            <br />
+            <b>asciichat_error_t</b> <b
+            >browser_client_acds_handshake_receive</b>
+            (<b>browser_transport_t</b> *transport, <b>uint32_t</b> type, const
+            void *payload, size_t length)
+            <br />
+            int <b>browser_client_resolve_crypto_policy</b> (<b
+            >browser_transport_t</b>
+            *transport, bool secure, int encryption)
+            <br />
+            <b>asciichat_error_t</b> <b>browser_client_handshake_begin</b>
+            (<b>browser_transport_t</b> *transport)
+            <br />
+            <b>asciichat_error_t</b> <b>browser_client_handshake_receive</b>
+            (<b>browser_transport_t</b> *transport, <b>uint32_t</b> type, const
+            void *payload, size_t length)
+            <br />
+            void <b>browser_client_reset_handshake</b> (<b
+            >browser_transport_t</b>
+            *transport)
+            <br />
+            <b>asciichat_error_t</b> <b>browser_client_validate_frame</b>
+            (<b>browser_transport_t</b> *transport, const char *text, size_t
+            length,
+            <b>uint32_t</b> <b>width</b>, <b>uint32_t</b> <b>height</b>, <b
+            >uint32_t</b>
+            checksum, <b>uint32_t</b> flags, const void *metadata, size_t
+            metadata_length)
+            <br />
+            <b>asciichat_error_t</b> <b>browser_client_decode_frame_data</b>
+            (const void *encoded, size_t encoded_length, void *output, size_t
+            output_length)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_WEB_CLIENT_CRYPTO_PASSWORD_BUFFER_SIZE___256"
+          >
+            <a
+              class="permalink"
+              href="#_define_WEB_CLIENT_CRYPTO_PASSWORD_BUFFER_SIZE___256"
+            >#define WEB_CLIENT_CRYPTO_PASSWORD_BUFFER_SIZE 256</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>5</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_struct_">
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >client_state</b> <b>client_state_t</b></a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>22</b> of file
+            <b>lib/network/browser/client.c</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

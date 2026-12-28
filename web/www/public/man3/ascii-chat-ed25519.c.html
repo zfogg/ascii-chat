@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>ed25519.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">ed25519.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">ed25519.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">ed25519.c - Ed25519 authentication signatures.</p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>ed25519_sign_message</b> (const
+            <b>private_key_t</b> *key, const <b>uint8_t</b> *message, size_t
+            message_len, <b>uint8_t</b> signature[<b
+            >ED25519_SIGNATURE_SIZE</b>])
+            <br />
+            Sign a message with an Ed25519 identity. <b>asciichat_error_t</b>
+            <b>ed25519_verify_signature</b> (const <b>uint8_t</b>
+            public_key[<b>ED25519_PUBLIC_KEY_SIZE</b>], const <b>uint8_t</b>
+            *message, size_t message_len, const <b>uint8_t</b>
+            signature[<b>ED25519_SIGNATURE_SIZE</b>], const char *gpg_key_id)
+            <br />
+            Verify an Ed25519 signature against the selected public key.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> ed25519_sign_message (const
+            <b>private_key_t</b> * key, const <b>uint8_t</b> * message, size_t
+            message_len, <b>uint8_t</b> signature[ED25519_SIGNATURE_SIZE])
+          </h2>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>key</i> In-memory, SSH-agent, or GnuPG-managed Ed25519 identity.
+            <br />
+            <i>message</i> Message bytes.
+            <br />
+            <i>message_len</i> Number of message bytes.
+            <br />
+            <i>signature</i> Output buffer for the 64-byte Ed25519 signature (R
+            || S).
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, or an error code on failure.
+          </div>
+          <p class="Pp">
+            With both agent flags clear, libsodium signs using the in-memory
+            Ed25519 key. Native builds can delegate signing to one configured
+            SSH or GnuPG agent. Setting both agent flags returns
+            ERROR_INVALID_PARAM. A GnuPG keyring identity can also use its local
+            software key when the agent is unavailable. Both GnuPG keyring paths
+            sign the SHA-512 digest of the message for Assuan compatibility.
+            Browser builds support in-memory identities.
+          </p>
+          <p class="Pp">
+            Definition at line <b>19</b> of file <b>ed25519.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>private_key_t::ed25519</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ED25519_SIGNATURE_SIZE</b>,
+            <b>ERROR_CRYPTO</b>, <b>ERROR_CRYPTO_KEY</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NOT_SUPPORTED</b>, <b>gpg_sign_auth_challenge()</b>,
+            <b>private_key_t::key</b>, <b>public_key_t::key</b>,
+            <b>KEY_TYPE_ED25519</b>, <b>log_debug</b>, <b
+            >private_key_t::public_key</b>,
+            <b>SET_ERRNO</b>, <b>ssh_agent_sign()</b>, <b
+            >private_key_t::type</b>,
+            <b>public_key_t::type</b>, <b>private_key_t::use_gpg_agent</b>, and
+            <b>private_key_t::use_ssh_agent</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_handshake_client_key_exchange()</b>, and
+            <b>crypto_handshake_server_start()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> ed25519_verify_signature (const
+            <b>uint8_t</b> public_key[ED25519_PUBLIC_KEY_SIZE], const <b
+            >uint8_t</b> * message, size_t message_len, const <b>uint8_t</b>
+            signature[ED25519_SIGNATURE_SIZE], const char * gpg_key_id)
+          </h2>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>public_key</i> Raw 32-byte Ed25519 public key.
+            <br />
+            <i>message</i> Message bytes.
+            <br />
+            <i>message_len</i> Number of message bytes.
+            <br />
+            <i>signature</i> Raw 64-byte Ed25519 signature (R || S).
+            <br />
+            <i>gpg_key_id</i> Optional OpenPGP identity marker. A nonempty value
+            enables verification of a SHA-512-digest signature with the supplied
+            public key.
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK for a valid signature, or an error code on failure.
+          </div>
+          <p class="Pp">
+            Verification tries the message first. For an OpenPGP identity it
+            also tries the SHA-512 digest used by GnuPG keyring signing. Both
+            checks use libsodium.
+          </p>
+          <p class="Pp">
+            Definition at line <b>80</b> of file <b>ed25519.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ED25519_SIGNATURE_SIZE</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_SIGNATURE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>crypto_handshake_client_key_exchange()</b>,
+            <b>crypto_handshake_server_auth_challenge()</b>, and
+            <b>crypto_handshake_server_complete()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

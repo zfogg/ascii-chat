@@ -76,6 +76,8 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
+          cache-sccache: "false"
+          cache-raplace: "false"
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
@@ -101,6 +103,8 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
+          cache-sccache: "false"
+          cache-raplace: "false"
 
       - name: Check for known vulnerabilities in system packages
         run: |
@@ -171,6 +175,8 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
+          cache-deps-profile: debug
+          auto-save: "false"
           extra-packages: clang-tools
 
       - name: Run static security analysis
@@ -184,3 +190,6 @@ jobs:
           SCAN_CC="${SCAN_CC:-$(command -v clang)}"
           SCAN_CXX="${SCAN_CXX:-$(command -v clang++)}"
           scan-build --use-cc="$SCAN_CC" --use-c++="$SCAN_CXX" cmake --build build || true
+
+      - name: Save build caches
+        uses: ./.github/actions/save-caches

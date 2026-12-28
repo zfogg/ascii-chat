@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>quic_config_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">quic_config_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">quic_config_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">quic_config_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">
+          #include &lt;include/ascii-chat/network/quic/quic.h&gt;
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            const char * <b>alpn</b>
+            <br />
+            const char * <b>certificate_file</b>
+            <br />
+            const char * <b>private_key_file</b>
+            <br />
+            const char * <b>ca_file</b>
+            <br />
+            const char * <b>webtransport_origin</b>
+            <br />
+            const char * <b>webtransport_path</b>
+            <br />
+            bool <b>enable_datagrams</b>
+            <br />
+            bool <b>accept_native</b>
+            <br />
+            bool <b>prefer_visual_datagrams</b>
+            <br />
+            bool <b>prefer_audio_datagrams</b>
+            <br />
+            bool <b>enable_http3</b>
+            <br />
+            <b>http_server_t</b> * <b>http_server</b>
+            <br />
+            const char * <b>private_key_password</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>28</b> of file <b>quic.h</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_config_t::accept_native">
+            <a class="permalink" href="#bool_quic_config_t::accept_native"
+            >bool quic_config_t::accept_native</a>
+          </h2>
+          <p class="Pp">
+            Also accept acip/1 on a server WebTransport listener.
+          </p>
+          <p class="Pp">Definition at line <b>40</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_quic_config_t::alpn">
+            <a class="permalink" href="#const_char*_quic_config_t::alpn"
+            >const char* quic_config_t::alpn</a>
+          </h2>
+          <p class="Pp">NULL selects &quot;acip/1&quot;.</p>
+          <p class="Pp">Definition at line <b>29</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_quic_config_t::ca_file">
+            <a class="permalink" href="#const_char*_quic_config_t::ca_file"
+            >const char* quic_config_t::ca_file</a>
+          </h2>
+          <p class="Pp">PEM trust bundle or path. NULL uses system trust.</p>
+          <p class="Pp">Definition at line <b>34</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_quic_config_t::certificate_file">
+            <a
+              class="permalink"
+              href="#const_char*_quic_config_t::certificate_file"
+            >const char* quic_config_t::certificate_file</a>
+          </h2>
+          <p class="Pp">Certificate path or PEM required for listeners.</p>
+          <p class="Pp">Definition at line <b>31</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_config_t::enable_datagrams">
+            <a class="permalink" href="#bool_quic_config_t::enable_datagrams"
+            >bool quic_config_t::enable_datagrams</a>
+          </h2>
+          <p class="Pp">Definition at line <b>39</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_config_t::enable_http3">
+            <a class="permalink" href="#bool_quic_config_t::enable_http3"
+            >bool quic_config_t::enable_http3</a>
+          </h2>
+          <p class="Pp">
+            Enable generic HTTP/3 request streams on this endpoint.
+          </p>
+          <p class="Pp">Definition at line <b>45</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_server_t</b>* quic_config_t::http_server</h2>
+          <p class="Pp">
+            Optional shared HTTP handler for generic HTTP/3 requests on this
+            endpoint.
+          </p>
+          <p class="Pp">Definition at line <b>49</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_config_t::prefer_audio_datagrams">
+            <a
+              class="permalink"
+              href="#bool_quic_config_t::prefer_audio_datagrams"
+            >bool quic_config_t::prefer_audio_datagrams</a>
+          </h2>
+          <p class="Pp">
+            Send audio as datagrams when negotiated; otherwise use reliable
+            streams.
+          </p>
+          <p class="Pp">Definition at line <b>43</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_quic_config_t::prefer_visual_datagrams">
+            <a
+              class="permalink"
+              href="#bool_quic_config_t::prefer_visual_datagrams"
+            >bool quic_config_t::prefer_visual_datagrams</a>
+          </h2>
+          <p class="Pp">Prefer negotiated visual datagrams.</p>
+          <p class="Pp">Definition at line <b>42</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_quic_config_t::private_key_file">
+            <a
+              class="permalink"
+              href="#const_char*_quic_config_t::private_key_file"
+            >const char* quic_config_t::private_key_file</a>
+          </h2>
+          <p class="Pp">PEM private key or path, required for listeners.</p>
+          <p class="Pp">Definition at line <b>33</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_quic_config_t::private_key_password">
+            <a
+              class="permalink"
+              href="#const_char*_quic_config_t::private_key_password"
+            >const char* quic_config_t::private_key_password</a>
+          </h2>
+          <p class="Pp">Optional passphrase for the listener key.</p>
+          <p class="Pp">Definition at line <b>51</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_quic_config_t::webtransport_origin">
+            <a
+              class="permalink"
+              href="#const_char*_quic_config_t::webtransport_origin"
+            >const char* quic_config_t::webtransport_origin</a>
+          </h2>
+          <p class="Pp">
+            Exact HTTPS origin; enables the server HTTP/3 listener.
+          </p>
+          <p class="Pp">Definition at line <b>35</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="const_char*_quic_config_t::webtransport_path">
+            <a
+              class="permalink"
+              href="#const_char*_quic_config_t::webtransport_path"
+            >const char* quic_config_t::webtransport_path</a>
+          </h2>
+          <p class="Pp">CONNECT path, required for WebTransport.</p>
+          <p class="Pp">Definition at line <b>38</b> of file <b>quic.h</b>.</p>
+          <p class="Pp">Referenced by <b>quic_endpoint_open()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

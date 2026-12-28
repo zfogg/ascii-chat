@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>protocol.h(3)</title>
   </head>
@@ -87,62 +59,17 @@
             #define <b>H265_PACKET_TYPE</b>
             <b>PACKET_TYPE_IMAGE_FRAME_H265</b>
             <br />
-            #define <b>H265_FLAG_KEYFRAME</b> 0x01
+            For h265 packet header, this is the live record that ties type,
+            client_id, frame_num, flags together. The owning code creates it,
+            updates it while work is active, and releases its handles and
+            pointed-to storage before freeing the record. H.265 frame packet
+            type identifier Maps to PACKET_TYPE_IMAGE_FRAME_H265 (3002) from
+            network/packet.h. #define
+            <b>H265_FLAG_KEYFRAME</b> 0x01
             <br />
             #define <b>H265_FLAG_SIZE_CHANGE</b> 0x02
             <br />
             <br />
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">H.265 codec transport protocol definitions.</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>src/session/h265/protocol.h</b>.</p>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Macro_Definition_Documentation">
-          <a class="permalink" href="#Macro_Definition_Documentation"
-          >Macro Definition Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_H265_FLAG_KEYFRAME___0x01">
-            <a class="permalink" href="#_define_H265_FLAG_KEYFRAME___0x01"
-            >#define H265_FLAG_KEYFRAME 0x01</a>
-          </h2>
-          <p class="Pp">H.265 frame flags</p>
-          <p class="Pp">
-            Definition at line <b>35</b> of file
-            <b>src/session/h265/protocol.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_H265_FLAG_SIZE_CHANGE___0x02">
-            <a class="permalink" href="#_define_H265_FLAG_SIZE_CHANGE___0x02"
-            >#define H265_FLAG_SIZE_CHANGE 0x02</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>36</b> of file
-            <b>src/session/h265/protocol.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="_define_H265_PACKET_TYPE___">
-            <a class="permalink" href="#_define_H265_PACKET_TYPE___">#define
-              H265_PACKET_TYPE <b>PACKET_TYPE_IMAGE_FRAME_H265</b></a>
-          </h2>
-          <p class="Pp">
-            H.265 frame packet type identifier Maps to
-            PACKET_TYPE_IMAGE_FRAME_H265 (3002) from network/packet.h
-          </p>
-          <p class="Pp">
-            Definition at line <b>15</b> of file
-            <b>src/session/h265/protocol.h</b>.
           </p>
         </section>
       </section>
@@ -155,7 +82,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

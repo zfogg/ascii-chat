@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_manager_t(3)</title>
   </head>
@@ -78,14 +50,13 @@
             <b>client_info_t</b> <b>clients</b> [<b>MAX_CLIENTS</b>]
             <br />
             Array of <b>client_info_t</b> structures (backing storage).
-            <b>client_info_t</b> *
-            <b>clients_by_id</b>
+            <b>client_info_t</b> * <b>clients_by_id</b>
             <br />
             uthash head pointer for O(1) client_id -&gt; client_info_t* lookups
             int
             <b>client_count</b>
             <br />
-            Current number of active clients. <b>mutex_t</b> <b>mutex</b>
+            Current number of active clients. mutex_t <b>mutex</b>
             <br />
             Legacy mutex (mostly replaced by rwlock).
             <br />
@@ -98,9 +69,6 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Global client manager structure for server-side client coordination.
-        </p>
-        <p class="Pp">
           Manages all connected clients in the ascii-chat server. Provides O(1)
           client lookup via hashtable while maintaining array-based storage for
           iteration. This structure serves as the central coordination point for
@@ -110,7 +78,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="ARCHITECTURE:">
-          <a class="permalink" href="#ARCHITECTURE:">ARCHITECTURE: </a>
+          <a class="permalink" href="#ARCHITECTURE:">ARCHITECTURE:
+          </a>
         </h1>
         <p class="Pp">The client manager uses a dual-storage approach:</p>
         <ul class="Bl-bullet">
@@ -130,7 +99,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="THREAD_SAFETY:">
-          <a class="permalink" href="#THREAD_SAFETY:">THREAD SAFETY: </a>
+          <a class="permalink" href="#THREAD_SAFETY:">THREAD SAFETY:
+          </a>
         </h1>
         <p class="Pp">
           Protected by g_client_manager_rwlock (reader-writer lock):
@@ -151,7 +121,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="STRUCTURE_FIELDS:">
-          <a class="permalink" href="#STRUCTURE_FIELDS:">STRUCTURE FIELDS: </a>
+          <a class="permalink" href="#STRUCTURE_FIELDS:">STRUCTURE FIELDS:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>
@@ -181,7 +152,8 @@
           </p>
         </div>
         <p class="Pp">
-          Definition at line <b>63</b> of file <b>src/server/client.h</b>.
+          Definition at line <b>74</b> of file
+          <b>src/server/client.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -194,27 +166,19 @@
             <a class="permalink" href="#int_client_manager_t::client_count"
             >int client_manager_t::client_count</a>
           </h2>
-          <p class="Pp">Current number of active clients.</p>
           <p class="Pp">
-            Definition at line <b>69</b> of file <b>src/server/client.h</b>.
+            Definition at line <b>80</b> of file
+            <b>src/server/client.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>add_transport_client()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>client_info_t</b> client_manager_t::clients[<b>MAX_CLIENTS</b>]
+            <b>client_info_t</b>
+            client_manager_t::clients[<b>MAX_CLIENTS</b>]
           </h2>
           <p class="Pp">
-            Array of <b>client_info_t</b> structures (backing storage).
-          </p>
-          <p class="Pp">
-            Definition at line <b>65</b> of file <b>src/server/client.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>add_transport_client()</b>,
-            <b>any_clients_sending_video()</b>,
-            <b>send_server_state_to_client()</b>, and
-            <b>stats_logger_thread()</b>.
+            Definition at line <b>76</b> of file
+            <b>src/server/client.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -222,21 +186,18 @@
             <b>client_info_t</b>* client_manager_t::clients_by_id
           </h2>
           <p class="Pp">
-            uthash head pointer for O(1) client_id -&gt; client_info_t* lookups
-          </p>
-          <p class="Pp">
-            Definition at line <b>67</b> of file <b>src/server/client.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>add_transport_client()</b>, and
-            <b>find_client_by_id()</b>.
+            Definition at line <b>78</b> of file
+            <b>src/server/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> client_manager_t::mutex</h2>
-          <p class="Pp">Legacy mutex (mostly replaced by rwlock).</p>
+          <h2 class="Ss" id="mutex_t_client_manager_t::mutex">
+            <a class="permalink" href="#mutex_t_client_manager_t::mutex"
+            >mutex_t client_manager_t::mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>71</b> of file <b>src/server/client.h</b>.
+            Definition at line <b>82</b> of file
+            <b>src/server/client.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -250,7 +211,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

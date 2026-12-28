@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>log_buffer.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">log_buffer.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">log_buffer.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          log_buffer.c - Thread-safe circular log buffer for session screens.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>session_log_buffer</b>
+            <br />
+            Thread-safe fixed-size history ring for session-screen log lines.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>session_log_buffer</b>
+            <b>session_log_buffer_t</b>
+            <br />
+            Thread-safe fixed-size history ring for session-screen log lines.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>session_log_buffer_t</b> * <b>session_log_buffer_create</b>
+            (void)
+            <br />
+            Create a new session log buffer instance. void
+            <b>session_log_buffer_destroy</b> (<b>session_log_buffer_t</b> *buf)
+            <br />
+            Cleanup session log buffer instance. void <b
+            >session_log_buffer_clear</b>
+            (<b>session_log_buffer_t</b> *buf)
+            <br />
+            Clear all log entries from buffer. void <b
+            >session_log_buffer_append</b>
+            (<b>session_log_buffer_t</b> *buf, const char *message)
+            <br />
+            Append a log message to the buffer. size_t
+            <b>session_log_buffer_get_recent</b> (<b>session_log_buffer_t</b>
+            *buf,
+            <b>session_log_entry_t</b> *out_entries, size_t max_count)
+            <br />
+            Get recent log entries from buffer. bool
+            <b>session_log_buffer_snapshot_acquire</b> (<b
+            >session_log_buffer_t</b>
+            *buf, <b>session_log_entry_t</b> **out_entries, size_t *out_count)
+            <br />
+            Borrow a reusable snapshot of the complete history. void
+            <b>session_log_buffer_snapshot_release</b> (<b
+            >session_log_buffer_t</b>
+            *buf)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

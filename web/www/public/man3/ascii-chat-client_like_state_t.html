@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_like_state_t(3)</title>
   </head>
@@ -84,13 +56,15 @@
             <br />
             const char * <b>media_file_val</b>
             <br />
-            <b>bool</b> <b>audio_available</b>
+            bool <b>audio_available</b>
             <br />
-            <b>bool</b> <b>stdin_render_mode</b>
+            bool <b>stdin_render_mode</b>
             <br />
-            <b>bool</b> <b>should_init_audio</b>
+            bool <b>should_init_audio</b>
             <br />
             <b>uint64_t</b> <b>audio_failed_revision</b>
+            <br />
+            bool(* <b>captions_enabled</b> )(void)
             <br />
             <br />
           </p>
@@ -102,7 +76,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>147</b> of file <b>client_like.c</b>.
+          Definition at line <b>204</b> of file <b>client_like.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -111,9 +85,14 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_like_state_t::audio_available</h2>
+          <h2 class="Ss" id="bool_client_like_state_t::audio_available">
+            <a
+              class="permalink"
+              href="#bool_client_like_state_t::audio_available"
+            >bool client_like_state_t::audio_available</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>156</b> of file <b>client_like.c</b>.
+            Definition at line <b>213</b> of file <b>client_like.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_client_like_run()</b>.</p>
         </section>
@@ -122,7 +101,7 @@
             <b>audio_context_t</b>* client_like_state_t::audio_ctx
           </h2>
           <p class="Pp">
-            Definition at line <b>150</b> of file <b>client_like.c</b>.
+            Definition at line <b>207</b> of file <b>client_like.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -130,7 +109,21 @@
             <b>uint64_t</b> client_like_state_t::audio_failed_revision
           </h2>
           <p class="Pp">
-            Definition at line <b>159</b> of file <b>client_like.c</b>.
+            Definition at line <b>216</b> of file <b>client_like.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool(*_client_like_state_t::captions_enabled)_(void)"
+          >
+            <a
+              class="permalink"
+              href="#bool(*_client_like_state_t::captions_enabled)_(void)"
+            >bool(* client_like_state_t::captions_enabled) (void)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>217</b> of file <b>client_like.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -138,15 +131,16 @@
             <b>session_capture_ctx_t</b>* client_like_state_t::capture
           </h2>
           <p class="Pp">
-            Definition at line <b>148</b> of file <b>client_like.c</b>.
+            Definition at line <b>205</b> of file <b>client_like.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>session_capture_config_t</b> client_like_state_t::capture_config
+            <b>session_capture_config_t</b>
+            client_like_state_t::capture_config
           </h2>
           <p class="Pp">
-            Definition at line <b>152</b> of file <b>client_like.c</b>.
+            Definition at line <b>209</b> of file <b>client_like.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -154,7 +148,7 @@
             <b>session_display_ctx_t</b>* client_like_state_t::display
           </h2>
           <p class="Pp">
-            Definition at line <b>149</b> of file <b>client_like.c</b>.
+            Definition at line <b>206</b> of file <b>client_like.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -165,7 +159,7 @@
             >const char* client_like_state_t::media_file_val</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>155</b> of file <b>client_like.c</b>.
+            Definition at line <b>212</b> of file <b>client_like.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -176,7 +170,7 @@
             >const char* client_like_state_t::media_url_val</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>154</b> of file <b>client_like.c</b>.
+            Definition at line <b>211</b> of file <b>client_like.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -184,20 +178,30 @@
             <b>media_source_t</b>* client_like_state_t::probe_source
           </h2>
           <p class="Pp">
-            Definition at line <b>151</b> of file <b>client_like.c</b>.
+            Definition at line <b>208</b> of file <b>client_like.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_like_state_t::should_init_audio</h2>
+          <h2 class="Ss" id="bool_client_like_state_t::should_init_audio">
+            <a
+              class="permalink"
+              href="#bool_client_like_state_t::should_init_audio"
+            >bool client_like_state_t::should_init_audio</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>158</b> of file <b>client_like.c</b>.
+            Definition at line <b>215</b> of file <b>client_like.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_client_like_run()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_like_state_t::stdin_render_mode</h2>
+          <h2 class="Ss" id="bool_client_like_state_t::stdin_render_mode">
+            <a
+              class="permalink"
+              href="#bool_client_like_state_t::stdin_render_mode"
+            >bool client_like_state_t::stdin_render_mode</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>157</b> of file <b>client_like.c</b>.
+            Definition at line <b>214</b> of file <b>client_like.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -211,7 +215,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

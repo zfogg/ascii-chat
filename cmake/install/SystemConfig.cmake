@@ -18,14 +18,10 @@
 #   - Windows: C:\Program Files\ascii-chat\etc\ascii-chat\config.toml
 
 # Full path to system config file (for documentation)
-set(ASCIICHAT_SYSTEM_CONFIG_PATH
-    "${CMAKE_INSTALL_PREFIX}/etc/ascii-chat/config.toml")
+set(ASCIICHAT_SYSTEM_CONFIG_PATH "${CMAKE_INSTALL_PREFIX}/etc/ascii-chat/config.toml")
 
 # Status message with color
-message(
-  STATUS
-    "System config path: ${BoldBlue}${ASCIICHAT_SYSTEM_CONFIG_PATH}${ColorReset}"
-)
+message(STATUS "System config path: ${BoldBlue}${ASCIICHAT_SYSTEM_CONFIG_PATH}${ColorReset}")
 
 # Install example system config file
 # Admins can copy config.toml.example to config.toml to enable system-wide

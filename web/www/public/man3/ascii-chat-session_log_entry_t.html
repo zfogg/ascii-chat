@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_log_entry_t(3)</title>
   </head>
@@ -59,8 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          session_log_entry_t - Single log entry with sequence number for
-          ordering.
+          session_log_entry_t - One formatted session log line and its monotonic
+          history sequence.
         </p>
         <p class="Pp"></p>
       </section>
@@ -69,7 +41,7 @@
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
         <p class="Pp">
-          #include &lt;lib/platform/wasm/stubs/session_log_buffer.h&gt;
+          #include &lt;include/ascii-chat/session/log_buffer.h&gt;
         </p>
         <section class="Ss">
           <h2 class="Ss" id="Data_Fields">
@@ -79,8 +51,7 @@
           <p class="Pp">
             char <b>message</b> [1024]
             <br />
-            Formatted log message (may include ANSI colors). <b>uint64_t</b>
-            <b>sequence</b>
+            ANSI colors). <b>uint64_t</b> <b>sequence</b>
             <br />
             Sequence number (monotonic, for ordering).
             <br />
@@ -92,10 +63,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Single log entry with sequence number for ordering.</p>
         <p class="Pp">
-          Definition at line <b>17</b> of file
-          <b>lib/platform/wasm/stubs/session_log_buffer.h</b>.
+          <b>message</b><b>
+            contains the display-ready text, including any ANSI color codes;
+          </b><b>sequence</b><b>
+            lets readers order entries after the circular buffer wraps.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>49</b> of file <b>log_buffer.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -104,32 +79,30 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss" id="char_session_log_entry_t::message">
-            <a class="permalink" href="#char_session_log_entry_t::message"
-            >char session_log_entry_t::message</a>
+          <h2 class="Ss" id="char_session_log_entry_t::message_1024_">
+            <a class="permalink" href="#char_session_log_entry_t::message_1024_"
+            >char session_log_entry_t::message[1024]</a>
           </h2>
-          <p class="Pp">Formatted log message (may include ANSI colors).</p>
+          <p class="Pp">Formatted log message (may include</p>
           <p class="Pp">
-            Definition at line <b>18</b> of file
-            <b>lib/platform/wasm/stubs/session_log_buffer.h</b>.
+            Definition at line <b>50</b> of file <b>log_buffer.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>session_log_buffer_append()</b>, and
+            Referenced by <b>log_search_filter_entries()</b>,
+            <b>session_log_buffer_append()</b>, and
             <b>session_log_buffer_clear()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> session_log_entry_t::sequence</h2>
-          <p class="Pp">Sequence number (monotonic, for ordering).</p>
           <p class="Pp">
-            Definition at line <b>19</b> of file
-            <b>lib/platform/wasm/stubs/session_log_buffer.h</b>.
+            Definition at line <b>52</b> of file <b>log_buffer.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_log_buffer_append()</b>,
-            <b>session_log_buffer_clear()</b>,
-            <b>session_log_buffer_get_recent()</b>, and
-            <b>terminal_screen_compose()</b>.
+            <b>session_log_buffer_clear()</b>, <b
+            >session_log_buffer_get_recent()</b>, and <b
+            >terminal_screen_compose()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -143,7 +116,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>SessionUiBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">SessionUiBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">SessionUiBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">SessionUiBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>SessionUiBinding</b> ()
+            <br />
+            <b>SessionUiBinding</b> (bool capture_logs)
+            <br />
+            <b>~SessionUiBinding</b> ()
+            <br />
+            <b>SessionUiBinding</b> (const <b>SessionUiBinding</b> &amp;)=delete
+            <br />
+            <b>SessionUiBinding</b> &amp; <b>operator=</b> (const <b
+            >SessionUiBinding</b>
+            &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            void <b>resize</b> (int cols, int rows)
+            <br />
+            void <b>loading</b> (bool loading, const std::string &amp;message)
+            <br />
+            void <b>reconnecting</b> (bool visible, const std::string
+            &amp;target, const std::string &amp;transport, const std::string
+            &amp;encryption, const std::string &amp;handshake, const std::string
+            &amp;protocol, const std::string &amp;last_error, int attempt, int
+            attempts, int retry_seconds, bool connected_before, bool can_cancel,
+            bool can_retry)
+            <br />
+            void <b>log</b> (const std::string &amp;message)
+            <br />
+            int <b>media</b> (const std::string &amp;text)
+            <br />
+            int <b>key</b> (int key)
+            <br />
+            std::optional&lt; std::string &gt; <b>tick</b> (double milliseconds)
+            <br />
+            void <b>clear</b> ()
+            <br />
+            void <b>redraw</b> ()
+            <br />
+            bool <b>overlayActive</b> () const
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Static_Public_Member_Functions">
+            <a class="permalink" href="#Static_Public_Member_Functions"
+            >Static Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            static int <b>setAudio</b> (int value)
+            <br />
+            static int <b>fps</b> ()
+            <br />
+            static double <b>volume</b> ()
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>36</b> of file <b>session_ui.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="SessionUiBinding::SessionUiBinding_()">
+            <a class="permalink" href="#SessionUiBinding::SessionUiBinding_()"
+            >SessionUiBinding::SessionUiBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>45</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>45 : SessionUiBinding(true) {}</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>SessionUiBinding()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>operator=()</b>, <b>SessionUiBinding()</b>, and
+            <b>SessionUiBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="SessionUiBinding::SessionUiBinding_(bool_capture_logs)"
+          >
+            <a
+              class="permalink"
+              href="#SessionUiBinding::SessionUiBinding_(bool_capture_logs)"
+            >SessionUiBinding::SessionUiBinding (bool capture_logs) [inline],
+              [explicit]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>46                                                : session_(ui_session_create()) {
+47     if (session_ &amp;&amp; capture_logs)
+48       ui_session_capture_logs(session_);
+49   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ui_session_capture_logs()</b>, and
+            <b>ui_session_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="SessionUiBinding::_SessionUiBinding_()">
+            <a class="permalink" href="#SessionUiBinding::_SessionUiBinding_()"
+            >SessionUiBinding::~SessionUiBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>50</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>50 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="SessionUiBinding::SessionUiBinding_(const_">
+            <a
+              class="permalink"
+              href="#SessionUiBinding::SessionUiBinding_(const_"
+            >SessionUiBinding::SessionUiBinding (const <b>SessionUiBinding</b>
+              &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>SessionUiBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_SessionUiBinding::clear_()">
+            <a class="permalink" href="#void_SessionUiBinding::clear_()"
+            >void SessionUiBinding::clear () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>128</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>128                {
+129     if (!session_)
+130       return;
+131     ui_session_clear(session_);
+132   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_session_clear()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_SessionUiBinding::close_()">
+            <a class="permalink" href="#void_SessionUiBinding::close_()"
+            >void SessionUiBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>59</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>59                {
+60     if (!session_)
+61       return;
+62     ui_session_destroy(session_);
+63     session_ = nullptr;
+64   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_session_destroy()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~SessionUiBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_SessionUiBinding::error_()_const">
+            <a class="permalink" href="#int_SessionUiBinding::error_()_const"
+            >int SessionUiBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>56</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>56                     {
+57     return valid() ? 0 : static_cast&lt;int&gt;(ERROR_INVALID_STATE);
+58   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_STATE</b>, and <b>valid()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, <b>key()</b>, and
+            <b>media()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_SessionUiBinding::fps_()">
+            <a class="permalink" href="#int_SessionUiBinding::fps_()"
+            >int SessionUiBinding::fps () [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>41</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>41 { return static_cast&lt;int&gt;(GET_OPTION(fps_counter)); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>GET_OPTION</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_SessionUiBinding::key_(int_key)">
+            <a class="permalink" href="#int_SessionUiBinding::key_(int_key)"
+            >int SessionUiBinding::key (int key) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>109</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>109                    {
+110     if (!session_)
+111       return error();
+112     ui_session_t *previous = active_session;
+113     active_session = session_;
+114     int result = ui_session_input(session_, static_cast&lt;keyboard_key_t&gt;(key));
+115     active_session = previous;
+116     return result;
+117   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>error()</b>, <b>key()</b>, and
+            <b>ui_session_input()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and <b>key()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_SessionUiBinding::loading_(bool_loading,_const_std::string_&amp;_message)"
+          >
+            <a
+              class="permalink"
+              href="#void_SessionUiBinding::loading_(bool_loading,_const_std::string_&amp;_message)"
+            >void SessionUiBinding::loading (bool loading, const std::string
+              &amp; message) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>70</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>70                                                        {
+71     if (!session_)
+72       return;
+73     ui_session_loading(session_, loading, message.c_str());
+74   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>loading()</b>, and <b>ui_session_loading()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>loading()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_SessionUiBinding::log_(const_std::string_&amp;_message)"
+          >
+            <a
+              class="permalink"
+              href="#void_SessionUiBinding::log_(const_std::string_&amp;_message)"
+            >void SessionUiBinding::log (const std::string &amp; message)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>99</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>99                                      {
+100     if (!session_)
+101       return;
+102     ui_session_log(session_, message.c_str());
+103   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_session_log()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_SessionUiBinding::media_(const_std::string_&amp;_text)"
+          >
+            <a
+              class="permalink"
+              href="#int_SessionUiBinding::media_(const_std::string_&amp;_text)"
+            >int SessionUiBinding::media (const std::string &amp; text)
+              [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>104</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>104                                    {
+105     if (!session_)
+106       return error();
+107     return ui_session_media(session_, text.data(), text.size());
+108   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>error()</b>, and <b>ui_session_media()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>SessionUiBinding</b> &amp; SessionUiBinding::operator= (const
+            <b>SessionUiBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>SessionUiBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_SessionUiBinding::overlayActive_()_const">
+            <a
+              class="permalink"
+              href="#bool_SessionUiBinding::overlayActive_()_const"
+            >bool SessionUiBinding::overlayActive () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>138</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>138 { return ui_session_overlay_active(session_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_session_overlay_active()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_SessionUiBinding::reconnecting_(bool_visible,_const_std::string_&amp;_target,_const_std::string_&amp;_transport,_const_std::string_&amp;_encryption,_const_std::string_&amp;_handshake,_const_std::string_&amp;_protocol,_const_std::string_&amp;_last_error,_int_attempt,_int_attempts,_int_retry_seconds,_bool_connected_before,_bool_can_cancel,_bool_can_retry)"
+          >
+            <a
+              class="permalink"
+              href="#void_SessionUiBinding::reconnecting_(bool_visible,_const_std::string_&amp;_target,_const_std::string_&amp;_transport,_const_std::string_&amp;_encryption,_const_std::string_&amp;_handshake,_const_std::string_&amp;_protocol,_const_std::string_&amp;_last_error,_int_attempt,_int_attempts,_int_retry_seconds,_bool_connected_before,_bool_can_cancel,_bool_can_retry)"
+            >void SessionUiBinding::reconnecting (bool visible, const
+              std::string &amp; target, const std::string &amp; transport, const
+              std::string &amp; encryption, const std::string &amp; handshake,
+              const std::string &amp; protocol, const std::string &amp;
+              last_error, int attempt, int attempts, int retry_seconds, bool
+              connected_before, bool can_cancel, bool can_retry) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>75</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>80                                     {
+81     if (!session_)
+82       return;
+83     ui_reconnect_view_t view = {
+84         .target = target.c_str(),
+85         .transport = transport.c_str(),
+86         .encryption = encryption.c_str(),
+87         .handshake = handshake.c_str(),
+88         .protocol = protocol.c_str(),
+89         .last_error = last_error.c_str(),
+90         .attempt = static_cast&lt;uint32_t&gt;(std::max(0, attempt)),
+91         .attempts = static_cast&lt;uint32_t&gt;(std::max(0, attempts)),
+92         .retry_seconds = static_cast&lt;uint32_t&gt;(std::max(0, retry_seconds)),
+93         .can_cancel = can_cancel,
+94         .can_retry = can_retry,
+95         .connected_before = connected_before,
+96         .use_colors = true};
+97     ui_session_reconnecting(session_, visible, &amp;view);
+98   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_session_reconnecting()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_SessionUiBinding::redraw_()">
+            <a class="permalink" href="#void_SessionUiBinding::redraw_()"
+            >void SessionUiBinding::redraw () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>133</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>133                 {
+134     if (!session_)
+135       return;
+136     ui_session_redraw(session_);
+137   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_session_redraw()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_SessionUiBinding::resize_(int_cols,_int_rows)"
+          >
+            <a
+              class="permalink"
+              href="#void_SessionUiBinding::resize_(int_cols,_int_rows)"
+            >void SessionUiBinding::resize (int cols, int rows) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>65</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>65                                   {
+66     if (!session_)
+67       return;
+68     ui_session_resize(session_, cols, rows);
+69   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_session_resize()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_SessionUiBinding::setAudio_(int_value)">
+            <a
+              class="permalink"
+              href="#int_SessionUiBinding::setAudio_(int_value)"
+            >int SessionUiBinding::setAudio (int value) [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>38</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>38                                  {
+39     return static_cast&lt;int&gt;(options_set_bool(&quot;audio_enabled&quot;, value != 0));
+40   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>options_set_bool()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="std::optional__std::string___SessionUiBinding::tick_(double_milliseconds)"
+          >
+            <a
+              class="permalink"
+              href="#std::optional__std::string___SessionUiBinding::tick_(double_milliseconds)"
+            >std::optional&lt; std::string &gt; SessionUiBinding::tick (double
+              milliseconds) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>118</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>118                                                    {
+119     if (!session_)
+120       return std::nullopt;
+121     ui_session_t *previous = active_session;
+122     active_session = session_;
+123     const char *frame = ui_session_tick(
+124         session_, static_cast&lt;uint64_t&gt;(milliseconds * 1000000));
+125     active_session = previous;
+126     return frame ? std::optional&lt;std::string&gt;(frame) : std::nullopt;
+127   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_session_tick()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_SessionUiBinding::valid_()_const">
+            <a class="permalink" href="#bool_SessionUiBinding::valid_()_const"
+            >bool SessionUiBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>55</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>55 { return session_ != nullptr; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>error()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="double_SessionUiBinding::volume_()">
+            <a class="permalink" href="#double_SessionUiBinding::volume_()"
+            >double SessionUiBinding::volume () [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file <b>session_ui.cpp</b>.
+          </p>
+          <pre>42                          {
+43     return static_cast&lt;double&gt;(GET_OPTION(speakers_volume));
+44   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>GET_OPTION</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -5,21 +5,13 @@ function(_asciichat_build_fftw_cached out_include_var)
   set(BUILD_TESTS OFF)
   set(ENABLE_THREADS OFF)
   set(ENABLE_OPENMP OFF)
-  set(ENABLE_FLOAT ON
-      CACHE BOOL "Build the FFTW single-precision library" FORCE)
+  set(ENABLE_FLOAT ON CACHE BOOL "Build the FFTW single-precision library" FORCE)
   set(ENABLE_LONG_DOUBLE OFF)
   set(DISABLE_FORTRAN ON)
   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
   dependency_cache_declare(
-    fftw
-    SOURCE_DIR
-    "${DEPENDENCY_CACHE_SRC_DIR}/fftw"
-    BINARY_DIR
-    "${DEPENDENCY_CACHE_BUILD_DIR}/fftw"
-    EXCLUDE_FROM_ALL
-    URL
-    https://www.fftw.org/fftw-3.3.10.tar.gz
-    URL_HASH
+    fftw SOURCE_DIR "${DEPENDENCY_CACHE_SRC_DIR}/fftw" BINARY_DIR "${DEPENDENCY_CACHE_BUILD_DIR}/fftw" EXCLUDE_FROM_ALL
+    URL https://www.fftw.org/fftw-3.3.10.tar.gz URL_HASH
     SHA256=56c932549852cddcfafdab3820b0200c7742675be92179e59e6215b340e26467)
   # FFTW has hundreds of translation units. Build it in a persistent child
   # graph so a new parent Ninja graph does not recompile the cached objects.
@@ -32,29 +24,16 @@ function(_asciichat_build_fftw_cached out_include_var)
     dependency_cache_populate(fftw)
     cmake_policy(POP)
   endif()
-  include(
-    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
-  asciichat_cached_child_library(
-    fftw
-    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/fftw"
-    "${fftw_SOURCE_DIR}"
-    FFTW_SOURCE_DIR
-    fftw3f
-    fftw3f
-    fftw3f
-    _fftw_child_binary)
+  include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+  asciichat_cached_child_library(fftw "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/fftw" "${fftw_SOURCE_DIR}" FFTW_SOURCE_DIR
+                                 fftw3f fftw3f fftw3f _fftw_child_binary)
   set(${out_include_var} "${fftw_SOURCE_DIR}/api" PARENT_SCOPE)
 endfunction()
 
 # Cross builds (and Intel macOS without Homebrew FFTW) must not depend on a
 # host FFTW installation.
 if(
-  USE_MUSL
-  OR
-  PLATFORM_IOS
-  OR
-  EMSCRIPTEN
-  OR
+  USE_MUSL OR PLATFORM_IOS OR EMSCRIPTEN OR
   (APPLE
        AND CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "x86_64"
        AND NOT EXISTS "/usr/local/opt/fftw/lib/libfftw3.a"))
@@ -63,9 +42,7 @@ if(
     if(NOT TARGET ${_fftw_target})
       add_library(${_fftw_target} INTERFACE)
       target_link_libraries(${_fftw_target} INTERFACE fftw3f)
-      target_include_directories(
-        ${_fftw_target}
-        INTERFACE "${_asciichat_fftw_include}")
+      target_include_directories(${_fftw_target} INTERFACE "${_asciichat_fftw_include}")
     endif()
   endforeach()
   return()
@@ -73,25 +50,21 @@ endif()
 
 if(WIN32)
   # The vcpkg FFTW port exposes archives but no FFTW3Config.cmake file.
-  find_path(
-    _asciichat_fftw_include
-    NAMES fftw3.h
-    PATHS "${VCPKG_INCLUDE_PATH}"
-    REQUIRED)
-  find_library(_fftw3_library NAMES fftw3 PATHS "${VCPKG_LIB_PATH}" REQUIRED)
-  find_library(_fftw3f_library NAMES fftw3f PATHS "${VCPKG_LIB_PATH}" REQUIRED)
+  find_path(_asciichat_fftw_include NAMES fftw3.h PATHS "${VCPKG_INCLUDE_PATH}" REQUIRED)
+  set(_fftw_lib_search_paths "${VCPKG_LIB_PATH}")
+  if(VCPKG_LIB_SEARCH_PATHS)
+    set(_fftw_lib_search_paths ${VCPKG_LIB_SEARCH_PATHS})
+  endif()
+  find_library(_fftw3_library NAMES fftw3 PATHS ${_fftw_lib_search_paths} NO_DEFAULT_PATH REQUIRED)
+  find_library(_fftw3f_library NAMES fftw3f PATHS ${_fftw_lib_search_paths} NO_DEFAULT_PATH REQUIRED)
   add_library(fftw-system UNKNOWN IMPORTED GLOBAL)
   set_target_properties(
-    fftw-system
-    PROPERTIES
-      IMPORTED_LOCATION "${_fftw3_library}" INTERFACE_INCLUDE_DIRECTORIES
-      "${_asciichat_fftw_include}")
+    fftw-system PROPERTIES IMPORTED_LOCATION "${_fftw3_library}" INTERFACE_INCLUDE_DIRECTORIES
+                           "${_asciichat_fftw_include}")
   add_library(fftw-float-system UNKNOWN IMPORTED GLOBAL)
   set_target_properties(
-    fftw-float-system
-    PROPERTIES
-      IMPORTED_LOCATION "${_fftw3f_library}" INTERFACE_INCLUDE_DIRECTORIES
-      "${_asciichat_fftw_include}")
+    fftw-float-system PROPERTIES IMPORTED_LOCATION "${_fftw3f_library}" INTERFACE_INCLUDE_DIRECTORIES
+                                 "${_asciichat_fftw_include}")
   add_library(fftw INTERFACE)
   target_link_libraries(fftw INTERFACE fftw-system)
   target_include_directories(fftw INTERFACE "${_asciichat_fftw_include}")
@@ -102,21 +75,8 @@ if(WIN32)
 endif()
 
 include(${CMAKE_CURRENT_LIST_DIR}/../utils/FindDependency.cmake)
-find_dependency_library(
-  NAME
-  FFTW
-  VCPKG_NAMES
-  fftw3
-  libfftw3-3
-  HEADER
-  fftw3.h
-  PKG_CONFIG
-  fftw3
-  HOMEBREW_PKG
-  fftw
-  STATIC_LIB_NAME
-  libfftw3.a
-  REQUIRED)
+find_dependency_library(NAME FFTW VCPKG_NAMES fftw3 libfftw3-3 HEADER fftw3.h PKG_CONFIG fftw3 HOMEBREW_PKG fftw
+                        STATIC_LIB_NAME libfftw3.a REQUIRED)
 
 # Some distributions package the double-precision FFTW library but omit the
 # single-precision variant used by ascii-chat's audio and video transforms.
@@ -138,9 +98,7 @@ endif()
 # Clang is interpreted as an input filename and breaks shared-library links.
 get_target_property(_asciichat_fftw_links fftw INTERFACE_LINK_LIBRARIES)
 list(REMOVE_ITEM _asciichat_fftw_links fftw3f)
-set_property(
-  TARGET fftw
-  PROPERTY INTERFACE_LINK_LIBRARIES "${_asciichat_fftw_links}")
+set_property(TARGET fftw PROPERTY INTERFACE_LINK_LIBRARIES "${_asciichat_fftw_links}")
 
 if(NOT TARGET fftw)
   add_library(fftw INTERFACE)
@@ -153,15 +111,11 @@ if(NOT TARGET fftw-float)
   if(TARGET FFTW3::fftw3f AND NOT ASCIICHAT_MACOS_STATIC_SDK)
     target_link_libraries(fftw-float INTERFACE FFTW3::fftw3f)
   elseif(_asciichat_fftw_float_library)
-    target_link_libraries(
-      fftw-float
-      INTERFACE "${_asciichat_fftw_float_library}")
+    target_link_libraries(fftw-float INTERFACE "${_asciichat_fftw_float_library}")
   else()
     message(FATAL_ERROR "FFTW float target is required")
   endif()
   if(_asciichat_fftw_include)
-    target_include_directories(
-      fftw-float
-      INTERFACE "${_asciichat_fftw_include}")
+    target_include_directories(fftw-float INTERFACE "${_asciichat_fftw_include}")
   endif()
 endif()

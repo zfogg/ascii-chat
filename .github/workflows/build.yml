@@ -146,6 +146,8 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ${{ matrix.os == 'Linux' && 'ubuntu' || (matrix.os == 'macOS' && 'macos' || 'windows') }}
+          cache-deps-profile: release
+          auto-save: "false"
           vcpkg-packages: ${{ matrix.vcpkg-packages }}
           vcpkg-triplet: ${{ matrix.vcpkg-triplet }}
           vcpkg-static-packages: ${{ matrix.vcpkg-static-packages }}
@@ -153,13 +155,6 @@ jobs:
           extra-packages: ${{ matrix.os == 'Linux' && 'lld' || '' }}
           windows-libs-mode: static
           github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Restore configure and build caches
-        id: cache-build
-        uses: ./.github/actions/cache-build
-        with:
-          cache-version: v8
-          build-directory: build_release
 
       - name: Debug macOS environment
         if: matrix.os == 'macOS'
@@ -209,24 +204,6 @@ jobs:
           )
           cmake @cmakeArgs
 
-      - name: Save configure cache
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: build_release
-          configure-cache-key: ${{ steps.cache-build.outputs.configure-cache-key }}
-          configure-cache-hit: ${{ steps.cache-build.outputs.configure-cache-hit }}
-          build-cache-key: ${{ steps.cache-build.outputs.build-cache-key }}
-          build-cache-hit: ${{ steps.cache-build.outputs.build-cache-hit }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs.cache-deps-enabled }}
-          deps-cache-directory: ${{ steps.cache-build.outputs.deps-cache-path }}
-          deps-cache-key: ${{ steps.cache-build.outputs.deps-cache-key }}
-          deps-cache-hit: ${{ steps.cache-build.outputs.deps-cache-hit }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs.cache-ccache-enabled }}
-          ccache-directory: ${{ steps.cache-build.outputs.ccache-directory-path }}
-          ccache-cache-key: ${{ steps.cache-build.outputs.ccache-cache-key }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs.ccache-cache-hit }}
-
       - name: Build
         run: |
           cmake --build build_release --target ascii-chat
@@ -236,8 +213,17 @@ jobs:
         if: matrix.os != 'Linux'
         run: cmake --build build_release --target shared-lib
 
-      - uses: astral-sh/setup-uv@v6
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
         if: matrix.os == 'Windows'
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
 
       - name: Verify native Windows call recording
         if: matrix.os == 'Windows'
@@ -280,53 +266,6 @@ jobs:
           Write-Host "Build successful! Found ascii-chat.exe"
           Get-ChildItem -Path $binDir
           Get-ChildItem -Path "build_release/lib"
-
-      # Print ccache statistics for debugging
-      - name: Print ccache stats
-        if: always()
-        shell: bash
-        run: ccache --show-stats || true
-
-      # Save build cache after successful build
-      # Save even on failure to preserve partial build state and deps that were built
-      - name: Save build cache
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: build_release
-          configure-cache-key: ${{ steps.cache-build.outputs.configure-cache-key }}
-          configure-cache-hit: ${{ steps.cache-build.outputs.configure-cache-hit }}
-          build-cache-key: ${{ steps.cache-build.outputs.build-cache-key }}
-          build-cache-hit: ${{ steps.cache-build.outputs.build-cache-hit }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs.cache-deps-enabled }}
-          deps-cache-directory: ${{ steps.cache-build.outputs.deps-cache-path }}
-          deps-cache-key: ${{ steps.cache-build.outputs.deps-cache-key }}
-          deps-cache-hit: ${{ steps.cache-build.outputs.deps-cache-hit }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs.cache-ccache-enabled }}
-          ccache-directory: ${{ steps.cache-build.outputs.ccache-directory-path }}
-          ccache-cache-key: ${{ steps.cache-build.outputs.ccache-cache-key }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs.ccache-cache-hit }}
-
-      # Save CMake deps cache AFTER build so BearSSL, defer tool, and other deps
-      # built during cmake configure/build are included
-      # Save even on failure to preserve partial dependencies that were built
-      - name: Save CMake dependency cache
-        if: always() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v5
-        with:
-          path: |
-            .deps-cache
-            deps/ascii-chat-deps/bearssl/build
-          key: ${{ steps.install-deps.outputs.cmake-cache-key }}
-
-      # Save ccache after build for incremental compilation on next run
-      # ccache is safe to save even on failure - it stores compilation results
-      - name: Save ccache
-        if: always()
-        uses: actions/cache/save@v5
-        with:
-          path: .ccache
-          key: ${{ steps.install-deps.outputs.ccache-key }}
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v5

@@ -96,7 +96,8 @@
  *
  * @section recast_build Pipeline in ascii-chat
  *
- * The root CMake project includes `deps/recast/Recast.cmake` and calls
+ * The root CMake project includes `deps/recast/cmake/RecastHost.cmake` (which
+ * pulls in `deps/recast/Recast.cmake`), calls `recast_prepare_host()`, and calls
  * `recast_targets()` after setting up the application and library targets.
  * It registers the test targets separately. The native backend batches
  * eligible sources using their actual compiler flags and includes from
@@ -104,13 +105,15 @@
  * under `recast_transformed/` in the build directory. Original source files
  * stay in the source tree, and quoted includes resolve from their original paths.
  *
- * `cmake/dependencies/Recast.cmake` builds the native executable as a host
- * tool from the submodule, using the host Clang toolchain and LLVM/libclang
- * development installation. Set `RECAST_NATIVE_BINARY` to the path of an
- * existing host executable to reuse it. Native cross builds such as
- * musl keep Recast on the host. The WASM configure step receives an existing
- * host executable and registers its own targets with Recast; Emscripten
- * compiles the resulting sources. With @ref topic_panic "panic instrumentation"
+ * `deps/recast/cmake/RecastHost.cmake` prefers an installed host `recast`
+ * binary meeting `RECAST_MIN_VERSION` and otherwise builds the native
+ * executable as a host tool from the submodule, using the host Clang toolchain
+ * and LLVM/libclang development installation. Set `RECAST_NATIVE_BINARY` to the
+ * path of an existing host executable to reuse it, or set
+ * `RECAST_USE_INSTALLED=OFF` to force building from the submodule. Native cross
+ * builds such as musl keep Recast on the host. The WASM configure step receives
+ * an existing host executable and registers its own targets with Recast;
+ * Emscripten compiles the resulting sources. With @ref topic_panic "panic instrumentation"
  * enabled, the native C sources are instrumented before Recast runs.
  *
  * Ninja checks source eligibility on successive builds. Adding or removing

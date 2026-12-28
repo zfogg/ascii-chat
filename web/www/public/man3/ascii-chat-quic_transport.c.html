@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>transport.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">transport.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">transport.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">transport.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>received_packet</b>
+            <br />
+            struct <b>quic_transport_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>QUIC_RECEIVE_BUDGET</b> (16U * 1024U * 1024U)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>received_packet</b> <b>received_packet_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>quic_transport_peer_address</b>
+            (<b>acip_transport_t</b> *transport, struct sockaddr_storage
+            *address, socklen_t *length)
+            <br />
+            void <b>quic_transport_set_close_on_lane</b> (<b
+            >acip_transport_t</b>
+            *transport, void(*close)(<b>quic_connection_t</b> *, void *), void
+            *context)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_fail</b> (<b
+            >acip_transport_t</b>
+            *transport, <b>asciichat_error_t</b> reason)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_fail_on_lane</b>
+            (<b>acip_transport_t</b> *transport, <b>asciichat_error_t</b>
+            reason)
+            <br />
+            <b>asciichat_error_t</b> <b
+            >quic_transport_destroy_unclaimed_on_lane</b>
+            (<b>acip_transport_t</b> **transport, <b>asciichat_error_t</b>
+            reason)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_set_waker_on_lane</b>
+            (<b>acip_transport_t</b> *transport, void(*wake)(void *), void
+            *context)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_set_waker</b>
+            (<b>acip_transport_t</b> *transport, void(*wake)(void *), void
+            *context)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_begin_security</b>
+            (<b>acip_transport_t</b> *transport, <b>crypto_context_t</b>
+            *crypto)
+            <br />
+            bool <b>quic_transport_security_ready</b> (<b>acip_transport_t</b>
+            *transport)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_wait_security</b>
+            (<b>acip_transport_t</b> *transport, <b>uint64_t</b> timeout_ns)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_allow_media</b>
+            (<b>acip_transport_t</b> *transport)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_attach</b>
+            (<b>quic_connection_t</b> *connection, <b>crypto_context_t</b>
+            *crypto,
+            <b>acip_transport_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_attach_serialized</b>
+            (<b>quic_connection_t</b> *connection, <b>crypto_context_t</b>
+            *crypto, mutex_t *lane, <b>acip_transport_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_transport_attach_on_lane</b>
+            (<b>quic_connection_t</b> *connection, <b>crypto_context_t</b>
+            *crypto, mutex_t *lane, <b>acip_transport_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b
+            >quic_transport_attach_on_lane_with_waker</b>
+            (<b>quic_connection_t</b> *connection, mutex_t *lane,
+            void(*wake)(void *), void *context, void(*on_destroy)(<b
+            >acip_transport_t</b> *, void *), void *destroy_context, <b
+            >acip_transport_t</b> **out)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

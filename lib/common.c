@@ -41,6 +41,7 @@
 #include <libplatform/filesystem.h>
 #include <libplatform/keyboard.h> // For keyboard_destroy()
 #include <libplatform/memory.h>
+#include <libplatform/mutex.h>
 #include <libplatform/process.h>
 #include <libplatform/question.h>
 #include <libplatform/socket.h>
@@ -113,6 +114,12 @@ bool has_action_flag(void) {
 // Guard to prevent multiple initialization of shared subsystems
 // (can happen if asciichat_shared_init() is called multiple times during
 // startup) But allow subsystem reinitialization for tests and other use cases
+static int common_question_input_adapter(const char *prompt, char *buffer,
+                                         size_t max_len, prompt_opts_t opts) {
+  return ui_input_prompt(prompt, buffer, max_len, opts) == ASCIICHAT_OK ? 0
+                                                                        : -1;
+}
+
 static bool g_shared_initialized = false;
 
 #ifndef _WIN32
@@ -166,6 +173,10 @@ static asciichat_error_t shared_init(const char *log_file, bool is_client,
     // to AFTER log_init()
 
 #ifndef NDEBUG
+    if (named_init() != ASCIICHAT_OK) {
+      return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize named.");
+    }
+    debug_memory_ensure_init();
     static const platform_mutex_stack_callbacks_t mutex_stack_callbacks = {
         .push_pending = mutex_stack_push_pending,
         .push_locked = mutex_stack_push_locked,
@@ -173,10 +184,6 @@ static asciichat_error_t shared_init(const char *log_file, bool is_client,
         .pop = mutex_stack_pop,
     };
     platform_mutex_stack_set_callbacks(&mutex_stack_callbacks);
-    if (named_init() != ASCIICHAT_OK) {
-      return SET_ERRNO(ERROR_PLATFORM_INIT, "Failed to initialize named.");
-    }
-    debug_memory_ensure_init();
     if (symbol_cache_init_default() != 0) {
       return SET_ERRNO(ERROR_PLATFORM_INIT,
                        "Failed to initialize symbol cache.");
@@ -217,8 +224,7 @@ static asciichat_error_t shared_init(const char *log_file, bool is_client,
     platform_set_application_config(&app_config);
     static const platform_question_callbacks_t question_callbacks = {
         .pop_response = env_pop_prompt_response,
-        .input = (int (*)(const char *, char *, size_t,
-                          prompt_opts_t))ui_input_prompt,
+        .input = common_question_input_adapter,
         .notice_kind = ui_notice_prompt_kind,
     };
     platform_question_set_callbacks(&question_callbacks);
@@ -321,6 +327,9 @@ void asciichat_shared_destroy(void) {
   terminal_stop_resize_detection();
 
 #ifndef NDEBUG
+
+  // Detach mutex stack callbacks before freeing thread stacks during shutdown
+  platform_mutex_stack_set_callbacks(NULL);
 
   // Clean up all remaining mutex stacks before memory report
   mutex_stack_cleanup();

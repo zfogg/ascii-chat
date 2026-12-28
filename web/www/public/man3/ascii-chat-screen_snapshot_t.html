@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>screen_snapshot_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">screen_snapshot_t</p>
+        <p class="Pp">
+          screen_snapshot_t - When code needs to work with media snapshot slot,
+          it keeps busy, snapshot, capacity here instead of scattering it across
+          globals. Initialization establishes the handles and sizes; teardown
+          must release any allocation, lock, thread, or callback context
+          recorded in those fields.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -82,9 +61,11 @@
             <br />
             <b>uint64_t</b> <b>acquisition_started_ns</b>
             <br />
+            <b>uint64_t</b> <b>media_epoch</b>
+            <br />
             <b>terminal_screen_config_t</b> <b>config</b>
             <br />
-            unsigned char <b>header</b> []
+            unsigned char <b>header</b> [1]
             <br />
             <br />
           </p>
@@ -96,7 +77,13 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>57</b> of file <b>tui/controller.c</b>.
+          The useful part of screen terminal is in <b>references</b><b>,
+          </b>fd<b>: together they describe what is pending, who owns it, and
+            how much data is valid. Keep the object with its parent operation
+            and use the parent cleanup path.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>82</b> of file <b>tui/controller.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -109,7 +96,7 @@
             <b>uint64_t</b> screen_snapshot_t::acquisition_started_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>86</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -117,27 +104,35 @@
             <b>terminal_screen_config_t</b> screen_snapshot_t::config
           </h2>
           <p class="Pp">
-            Definition at line <b>343</b> of file <b>terminal_screen.c</b>.
+            Definition at line <b>387</b> of file
+            <b>terminal_screen.c</b>.
           </p>
           <p class="Pp">Referenced by <b>terminal_screen_render()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> screen_snapshot_t::frame_id</h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>86</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="unsigned_char_screen_snapshot_t::header__">
+          <h2 class="Ss" id="unsigned_char_screen_snapshot_t::header_1_">
             <a
               class="permalink"
-              href="#unsigned_char_screen_snapshot_t::header__"
-            >unsigned char screen_snapshot_t::header[]</a>
+              href="#unsigned_char_screen_snapshot_t::header_1_"
+            >unsigned char screen_snapshot_t::header[1]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>344</b> of file <b>terminal_screen.c</b>.
+            Definition at line <b>388</b> of file
+            <b>terminal_screen.c</b>.
           </p>
           <p class="Pp">Referenced by <b>terminal_screen_render()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> screen_snapshot_t::media_epoch</h2>
+          <p class="Pp">
+            Definition at line <b>87</b> of file <b>tui/controller.c</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="_Atomic_unsigned_screen_snapshot_t::references">
@@ -147,7 +142,7 @@
             >_Atomic unsigned screen_snapshot_t::references</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>83</b> of file <b>tui/controller.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_controller_first_use_key()</b>.</p>
         </section>
@@ -156,13 +151,13 @@
             <b>media_snapshot_slot_t</b>* screen_snapshot_t::slot
           </h2>
           <p class="Pp">
-            Definition at line <b>59</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>84</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> screen_snapshot_t::submitted_ns</h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>86</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -170,7 +165,7 @@
             <b>screen_terminal_t</b>* screen_snapshot_t::terminal
           </h2>
           <p class="Pp">
-            Definition at line <b>60</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>85</b> of file <b>tui/controller.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -184,7 +179,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

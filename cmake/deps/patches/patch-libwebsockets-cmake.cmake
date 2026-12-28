@@ -3,10 +3,8 @@ file(READ "${_file}" _contents)
 set(_original "${_contents}")
 # zlib is built later in the same graph. TLS/platform probes only need their own
 # libraries.
-string(
-  REPLACE
-  "set(CMAKE_REQUIRED_LIBRARIES \${CMAKE_REQUIRED_LIBRARIES} \${ZLIB_LIBRARIES})"
-  "" _contents "${_contents}")
+string(REPLACE "set(CMAKE_REQUIRED_LIBRARIES \${CMAKE_REQUIRED_LIBRARIES} \${ZLIB_LIBRARIES})" "" _contents
+       "${_contents}")
 if(NOT _contents STREQUAL _original)
   file(WRITE "${_file}" "${_contents}")
 endif()
@@ -14,8 +12,7 @@ endif()
 # OpenSSL 1.1+ makes these key contexts opaque.  The pinned libwebsockets
 # compatibility probes can fail during a musl cross-compile, so select the
 # modern API paths from the OpenSSL version as well.
-foreach(_relative include/libwebsockets/lws-genhash.h
-        lib/tls/openssl/lws-genec.c lib/tls/openssl/lws-genrsa.c)
+foreach(_relative include/libwebsockets/lws-genhash.h lib/tls/openssl/lws-genec.c lib/tls/openssl/lws-genrsa.c)
   set(_file "${LWS_SOURCE_DIR}/${_relative}")
   file(READ "${_file}" _contents)
   if(NOT _contents MATCHES "asciichat OpenSSL opaque")
@@ -47,8 +44,8 @@ file(READ "${_file}" _contents)
 set(_original "${_contents}")
 # Staged TLS headers belong to the build tree, not an installed package
 # interface.
-string(REPLACE "\"$<BUILD_INTERFACE:\${inc}>\" \"$<INSTALL_INTERFACE:\${inc}>\""
-       "\"$<BUILD_INTERFACE:\${inc}>\"" _contents "${_contents}")
+string(REPLACE "\"$<BUILD_INTERFACE:\${inc}>\" \"$<INSTALL_INTERFACE:\${inc}>\"" "\"$<BUILD_INTERFACE:\${inc}>\""
+       _contents "${_contents}")
 if(NOT _contents STREQUAL _original)
   file(WRITE "${_file}" "${_contents}")
 endif()

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>terminal_fd_reader_s(3)</title>
   </head>
@@ -80,9 +52,9 @@
             <br />
             size_t <b>line_buffer_size</b>
             <br />
-            <b>bool</b> <b>eof_reached</b>
+            bool <b>eof_reached</b>
             <br />
-            <b>bool</b> <b>first_frame_processed</b>
+            bool <b>first_frame_processed</b>
             <br />
             <br />
           </p>
@@ -93,7 +65,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>16</b> of file <b>reader.c</b>.</p>
+        <p class="Pp">Definition at line <b>27</b> of file <b>reader.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -101,9 +73,12 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> terminal_fd_reader_s::eof_reached</h2>
+          <h2 class="Ss" id="bool_terminal_fd_reader_s::eof_reached">
+            <a class="permalink" href="#bool_terminal_fd_reader_s::eof_reached"
+            >bool terminal_fd_reader_s::eof_reached</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>22</b> of file <b>reader.c</b>.
+            Definition at line <b>33</b> of file <b>reader.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_fd_reader_create()</b>, and
@@ -111,11 +86,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> terminal_fd_reader_s::first_frame_processed
+          <h2 class="Ss" id="bool_terminal_fd_reader_s::first_frame_processed">
+            <a
+              class="permalink"
+              href="#bool_terminal_fd_reader_s::first_frame_processed"
+            >bool terminal_fd_reader_s::first_frame_processed</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>23</b> of file <b>reader.c</b>.
+            Definition at line <b>34</b> of file <b>reader.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_fd_reader_create()</b>, and
@@ -128,7 +106,7 @@
             >FILE* terminal_fd_reader_s::fp</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>17</b> of file <b>reader.c</b>.
+            Definition at line <b>28</b> of file <b>reader.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_fd_reader_create()</b>,
@@ -142,7 +120,7 @@
             >int terminal_fd_reader_s::frame_height</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>18</b> of file <b>reader.c</b>.
+            Definition at line <b>29</b> of file <b>reader.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_fd_reader_create()</b>, and
@@ -155,7 +133,7 @@
             >int terminal_fd_reader_s::frame_width</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>19</b> of file <b>reader.c</b>.
+            Definition at line <b>30</b> of file <b>reader.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_fd_reader_create()</b>, and
@@ -168,7 +146,7 @@
             >char* terminal_fd_reader_s::line_buffer</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>20</b> of file <b>reader.c</b>.
+            Definition at line <b>31</b> of file <b>reader.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_fd_reader_create()</b>,
@@ -184,7 +162,7 @@
             >size_t terminal_fd_reader_s::line_buffer_size</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>21</b> of file <b>reader.c</b>.
+            Definition at line <b>32</b> of file <b>reader.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>terminal_fd_reader_create()</b>, and
@@ -202,7 +180,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

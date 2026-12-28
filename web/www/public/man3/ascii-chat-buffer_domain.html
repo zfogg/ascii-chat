@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>buffer_domain(3)</title>
   </head>
@@ -58,7 +30,13 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">buffer_domain</p>
+        <p class="Pp">
+          buffer_domain - The useful part of buffer header is in next, domain,
+          allocation, data: together they describe what is pending, who owns it,
+          and how much data is valid. Keep the object with its parent operation
+          and use the parent cleanup path.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -70,7 +48,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>mutex_t</b> <b>mutex</b>
+            mutex_t <b>mutex</b>
             <br />
             <b>buffer_domain_config_t</b> <b>config</b>
             <br />
@@ -78,7 +56,7 @@
             <br />
             <b>buffer_header_t</b> * <b>bins</b> [17]
             <br />
-            <b>bool</b> <b>closing</b>
+            bool <b>closing</b>
             <br />
             <br />
           </p>
@@ -89,7 +67,13 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>42</b> of file <b>buffer.c</b>.</p>
+        <p class="Pp">
+          Owns the temporary storage used by buffer domain. The data pointers
+          and size or cursor fields describe the live portion of the allocation;
+          callers must use the type's cleanup path when the buffer or queue is
+          no longer needed.
+        </p>
+        <p class="Pp">Definition at line <b>66</b> of file <b>buffer.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -99,20 +83,24 @@
         <section class="Ss">
           <h2 class="Ss"><b>buffer_header_t</b>* buffer_domain::bins[17]</h2>
           <p class="Pp">
-            Definition at line <b>46</b> of file <b>buffer.c</b>.
+            Definition at line <b>70</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>buffer_acquire()</b>, and <b>buffer_unref()</b>.
+            Referenced by <b>buffer_acquire()</b>, and
+            <b>buffer_unref()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> buffer_domain::closing</h2>
+          <h2 class="Ss" id="bool_buffer_domain::closing">
+            <a class="permalink" href="#bool_buffer_domain::closing"
+            >bool buffer_domain::closing</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file <b>buffer.c</b>.
+            Definition at line <b>71</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>buffer_acquire()</b>, <b>buffer_domain_close()</b>,
-            and <b>buffer_unref()</b>.
+            Referenced by <b>buffer_acquire()</b>,
+            <b>buffer_domain_close()</b>, and <b>buffer_unref()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -120,7 +108,7 @@
             <b>buffer_domain_config_t</b> buffer_domain::config
           </h2>
           <p class="Pp">
-            Definition at line <b>44</b> of file <b>buffer.c</b>.
+            Definition at line <b>68</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>buffer_acquire()</b>,
@@ -128,26 +116,29 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> buffer_domain::mutex</h2>
+          <h2 class="Ss" id="mutex_t_buffer_domain::mutex">
+            <a class="permalink" href="#mutex_t_buffer_domain::mutex"
+            >mutex_t buffer_domain::mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>buffer.c</b>.
+            Definition at line <b>67</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>buffer_acquire()</b>, <b>buffer_domain_close()</b>,
-            <b>buffer_domain_create()</b>, <b>buffer_domain_stats()</b>,
-            <b>buffer_domain_trim()</b>, <b>buffer_set_size()</b>, and
-            <b>buffer_unref()</b>.
+            Referenced by <b>buffer_acquire()</b>,
+            <b>buffer_domain_close()</b>, <b>buffer_domain_create()</b>,
+            <b>buffer_domain_stats()</b>, <b>buffer_domain_trim()</b>,
+            <b>buffer_set_size()</b>, and <b>buffer_unref()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>buffer_stats_t</b> buffer_domain::stats</h2>
           <p class="Pp">
-            Definition at line <b>45</b> of file <b>buffer.c</b>.
+            Definition at line <b>69</b> of file <b>buffer.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>buffer_acquire()</b>, <b>buffer_domain_close()</b>,
-            <b>buffer_domain_stats()</b>, <b>buffer_set_size()</b>, and
-            <b>buffer_unref()</b>.
+            Referenced by <b>buffer_acquire()</b>,
+            <b>buffer_domain_close()</b>, <b>buffer_domain_stats()</b>,
+            <b>buffer_set_size()</b>, and <b>buffer_unref()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -161,7 +152,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>asciichat_errno_scope_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">asciichat_errno_scope_t</p>
+        <p class="Pp">
+          asciichat_errno_scope_t - When code needs to work with asciichat errno
+          snapshot, it keeps total, copied here instead of scattering it across
+          globals. Initialization establishes the handles and sizes; teardown
+          must release any allocation, lock, thread, or callback context
+          recorded in those fields.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -92,8 +71,17 @@
           Checkpoints use IDs, not depths, so concurrent removals cannot
           invalidate them.
         </p>
+        <p class="Pp"></p>
         <p class="Pp">
-          Definition at line <b>83</b> of file <b>asciichat_errno.h</b>.
+          The useful part of asciichat errno scope is in
+          <b>thread_id</b><b>, </b><b>generation</b><b>, </b><b>after_id</b><b>,
+          </b><b>previous_after_id</b><b>: together they describe what is
+            pending, who owns it, and how much data is valid. Keep the object
+            with its parent operation and use the parent cleanup path.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>113</b> of file
+          <b>asciichat_errno.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -104,7 +92,8 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> asciichat_errno_scope_t::after_id</h2>
           <p class="Pp">
-            Definition at line <b>86</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>116</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>errno_has_code_since()</b>,
@@ -117,7 +106,8 @@
             <b>uint64_t</b> asciichat_errno_scope_t::generation
           </h2>
           <p class="Pp">
-            Definition at line <b>85</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>115</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>errno_has_code_since()</b>,
@@ -130,14 +120,16 @@
             <b>uint64_t</b> asciichat_errno_scope_t::previous_after_id
           </h2>
           <p class="Pp">
-            Definition at line <b>87</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>117</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">Referenced by <b>errno_scope_end()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> asciichat_errno_scope_t::thread_id</h2>
           <p class="Pp">
-            Definition at line <b>84</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>114</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>errno_has_code_since()</b>,
@@ -156,7 +148,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

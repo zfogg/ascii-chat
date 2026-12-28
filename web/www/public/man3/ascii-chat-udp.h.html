@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>udp.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">udp.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">udp.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">udp.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>quic_udp_endpoint</b> <b>quic_udp_endpoint_t</b>
+            <br />
+            typedef <b>asciichat_error_t</b>(* <b>quic_udp_accept_fn</b>) (<b
+            >quic_connection_t</b> *, void *)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>quic_udp_endpoint_create</b> (const
+            struct sockaddr *address, socklen_t length, <b>quic_tls_t</b>
+            *server_tls,
+            <b>quic_udp_accept_fn</b> accept, void *context, <b
+            >quic_udp_endpoint_t</b>
+            **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_udp_endpoint_address</b> (const
+            <b>quic_udp_endpoint_t</b> *endpoint, struct sockaddr_storage
+            *address, socklen_t *length)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_udp_connect</b> (<b
+            >quic_udp_endpoint_t</b>
+            *endpoint, <b>quic_tls_t</b> *client_tls, const char *server_name,
+            const struct sockaddr *remote, socklen_t remote_length, <b
+            >uint64_t</b> now_ns,
+            <b>quic_connection_t</b> **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_udp_pump</b> (<b
+            >quic_udp_endpoint_t</b>
+            *endpoint, <b>uint64_t</b> now, <b>quic_connection_t</b> **<b
+            >failed</b>)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_udp_wait_parameters</b> (const
+            <b>quic_udp_endpoint_t</b> *endpoint, <b>uint64_t</b> now_ns,
+            <b>uint64_t</b> maximum_wait_ns, <b>uint64_t</b> *wait_ns, bool
+            *want_write)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_udp_wait</b> (<b
+            >quic_udp_endpoint_t</b>
+            *endpoint, <b>uint64_t</b> wait_ns, bool want_write, bool *ready)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_udp_wake</b> (<b
+            >quic_udp_endpoint_t</b>
+            *endpoint)
+            <br />
+            bool <b>quic_udp_contains</b> (const <b>quic_udp_endpoint_t</b>
+            *endpoint, const <b>quic_connection_t</b> *connection)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_udp_close_peer</b>
+            (<b>quic_udp_endpoint_t</b> *endpoint, <b>quic_connection_t</b>
+            *connection)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_udp_remove</b> (<b
+            >quic_udp_endpoint_t</b>
+            *endpoint, <b>quic_connection_t</b> *connection)
+            <br />
+            void <b>quic_udp_endpoint_destroy</b> (<b>quic_udp_endpoint_t</b>
+            **endpoint)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_udp_migrate</b> (<b
+            >quic_udp_endpoint_t</b>
+            *endpoint, const struct sockaddr *address, socklen_t length, <b
+            >uint64_t</b>
+            now_ns)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

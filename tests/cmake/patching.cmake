@@ -4,15 +4,8 @@ get_filename_component(_repo_root "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 if(PATCH_TEST_CHILD)
   set(DEPENDENCY_CACHE_BUILD_DIR "${PATCH_TEST_CACHE}")
   include("${_repo_root}/cmake/utils/Patching.cmake")
-  apply_patch(
-    TARGET_DIR
-    "${PATCH_TEST_SOURCE}"
-    PATCH_FILE
-    "${PATCH_TEST_PATCH}"
-    PATCH_NUM
-    0
-    DESCRIPTION
-    "patch regression")
+  apply_patch(TARGET_DIR "${PATCH_TEST_SOURCE}" PATCH_FILE "${PATCH_TEST_PATCH}" PATCH_NUM 0 DESCRIPTION
+              "patch regression")
   return()
 endif()
 
@@ -25,24 +18,15 @@ set(_root "${PATCH_TEST_BINARY_DIR}/${_id}")
 set(_source "${_root}/dependency")
 set(_patch "${_root}/change.patch")
 file(MAKE_DIRECTORY "${_source}" "${_root}/cache")
-execute_process(
-  COMMAND "${_git}" init -q "${_source}"
-  COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND "${_git}" init -q "${_source}" COMMAND_ERROR_IS_FATAL ANY)
 file(WRITE "${_source}/file.txt" "before\n")
-set(_valid_patch
-    "--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-before\n+after\n")
+set(_valid_patch "--- a/file.txt\n+++ b/file.txt\n@@ -1 +1 @@\n-before\n+after\n")
 file(WRITE "${_patch}" "${_valid_patch}")
 
 function(run_patch expect_success)
   execute_process(
-    COMMAND
-      "${CMAKE_COMMAND}"
-      -DPATCH_TEST_CHILD=ON
-      "-DPATCH_TEST_SOURCE=${_source}"
-      "-DPATCH_TEST_PATCH=${_patch}"
-      "-DPATCH_TEST_CACHE=${_root}/cache"
-      -P
-      "${CMAKE_CURRENT_LIST_FILE}"
+    COMMAND "${CMAKE_COMMAND}" -DPATCH_TEST_CHILD=ON "-DPATCH_TEST_SOURCE=${_source}" "-DPATCH_TEST_PATCH=${_patch}"
+            "-DPATCH_TEST_CACHE=${_root}/cache" -P "${CMAKE_CURRENT_LIST_FILE}"
     RESULT_VARIABLE _result
     OUTPUT_VARIABLE _out
     ERROR_VARIABLE _err)
@@ -77,7 +61,4 @@ run_patch(FALSE)
 file(WRITE "${_patch}" "${_valid_patch}")
 file(WRITE "${_source}/file.txt" "different upstream content\n")
 run_patch(FALSE)
-message(
-  STATUS
-    "Patch application, idempotence, stale markers, and invalid-input rejection passed"
-)
+message(STATUS "Patch application, idempotence, stale markers, and invalid-input rejection passed")

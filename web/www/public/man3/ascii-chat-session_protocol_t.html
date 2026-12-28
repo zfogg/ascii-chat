@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_protocol_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">session_protocol_t</p>
+        <p class="Pp">
+          session_protocol_t - session protocol media keeps the values that move
+          through the subsystem: context, terminal_output, frame_workspace. Some
+          members are pointers into caller- or subsystem-owned memory, so
+          lifetime follows the API that populated them rather than the struct
+          copy itself.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -73,6 +52,8 @@
           <p class="Pp">
             <b>acip_transport_t</b> * <b>transport</b>
             <br />
+            <b>acip_client_session_t</b> <b>client_session</b>
+            <br />
             <b>session_protocol_media_t</b> <b>media</b>
             <br />
             <b>acip_client_callbacks_t</b> <b>control</b>
@@ -85,13 +66,21 @@
             <br />
             <b>uint64_t</b> <b>frames_skipped_viewport</b>
             <br />
+            <b>render_dimensions_packet_t</b> <b>pending_dimensions</b>
+            <br />
+            <b>render_dimensions_packet_t</b> <b>received_dimensions</b>
+            <br />
+            <b>render_dimensions_packet_t</b> <b>rendered_dimensions</b>
+            <br />
+            <b>uint32_t</b> <b>rendered_effects</b>
+            <br />
             <b>uint64_t</b> <b>audio_packets_received</b>
             <br />
             <b>uint32_t</b> <b>active_client_count</b>
             <br />
-            <b>bool</b> <b>server_state_initialized</b>
+            bool <b>server_state_initialized</b>
             <br />
-            <b>bool</b> <b>layout_changed</b>
+            bool <b>layout_changed</b>
             <br />
             <b>uint32_t</b> <b>settings_request</b>
             <br />
@@ -111,7 +100,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>21</b> of file
+          Definition at line <b>50</b> of file
           <b>src/common/session/protocol.h</b>.
         </p>
       </section>
@@ -125,7 +114,7 @@
             <b>uint32_t</b> session_protocol_t::active_client_count
           </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file
+            Definition at line <b>66</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
         </section>
@@ -134,7 +123,7 @@
             <b>uint64_t</b> session_protocol_t::audio_packets_received
           </h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file
+            Definition at line <b>65</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
@@ -144,17 +133,31 @@
             <b>asciichat_error_t</b> session_protocol_t::callback_result
           </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file
+            Definition at line <b>55</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
+            <b>acip_client_session_t</b>
+            session_protocol_t::client_session
+          </h2>
+          <p class="Pp">
+            Definition at line <b>52</b> of file
+            <b>src/common/session/protocol.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_protocol_dispatch()</b>, and
+            <b>session_protocol_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
             <b>acip_client_callbacks_t</b> session_protocol_t::control
           </h2>
           <p class="Pp">
-            Definition at line <b>24</b> of file
+            Definition at line <b>54</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
@@ -165,7 +168,7 @@
             session_protocol_t::effective_render_settings
           </h2>
           <p class="Pp">
-            Definition at line <b>36</b> of file
+            Definition at line <b>72</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">
@@ -178,7 +181,7 @@
             <b>uint64_t</b> session_protocol_t::frames_received
           </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file
+            Definition at line <b>57</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
         </section>
@@ -187,14 +190,17 @@
             <b>uint64_t</b> session_protocol_t::frames_skipped_viewport
           </h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file
+            Definition at line <b>58</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_protocol_t::layout_changed</h2>
+          <h2 class="Ss" id="bool_session_protocol_t::layout_changed">
+            <a class="permalink" href="#bool_session_protocol_t::layout_changed"
+            >bool session_protocol_t::layout_changed</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file
+            Definition at line <b>68</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
         </section>
@@ -203,7 +209,7 @@
             <b>session_protocol_media_t</b> session_protocol_t::media
           </h2>
           <p class="Pp">
-            Definition at line <b>23</b> of file
+            Definition at line <b>53</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
@@ -213,17 +219,60 @@
             <b>uint64_t</b> session_protocol_t::packets_received
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file
+            Definition at line <b>56</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>bool</b> session_protocol_t::server_state_initialized
+            <b>render_dimensions_packet_t</b>
+            session_protocol_t::pending_dimensions
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file
+            Definition at line <b>60</b> of file
+            <b>src/common/session/protocol.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>render_dimensions_packet_t</b>
+            session_protocol_t::received_dimensions
+          </h2>
+          <p class="Pp">
+            Definition at line <b>61</b> of file
+            <b>src/common/session/protocol.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>render_dimensions_packet_t</b>
+            session_protocol_t::rendered_dimensions
+          </h2>
+          <p class="Pp">
+            Definition at line <b>63</b> of file
+            <b>src/common/session/protocol.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint32_t</b> session_protocol_t::rendered_effects
+          </h2>
+          <p class="Pp">
+            Definition at line <b>64</b> of file
+            <b>src/common/session/protocol.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_session_protocol_t::server_state_initialized">
+            <a
+              class="permalink"
+              href="#bool_session_protocol_t::server_state_initialized"
+            >bool session_protocol_t::server_state_initialized</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>67</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
         </section>
@@ -232,7 +281,7 @@
             <b>uint32_t</b> session_protocol_t::settings_request
           </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file
+            Definition at line <b>69</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
@@ -242,7 +291,7 @@
             <b>uint32_t</b> session_protocol_t::settings_revision
           </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file
+            Definition at line <b>70</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
@@ -252,7 +301,7 @@
             <b>uint32_t</b> session_protocol_t::settings_status
           </h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file
+            Definition at line <b>71</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
@@ -262,7 +311,7 @@
             <b>acip_transport_t</b>* session_protocol_t::transport
           </h2>
           <p class="Pp">
-            Definition at line <b>22</b> of file
+            Definition at line <b>51</b> of file
             <b>src/common/session/protocol.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_protocol_dispatch()</b>.</p>
@@ -278,7 +327,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

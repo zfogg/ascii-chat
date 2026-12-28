@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>mdns_snapshot_t(3)</title>
   </head>
@@ -75,13 +47,13 @@
           <p class="Pp">
             int <b>count</b>
             <br />
-            <b>bool</b> <b>live</b>
+            bool <b>live</b>
             <br />
             <b>ui_selectable_list_t</b> <b>list</b>
             <br />
             char <b>input</b> [32]
             <br />
-            <b>ui_mdns_server_t</b> <b>servers</b> []
+            <b>ui_mdns_server_t</b> <b>servers</b> [1]
             <br />
             <br />
           </p>
@@ -92,7 +64,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">TUI-based server selection with formatted display.</p>
         <p class="Pp">
           Displays discovered servers in a terminal UI with the following
           features:
@@ -116,7 +87,7 @@
           0-based index of selected server, or -1 to cancel
         </div>
         <p class="Pp">
-          Definition at line <b>128</b> of file <b>tui/mdns.c</b>.
+          Definition at line <b>140</b> of file <b>tui/mdns.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -130,7 +101,7 @@
             >int mdns_snapshot_t::count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>129</b> of file <b>tui/mdns.c</b>.
+            Definition at line <b>141</b> of file <b>tui/mdns.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -139,25 +110,30 @@
             >char mdns_snapshot_t::input[32]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>132</b> of file <b>tui/mdns.c</b>.
+            Definition at line <b>144</b> of file <b>tui/mdns.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>ui_selectable_list_t</b> mdns_snapshot_t::list</h2>
           <p class="Pp">
-            Definition at line <b>131</b> of file <b>tui/mdns.c</b>.
+            Definition at line <b>143</b> of file <b>tui/mdns.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> mdns_snapshot_t::live</h2>
+          <h2 class="Ss" id="bool_mdns_snapshot_t::live">
+            <a class="permalink" href="#bool_mdns_snapshot_t::live"
+            >bool mdns_snapshot_t::live</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>130</b> of file <b>tui/mdns.c</b>.
+            Definition at line <b>142</b> of file <b>tui/mdns.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>ui_mdns_server_t</b> mdns_snapshot_t::servers[]</h2>
+          <h2 class="Ss">
+            <b>ui_mdns_server_t</b> mdns_snapshot_t::servers[1]
+          </h2>
           <p class="Pp">
-            Definition at line <b>133</b> of file <b>tui/mdns.c</b>.
+            Definition at line <b>145</b> of file <b>tui/mdns.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -171,7 +147,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

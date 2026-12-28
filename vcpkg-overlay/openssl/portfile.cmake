@@ -13,29 +13,16 @@ if(VCPKG_TARGET_IS_EMSCRIPTEN)
 endif()
 
 vcpkg_download_distfile(
-  OPENSSL_ARCHIVE
-  URLS
-  "https://github.com/openssl/openssl/releases/download/openssl-${VERSION}/openssl-${VERSION}.tar.gz"
-  FILENAME
-  "openssl-${VERSION}.tar.gz"
-  SHA512
+  OPENSSL_ARCHIVE URLS
+  "https://github.com/openssl/openssl/releases/download/openssl-${VERSION}/openssl-${VERSION}.tar.gz" FILENAME
+  "openssl-${VERSION}.tar.gz" SHA512
   2199b86eb2a40b9b033645cb15e303da3f1618d21b146d9047e727b12ad4529615bb659edeaf43079d3921936c38247c3dd89b8a01171d2b70d9ef114ff85956
 )
 vcpkg_extract_source_archive(
-  SOURCE_PATH
-  ARCHIVE
-  "${OPENSSL_ARCHIVE}"
-  PATCHES
-  cmake-config.patch
-  command-line-length.patch
-  windows/install-layout.patch
-  windows/install-pdbs.patch
-  windows/install-programs.diff
+  SOURCE_PATH ARCHIVE "${OPENSSL_ARCHIVE}" PATCHES cmake-config.patch command-line-length.patch
+  windows/install-layout.patch windows/install-pdbs.patch windows/install-programs.diff
   # https://github.com/openssl/openssl/issues/28744
-  windows/generate-files-atomically.patch
-  unix/android-cc.patch
-  unix/move-openssldir.patch
-  unix/no-empty-dirs.patch
+  windows/generate-files-atomically.patch unix/android-cc.patch unix/move-openssldir.patch unix/no-empty-dirs.patch
   unix/no-static-libs-for-shared.patch)
 
 vcpkg_list(SET CONFIGURE_OPTIONS no-tests no-docs)
@@ -88,8 +75,7 @@ else()
   include("${CMAKE_CURRENT_LIST_DIR}/unix/portfile.cmake")
 endif()
 
-file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION
-     "${CURRENT_PACKAGES_DIR}/share/${PORT}")
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 
 if(NOT "${VERSION}" MATCHES [[^([0-9]+)\.([0-9]+)\.([0-9]+)$]])
   message(FATAL_ERROR "Version regex did not match.")
@@ -99,7 +85,6 @@ set(OPENSSL_VERSION_MINOR "${CMAKE_MATCH_2}")
 set(OPENSSL_VERSION_FIX "${CMAKE_MATCH_3}")
 configure_file(
   "${CMAKE_CURRENT_LIST_DIR}/vcpkg-cmake-wrapper.cmake.in"
-  "${CURRENT_PACKAGES_DIR}/share/${PORT}/vcpkg-cmake-wrapper.cmake"
-  @ONLY)
+  "${CURRENT_PACKAGES_DIR}/share/${PORT}/vcpkg-cmake-wrapper.cmake" @ONLY)
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.txt")

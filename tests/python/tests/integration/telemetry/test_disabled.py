@@ -10,6 +10,7 @@ import subprocess
 import time
 
 import pytest
+from ascii_chat_tests import toon
 from ascii_chat_tests.process import free_port
 
 pytestmark = [pytest.mark.integration, pytest.mark.network]
@@ -82,7 +83,7 @@ def test_telemetry_disabled(binary, monkeypatch):
             timeout=20,
         )
         assert result.returncode == 0, result.stderr.decode(errors="replace")[-3000:]
-        assert b"result:" in result.stdout or b'"result"' in result.stdout
+        assert "result" in toon.loads(result.stdout)
         assert not receiver.records, "MCP test sent OTLP to the collector"
         port = free_port()
         process = subprocess.Popen(
@@ -127,8 +128,7 @@ def test_telemetry_disabled(binary, monkeypatch):
             )
             response = connection.getresponse()
             assert response.status == 200
-            body = response.read().decode("utf-8", errors="replace")
-            assert "tools[" in body and "render_file" in body
+            assert len(toon.loads(response.read())["result"]["tools"]) == 5
             connection.close()
         finally:
             process.terminate()

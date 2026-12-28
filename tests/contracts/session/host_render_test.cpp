@@ -487,8 +487,15 @@ static void teardown(void) {
   options_state_destroy();
   log_destroy();
 }
-TEST_CASE("host_render/recipient_settings_and_delivery",
-          "[host_render] [contract]") {
+
+struct HostRenderFixture {
+  HostRenderFixture() { setup(); }
+  ~HostRenderFixture() { teardown(); }
+};
+
+TEST_CASE_METHOD(HostRenderFixture,
+                 "host_render/recipient_settings_and_delivery",
+                 "[host_render] [contract]") {
   session_host_config_t config = {.max_clients = 4};
   session_host_t *host = session_host_create(&config);
   REQUIRE(host);
@@ -646,27 +653,33 @@ TEST_CASE("host_render/recipient_settings_and_delivery",
   image_destroy(image);
 }
 
-TEST_CASE("host_render/audio_cadence", "[host_render] [contract]") {
+TEST_CASE_METHOD(HostRenderFixture, "host_render/audio_cadence",
+                 "[host_render] [contract]") {
   test_audio_cadence();
 }
 
-TEST_CASE("host_render/reentry", "[host_render] [contract]") {
+TEST_CASE_METHOD(HostRenderFixture, "host_render/reentry",
+                 "[host_render] [contract]") {
   test_host_reentry();
 }
 
-TEST_CASE("host_render/transport_ownership", "[host_render] [contract]") {
+TEST_CASE_METHOD(HostRenderFixture, "host_render/transport_ownership",
+                 "[host_render] [contract]") {
   test_transport_ownership();
 }
 
-TEST_CASE("host_render/listener", "[host_render] [contract]") {
+TEST_CASE_METHOD(HostRenderFixture, "host_render/listener",
+                 "[host_render] [contract]") {
   test_host_listener();
 }
 
-TEST_CASE("host_render/listener_interrupt", "[host_render] [contract]") {
+TEST_CASE_METHOD(HostRenderFixture, "host_render/listener_interrupt",
+                 "[host_render] [contract]") {
   test_listener_interrupt();
 }
 
-TEST_CASE("host_render/tcp_delivery", "[host_render] [contract]") {
+TEST_CASE_METHOD(HostRenderFixture, "host_render/tcp_delivery",
+                 "[host_render] [contract]") {
   image_t *image = image_new(8, 4);
   REQUIRE((image) != nullptr);
   for (int i = 0; i < image->w * image->h; ++i)
@@ -676,7 +689,8 @@ TEST_CASE("host_render/tcp_delivery", "[host_render] [contract]") {
   image_destroy(image);
 }
 
-TEST_CASE("host_render/ascii_only_display", "[host_render] [contract]") {
+TEST_CASE_METHOD(HostRenderFixture, "host_render/ascii_only_display",
+                 "[host_render] [contract]") {
   image_t *image = image_new(8, 4);
   REQUIRE((image) != nullptr);
   for (int i = 0; i < image->w * image->h; ++i)
@@ -686,8 +700,8 @@ TEST_CASE("host_render/ascii_only_display", "[host_render] [contract]") {
   image_destroy(image);
 }
 
-TEST_CASE("host_render/mirror_output_validation", "[host_render] [contract]") {
-  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
+TEST_CASE_METHOD(HostRenderFixture, "host_render/mirror_output_validation",
+                 "[host_render] [contract]") {
   REQUIRE((options_set_int("width", 40)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("height", 12)) == (ASCIICHAT_OK));
   options_edit_t edits[] = {
@@ -872,12 +886,14 @@ TEST_CASE("host_render/"
   REQUIRE((session_host_destroy(host)) == (ASCIICHAT_OK));
 }
 
-TEST_CASE("host_render/"
-          "native_display_backend_renders_borrowed_source_and_can_be_detached",
-          "[host_render] [contract]") {
-  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
+TEST_CASE_METHOD(
+    HostRenderFixture,
+    "host_render/"
+    "native_display_backend_renders_borrowed_source_and_can_be_detached",
+    "[host_render] [contract]") {
   REQUIRE((options_set_int("width", 40)) == (ASCIICHAT_OK));
   REQUIRE((options_set_int("height", 12)) == (ASCIICHAT_OK));
+  REQUIRE((options_set_bool("palette_explicit", true)) == (ASCIICHAT_OK));
   FILE *output = platform_tmpfile();
   REQUIRE((output) != nullptr);
   int saved = platform_dup(1);
@@ -900,7 +916,9 @@ TEST_CASE("host_render/"
   REQUIRE((session_host_inject_frame(host, id, image)) == (ASCIICHAT_OK));
   REQUIRE((session_host_set_display(host, display)) == (ASCIICHAT_OK));
   REQUIRE((render_tick(host)) == (ASCIICHAT_OK));
+  fflush(stdout);
   fflush(output);
+  REQUIRE((fseek(output, 0, SEEK_END)) == (0));
   long first = ftell(output);
   REQUIRE((first) > (0));
   char *captured = SAFE_MALLOC((size_t)first + 1, char *);

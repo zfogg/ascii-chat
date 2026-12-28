@@ -54,11 +54,9 @@ set(_ASCIICHAT_FIND_DEPENDENCY_INCLUDED TRUE)
 function(find_dependency_library)
   # Parse arguments
   set(_options REQUIRED OPTIONAL)
-  set(_one_value_args
-      NAME HEADER PKG_CONFIG HOMEBREW_PKG STATIC_LIB_NAME STATIC_DEFINE)
+  set(_one_value_args NAME HEADER PKG_CONFIG HOMEBREW_PKG STATIC_LIB_NAME STATIC_DEFINE)
   set(_multi_value_args VCPKG_NAMES)
-  cmake_parse_arguments(_DEP "${_options}" "${_one_value_args}"
-                        "${_multi_value_args}" ${ARGN})
+  cmake_parse_arguments(_DEP "${_options}" "${_one_value_args}" "${_multi_value_args}" ${ARGN})
 
   # Validate required arguments
   if(NOT _DEP_NAME)
@@ -89,30 +87,18 @@ function(find_dependency_library)
   # Try vcpkg first if USE_VCPKG is enabled (all platforms)
   # =================================================================
   if(USE_VCPKG AND _DEP_VCPKG_NAMES AND VCPKG_ROOT)
-    find_library(
-      _dep_library_release
-      NAMES ${_DEP_VCPKG_NAMES}
-      PATHS "${VCPKG_LIB_PATH}" NO_DEFAULT_PATH)
-    find_library(
-      _dep_library_debug
-      NAMES ${_DEP_VCPKG_NAMES}
-      PATHS "${VCPKG_DEBUG_LIB_PATH}" NO_DEFAULT_PATH)
-    find_path(
-      _dep_include_dir
-      NAMES ${_DEP_HEADER}
-      PATHS "${VCPKG_INCLUDE_PATH}" NO_DEFAULT_PATH)
+    find_library(_dep_library_release NAMES ${_DEP_VCPKG_NAMES} PATHS "${VCPKG_LIB_PATH}" NO_DEFAULT_PATH)
+    find_library(_dep_library_debug NAMES ${_DEP_VCPKG_NAMES} PATHS "${VCPKG_DEBUG_LIB_PATH}" NO_DEFAULT_PATH)
+    find_path(_dep_include_dir NAMES ${_DEP_HEADER} PATHS "${VCPKG_INCLUDE_PATH}" NO_DEFAULT_PATH)
 
     if(_dep_library_release OR _dep_library_debug)
       include(${CMAKE_SOURCE_DIR}/cmake/utils/SelectLibraryConfig.cmake)
-      asciichat_select_library_config(
-        RELEASE_LIB ${_dep_library_release} DEBUG_LIB ${_dep_library_debug}
-        OUTPUT _dep_libraries)
+      asciichat_select_library_config(RELEASE_LIB ${_dep_library_release} DEBUG_LIB ${_dep_library_debug} OUTPUT
+                                      _dep_libraries)
       set(_dep_include_dirs ${_dep_include_dir})
       set(_dep_found TRUE)
       message(
-        STATUS
-          "Found ${BoldGreen}${_DEP_NAME}${ColorReset} via vcpkg: ${_dep_library_release}${_dep_library_debug}"
-      )
+        STATUS "Found ${BoldGreen}${_DEP_NAME}${ColorReset} via vcpkg: ${_dep_library_release}${_dep_library_debug}")
 
       # Add static define if specified and using static triplet
       if(_DEP_STATIC_DEFINE AND VCPKG_TARGET_TRIPLET MATCHES "static")
@@ -128,17 +114,7 @@ function(find_dependency_library)
     # For Release builds on macOS, prefer static libraries from Homebrew
     # Skip if shared libraries are disabled (e.g., static package builds).
     if(
-      APPLE
-      AND
-      CMAKE_BUILD_TYPE
-      STREQUAL
-      "Release"
-      AND
-      _DEP_STATIC_LIB_NAME
-      AND
-      _DEP_HOMEBREW_PKG
-      AND
-      NOT
+      APPLE AND CMAKE_BUILD_TYPE STREQUAL "Release" AND _DEP_STATIC_LIB_NAME AND _DEP_HOMEBREW_PKG AND NOT
       BUILD_SHARED_LIBS)
       # Find static library directly from Homebrew
       find_library(
@@ -148,22 +124,17 @@ function(find_dependency_library)
       find_path(
         _dep_include_dir
         NAMES ${_DEP_HEADER}
-        PATHS
-          ${HOMEBREW_PREFIX}/opt/${_DEP_HOMEBREW_PKG}/include NO_DEFAULT_PATH)
+        PATHS ${HOMEBREW_PREFIX}/opt/${_DEP_HOMEBREW_PKG}/include NO_DEFAULT_PATH)
 
       if(_dep_static_library)
         set(_dep_libraries ${_dep_static_library})
         set(_dep_include_dirs ${_dep_include_dir})
         # Extract library directory from full library path for
         # target_link_directories()
-        get_filename_component(
-          _dep_library_dirs ${_dep_static_library}
-          DIRECTORY)
+        get_filename_component(_dep_library_dirs ${_dep_static_library} DIRECTORY)
         set(_dep_found TRUE)
         message(
-          STATUS
-            "Found ${BoldBlue}${_DEP_NAME}${ColorReset} (static): ${BoldGreen}${_dep_static_library}${ColorReset}"
-        )
+          STATUS "Found ${BoldBlue}${_DEP_NAME}${ColorReset} (static): ${BoldGreen}${_dep_static_library}${ColorReset}")
       endif()
     endif()
 
@@ -175,11 +146,7 @@ function(find_dependency_library)
       if(PkgConfig_FOUND)
         string(TOLOWER "${_DEP_NAME}" _dep_pkg_suffix)
         set(_dep_pkg_prefix "_asciichat_dep_${_dep_pkg_suffix}")
-        pkg_check_modules(
-          ${_dep_pkg_prefix}
-          QUIET
-          IMPORTED_TARGET
-          GLOBAL ${_DEP_PKG_CONFIG})
+        pkg_check_modules(${_dep_pkg_prefix} QUIET IMPORTED_TARGET GLOBAL ${_DEP_PKG_CONFIG})
       endif()
 
       if(${_dep_pkg_prefix}_FOUND)
@@ -199,9 +166,7 @@ function(find_dependency_library)
           endif()
         endif()
         set(_dep_found TRUE)
-        message(
-          STATUS
-            "Checking for module '${BoldBlue}${_DEP_PKG_CONFIG}${ColorReset}'")
+        message(STATUS "Checking for module '${BoldBlue}${_DEP_PKG_CONFIG}${ColorReset}'")
         message(
           STATUS
             "  Found ${BoldBlue}${_DEP_PKG_CONFIG}${ColorReset}, version ${BoldGreen}${${_dep_pkg_prefix}_VERSION}${ColorReset}"
@@ -215,21 +180,14 @@ function(find_dependency_library)
   # =================================================================
   if(NOT _dep_found)
     if(_DEP_REQUIRED)
-      set(_error_msg
-          "Could not find ${BoldRed}${_DEP_NAME}${ColorReset} - required dependency\n"
-      )
+      set(_error_msg "Could not find ${BoldRed}${_DEP_NAME}${ColorReset} - required dependency\n")
       if(USE_VCPKG)
         set(_error_msg "${_error_msg}Tried vcpkg, pkg-config, and Homebrew\n")
       endif()
-      set(_error_msg
-          "${_error_msg}Install dependencies with: ${BoldCyan}${PROJECT_INSTALL_DEPS_SCRIPT}${ColorReset}"
-      )
+      set(_error_msg "${_error_msg}Install dependencies with: ${BoldCyan}${PROJECT_INSTALL_DEPS_SCRIPT}${ColorReset}")
       message(FATAL_ERROR ${_error_msg})
     elseif(_DEP_OPTIONAL)
-      message(
-        WARNING
-          "Could not find ${BoldYellow}${_DEP_NAME}${ColorReset} - will continue without it"
-      )
+      message(WARNING "Could not find ${BoldYellow}${_DEP_NAME}${ColorReset} - will continue without it")
     endif()
   endif()
 
@@ -245,9 +203,7 @@ function(find_dependency_library)
         target_link_libraries("${_dep_target}" INTERFACE ${_dep_libraries})
       endif()
       if(_dep_include_dirs)
-        target_include_directories(
-          "${_dep_target}"
-          INTERFACE ${_dep_include_dirs})
+        target_include_directories("${_dep_target}" INTERFACE ${_dep_include_dirs})
       endif()
     endif()
   endif()

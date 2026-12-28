@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>worker.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">worker.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">worker.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">worker.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>quic_worker</b>
+            <br />
+            For acip quic worker, this is the live record that ties <b
+            >endpoint</b><b>,
+            </b><b>lane</b><b>, </b><b>failure</b><b>, </b><b>context</b><b>
+              together. The owning code creates it, updates it while work is
+              active, and releases its handles and pointed-to storage before
+              freeing the record.
+            </b>
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>quic_worker_start</b>
+            (<b>quic_udp_endpoint_t</b> *endpoint, mutex_t *lane,
+            <b>quic_worker_failure_fn</b> failure, void *context, <b
+            >quic_worker_t</b>
+            **out)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_worker_start_locked_failure</b>
+            (<b>quic_udp_endpoint_t</b> *endpoint, mutex_t *lane,
+            <b>quic_worker_failure_fn</b> failure, void *context, <b
+            >quic_worker_t</b>
+            **out)
+            <br />
+            void <b>quic_worker_wake</b> (void *arg)
+            <br />
+            <b>asciichat_error_t</b> <b>quic_worker_stop</b> (<b
+            >quic_worker_t</b>
+            **worker)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

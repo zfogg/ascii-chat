@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_client(3)</title>
   </head>
@@ -59,11 +31,202 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">acds_client - Acds_client</p>
+        <p class="Pp">
+          <br />
+          - ACIP client-side protocol library and ACDS client connection API .
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
           <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
         </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>acds_client.c</b>
+            <br />
+            ACIP client-side protocol implementation. file <b
+            >acds_client_io.c</b>
+            <br />
+            ACIP client-side protocol implementation. file <b>acds_client.h</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>acds_client_config_t</b>
+            <br />
+            ACDS endpoint, timeout, peer verification policy, and caller
+            identity. struct
+            <b>acds_client_t</b>
+            <br />
+            State for an authenticated ACDS connection. struct
+            <b>acds_session_create_params_t</b>
+            <br />
+            Session creation request parameters. struct
+            <b>acds_session_create_result_t</b>
+            <br />
+            Generated session identifier and the expiry time of its discovery
+            record. struct <b>acds_session_lookup_result_t</b>
+            <br />
+            Session lookup result. struct <b>acds_session_join_params_t</b>
+            <br />
+            Session join parameters. struct <b>acds_session_join_result_t</b>
+            <br />
+            Session join result.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>ACDS_TRANSPORT_METADATA_MAX</b> 521
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>acds_sign_session_create</b> (const
+            <b>uint8_t</b> identity_seckey[64], <b>uint64_t</b> timestamp,
+            <b>uint8_t</b> capabilities, <b>uint8_t</b> max_participants, <b
+            >uint8_t</b>
+            signature_out[64])
+            <br />
+            Sign a SESSION_CREATE message. <b>asciichat_error_t</b>
+            <b>acds_verify_session_create</b> (const <b>uint8_t</b>
+            identity_pubkey[32],
+            <b>uint64_t</b> timestamp, <b>uint8_t</b> capabilities, <b
+            >uint8_t</b>
+            max_participants, const <b>uint8_t</b> signature[64])
+            <br />
+            Verify SESSION_CREATE signature. <b>asciichat_error_t</b>
+            <b>acds_sign_session_join</b> (const <b>uint8_t</b>
+            identity_seckey[64],
+            <b>uint64_t</b> timestamp, const char *session_string, <b
+            >uint8_t</b>
+            signature_out[64])
+            <br />
+            Sign a SESSION_JOIN message. <b>asciichat_error_t</b>
+            <b>acds_verify_session_join</b> (const <b>uint8_t</b>
+            identity_pubkey[32],
+            <b>uint64_t</b> timestamp, const char *session_string, const <b
+            >uint8_t</b>
+            signature[64])
+            <br />
+            Verify SESSION_JOIN signature. bool <b>acds_validate_timestamp</b>
+            (<b>uint64_t</b> timestamp_ms, <b>uint32_t</b> window_seconds)
+            <br />
+            Check if timestamp is within acceptable window. void <b
+            >acds_protocol_init</b>
+            (<b>acds_protocol_t</b> *p, <b>acds_protocol_send_fn</b> send, void
+            *user_data)
+            <br />
+            void <b>acds_protocol_destroy</b> (<b>acds_protocol_t</b> *p)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_protocol_create</b> (<b
+            >acds_protocol_t</b>
+            *p, const <b>acds_session_create_params_t</b> *params, <b
+            >uint8_t</b>
+            total_keys, <b>uint8_t</b> key_index)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_protocol_lookup</b> (<b
+            >acds_protocol_t</b>
+            *p, const char *name)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_protocol_join</b> (<b
+            >acds_protocol_t</b> *p, const <b>acds_session_join_params_t</b>
+            *params)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_protocol_enter</b> (<b
+            >acds_protocol_t</b>
+            *p, bool create, const char *name, const char *password)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_protocol_receive</b> (<b
+            >acds_protocol_t</b>
+            *p, <b>packet_type_t</b> type, const void *payload, size_t length)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_protocol_leave</b> (<b
+            >acds_protocol_t</b>
+            *p)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_handshake_begin</b> (<b
+            >acip_transport_t</b>
+            *transport, <b>uint8_t</b> mode)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_handshake_receive</b>
+            (<b>crypto_handshake_context_t</b> *ctx, <b>acip_transport_t</b>
+            *transport,
+            <b>packet_type_t</b> type, const void *payload, size_t length)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_receive_packet</b> (<b
+            >acip_transport_t</b>
+            *transport, <b>packet_type_t</b> *type, void **payload, size_t
+            *length, void **allocation)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_transport_metadata_encode</b>
+            (<b>uint16_t</b> port, const char *url, void *output, size_t
+            capacity, size_t *length)
+            <br />
+            <b>asciichat_error_t</b> <b>acds_transport_metadata_decode</b>
+            (const void *data, size_t length, <b>uint16_t</b> *port, char *url,
+            size_t capacity)
+            <br />
+            void <b>acds_client_config_init_defaults</b> (<b
+            >acds_client_config_t</b>
+            *config)
+            <br />
+            Initialize ACDS client configuration with defaults. <b
+            >asciichat_error_t</b>
+            <b>acds_client_connect</b> (<b>acds_client_t</b> *client, const
+            <b>acds_client_config_t</b> *config)
+            <br />
+            Connect to ACDS server. <b>asciichat_error_t</b>
+            <b>acds_client_connect_verified</b> (<b>acds_client_t</b> *client,
+            const
+            <b>acds_client_config_t</b> *config, const <b>uint8_t</b>
+            expected_key[<b>ED25519_PUBLIC_KEY_SIZE</b>], const char
+            *key_reference)
+            <br />
+            void <b>acds_client_disconnect</b> (<b>acds_client_t</b> *client)
+            <br />
+            Disconnect from ACDS server. <b>asciichat_error_t</b>
+            <b>acds_session_create</b> (<b>acds_client_t</b> *client, const
+            <b>acds_session_create_params_t</b> *params,
+            <b>acds_session_create_result_t</b> *result)
+            <br />
+            Create a new session on the discovery server. <b
+            >asciichat_error_t</b>
+            <b>acds_session_lookup</b> (<b>acds_client_t</b> *client, const char
+            *name,
+            <b>acds_session_lookup_result_t</b> *result)
+            <br />
+            Look up session by string. <b>asciichat_error_t</b> <b
+            >acds_session_join</b>
+            (<b>acds_client_t</b> *client, const <b
+            >acds_session_join_params_t</b>
+            *params, <b>acds_session_join_result_t</b> *result)
+            <br />
+            Join an existing session.
+            <br />
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Detailed_Description">
@@ -71,15 +234,15 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Client-side ACIP (ascii-chat IP Protocol) implementation for:
+          If you are writing a client, this is the moment where a human-readable
+          session name becomes a real connection. The client opens one
+          authenticated ACIP connection to ACDS, asks what a session means,
+          and&#x2014;after the user has proved they are allowed to
+          join&#x2014;receives the endpoint information needed to connect to the
+          host. ACDS coordinates that hand-off; it never carries the video or
+          audio itself.
         </p>
-        <ul class="Bl-bullet">
-          <li>
-            Session discovery and management (create, lookup, join, leave)
-          </li>
-          <li>WebRTC signaling relay (SDP, ICE candidates)</li>
-          <li>String reservation (future feature)</li>
-        </ul>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="ACDS_Client_Protocol">
@@ -98,13 +261,12 @@
               <b>network/acip/protocol.h</b>)
             </li>
             <li>
-              <b>Authentication</b>: Ed25519 digital signatures (ECDSA
-              alternative available)
+              <b>Authentication</b>: Ed25519 identity signatures and the
+              configured crypto policy
             </li>
             <li>
-              <b>Encryption</b>: Optional TLS or application-level encryption
-              via
-              <b>crypto_context_t</b>
+              <b>Encryption</b>: ACIP session protection negotiated on the
+              discovery connection
             </li>
             <li><b>Validation</b>: CRC32 checksum on every packet payload</li>
           </ul>
@@ -202,6 +364,29 @@
             <li>Timeout (connection timeout in milliseconds)</li>
             <li>Optional callback for graceful shutdown</li>
           </ul>
+          <p class="Pp">A minimal lookup-and-join flow looks like this:</p>
+          <p class="Pp"></p>
+          <pre>acds_client_t client = {0};
+acds_client_config_t config;
+acds_client_config_init_defaults(&amp;config);
+if (acds_client_connect(&amp;client, &amp;config) == ASCIICHAT_OK) {
+<br/>
+  acds_session_lookup_result_t info = {0};
+<br/>
+  if (acds_session_lookup(&amp;client, &quot;happy-sunset-ocean&quot;, &amp;info) ==
+ASCIICHAT_OK &amp;&amp; info.found) {
+<br/>
+    // Fill acds_session_join_params_t with the participant
+identity/password.
+<br/>
+    // The successful join result contains the host endpoint and session
+type.
+<br/>
+  }
+<br/>
+  acds_client_disconnect(&amp;client);
+}
+</pre>
           <p class="Pp"><b>ACIP Protocol Overview:</b></p>
           <ul class="Bl-bullet">
             <li>Binary TCP protocol (not HTTP/JSON)</li>
@@ -227,8 +412,8 @@
             <b>network/acip/acds.h</b> for ACDS message structures
             <p class="Pp"></p>
             <p class="Pp">
-              <b>network/acip/protocol.h</b> for ACIP <b>Packet Types</b> types
-              and protocol version
+              <b>network/acip/protocol.h</b> for ACIP packet types and protocol
+              version
             </p>
             <p class="Pp"></p>
             <p class="Pp">
@@ -244,6 +429,1529 @@
         </section>
       </section>
       <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ACDS_TRANSPORT_METADATA_MAX___521">
+            <a
+              class="permalink"
+              href="#_define_ACDS_TRANSPORT_METADATA_MAX___521"
+            >#define ACDS_TRANSPORT_METADATA_MAX 521</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/acip/acds_client.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>462</b> of file <b>acds_client.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_acds_client_config_init_defaults_(">
+            <a class="permalink" href="#void_acds_client_config_init_defaults_("
+            >void acds_client_config_init_defaults (<b>acds_client_config_t</b>
+              * config)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client_io.c</b>&gt;<b>Sets
+              default values:</b>
+          </p>
+          <ul class="Bl-bullet">
+            <li>server_address: &quot;127.0.0.1&quot;</li>
+            <li>server_port: 27225</li>
+            <li>timeout_ms: 5000</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>config</i> Configuration to initialize</div>
+          <p class="Pp">
+            Definition at line <b>99</b> of file <b>acds_client_io.c</b>.
+          </p>
+          <pre>99                                                                     {
+100   if (!config) {
+101     return;
+102   }
+103
+104   memset(config, 0, sizeof(*config));
+105   SAFE_STRNCPY(config-&gt;server_address, &quot;127.0.0.1&quot;,
+106                sizeof(config-&gt;server_address));
+107   config-&gt;server_port = ACIP_DISCOVERY_DEFAULT_PORT;
+108   config-&gt;timeout_ms = 5 * MS_PER_SEC_INT;
+109 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_DISCOVERY_DEFAULT_PORT</b>,
+            <b>MS_PER_SEC_INT</b>, <b>SAFE_STRNCPY</b>,
+            <b>acds_client_config_t::server_address</b>,
+            <b>acds_client_config_t::server_port</b>, and
+            <b>acds_client_config_t::timeout_ms</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_crypto_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_client_connect (<b>acds_client_t</b> *
+            client, const <b>acds_client_config_t</b> * config)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client_io.c</b>&gt;<b
+            >Establishes TCP connection to the discovery server.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Client handle (output)
+            <br />
+            <i>config</i> Connection configuration
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>164</b> of file <b>acds_client_io.c</b>.
+          </p>
+          <pre>165                                                                           {
+166   return acds_client_connect_impl(client, config, NULL, NULL);
+167 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>client_crypto_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_client_connect_verified (<b
+            >acds_client_t</b> * client, const <b>acds_client_config_t</b> *
+            config, const <b>uint8_t</b> expected_key[ED25519_PUBLIC_KEY_SIZE],
+            const char * key_reference)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client_io.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>169</b> of file <b>acds_client_io.c</b>.
+          </p>
+          <pre>172                                {
+173   if (!expected_key)
+174     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing trusted discovery key&quot;);
+175   return acds_client_connect_impl(client, config, expected_key, key_reference);
+176 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_crypto_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_acds_client_disconnect_(">
+            <a class="permalink" href="#void_acds_client_disconnect_("
+            >void acds_client_disconnect (<b>acds_client_t</b> * client)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client_io.c</b>&gt;<b>Closes
+              the connection and cleans up resources.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>client</i> Client handle</div>
+          <p class="Pp">
+            Definition at line <b>178</b> of file <b>acds_client_io.c</b>.
+          </p>
+          <pre>178                                                    {
+179   if (!client) {
+180     return;
+181   }
+182
+183   network_connection_destroy(&amp;client-&gt;connection);
+184   client-&gt;transport = NULL;
+185   client-&gt;handshake_ctx = NULL;
+186
+187   client-&gt;connected = false;
+188   log_debug(&quot;Disconnected from ACDS server&quot;);
+189 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_client_t::connected</b>,
+            <b>acds_client_t::connection</b>, <b
+            >acds_client_t::handshake_ctx</b>,
+            <b>log_debug</b>, <b>network_connection_destroy()</b>, and
+            <b>acds_client_t::transport</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_crypto_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_handshake_begin (<b
+            >acip_transport_t</b> * transport, <b>uint8_t</b> mode)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b>Handshake
+              event steps shared by native receive loops and browser socket
+              events. Context must already be initialized and configured with
+              any identity options. Input remains caller-owned.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>535</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>536                                                      {
+537   protocol_version_packet_t version;
+538   protocol_version_packet_init(&amp;version, mode);
+539   return packet_send_via_transport(transport, PACKET_TYPE_PROTOCOL_VERSION,
+540                                    &amp;version, sizeof(version), 0);
+541 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>packet_send_via_transport()</b>,
+            <b>PACKET_TYPE_PROTOCOL_VERSION</b>, and
+            <b>protocol_version_packet_init()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_acds_handshake_begin()</b>,
+            <b>browser_client_handshake_begin()</b>,
+            <b>client_acds_handshake_begin()</b>, and
+            <b>client_handshake_begin()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_handshake_receive (<b
+            >crypto_handshake_context_t</b> * ctx, <b>acip_transport_t</b> *
+            transport,
+            <b>packet_type_t</b> type, const void * payload, size_t length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b>&lt;No
+              encryption (plaintext mode)</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>542</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>545                                                                              {
+546   if (!ctx || !transport || (!payload &amp;&amp; length))
+547     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid handshake packet&quot;);
+548   switch (type) {
+549   case PACKET_TYPE_ERROR_MESSAGE:
+550   case PACKET_TYPE_ACIP_ERROR:
+551     return network_error_decode(type, payload, length);
+552   case PACKET_TYPE_CRYPTO_PARAMETERS:
+553     if (ctx-&gt;state != CRYPTO_HANDSHAKE_INIT ||
+554         length != sizeof(crypto_parameters_packet_t))
+555       return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+556                        &quot;Invalid discovery crypto parameters&quot;);
+557     if ((((const crypto_parameters_packet_t *)payload)-&gt;selected_cipher !=
+558          CIPHER_ALGO_NONE) != ctx-&gt;crypto_ctx.encrypt_data)
+559       return SET_ERRNO(ERROR_CRYPTO,
+560                        &quot;Discovery server changed requested encryption&quot;);
+561     return crypto_handshake_set_parameters(ctx, payload);
+562   case PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT:
+563     return crypto_handshake_client_key_exchange(ctx, transport, type, payload,
+564                                                 length);
+565   case PACKET_TYPE_CRYPTO_AUTH_CHALLENGE:
+566     return crypto_handshake_client_auth_response(ctx, transport, type, payload,
+567                                                  length);
+568   case PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE:
+569   case PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP:
+570   case PACKET_TYPE_CRYPTO_AUTH_FAILED:
+571     return crypto_handshake_client_complete(ctx, transport, type, payload,
+572                                             length);
+573   default:
+574     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+575                      &quot;Unexpected discovery handshake packet: %u&quot;, type);
+576   }
+577 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CIPHER_ALGO_NONE</b>,
+            <b>crypto_handshake_context_t::crypto_ctx</b>,
+            <b>crypto_handshake_client_auth_response()</b>,
+            <b>crypto_handshake_client_complete()</b>,
+            <b>crypto_handshake_client_key_exchange()</b>, <b
+            >CRYPTO_HANDSHAKE_INIT</b>,
+            <b>crypto_handshake_set_parameters()</b>,
+            <b>crypto_context_t::encrypt_data</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>network_error_decode()</b>, <b>PACKET_TYPE_ACIP_ERROR</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_CHALLENGE</b>,
+            <b>PACKET_TYPE_CRYPTO_AUTH_FAILED</b>,
+            <b>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE</b>,
+            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT</b>,
+            <b>PACKET_TYPE_CRYPTO_PARAMETERS</b>,
+            <b>PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP</b>,
+            <b>PACKET_TYPE_ERROR_MESSAGE</b>, <b>SET_ERRNO</b>, and
+            <b>crypto_handshake_context_t::state</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_client_acds_handshake_receive()</b>, and
+            <b>client_acds_handshake_receive()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_protocol_create (<b
+            >acds_protocol_t</b> * p, const <b>acds_session_create_params_t</b>
+            * params, <b>uint8_t</b> total_keys, <b>uint8_t</b> key_index)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>275</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>277                                                             {
+278   if (!p || !params)
+279     return SET_ERRNO(ERROR_INVALID_PARAM,
+280                      &quot;Invalid discovery create parameters&quot;);
+281   if (total_keys &gt; MAX_SESSION_KEYS ||
+282       key_index &gt;= (total_keys ? total_keys : 1) ||
+283       params-&gt;max_participants == 0 ||
+284       params-&gt;max_participants &gt; MAX_SESSION_PARTICIPANTS)
+285     return SET_ERRNO(ERROR_INVALID_PARAM,
+286                      &quot;Invalid session key count/index or participant limit&quot;);
+287   if (params-&gt;reserved_string &amp;&amp; params-&gt;reserved_string[0])
+288     return protocol_fail(p, ERROR_NOT_SUPPORTED,
+289                          &quot;Reserved session names are not supported&quot;, true);
+290   acip_session_create_t req = {0};
+291   memcpy(req.identity_pubkey, params-&gt;identity_pubkey,
+292          sizeof(req.identity_pubkey));
+293   req.timestamp = time_ns_to_ms(time_get_realtime_ns());
+294   req.capabilities = params-&gt;capabilities;
+295   req.max_participants = params-&gt;max_participants;
+296   req.session_type = params-&gt;session_type;
+297   req.total_keys = total_keys;
+298   req.key_index = key_index;
+299   req.has_password = params-&gt;has_password;
+300   req.expose_ip_publicly = params-&gt;acds_expose_ip;
+301   SAFE_STRNCPY(req.server_address, params-&gt;server_address,
+302                sizeof(req.server_address));
+303   req.server_port = params-&gt;server_port;
+304   asciichat_error_t result = acds_sign_session_create(
+305       params-&gt;identity_seckey, req.timestamp, req.capabilities,
+306       req.max_participants, req.signature);
+307   if (result != ASCIICHAT_OK)
+308     return protocol_fail(p, result, &quot;Could not sign session creation&quot;, true);
+309   if (params-&gt;has_password &amp;&amp;
+310       crypto_pwhash_str((char *)req.password_hash, params-&gt;password,
+311                         strnlen(params-&gt;password, sizeof(params-&gt;password)),
+312                         crypto_pwhash_OPSLIMIT_INTERACTIVE,
+313                         crypto_pwhash_MEMLIMIT_INTERACTIVE) != 0)
+314     return protocol_fail(p, ERROR_CRYPTO, &quot;Could not hash session password&quot;,
+315                          true);
+316   p-&gt;state = ACDS_CREATING;
+317   size_t endpoint_length =
+318       strnlen(params-&gt;webtransport_url, sizeof(params-&gt;webtransport_url));
+319   if (endpoint_length == sizeof(params-&gt;webtransport_url) ||
+320       (endpoint_length &amp;&amp;
+321        (endpoint_length &lt; 9 || strncmp(params-&gt;webtransport_url, &quot;https://&quot;,
+322                                        sizeof(&quot;https://&quot;) - 1)))) {
+323     sodium_memzero(&amp;req, sizeof(req));
+324     return protocol_fail(p, ERROR_INVALID_PARAM,
+325                          &quot;Invalid public WebTransport endpoint&quot;, true);
+326   }
+327   if (endpoint_length || params-&gt;quic_port) {
+328     uint8_t payload[sizeof(req) + 10 + sizeof(params-&gt;webtransport_url)];
+329     memcpy(payload, &amp;req, sizeof(req));
+330     uint8_t *extension = payload + sizeof(req);
+331     memcpy(extension, &quot;ACQT&quot;, sizeof(&quot;ACQT&quot;) - 1);
+332     extension[4] = 1;
+333     extension[5] = 0;
+334     extension[6] = (uint8_t)((unsigned int)params-&gt;quic_port &gt;&gt; 8U);
+335     extension[7] = (uint8_t)params-&gt;quic_port;
+336     extension[8] = (uint8_t)(endpoint_length &gt;&gt; 8U);
+337     extension[9] = (uint8_t)endpoint_length;
+338     memcpy(extension + 10, params-&gt;webtransport_url, endpoint_length);
+339     result = protocol_send(p, PACKET_TYPE_ACIP_SESSION_CREATE, payload,
+340                            sizeof(req) + 10 + endpoint_length);
+341     sodium_memzero(payload, sizeof(payload));
+342   } else {
+343     result =
+344         protocol_send(p, PACKET_TYPE_ACIP_SESSION_CREATE, &amp;req, sizeof(req));
+345   }
+346   sodium_memzero(&amp;req, sizeof(req));
+347   return result;
+348 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACDS_CREATING</b>,
+            <b>acds_session_create_params_t::acds_expose_ip</b>,
+            <b>acds_sign_session_create()</b>, <b>ASCIICHAT_OK</b>,
+            <b>acds_session_create_params_t::capabilities</b>,
+            <b>acip_session_create_t::capabilities</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_NOT_SUPPORTED</b>,
+            <b>acip_session_create_t::expose_ip_publicly</b>,
+            <b>acds_session_create_params_t::has_password</b>,
+            <b>acip_session_create_t::has_password</b>,
+            <b>acds_session_create_params_t::identity_pubkey</b>,
+            <b>acip_session_create_t::identity_pubkey</b>,
+            <b>acds_session_create_params_t::identity_seckey</b>,
+            <b>acip_session_create_t::key_index</b>,
+            <b>acds_session_create_params_t::max_participants</b>,
+            <b>acip_session_create_t::max_participants</b>, <b
+            >MAX_SESSION_KEYS</b>,
+            <b>MAX_SESSION_PARTICIPANTS</b>, <b
+            >PACKET_TYPE_ACIP_SESSION_CREATE</b>,
+            <b>acds_session_create_params_t::password</b>,
+            <b>acip_session_create_t::password_hash</b>,
+            <b>acds_session_create_params_t::quic_port</b>,
+            <b>acds_session_create_params_t::reserved_string</b>, <b
+            >SAFE_STRNCPY</b>,
+            <b>acds_session_create_params_t::server_address</b>,
+            <b>acip_session_create_t::server_address</b>,
+            <b>acds_session_create_params_t::server_port</b>,
+            <b>acip_session_create_t::server_port</b>,
+            <b>acds_session_create_params_t::session_type</b>,
+            <b>acip_session_create_t::session_type</b>, <b>SET_ERRNO</b>,
+            <b>acip_session_create_t::signature</b>, <b
+            >acds_protocol::state</b>,
+            <b>acip_session_create_t::timestamp</b>,
+            <b>acip_session_create_t::total_keys</b>, and
+            <b>acds_session_create_params_t::webtransport_url</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_enter()</b>, and
+            <b>acds_session_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_acds_protocol_destroy_(">
+            <a class="permalink" href="#void_acds_protocol_destroy_("
+            >void acds_protocol_destroy (<b>acds_protocol_t</b> * p)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>252</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>252                                                {
+253   if (p)
+254     sodium_memzero(p, sizeof(*p));
+255 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>acds_session_create()</b>,
+            <b>acds_session_join()</b>, <b>acds_session_lookup()</b>, and
+            <b>DiscoveryBinding::close()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_protocol_enter (<b>acds_protocol_t</b>
+            * protocol, bool create, const char * name, const char * password)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b>Create then
+              join, or look up then join, using the same identity
+              throughout.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>386</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>387                                                                               {
+388   if (!p || !password)
+389     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid discovery parameters&quot;);
+390   if (strlen(password) &gt; 127)
+391     return protocol_fail(p, ERROR_INVALID_PARAM, &quot;Password is too long&quot;, true);
+392   if (crypto_sign_keypair(p-&gt;join.identity_pubkey, p-&gt;join.identity_seckey) !=
+393       0)
+394     return protocol_fail(p, ERROR_CRYPTO,
+395                          &quot;Could not generate discovery identity&quot;, true);
+396   p-&gt;auto_join = true;
+397   p-&gt;require_webrtc = true;
+398   p-&gt;join.has_password = password[0] != 0;
+399   SAFE_STRNCPY(p-&gt;join.password, password, sizeof(p-&gt;join.password));
+400   p-&gt;join.session_string = p-&gt;name;
+401   if (!create)
+402     return acds_protocol_lookup(p, name);
+403   acds_session_create_params_t params = {.capabilities = 3,
+404                                          .max_participants =
+405                                              MAX_SESSION_PARTICIPANTS,
+406                                          .session_type = SESSION_TYPE_WEBRTC,
+407                                          .has_password = p-&gt;join.has_password};
+408   memcpy(params.identity_pubkey, p-&gt;join.identity_pubkey,
+409          sizeof(params.identity_pubkey));
+410   memcpy(params.identity_seckey, p-&gt;join.identity_seckey,
+411          sizeof(params.identity_seckey));
+412   memcpy(params.password, p-&gt;join.password, sizeof(params.password));
+413   asciichat_error_t result = acds_protocol_create(p, &amp;params, 0, 0);
+414   sodium_memzero(&amp;params, sizeof(params));
+415   return result;
+416 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_protocol_create()</b>,
+            <b>acds_protocol_lookup()</b>, <b>acds_protocol::auto_join</b>,
+            <b>ERROR_CRYPTO</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>acds_session_join_params_t::has_password</b>,
+            <b>acds_session_create_params_t::identity_pubkey</b>,
+            <b>acds_session_join_params_t::identity_pubkey</b>,
+            <b>acds_session_create_params_t::identity_seckey</b>,
+            <b>acds_session_join_params_t::identity_seckey</b>,
+            <b>acds_protocol::join</b>, <b>MAX_SESSION_PARTICIPANTS</b>,
+            <b>acds_protocol::name</b>, <b
+            >acds_session_create_params_t::password</b>,
+            <b>acds_session_join_params_t::password</b>,
+            <b>acds_protocol::require_webrtc</b>, <b>SAFE_STRNCPY</b>,
+            <b>acds_session_join_params_t::session_string</b>,
+            <b>SESSION_TYPE_WEBRTC</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>DiscoveryBinding::enter()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_acds_protocol_init_(">
+            <a class="permalink" href="#void_acds_protocol_init_("
+            >void acds_protocol_init (<b>acds_protocol_t</b> * p, <b
+              >acds_protocol_send_fn</b>
+              send, void * user_data)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>246</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>247                                          {
+248   memset(p, 0, sizeof(*p));
+249   p-&gt;send = send;
+250   p-&gt;user_data = user_data;
+251 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_protocol::send</b>, and
+            <b>acds_protocol::user_data</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_session_create()</b>,
+            <b>acds_session_join()</b>, <b>acds_session_lookup()</b>, and
+            <b>DiscoveryBinding::DiscoveryBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_protocol_join (<b>acds_protocol_t</b>
+            * p, const <b>acds_session_join_params_t</b> * params)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>361</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>362                                                                                {
+363   if (!p || !params)
+364     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid discovery join parameters&quot;);
+365   if (!valid_name(params-&gt;session_string))
+366     return protocol_fail(p, ERROR_INVALID_PARAM, &quot;Invalid session name&quot;, true);
+367   acip_session_join_t req = {0};
+368   req.session_string_len = (uint8_t)strlen(params-&gt;session_string);
+369   memcpy(req.session_string, params-&gt;session_string, req.session_string_len);
+370   memcpy(req.identity_pubkey, params-&gt;identity_pubkey,
+371          sizeof(req.identity_pubkey));
+372   req.timestamp = time_ns_to_ms(time_get_realtime_ns());
+373   req.has_password = params-&gt;has_password;
+374   if (params-&gt;has_password)
+375     SAFE_STRNCPY(req.password, params-&gt;password, sizeof(req.password));
+376   asciichat_error_t result =
+377       acds_sign_session_join(params-&gt;identity_seckey, req.timestamp,
+378                              params-&gt;session_string, req.signature);
+379   if (result != ASCIICHAT_OK)
+380     return protocol_fail(p, result, &quot;Could not sign session join&quot;, true);
+381   p-&gt;state = ACDS_JOINING;
+382   result = protocol_send(p, PACKET_TYPE_ACIP_SESSION_JOIN, &amp;req, sizeof(req));
+383   sodium_memzero(&amp;req, sizeof(req));
+384   return result;
+385 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACDS_JOINING</b>, <b>acds_sign_session_join()</b>,
+            <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>acds_session_join_params_t::has_password</b>,
+            <b>acip_session_join_t::has_password</b>,
+            <b>acds_session_join_params_t::identity_pubkey</b>,
+            <b>acip_session_join_t::identity_pubkey</b>,
+            <b>acds_session_join_params_t::identity_seckey</b>,
+            <b>PACKET_TYPE_ACIP_SESSION_JOIN</b>,
+            <b>acds_session_join_params_t::password</b>,
+            <b>acip_session_join_t::password</b>, <b>SAFE_STRNCPY</b>,
+            <b>acds_session_join_params_t::session_string</b>,
+            <b>acip_session_join_t::session_string</b>,
+            <b>acip_session_join_t::session_string_len</b>, <b>SET_ERRNO</b>,
+            <b>acip_session_join_t::signature</b>, <b>acds_protocol::state</b>,
+            and
+            <b>acip_session_join_t::timestamp</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_receive()</b>, and
+            <b>acds_session_join()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_protocol_leave (<b>acds_protocol_t</b>
+            * p)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>523</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>523                                                           {
+524   if (!p)
+525     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing discovery protocol&quot;);
+526   if (p-&gt;state != ACDS_JOINED)
+527     return ASCIICHAT_OK;
+528   acip_session_leave_t req = {0};
+529   memcpy(req.session_id, p-&gt;joined.session_id, sizeof(req.session_id));
+530   memcpy(req.participant_id, p-&gt;joined.participant_id,
+531          sizeof(req.participant_id));
+532   p-&gt;state = ACDS_ENDED;
+533   return protocol_send(p, PACKET_TYPE_ACIP_SESSION_LEAVE, &amp;req, sizeof(req));
+534 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACDS_ENDED</b>, <b>ACDS_JOINED</b>,
+            <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>acds_protocol::joined</b>, <b>PACKET_TYPE_ACIP_SESSION_LEAVE</b>,
+            <b>acip_session_joined_t::participant_id</b>,
+            <b>acip_session_leave_t::participant_id</b>,
+            <b>acip_session_joined_t::session_id</b>,
+            <b>acip_session_leave_t::session_id</b>, <b>SET_ERRNO</b>, and
+            <b>acds_protocol::state</b>.
+          </p>
+          <p class="Pp">Referenced by <b>DiscoveryBinding::leave()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_protocol_lookup (<b
+            >acds_protocol_t</b> * p, const char * name)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>349</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>349                                                                              {
+350   if (!p)
+351     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing discovery protocol&quot;);
+352   if (!valid_name(name))
+353     return protocol_fail(p, ERROR_INVALID_PARAM, &quot;Invalid session name&quot;, true);
+354   acip_session_lookup_t req = {0};
+355   req.session_string_len = (uint8_t)strlen(name);
+356   memcpy(req.session_string, name, req.session_string_len);
+357   SAFE_STRNCPY(p-&gt;name, name, sizeof(p-&gt;name));
+358   p-&gt;state = ACDS_LOOKING_UP;
+359   return protocol_send(p, PACKET_TYPE_ACIP_SESSION_LOOKUP, &amp;req, sizeof(req));
+360 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACDS_LOOKING_UP</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>acds_protocol::name</b>, <b>PACKET_TYPE_ACIP_SESSION_LOOKUP</b>,
+            <b>SAFE_STRNCPY</b>, <b>acip_session_lookup_t::session_string</b>,
+            <b>acip_session_lookup_t::session_string_len</b>, <b>SET_ERRNO</b>,
+            and
+            <b>acds_protocol::state</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acds_protocol_enter()</b>, and
+            <b>acds_session_lookup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_protocol_receive (<b
+            >acds_protocol_t</b> * p, <b>packet_type_t</b> type, const void *
+            payload, size_t length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>417</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>418                                                                             {
+419   if (!p || (!payload &amp;&amp; length))
+420     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid discovery packet&quot;);
+421   if (p-&gt;state == ACDS_FAILED || p-&gt;state == ACDS_ENDED)
+422     return SET_ERRNO(ERROR_INVALID_STATE, &quot;Discovery session has ended&quot;);
+423   if (type == PACKET_TYPE_ACIP_ERROR || type == PACKET_TYPE_ERROR_MESSAGE) {
+424     asciichat_error_t result = network_error_decode(type, payload, length);
+425     return protocol_fail(p, result, asciichat_error_string(result), true);
+426   }
+427   if (type == PACKET_TYPE_ACIP_SESSION_END) {
+428     p-&gt;state = ACDS_ENDED;
+429     p-&gt;terminal = true;
+430     SAFE_STRNCPY(p-&gt;error, &quot;Session ended&quot;, sizeof(p-&gt;error));
+431     return SET_ERRNO(ERROR_NETWORK, &quot;Session ended&quot;);
+432   }
+433   if (type == PACKET_TYPE_ACIP_SESSION_CREATED &amp;&amp; p-&gt;state == ACDS_CREATING) {
+434     if (length &lt; sizeof(p-&gt;created))
+435       return protocol_fail(p, ERROR_NETWORK_PROTOCOL,
+436                            &quot;Truncated created session&quot;, true);
+437     memcpy(&amp;p-&gt;created, payload, sizeof(p-&gt;created));
+438     if (!p-&gt;created.session_string_len || p-&gt;created.session_string_len &gt; 47)
+439       return protocol_fail(p, ERROR_NETWORK_PROTOCOL,
+440                            &quot;Invalid created session name&quot;, true);
+441     memcpy(p-&gt;name, p-&gt;created.session_string, p-&gt;created.session_string_len);
+442     p-&gt;name[p-&gt;created.session_string_len] = 0;
+443     p-&gt;state = ACDS_CREATED;
+444     if (p-&gt;auto_join)
+445       return acds_protocol_join(p, &amp;p-&gt;join);
+446     return ASCIICHAT_OK;
+447   }
+448   if (type == PACKET_TYPE_ACIP_SESSION_INFO &amp;&amp; p-&gt;state == ACDS_LOOKING_UP) {
+449     if (length &lt; sizeof(p-&gt;info))
+450       return protocol_fail(p, ERROR_NETWORK_PROTOCOL,
+451                            &quot;Truncated session information&quot;, true);
+452     memcpy(&amp;p-&gt;info, payload, sizeof(p-&gt;info));
+453     p-&gt;state = ACDS_FOUND;
+454     if (!p-&gt;auto_join)
+455       return ASCIICHAT_OK;
+456     if (!p-&gt;info.found)
+457       return protocol_fail(p, ERROR_NETWORK, &quot;Session not found&quot;, true);
+458     if (p-&gt;info.require_server_verify || p-&gt;info.require_client_verify)
+459       return protocol_fail(p, ERROR_NOT_SUPPORTED,
+460                            &quot;This session requires an authorized identity&quot;,
+461                            true);
+462     if (p-&gt;info.has_password &amp;&amp; !p-&gt;join.has_password)
+463       return protocol_fail(p, ERROR_CRYPTO_AUTH,
+464                            &quot;This session requires a password&quot;, true);
+465     return acds_protocol_join(p, &amp;p-&gt;join);
+466   }
+467   if (type == PACKET_TYPE_ACIP_SESSION_JOINED &amp;&amp; p-&gt;state == ACDS_JOINING) {
+468     if (length &lt; sizeof(p-&gt;joined))
+469       return protocol_fail(p, ERROR_NETWORK_PROTOCOL,
+470                            &quot;Truncated discovery join response&quot;, true);
+471     memcpy(&amp;p-&gt;joined, payload, sizeof(p-&gt;joined));
+472     p-&gt;quic_port = 0;
+473     p-&gt;webtransport_url[0] = 0;
+474     if (length &gt; sizeof(p-&gt;joined)) {
+475       const uint8_t *extension = (const uint8_t *)payload + sizeof(p-&gt;joined);
+476       size_t extra = length - sizeof(p-&gt;joined);
+477       if (extra &lt; 10 || memcmp(extension, &quot;ACQT&quot;, sizeof(&quot;ACQT&quot;) - 1) ||
+478           extension[4] != 1 || extension[5])
+479         return protocol_fail(p, ERROR_NETWORK_PROTOCOL,
+480                              &quot;Invalid discovery transport extension&quot;, true);
+481       size_t url_length = ((size_t)extension[8] &lt;&lt; 8U) | (size_t)extension[9];
+482       if (url_length &gt;= sizeof(p-&gt;webtransport_url) ||
+483           extra != 10 + url_length ||
+484           (url_length &amp;&amp;
+485            (url_length &lt; 9 ||
+486             memcmp(extension + 10, &quot;https://&quot;, sizeof(&quot;https://&quot;) - 1) ||
+487             memchr(extension + 10, 0, url_length))))
+488         return protocol_fail(p, ERROR_NETWORK_PROTOCOL,
+489                              &quot;Invalid discovery WebTransport endpoint&quot;, true);
+490       p-&gt;quic_port = (uint16_t)(((unsigned int)extension[6] &lt;&lt; 8U) |
+491                                 (unsigned int)extension[7]);
+492       memcpy(p-&gt;webtransport_url, extension + 10, url_length);
+493       p-&gt;webtransport_url[url_length] = 0;
+494     }
+495     p-&gt;joined.error_message[sizeof(p-&gt;joined.error_message) - 1] = 0;
+496     p-&gt;joined.server_address[sizeof(p-&gt;joined.server_address) - 1] = 0;
+497     p-&gt;joined.turn_username[sizeof(p-&gt;joined.turn_username) - 1] = 0;
+498     p-&gt;joined.turn_password[sizeof(p-&gt;joined.turn_password) - 1] = 0;
+499     if (!p-&gt;joined.success)
+500       return protocol_fail(p, network_error_from_acip(p-&gt;joined.error_code),
+501                            p-&gt;joined.error_message[0] ? p-&gt;joined.error_message
+502                                                       : &quot;Session join rejected&quot;,
+503                            true);
+504     if (p-&gt;require_webrtc &amp;&amp; p-&gt;joined.session_type != SESSION_TYPE_WEBRTC &amp;&amp;
+505         !p-&gt;webtransport_url[0])
+506       return protocol_fail(p, ERROR_NOT_SUPPORTED,
+507                            &quot;This session does not offer WebTransport or WebRTC&quot;,
+508                            true);
+509     p-&gt;state = ACDS_JOINED;
+510     sodium_memzero(p-&gt;join.identity_seckey, sizeof(p-&gt;join.identity_seckey));
+511     sodium_memzero(p-&gt;join.password, sizeof(p-&gt;join.password));
+512     return ASCIICHAT_OK;
+513   }
+514   // Signaling and participant notifications are delivered by the caller's
+515   // transport adapter.
+516   if (p-&gt;state == ACDS_JOINED &amp;&amp; type != PACKET_TYPE_ACIP_SESSION_CREATED &amp;&amp;
+517       type != PACKET_TYPE_ACIP_SESSION_INFO &amp;&amp;
+518       type != PACKET_TYPE_ACIP_SESSION_JOINED)
+519     return ASCIICHAT_OK;
+520   return protocol_fail(p, ERROR_NETWORK_PROTOCOL,
+521                        &quot;Unexpected discovery response&quot;, true);
+522 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACDS_CREATED</b>, <b>ACDS_CREATING</b>,
+            <b>ACDS_ENDED</b>, <b>ACDS_FAILED</b>, <b>ACDS_FOUND</b>,
+            <b>ACDS_JOINED</b>, <b>ACDS_JOINING</b>, <b>ACDS_LOOKING_UP</b>,
+            <b>acds_protocol_join()</b>, <b>ASCIICHAT_OK</b>,
+            <b>acds_protocol::auto_join</b>, <b>acds_protocol::created</b>,
+            <b>acds_protocol::error</b>, <b
+            >acip_session_joined_t::error_code</b>,
+            <b>ERROR_CRYPTO_AUTH</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_INVALID_STATE</b>, <b
+            >acip_session_joined_t::error_message</b>,
+            <b>ERROR_NETWORK</b>, <b>ERROR_NETWORK_PROTOCOL</b>,
+            <b>ERROR_NOT_SUPPORTED</b>, <b>acip_session_info_t::found</b>,
+            <b>acds_session_join_params_t::has_password</b>,
+            <b>acip_session_info_t::has_password</b>,
+            <b>acds_session_join_params_t::identity_seckey</b>,
+            <b>acds_protocol::info</b>, <b>acds_protocol::join</b>,
+            <b>acds_protocol::joined</b>, <b>acds_protocol::name</b>,
+            <b>network_error_decode()</b>, <b>network_error_from_acip()</b>,
+            <b>PACKET_TYPE_ACIP_ERROR</b>, <b
+            >PACKET_TYPE_ACIP_SESSION_CREATED</b>,
+            <b>PACKET_TYPE_ACIP_SESSION_END</b>, <b
+            >PACKET_TYPE_ACIP_SESSION_INFO</b>,
+            <b>PACKET_TYPE_ACIP_SESSION_JOINED</b>, <b
+            >PACKET_TYPE_ERROR_MESSAGE</b>,
+            <b>acds_session_join_params_t::password</b>,
+            <b>acds_protocol::quic_port</b>,
+            <b>acip_session_info_t::require_client_verify</b>,
+            <b>acip_session_info_t::require_server_verify</b>,
+            <b>acds_protocol::require_webrtc</b>, <b>SAFE_STRNCPY</b>,
+            <b>acip_session_joined_t::server_address</b>,
+            <b>acip_session_created_t::session_string</b>,
+            <b>acip_session_created_t::session_string_len</b>,
+            <b>acip_session_joined_t::session_type</b>, <b
+            >SESSION_TYPE_WEBRTC</b>,
+            <b>SET_ERRNO</b>, <b>acds_protocol::state</b>,
+            <b>acip_session_joined_t::success</b>, <b
+            >acds_protocol::terminal</b>,
+            <b>acip_session_joined_t::turn_password</b>,
+            <b>acip_session_joined_t::turn_username</b>, and
+            <b>acds_protocol::webtransport_url</b>.
+          </p>
+          <p class="Pp">Referenced by <b>DiscoveryBinding::receive()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_receive_packet (<b
+            >acip_transport_t</b> * transport, <b>packet_type_t</b> * type, void
+            ** payload, size_t * length, void ** allocation)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b>Receive
+              discovery traffic, including WS application encryption. TCP
+              decrypts in its transport.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>579</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>581                                                                          {
+582   if (transport &amp;&amp;
+583       acip_transport_get_type(transport) == ACIP_TRANSPORT_WEBSOCKET &amp;&amp;
+584       transport-&gt;crypto_ctx &amp;&amp; transport-&gt;crypto_ctx-&gt;encrypt_data)
+585     return packet_receive_encrypted_via_transport(transport, type, payload,
+586                                                   length, allocation);
+587   return packet_receive_via_transport(transport, type, payload, length,
+588                                       allocation);
+589 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_TRANSPORT_WEBSOCKET</b>,
+            <b>acip_transport::crypto_ctx</b>, <b
+            >crypto_context_t::encrypt_data</b>,
+            <b>packet_receive_encrypted_via_transport()</b>, and
+            <b>packet_receive_via_transport()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_session_create (<b>acds_client_t</b> *
+            client, const <b>acds_session_create_params_t</b> * params, <b
+            >acds_session_create_result_t</b> * result)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client_io.c</b>&gt;<b>Sends
+              SESSION_CREATE packet and receives SESSION_CREATED response.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Connected ACDS client
+            <br />
+            <i>params</i> Session creation parameters
+            <br />
+            <i>result</i> Session creation result (output)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>214</b> of file <b>acds_client_io.c</b>.
+          </p>
+          <pre>216                                                           {
+217   if (!client || !client-&gt;connected || !params || !result)
+218     return SET_ERRNO(ERROR_INVALID_PARAM,
+219                      &quot;Invalid discovery create parameters&quot;);
+220   acds_protocol_t protocol;
+221   acds_protocol_init(&amp;protocol, client_protocol_send, client);
+222   asciichat_error_t error = acds_protocol_create(&amp;protocol, params, 0, 0);
+223   if (error == ASCIICHAT_OK)
+224     error = client_protocol_receive(client, &amp;protocol);
+225   if (error == ASCIICHAT_OK) {
+226     memset(result, 0, sizeof(*result));
+227     SAFE_STRNCPY(result-&gt;session_string, protocol.name,
+228                  sizeof(result-&gt;session_string));
+229     memcpy(result-&gt;session_id, protocol.created.session_id,
+230            sizeof(result-&gt;session_id));
+231     result-&gt;expires_at = protocol.created.expires_at;
+232   }
+233   acds_protocol_destroy(&amp;protocol);
+234   return error;
+235 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_protocol_create()</b>,
+            <b>acds_protocol_destroy()</b>, <b>acds_protocol_init()</b>,
+            <b>ASCIICHAT_OK</b>, <b>acds_client_t::connected</b>,
+            <b>acds_protocol::created</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>acds_session_create_result_t::expires_at</b>,
+            <b>acip_session_created_t::expires_at</b>, <b
+            >acds_protocol::name</b>,
+            <b>SAFE_STRNCPY</b>, <b
+            >acds_session_create_result_t::session_id</b>,
+            <b>acip_session_created_t::session_id</b>,
+            <b>acds_session_create_result_t::session_string</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_session_join (<b>acds_client_t</b>
+            * client, const <b>acds_session_join_params_t</b> * params,
+            <b>acds_session_join_result_t</b> * result)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client_io.c</b>&gt;<b>Sends
+              SESSION_JOIN packet and receives SESSION_JOINED response.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Connected ACDS client
+            <br />
+            <i>params</i> Join parameters
+            <br />
+            <i>result</i> Join result (output)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>267</b> of file <b>acds_client_io.c</b>.
+          </p>
+          <pre>269                                                                         {
+270   if (!client || !client-&gt;connected || !params || !result)
+271     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid discovery join parameters&quot;);
+272   acds_protocol_t protocol;
+273   acds_protocol_init(&amp;protocol, client_protocol_send, client);
+274   memset(result, 0, sizeof(*result));
+275   asciichat_error_t error = acds_protocol_join(&amp;protocol, params);
+276   if (error == ASCIICHAT_OK)
+277     error = client_protocol_receive(client, &amp;protocol);
+278   result-&gt;success = protocol.joined.success;
+279   result-&gt;error_code = protocol.joined.error_code;
+280   SAFE_STRNCPY(result-&gt;error_message, protocol.joined.error_message,
+281                sizeof(result-&gt;error_message));
+282   if (error == ASCIICHAT_OK) {
+283     memcpy(result-&gt;participant_id, protocol.joined.participant_id,
+284            sizeof(result-&gt;participant_id));
+285     memcpy(result-&gt;session_id, protocol.joined.session_id,
+286            sizeof(result-&gt;session_id));
+287     result-&gt;session_type = protocol.joined.session_type;
+288     SAFE_STRNCPY(result-&gt;server_address, protocol.joined.server_address,
+289                  sizeof(result-&gt;server_address));
+290     result-&gt;server_port = protocol.joined.server_port;
+291   }
+292   acds_protocol_destroy(&amp;protocol);
+293   return error;
+294 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_protocol_destroy()</b>,
+            <b>acds_protocol_init()</b>, <b>acds_protocol_join()</b>,
+            <b>ASCIICHAT_OK</b>, <b>acds_client_t::connected</b>,
+            <b>acds_session_join_result_t::error_code</b>,
+            <b>acip_session_joined_t::error_code</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>acds_session_join_result_t::error_message</b>,
+            <b>acip_session_joined_t::error_message</b>, <b
+            >acds_protocol::joined</b>,
+            <b>acds_session_join_result_t::participant_id</b>,
+            <b>acip_session_joined_t::participant_id</b>, <b>SAFE_STRNCPY</b>,
+            <b>acds_session_join_result_t::server_address</b>,
+            <b>acip_session_joined_t::server_address</b>,
+            <b>acds_session_join_result_t::server_port</b>,
+            <b>acip_session_joined_t::server_port</b>,
+            <b>acds_session_join_result_t::session_id</b>,
+            <b>acip_session_joined_t::session_id</b>,
+            <b>acds_session_join_result_t::session_type</b>,
+            <b>acip_session_joined_t::session_type</b>, <b>SET_ERRNO</b>,
+            <b>acds_session_join_result_t::success</b>, and
+            <b>acip_session_joined_t::success</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_session_lookup (<b>acds_client_t</b> *
+            client, const char * session_string,
+            <b>acds_session_lookup_result_t</b> * result)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client_io.c</b>&gt;<b>Sends
+              SESSION_LOOKUP packet and receives SESSION_INFO response.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Connected ACDS client
+            <br />
+            <i>session_string</i> Session string to look up
+            <br />
+            <i>result</i> Lookup result (output)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>236</b> of file <b>acds_client_io.c</b>.
+          </p>
+          <pre>237                                                                             {
+238   if (!client || !client-&gt;connected || !name || !result)
+239     return SET_ERRNO(ERROR_INVALID_PARAM,
+240                      &quot;Invalid discovery lookup parameters&quot;);
+241   acds_protocol_t protocol;
+242   acds_protocol_init(&amp;protocol, client_protocol_send, client);
+243   asciichat_error_t error = acds_protocol_lookup(&amp;protocol, name);
+244   if (error == ASCIICHAT_OK)
+245     error = client_protocol_receive(client, &amp;protocol);
+246   if (error == ASCIICHAT_OK) {
+247     memset(result, 0, sizeof(*result));
+248     result-&gt;found = protocol.info.found;
+249     if (result-&gt;found) {
+250       memcpy(result-&gt;session_id, protocol.info.session_id,
+251              sizeof(result-&gt;session_id));
+252       memcpy(result-&gt;host_pubkey, protocol.info.host_pubkey,
+253              sizeof(result-&gt;host_pubkey));
+254       result-&gt;capabilities = protocol.info.capabilities;
+255       result-&gt;max_participants = protocol.info.max_participants;
+256       result-&gt;current_participants = protocol.info.current_participants;
+257       result-&gt;has_password = protocol.info.has_password;
+258       result-&gt;created_at = protocol.info.created_at;
+259       result-&gt;expires_at = protocol.info.expires_at;
+260       result-&gt;require_server_verify = protocol.info.require_server_verify;
+261       result-&gt;require_client_verify = protocol.info.require_client_verify;
+262     }
+263   }
+264   acds_protocol_destroy(&amp;protocol);
+265   return error;
+266 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acds_protocol_destroy()</b>,
+            <b>acds_protocol_init()</b>, <b>acds_protocol_lookup()</b>,
+            <b>ASCIICHAT_OK</b>, <b
+            >acds_session_lookup_result_t::capabilities</b>,
+            <b>acip_session_info_t::capabilities</b>, <b
+            >acds_client_t::connected</b>,
+            <b>acds_session_lookup_result_t::created_at</b>,
+            <b>acip_session_info_t::created_at</b>,
+            <b>acds_session_lookup_result_t::current_participants</b>,
+            <b>acip_session_info_t::current_participants</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b
+            >acds_session_lookup_result_t::expires_at</b>,
+            <b>acip_session_info_t::expires_at</b>,
+            <b>acds_session_lookup_result_t::found</b>,
+            <b>acip_session_info_t::found</b>,
+            <b>acds_session_lookup_result_t::has_password</b>,
+            <b>acip_session_info_t::has_password</b>,
+            <b>acds_session_lookup_result_t::host_pubkey</b>,
+            <b>acip_session_info_t::host_pubkey</b>, <b>acds_protocol::info</b>,
+            <b>acds_session_lookup_result_t::max_participants</b>,
+            <b>acip_session_info_t::max_participants</b>,
+            <b>acds_session_lookup_result_t::require_client_verify</b>,
+            <b>acip_session_info_t::require_client_verify</b>,
+            <b>acds_session_lookup_result_t::require_server_verify</b>,
+            <b>acip_session_info_t::require_server_verify</b>,
+            <b>acds_session_lookup_result_t::session_id</b>,
+            <b>acip_session_info_t::session_id</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_crypto_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_sign_session_create (const
+            <b>uint8_t</b> identity_seckey[64], <b>uint64_t</b> timestamp, <b
+            >uint8_t</b>
+            capabilities, <b>uint8_t</b> max_participants, <b>uint8_t</b>
+            signature_out[64])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b>Computes
+              Ed25519 signature over: type || timestamp || capabilities ||
+              max_participants</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>identity_seckey</i> Ed25519 secret key (64 bytes)
+            <br />
+            <i>timestamp</i> Unix milliseconds timestamp
+            <br />
+            <i>capabilities</i> Capabilities bitfield
+            <br />
+            <i>max_participants</i> Maximum participants (1-128)
+            <br />
+            <i>signature_out</i> Output buffer for signature (64 bytes)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>50</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>53                                                    {
+54   if (!identity_seckey || !signature_out) {
+55     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;NULL parameter&quot;);
+56   }
+57
+58   // Build message: type (1 byte) || timestamp (8 bytes) || capabilities (1
+59   // byte) || max_participants (1 byte)
+60   uint8_t message[ACDS_CREATE_SIGNATURE_MESSAGE_SIZE];
+61   message[0] = (uint8_t)PACKET_TYPE_ACIP_SESSION_CREATE;
+62
+63   // Convert timestamp to network byte order and pack into message
+64   uint64_t timestamp_net = HOST_TO_NET_U64(timestamp);
+65   memcpy(&amp;message[1], &amp;timestamp_net, sizeof(timestamp_net));
+66
+67   message[9] = capabilities;
+68   message[10] = max_participants;
+69
+70   // Sign using Ed25519
+71   if (crypto_sign_detached(signature_out, NULL, message, sizeof(message),
+72                            identity_seckey) != 0) {
+73     return SET_ERRNO(ERROR_CRYPTO, &quot;Ed25519 signature generation failed&quot;);
+74   }
+75
+76   log_debug(
+77       &quot;Generated SESSION_CREATE signature (timestamp=%llu, caps=%u, max=%u)&quot;,
+78       (unsigned long long)timestamp, capabilities, max_participants);
+79
+80   return ASCIICHAT_OK;
+81 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACDS_CREATE_SIGNATURE_MESSAGE_SIZE</b>,
+            <b>ASCIICHAT_OK</b>, <b>ED25519_PRIVATE_KEY_SIZE</b>,
+            <b>ED25519_SIGNATURE_SIZE</b>, <b>ERROR_CRYPTO</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>HOST_TO_NET_U64</b>, <b
+            >log_debug</b>,
+            <b>PACKET_TYPE_ACIP_SESSION_CREATE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_sign_session_join (const
+            <b>uint8_t</b> identity_seckey[64], <b>uint64_t</b> timestamp, const
+            char * session_string, <b>uint8_t</b> signature_out[64])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b>Computes
+              Ed25519 signature over: type || timestamp || session_string</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>identity_seckey</i> Ed25519 secret key (64 bytes)
+            <br />
+            <i>timestamp</i> Unix milliseconds timestamp
+            <br />
+            <i>session_string</i> Session string (null-terminated)
+            <br />
+            <i>signature_out</i> Output buffer for signature (64 bytes)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK on success, error code on failure
+          </div>
+          <p class="Pp">
+            Definition at line <b>116</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>118                                                                       {
+119   if (!identity_seckey || !session_string || !signature_out) {
+120     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;NULL parameter&quot;);
+121   }
+122
+123   size_t session_len = strlen(session_string);
+124   if (session_len &gt; ACIP_MAX_SESSION_STRING_LEN) {
+125     return SET_ERRNO(ERROR_INVALID_PARAM,
+126                      &quot;Session string too long (max 48 chars)&quot;);
+127   }
+128
+129   // Build message: type (1 byte) || timestamp (8 bytes) || session_string
+130   // (variable length)
+131   uint8_t message[ACDS_SIGNATURE_PREFIX_SIZE + ACIP_MAX_SESSION_STRING_LEN];
+132   message[0] = (uint8_t)PACKET_TYPE_ACIP_SESSION_JOIN;
+133
+134   // Convert timestamp to network byte order and pack into message
+135   uint64_t timestamp_net = HOST_TO_NET_U64(timestamp);
+136   memcpy(&amp;message[1], &amp;timestamp_net, sizeof(timestamp_net));
+137
+138   // Copy session string (copy exactly session_len bytes, no null terminator in
+139   // signature)
+140   memcpy(&amp;message[9], session_string, session_len);
+141
+142   size_t message_len = ACDS_SIGNATURE_PREFIX_SIZE + session_len;
+143
+144   // Sign using Ed25519
+145   if (crypto_sign_detached(signature_out, NULL, message, message_len,
+146                            identity_seckey) != 0) {
+147     return SET_ERRNO(ERROR_CRYPTO, &quot;Ed25519 signature generation failed&quot;);
+148   }
+149
+150   log_debug(&quot;Generated SESSION_JOIN signature (timestamp=%llu, session='%s')&quot;,
+151             (unsigned long long)timestamp, session_string);
+152
+153   return ASCIICHAT_OK;
+154 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACDS_SIGNATURE_PREFIX_SIZE</b>,
+            <b>ACIP_MAX_SESSION_STRING_LEN</b>, <b>ASCIICHAT_OK</b>,
+            <b>ED25519_PRIVATE_KEY_SIZE</b>, <b>ED25519_SIGNATURE_SIZE</b>,
+            <b>ERROR_CRYPTO</b>, <b>ERROR_INVALID_PARAM</b>, <b
+            >HOST_TO_NET_U64</b>,
+            <b>log_debug</b>, <b>PACKET_TYPE_ACIP_SESSION_JOIN</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_protocol_join()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_transport_metadata_decode (const void
+            * data, size_t length, <b>uint16_t</b> * port, char * url, size_t
+            capacity)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>615</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>617                                                                              {
+618   if (!port || !url || !capacity || (!data &amp;&amp; length))
+619     return SET_ERRNO(ERROR_INVALID_PARAM,
+620                      &quot;Missing discovery transport input or output&quot;);
+621   *port = 0;
+622   url[0] = 0;
+623   if (!length)
+624     return ASCIICHAT_OK;
+625   const uint8_t *bytes = data;
+626   if (length &lt; 10 || memcmp(bytes, &quot;ACQT&quot;, sizeof(&quot;ACQT&quot;) - 1) ||
+627       bytes[4] != 1 || bytes[5])
+628     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+629                      &quot;Invalid discovery transport extension&quot;);
+630   size_t size = ((size_t)bytes[8] &lt;&lt; 8U) | (size_t)bytes[9];
+631   if (size &gt;= 512 || size &gt;= capacity || length != 10 + size ||
+632       (size &amp;&amp;
+633        (size &lt; 9 || memcmp(bytes + 10, &quot;https://&quot;, sizeof(&quot;https://&quot;) - 1) ||
+634         memchr(bytes + 10, 0, size))))
+635     return SET_ERRNO(ERROR_NETWORK_PROTOCOL,
+636                      &quot;Invalid discovery WebTransport endpoint&quot;);
+637   *port = (uint16_t)(((unsigned int)bytes[6] &lt;&lt; 8U) | (unsigned int)bytes[7]);
+638   memcpy(url, bytes + 10, size);
+639   url[size] = 0;
+640   return ASCIICHAT_OK;
+641 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_transport_metadata_encode (<b
+            >uint16_t</b> port, const char * url, void * output, size_t
+            capacity, size_t * length)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>591</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>593                                                                  {
+594   if (!url || !output || !length)
+595     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing discovery transport output&quot;);
+596   *length = 0;
+597   size_t size = strnlen(url, (size_t)512);
+598   if (size &gt;= 512 || capacity &lt; 10 + size ||
+599       (size &amp;&amp; (size &lt; 9 || strncmp(url, &quot;https://&quot;, sizeof(&quot;https://&quot;) - 1))))
+600     return SET_ERRNO(ERROR_INVALID_PARAM,
+601                      &quot;Invalid discovery transport endpoint or capacity&quot;);
+602   uint8_t *bytes = output;
+603   memcpy(bytes, &quot;ACQT&quot;, sizeof(&quot;ACQT&quot;) - 1);
+604   bytes[4] = 1;
+605   bytes[5] = 0;
+606   bytes[6] = (uint8_t)((unsigned int)port &gt;&gt; 8U);
+607   bytes[7] = (uint8_t)port;
+608   bytes[8] = (uint8_t)(size &gt;&gt; 8U);
+609   bytes[9] = (uint8_t)size;
+610   memcpy(bytes + 10, url, size);
+611   *length = 10 + size;
+612   return ASCIICHAT_OK;
+613 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acds_validate_timestamp_(">
+            <a class="permalink" href="#bool_acds_validate_timestamp_("
+            >bool acds_validate_timestamp (<b>uint64_t</b> timestamp_ms, <b
+              >uint32_t</b>
+              window_seconds)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b>Validates
+              timestamp is recent (within window_seconds of current time) and
+              not in the future.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>timestamp_ms</i> Unix milliseconds timestamp
+            <br />
+            <i>window_seconds</i> Acceptable age window (e.g., 300 for 5
+            minutes)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            true if timestamp is valid, false if too old or in the future
+          </div>
+          <p class="Pp">
+            Definition at line <b>197</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>197                                                                              {
+198   uint64_t now_ms = time_ns_to_ms(time_get_realtime_ns());
+199   uint64_t window_ms = (uint64_t)window_seconds * 1000;
+200
+201   if (timestamp_ms &gt; now_ms + 60000) {
+202     int64_t skew = (int64_t)timestamp_ms - (int64_t)now_ms;
+203     log_warn(&quot;Timestamp is in the future: %llu &gt; %llu (skew: %lld ms)&quot;,
+204              (unsigned long long)timestamp_ms, (unsigned long long)now_ms,
+205              (long long)skew);
+206     return false;
+207   }
+208
+209   uint64_t min_valid_timestamp =
+210       (now_ms &gt;= window_ms) ? (now_ms - window_ms) : 0;
+211   if (timestamp_ms &lt; min_valid_timestamp) {
+212     int64_t age = (int64_t)now_ms - (int64_t)timestamp_ms;
+213     log_warn(
+214         &quot;Timestamp is too old: %llu &lt; %llu (age: %lld ms, max: %u seconds)&quot;,
+215         (unsigned long long)timestamp_ms,
+216         (unsigned long long)min_valid_timestamp, (long long)age,
+217         window_seconds);
+218     return false;
+219   }
+220
+221   int64_t age = (int64_t)now_ms - (int64_t)timestamp_ms;
+222   log_debug(&quot;Timestamp validation passed (age: %lld ms, window: %u seconds)&quot;,
+223             (long long)age, window_seconds);
+224   return true;
+225 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>log_debug</b>, and <b>log_warn</b>.</p>
+          <p class="Pp">Referenced by <b>acds_create_key_set_collect()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_verify_session_create (const
+            <b>uint8_t</b> identity_pubkey[32], <b>uint64_t</b> timestamp, <b
+            >uint8_t</b>
+            capabilities, <b>uint8_t</b> max_participants, const <b>uint8_t</b>
+            signature[64])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b>Verifies
+              Ed25519 signature matches the message fields.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>identity_pubkey</i> Ed25519 public key (32 bytes)
+            <br />
+            <i>timestamp</i> Unix milliseconds timestamp
+            <br />
+            <i>capabilities</i> Capabilities bitfield
+            <br />
+            <i>max_participants</i> Maximum participants
+            <br />
+            <i>signature</i> Signature to verify (64 bytes)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if valid, ERROR_CRYPTO_VERIFY_FAILED if invalid
+          </div>
+          <p class="Pp">
+            Definition at line <b>83</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>86                                                      {
+87   if (!identity_pubkey || !signature) {
+88     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;NULL parameter&quot;);
+89   }
+90
+91   // Build message: type (1 byte) || timestamp (8 bytes) || capabilities (1
+92   // byte) || max_participants (1 byte)
+93   uint8_t message[ACDS_CREATE_SIGNATURE_MESSAGE_SIZE];
+94   message[0] = (uint8_t)PACKET_TYPE_ACIP_SESSION_CREATE;
+95
+96   // Convert timestamp to network byte order and pack into message
+97   uint64_t timestamp_net = HOST_TO_NET_U64(timestamp);
+98   memcpy(&amp;message[1], &amp;timestamp_net, sizeof(timestamp_net));
+99
+100   message[9] = capabilities;
+101   message[10] = max_participants;
+102
+103   // Verify using Ed25519
+104   if (crypto_sign_verify_detached(signature, message, sizeof(message),
+105                                   identity_pubkey) != 0) {
+106     log_warn(&quot;SESSION_CREATE signature verification failed&quot;);
+107     return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
+108                      &quot;Invalid SESSION_CREATE signature&quot;);
+109   }
+110
+111   log_debug(&quot;SESSION_CREATE signature verified successfully&quot;);
+112   return ASCIICHAT_OK;
+113 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACDS_CREATE_SIGNATURE_MESSAGE_SIZE</b>,
+            <b>ASCIICHAT_OK</b>, <b>ED25519_PUBLIC_KEY_SIZE</b>,
+            <b>ED25519_SIGNATURE_SIZE</b>, <b>ERROR_CRYPTO_VERIFICATION</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>HOST_TO_NET_U64</b>, <b
+            >log_debug</b>,
+            <b>log_warn</b>, <b>PACKET_TYPE_ACIP_SESSION_CREATE</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_create_key_set_collect()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> acds_verify_session_join (const
+            <b>uint8_t</b> identity_pubkey[32], <b>uint64_t</b> timestamp, const
+            char * session_string, const <b>uint8_t</b> signature[64])
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/acip/acds_client.c</b>&gt;<b>Verifies
+              Ed25519 signature matches the message fields.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>identity_pubkey</i> Ed25519 public key (32 bytes)
+            <br />
+            <i>timestamp</i> Unix milliseconds timestamp
+            <br />
+            <i>session_string</i> Session string (null-terminated)
+            <br />
+            <i>signature</i> Signature to verify (64 bytes)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            ASCIICHAT_OK if valid, ERROR_CRYPTO_VERIFY_FAILED if invalid
+          </div>
+          <p class="Pp">
+            Definition at line <b>157</b> of file <b>acds_client.c</b>.
+          </p>
+          <pre>159                                                                           {
+160   if (!identity_pubkey || !session_string || !signature) {
+161     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;NULL parameter&quot;);
+162   }
+163
+164   size_t session_len = strlen(session_string);
+165   if (session_len &gt; ACIP_MAX_SESSION_STRING_LEN) {
+166     return SET_ERRNO(ERROR_INVALID_PARAM,
+167                      &quot;Session string too long (max 48 chars)&quot;);
+168   }
+169
+170   // Build message: type (1 byte) || timestamp (8 bytes) || session_string
+171   // (variable length)
+172   uint8_t message[ACDS_SIGNATURE_PREFIX_SIZE + ACIP_MAX_SESSION_STRING_LEN];
+173   message[0] = (uint8_t)PACKET_TYPE_ACIP_SESSION_JOIN;
+174
+175   // Convert timestamp to network byte order and pack into message
+176   uint64_t timestamp_net = HOST_TO_NET_U64(timestamp);
+177   memcpy(&amp;message[1], &amp;timestamp_net, sizeof(timestamp_net));
+178
+179   // Copy session string (copy exactly session_len bytes, no null terminator in
+180   // signature)
+181   memcpy(&amp;message[9], session_string, session_len);
+182
+183   size_t message_len = ACDS_SIGNATURE_PREFIX_SIZE + session_len;
+184
+185   // Verify using Ed25519
+186   if (crypto_sign_verify_detached(signature, message, message_len,
+187                                   identity_pubkey) != 0) {
+188     log_warn(&quot;SESSION_JOIN signature verification failed&quot;);
+189     return SET_ERRNO(ERROR_CRYPTO_VERIFICATION,
+190                      &quot;Invalid SESSION_JOIN signature&quot;);
+191   }
+192
+193   log_debug(&quot;SESSION_JOIN signature verified successfully&quot;);
+194   return ASCIICHAT_OK;
+195 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACDS_SIGNATURE_PREFIX_SIZE</b>,
+            <b>ACIP_MAX_SESSION_STRING_LEN</b>, <b>ASCIICHAT_OK</b>,
+            <b>ED25519_PUBLIC_KEY_SIZE</b>, <b>ED25519_SIGNATURE_SIZE</b>,
+            <b>ERROR_CRYPTO_VERIFICATION</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>HOST_TO_NET_U64</b>, <b>log_debug</b>, <b>log_warn</b>,
+            <b>PACKET_TYPE_ACIP_SESSION_JOIN</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -252,7 +1960,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

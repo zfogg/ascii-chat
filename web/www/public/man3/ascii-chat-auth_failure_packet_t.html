@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>auth_failure_packet_t(3)</title>
   </head>
@@ -79,7 +51,8 @@
             <b>uint8_t</b> <b>reason_flags</b>
             <br />
             Bitmask of <b>auth_failure_reason_t</b> values indicating failure
-            causes. <b>uint8_t</b> <b>reserved</b> [7]
+            causes.
+            <b>uint8_t</b> <b>reserved</b> [7]
             <br />
             Reserved bytes for future use (must be zero).
             <br />
@@ -91,13 +64,12 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Authentication failure packet structure.</p>
         <p class="Pp">
           Sent by server to client when authentication fails during crypto
           handshake. Contains reason flags explaining why authentication was
           rejected.
         </p>
-        <p class="Pp">Definition at line <b>792</b> of file <b>packet.h</b>.</p>
+        <p class="Pp">Definition at line <b>652</b> of file <b>packet.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -107,11 +79,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> auth_failure_packet_t::reason_flags</h2>
           <p class="Pp">
-            Bitmask of <b>auth_failure_reason_t</b> values indicating failure
-            causes.
-          </p>
-          <p class="Pp">
-            Definition at line <b>794</b> of file <b>packet.h</b>.
+            Definition at line <b>655</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>crypto_handshake_client_complete()</b>,
@@ -121,9 +89,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> auth_failure_packet_t::reserved[7]</h2>
-          <p class="Pp">Reserved bytes for future use (must be zero).</p>
           <p class="Pp">
-            Definition at line <b>796</b> of file <b>packet.h</b>.
+            Definition at line <b>657</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -137,7 +104,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

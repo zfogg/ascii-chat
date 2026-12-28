@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_display(3)</title>
   </head>
@@ -86,6 +58,18 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>session_display_ctx</b>
+            <b>session_display_ctx_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Functions">
             <a class="permalink" href="#Functions">Functions</a>
           </h2>
@@ -98,28 +82,42 @@
             int
             <b>display_init</b> ()
             <br />
-            Initialize what is necessary to display ascii frames. <b>bool</b>
+            Initialize what is necessary to display ascii frames. bool
             <b>display_has_tty</b> ()
             <br />
-            Check if display has TTY capability. void
-            <b>display_full_reset</b> ()
+            Check if display has TTY capability. void <b>display_full_reset</b>
+            ()
             <br />
-            Perform full display reset. void
-            <b>display_reset_for_new_connection</b> (<b>client_connection_t</b>
-            *connection)
+            Perform full display reset. void <b
+            >display_reset_for_new_connection</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             Reset display state for new connection. void
             <b>display_disable_logging_for_first_frame</b> (<b
             >client_connection_t</b>
             *connection)
             <br />
-            Disable terminal logging for first frame. void
-            <b>display_render_frame</b> (<b>client_connection_t</b>
-            *connection, const char *frame_data)
+            Disable terminal logging for first frame. void <b
+            >display_render_frame</b>
+            (<b>client_connection_t</b> *connection, const char *frame_data)
             <br />
-            Render ASCII frame to display. void <b>display_cleanup</b> ()
+            Render ASCII frame to display. void <b>display_poll_keyboard</b>
+            (<b>client_connection_t</b> *connection)
+            <br />
+            void <b>display_cleanup</b> ()
             <br />
             Cleanup display subsystem.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Variables">
+            <a class="permalink" href="#Variables">Variables</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            tty_info_t <b>g_tty_info</b>
+            <br />
             <br />
           </p>
         </section>
@@ -129,9 +127,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F5A5;&#xFE0F; Terminal rendering, TTY management, and frame output
-        </p>
         <p class="Pp">Terminal Display</p>
       </section>
       <section class="Sh">
@@ -314,10 +309,27 @@
           <p class="Pp"></p>
           <p class="Pp"><b>src/client/display.h</b></p>
           <p class="Pp"></p>
-          <p class="Pp">lib/platform/terminal.h</p>
+          <p class="Pp">libplatform/terminal.h</p>
           <p class="Pp"></p>
           <p class="Pp"><b>Client Overview</b></p>
         </div>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_struct_">
+            <a class="permalink" href="#typedef_struct_">typedef struct <b
+              >session_display_ctx</b> <b>session_display_ctx_t</b></a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/client/display.h</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>38</b> of file
+            <b>src/client/display.h</b>.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
@@ -329,10 +341,10 @@
             <a class="permalink" href="#void_display_cleanup_()"
             >void display_cleanup ()</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/display.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Cleanup display subsystem. Destroys session display context and
-            releases all resources including keyboard input handling.
+            #include &lt;<b>src/client/display.c</b>&gt;<b>Destroys session
+              display context and releases all resources including keyboard
+              input handling.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -357,8 +369,8 @@
             <dd>Releases terminal state structures</dd>
           </dl>
           <p class="Pp">
-            <b>Critical</b>: Must be called even if <b>display_init()</b> failed
-            - partial init may need cleanup.
+            <b>Critical</b>: Must be called even if <b>display_init()</b>
+            failed - partial init may need cleanup.
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>See also</b></p>
@@ -366,35 +378,34 @@
             <b>display_init</b> &quot;Initialize display subsystem&quot;
           </div>
           <p class="Pp">
-            Definition at line <b>349</b> of file <b>src/client/display.c</b>.
+            Definition at line <b>372</b> of file
+            <b>src/client/display.c</b>.
           </p>
-          <pre>
-349                        {
-350   // Cleanup keyboard input if it was initialized
-351   if (g_keyboard_enabled) {
-352     ui_controller_remove(UI_SCREEN_HELP);
-353     ui_controller_remove(UI_SCREEN_MEDIA);
-354     g_keyboard_enabled = false;
-355   }
-356
-357   // Cleanup optional local media capture context if it was created
-358   if (g_display_capture_ctx) {
-359     session_capture_destroy(g_display_capture_ctx);
-360     g_display_capture_ctx = NULL;
-361   }
-362
-363   // Display context is now managed by session_client_like framework
-364   // Do not destroy it here - the framework will handle cleanup
-365   g_display_ctx = NULL;
-366 }</pre>
+          <pre>372                        {
+373   // Cleanup keyboard input if it was initialized
+374   if (g_keyboard_enabled) {
+375     ui_controller_remove(UI_SCREEN_HELP);
+376     ui_controller_remove(UI_SCREEN_MEDIA);
+377     g_keyboard_enabled = false;
+378   }
+379
+380   // Cleanup optional local media capture context if it was created
+381   if (g_display_capture_ctx) {
+382     session_capture_destroy(g_display_capture_ctx);
+383     g_display_capture_ctx = NULL;
+384   }
+385
+386   // Display context is now managed by session_client_like framework
+387   // Do not destroy it here - the framework will handle cleanup
+388   g_display_ctx = NULL;
+389 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>display_cleanup()</b>,
-            <b>session_capture_destroy()</b>, <b>ui_controller_remove()</b>,
-            <b>UI_SCREEN_HELP</b>, and <b>UI_SCREEN_MEDIA</b>.
+            References <b>session_capture_destroy()</b>,
+            <b>ui_controller_remove()</b>, <b>UI_SCREEN_HELP</b>, and
+            <b>UI_SCREEN_MEDIA</b>.
           </p>
-          <p class="Pp">Referenced by <b>display_cleanup()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_display_disable_logging_for_first_frame_(">
@@ -402,14 +413,12 @@
               class="permalink"
               href="#void_display_disable_logging_for_first_frame_("
             >void display_disable_logging_for_first_frame (<b
-              >client_connection_t</b>
-              * connection)</a>
+              >client_connection_t</b> * connection)</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/display.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Disable terminal logging for first frame. Disables terminal logging
-            before clearing the display for the first frame to prevent log
-            output from interfering with ASCII display.
+            #include &lt;<b>src/client/display.c</b>&gt;<b>Disables terminal
+              logging before clearing the display for the first frame to prevent
+              log output from interfering with ASCII display.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -443,45 +452,41 @@
             <b>display_render_frame</b> &quot;Render ASCII frame&quot;
           </div>
           <p class="Pp">
-            Definition at line <b>287</b> of file <b>src/client/display.c</b>.
+            Definition at line <b>305</b> of file
+            <b>src/client/display.c</b>.
           </p>
-          <pre>
-287                                                                               {
-288   // Atomically check if this is the first frame and mark as not-first
-289   // Avoids TOCTOU race where multiple threads could both think they're first
-290   bool was_first_frame = atomic_exchange_bool(&amp;connection-&gt;display_first_frame, false);
-291
-292   if (was_first_frame) {
-293     // Disable terminal logging before clearing display and rendering first frame
-294     log_set_terminal_output(false);
-295
-296     // Signal the intro splash screen to stop - first frame is ready to render
-297     splash_intro_done();
-298   }
-299 }</pre>
+          <pre>305                                                                               {
+306   // Atomically check if this is the first frame and mark as not-first
+307   // Avoids TOCTOU race where multiple threads could both think they're first
+308   bool was_first_frame =
+309       atomic_exchange_bool(&amp;connection-&gt;display_first_frame, false);
+310
+311   if (was_first_frame) {
+312     // Disable terminal logging before clearing display and rendering first
+313     // frame
+314     log_set_terminal_output(false);
+315
+316     // Signal the intro splash screen to stop - first frame is ready to render
+317     splash_intro_done();
+318   }
+319 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>atomic_exchange_bool()</b>,
-            <b>display_disable_logging_for_first_frame()</b>,
-            <b>client_connection::display_first_frame</b>,
+            References <b>client_connection::display_first_frame</b>,
             <b>log_set_terminal_output()</b>, and <b>splash_intro_done()</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>display_disable_logging_for_first_frame()</b>, and
-            <b>display_render_frame()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>display_render_frame()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_display_full_reset_()">
             <a class="permalink" href="#void_display_full_reset_()"
             >void display_full_reset ()</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/display.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Perform full display reset. Executes complete terminal reset
-            sequence for clean display state. Safe to call multiple times and
-            handles mode-specific behavior.
+            #include &lt;<b>src/client/display.c</b>&gt;<b>Executes complete
+              terminal reset sequence for clean display state. Safe to call
+              multiple times and handles mode-specific behavior.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -508,29 +513,28 @@
             connection&quot;
           </div>
           <p class="Pp">
-            Definition at line <b>261</b> of file <b>src/client/display.c</b>.
+            Definition at line <b>278</b> of file
+            <b>src/client/display.c</b>.
           </p>
-          <pre>
-261                           {
-262   if (g_display_ctx &amp;&amp; !should_exit()) {
-263     session_display_reset(g_display_ctx);
-264   }
-265 }</pre>
+          <pre>278                           {
+279   if (g_display_ctx &amp;&amp; !should_exit()) {
+280     session_display_reset(g_display_ctx);
+281   }
+282 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>display_full_reset()</b>,
-            <b>session_display_reset()</b>, and <b>should_exit()</b>.
+            References <b>session_display_reset()</b>, and
+            <b>should_exit()</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>display_full_reset()</b>, and
-            <b>server_connection_lost()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>server_connection_lost()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> display_has_tty ()</h2>
+          <h2 class="Ss" id="bool_display_has_tty_()">
+            <a class="permalink" href="#bool_display_has_tty_()"
+            >bool display_has_tty ()</a>
+          </h2>
           <p class="Pp">#include &lt;<b>src/client/display.c</b>&gt;<b></b></p>
-          <p class="Pp">Check if display has TTY capability.</p>
           <p class="Pp"><b>Returns</b></p>
           <div class="Bd-indent">
             true if TTY is available for interactive output, false otherwise
@@ -552,29 +556,22 @@
             webcam streaming requires a terminal for rendering.
           </div>
           <p class="Pp">
-            Definition at line <b>249</b> of file <b>src/client/display.c</b>.
+            Definition at line <b>268</b> of file
+            <b>src/client/display.c</b>.
           </p>
-          <pre>
-249                        {
-250   return session_display_has_tty(g_display_ctx);
-251 }</pre>
+          <pre>268 { return session_display_has_tty(g_display_ctx); }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>display_has_tty()</b>, and
-            <b>session_display_has_tty()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>display_has_tty()</b>.</p>
+          <p class="Pp">References <b>session_display_has_tty()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_display_init_()">
             <a class="permalink" href="#int_display_init_()"
             >int display_init ()</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/display.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Initialize what is necessary to display ascii frames. Initialize
-            display subsystem.
+            #include &lt;<b>src/client/display.c</b>&gt;<b>Initialize display
+              subsystem.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -619,7 +616,8 @@
               --<b>Character Palettes</b><b>: Select ASCII rendering palette</b>
             </li>
             <li>
-              --width, --height: Terminal dimensions (auto-detected if not set)
+              --<b>width</b><b>, </b>--<b>height</b><b>: Terminal dimensions
+                (auto-detected if not set)</b>
             </li>
             <li>
               --half-block: Enable 2x vertical resolution using half-block chars
@@ -636,8 +634,8 @@
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
             Called during client initialization before connection attempts. Must
-            be paired with
-            <b>display_cleanup()</b> for proper terminal restoration.
+            be paired with <b>display_cleanup()</b> for proper terminal
+            restoration.
           </div>
           <p class="Pp"><b>See also</b></p>
           <div class="Bd-indent">
@@ -645,84 +643,122 @@
             terminal&quot;
           </div>
           <p class="Pp">
-            Definition at line <b>184</b> of file <b>src/client/display.c</b>.
+            Definition at line <b>197</b> of file
+            <b>src/client/display.c</b>.
           </p>
-          <pre>
-184                    {
-185   // Build display configuration from options
-186   session_display_config_t config = {
-187       .snapshot_mode = GET_OPTION(snapshot_mode),
-188       .palette_type = GET_OPTION(palette_type),
-189       .custom_palette = GET_OPTION(palette_custom_set) ? GET_OPTION(palette_custom) : NULL,
-190       .color_mode = TERM_COLOR_AUTO // Will be overridden by command-line options
-191   };
-192
-193   // Create display context using session library
-194   g_display_ctx = session_display_create(&amp;config);
-195   if (!g_display_ctx) {
-196     SET_ERRNO(ERROR_DISPLAY, &quot;Failed to initialize display&quot;);
-197     return -1;
-198   }
-199
-200   // Check if client mode should load local media (--file or --url)
-201   const char *media_url = GET_OPTION(media_url);
-202   const char *media_file = GET_OPTION(media_file);
-203
-204   if ((media_url &amp;&amp; strlen(media_url) &gt; 0) || (media_file &amp;&amp; strlen(media_file) &gt; 0)) {
-205     // Client mode with local media file/URL - create capture context for keyboard controls
-206     session_capture_config_t capture_config = {0};
-207     capture_config.target_fps = 60;
-208     capture_config.resize_for_network = false;
-209     capture_config.should_exit_callback = NULL;
-210     capture_config.callback_data = NULL;
-211
-212     if (media_url &amp;&amp; strlen(media_url) &gt; 0) {
-213       capture_config.type = MEDIA_SOURCE_FILE;
-214       capture_config.path = media_url;
-215     } else {
-216       if (strcmp(media_file, &quot;-&quot;) == 0) {
-217         capture_config.type = MEDIA_SOURCE_STDIN;
-218         capture_config.path = NULL;
-219       } else {
-220         capture_config.type = MEDIA_SOURCE_FILE;
-221         capture_config.path = media_file;
-222       }
-223     }
-224
-225     capture_config.loop = GET_OPTION(media_loop);
-226     capture_config.initial_seek_timestamp = GET_OPTION(media_seek_timestamp);
-227
-228     g_display_capture_ctx = session_capture_create(&amp;capture_config);
-229     if (!g_display_capture_ctx) {
-230       log_warn(&quot;Failed to create capture context for local media - keyboard seek/pause disabled&quot;);
-231       g_display_capture_ctx = NULL;
-232     }
-233   }
-234
-235   // Keyboard is pre-initialized from asciichat_shared_init()
-236   // Only enable keyboard input if stdin is a TTY (avoid interfering with piped/redirected I/O)
-237   g_keyboard_enabled = terminal_is_stdin_tty();
-238
-239   return 0;
-240 }</pre>
+          <pre>197                    {
+198   // Build display configuration from options
+199   session_display_config_t config = {
+200       .snapshot_mode = GET_OPTION(snapshot_mode),
+201       .palette_type = GET_OPTION(palette_type),
+202       .custom_palette =
+203           GET_OPTION(palette_custom_set) ? GET_OPTION(palette_custom) : NULL,
+204       .color_mode =
+205           TERM_COLOR_AUTO // Will be overridden by command-line options
+206   };
+207
+208   // Create display context using session library
+209   g_display_ctx = session_display_create(&amp;config);
+210   if (!g_display_ctx) {
+211     SET_ERRNO(ERROR_DISPLAY, &quot;Failed to initialize display&quot;);
+212     return -1;
+213   }
+214
+215   // Check if client mode should load local media (--file or --url)
+216   const char *media_url = GET_OPTION(media_url);
+217   const char *media_file = GET_OPTION(media_file);
+218
+219   if ((media_url &amp;&amp; strlen(media_url) &gt; 0) ||
+220       (media_file &amp;&amp; strlen(media_file) &gt; 0)) {
+221     // Client mode with local media file/URL - create capture context for
+222     // keyboard controls
+223     session_capture_config_t capture_config = {0};
+224     capture_config.target_fps = 60;
+225     capture_config.resize_for_network = false;
+226     capture_config.should_exit_callback = NULL;
+227     capture_config.callback_data = NULL;
+228
+229     if (media_url &amp;&amp; strlen(media_url) &gt; 0) {
+230       capture_config.type = MEDIA_SOURCE_FILE;
+231       capture_config.path = media_url;
+232     } else {
+233       if (strcmp(media_file, &quot;-&quot;) == 0) {
+234         capture_config.type = MEDIA_SOURCE_STDIN;
+235         capture_config.path = NULL;
+236       } else {
+237         capture_config.type = MEDIA_SOURCE_FILE;
+238         capture_config.path = media_file;
+239       }
+240     }
+241
+242     capture_config.loop = GET_OPTION(media_loop);
+243     capture_config.initial_seek_timestamp = GET_OPTION(media_seek_timestamp);
+244
+245     g_display_capture_ctx = session_capture_create(&amp;capture_config);
+246     if (!g_display_capture_ctx) {
+247       log_warn(&quot;Failed to create capture context for local media - keyboard &quot;
+248                &quot;seek/pause disabled&quot;);
+249       g_display_capture_ctx = NULL;
+250     }
+251   }
+252
+253   // Keyboard is pre-initialized from asciichat_shared_init()
+254   // Only enable keyboard input if stdin is a TTY (avoid interfering with
+255   // piped/redirected I/O)
+256   g_keyboard_enabled = terminal_is_stdin_tty();
+257
+258   return 0;
+259 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>session_capture_config_t::callback_data</b>,
-            <b>display_init()</b>, <b>ERROR_DISPLAY</b>, <b>GET_OPTION</b>,
-            <b>session_capture_config_t::initial_seek_timestamp</b>,
-            <b>log_warn</b>, <b>session_capture_config_t::loop</b>,
-            <b>MEDIA_SOURCE_FILE</b>, <b>MEDIA_SOURCE_STDIN</b>,
-            <b>session_capture_config_t::path</b>,
+            <b>ERROR_DISPLAY</b>, <b>GET_OPTION</b>,
+            <b>session_capture_config_t::initial_seek_timestamp</b>, <b
+            >log_warn</b>,
+            <b>session_capture_config_t::loop</b>, <b>MEDIA_SOURCE_FILE</b>,
+            <b>MEDIA_SOURCE_STDIN</b>, <b>session_capture_config_t::path</b>,
             <b>session_capture_config_t::resize_for_network</b>,
             <b>session_capture_create()</b>, <b>session_display_create()</b>,
-            <b>SET_ERRNO</b>,
-            <b>session_capture_config_t::should_exit_callback</b>,
-            <b>session_capture_config_t::target_fps</b>, <b>TERM_COLOR_AUTO</b>,
-            <b>terminal_is_stdin_tty()</b>, and
-            <b>session_capture_config_t::type</b>.
+            <b>SET_ERRNO</b>, <b
+            >session_capture_config_t::should_exit_callback</b>,
+            <b>session_capture_config_t::target_fps</b>, <b
+            >terminal_is_stdin_tty()</b>, and <b
+            >session_capture_config_t::type</b>.
           </p>
-          <p class="Pp">Referenced by <b>display_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_display_poll_keyboard_(">
+            <a class="permalink" href="#void_display_poll_keyboard_("
+            >void display_poll_keyboard (<b>client_connection_t</b> *
+              connection)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/client/display.c</b>&gt;<b>Poll interactive
+              controls from the connection owner, independently of received
+              frames.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>355</b> of file
+            <b>src/client/display.c</b>.
+          </p>
+          <pre>355                                                             {
+356   if (!g_keyboard_enabled || !connection-&gt;display_context)
+357     return;
+358   keyboard_key_t key = ui_input_read_key(UI_SCREEN_MEDIA);
+359   if (key != KEY_NONE)
+360     session_handle_keyboard_input(connection-&gt;capture_context,
+361                                   connection-&gt;display_context, key);
+362 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>client_connection::capture_context</b>,
+            <b>client_connection::display_context</b>,
+            <b>session_handle_keyboard_input()</b>, <b>ui_input_read_key()</b>,
+            and
+            <b>UI_SCREEN_MEDIA</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_display_render_frame_(">
@@ -730,9 +766,9 @@
             >void display_render_frame (<b>client_connection_t</b> * connection,
               const char * frame_data)</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/display.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Render ASCII frame to display. Render ASCII frame to display
+            #include &lt;<b>src/client/display.c</b>&gt;<b>Render ASCII frame to
+              display</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -784,50 +820,50 @@
             <b>display_init</b> &quot;Initialize display subsystem&quot;
           </div>
           <p class="Pp">
-            Definition at line <b>313</b> of file <b>src/client/display.c</b>.
+            Definition at line <b>333</b> of file
+            <b>src/client/display.c</b>.
           </p>
-          <pre>
-313                                                                                    {
-314   if (!connection-&gt;display_context)
-315     return;
-316   if (!frame_data) {
-317     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Attempted to render NULL frame data&quot;);
-318     return;
-319   }
-320
-321   // Stop splash screen animation on first frame
-322   // This must be called BEFORE any frame rendering to prevent splash/frame flickering
-323   display_disable_logging_for_first_frame(connection);
-324
-325   // Help owns presentation while the connection owner continues polling input.
-326   if (keyboard_help_is_active(connection-&gt;display_context)) {
-327     keyboard_help_render(connection-&gt;display_context);
-328     return;
-329   }
-330   session_display_render_frame(connection-&gt;display_context, frame_data);
-331 }</pre>
+          <pre>334                                                   {
+335   if (!connection-&gt;display_context)
+336     return;
+337   if (!frame_data) {
+338     SET_ERRNO(ERROR_INVALID_PARAM, &quot;Attempted to render NULL frame data&quot;);
+339     return;
+340   }
+341
+342   // Stop splash screen animation on first frame
+343   // This must be called BEFORE any frame rendering to prevent splash/frame
+344   // flickering
+345   display_disable_logging_for_first_frame(connection);
+346
+347   // Help owns presentation while the connection owner continues polling input.
+348   if (keyboard_help_is_active(connection-&gt;display_context)) {
+349     keyboard_help_render(connection-&gt;display_context);
+350     return;
+351   }
+352   session_display_render_frame(connection-&gt;display_context, frame_data);
+353 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>client_connection::display_context</b>,
             <b>display_disable_logging_for_first_frame()</b>,
-            <b>display_render_frame()</b>, <b>ERROR_INVALID_PARAM</b>,
-            <b>keyboard_help_is_active()</b>, <b>keyboard_help_render()</b>,
-            <b>session_display_render_frame()</b>, and <b>SET_ERRNO</b>.
+            <b>ERROR_INVALID_PARAM</b>, <b>keyboard_help_is_active()</b>,
+            <b>keyboard_help_render()</b>, <b
+            >session_display_render_frame()</b>, and
+            <b>SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>display_render_frame()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_display_reset_for_new_connection_(">
             <a class="permalink" href="#void_display_reset_for_new_connection_("
-            >void display_reset_for_new_connection (<b>client_connection_t</b>
-              * connection)</a>
+            >void display_reset_for_new_connection (<b>client_connection_t</b> *
+              connection)</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/display.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Reset display state for new connection. Resets the first frame
-            tracking flag to prepare for a new connection. Call this when
-            starting a new connection to reset first frame tracking.
+            #include &lt;<b>src/client/display.c</b>&gt;<b>Resets the first
+              frame tracking flag to prepare for a new connection. Call this
+              when starting a new connection to reset first frame tracking.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -854,23 +890,20 @@
             connection&quot;
           </div>
           <p class="Pp">
-            Definition at line <b>275</b> of file <b>src/client/display.c</b>.
+            Definition at line <b>292</b> of file
+            <b>src/client/display.c</b>.
           </p>
-          <pre>
-275                                                                        {
-276   atomic_store_bool(&amp;connection-&gt;display_first_frame, true);
-277 }</pre>
+          <pre>292                                                                        {
+293   APP_CALLBACK_VOID(captions_reset);
+294   atomic_store_bool(&amp;connection-&gt;display_first_frame, true);
+295 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
-            References <b>atomic_store_bool()</b>,
-            <b>client_connection::display_first_frame</b>, and
-            <b>display_reset_for_new_connection()</b>.
+            References <b>APP_CALLBACK_VOID</b>, and
+            <b>client_connection::display_first_frame</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>client_protocol_start()</b>, and
-            <b>display_reset_for_new_connection()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>client_protocol_start()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void_display_set_context_(">
@@ -878,18 +911,17 @@
             >void display_set_context (<b>session_display_ctx_t</b> *
               display_ctx)</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/client/display.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Set the display context created by session_client_like framework.
-            Set the display context (framework integration).
+            #include &lt;<b>src/client/display.c</b>&gt;<b>Set the display
+              context (framework integration).</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">
             Client mode doesn't create its own display context anymore. Instead,
             <b>session_client_like_run()</b> creates it and passes it to
-            client_run(). This setter allows client_run() to make the
-            framework-created context available to protocol threads that need to
-            render frames.
+            <b>client_run()</b>. This setter allows <b>client_run()</b> to make
+            the framework-created context available to protocol threads that
+            need to render frames.
           </p>
           <p class="Pp"></p>
           <p class="Pp"><b>Parameters</b></p>
@@ -898,7 +930,7 @@
             NULL)
           </div>
           <p class="Pp">
-            Called by client_run() to pass the display context created by
+            Called by <b>client_run()</b> to pass the display context created by
             <b>session_client_like_run()</b> to the display module so protocol
             threads can render frames.
           </p>
@@ -908,20 +940,29 @@
             <i>display_ctx</i> Display context from framework (may be NULL)
           </div>
           <p class="Pp">
-            Definition at line <b>165</b> of file <b>src/client/display.c</b>.
+            Definition at line <b>177</b> of file
+            <b>src/client/display.c</b>.
           </p>
-          <pre>
-165                                                              {
-166   g_display_ctx = display_ctx;
-167   g_keyboard_enabled = display_ctx &amp;&amp; terminal_is_stdin_tty();
-168 }</pre>
+          <pre>177                                                              {
+178   g_display_ctx = display_ctx;
+179   g_keyboard_enabled = display_ctx &amp;&amp; terminal_is_stdin_tty();
+180 }</pre>
           <pre></pre>
           <p class="Pp"></p>
-          <p class="Pp">
-            References <b>display_set_context()</b>, and
-            <b>terminal_is_stdin_tty()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>display_set_context()</b>.</p>
+          <p class="Pp">References <b>terminal_is_stdin_tty()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Variable_Documentation">
+          <a class="permalink" href="#Variable_Documentation"
+          >Variable Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="tty_info_t_g_tty_info">
+            <a class="permalink" href="#tty_info_t_g_tty_info"
+            >tty_info_t g_tty_info [extern]</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/client/display.h</b>&gt;<b></b></p>
         </section>
       </section>
       <section class="Sh">
@@ -933,7 +974,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

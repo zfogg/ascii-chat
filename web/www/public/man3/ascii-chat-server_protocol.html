@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server_protocol(3)</title>
   </head>
@@ -58,10 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">server_protocol - Protocol Handler</p>
+        <p class="Pp">server_protocol - Server Protocol Handler</p>
         <p class="Pp">
           <br />
-          - &#x1F4E1; Network packet processing and protocol implementation
+          - Server packet dispatch and protocol handling.
         </p>
         <p class="Pp"></p>
       </section>
@@ -75,9 +47,28 @@
           </h2>
           <br />
           <p class="Pp">
-            file <b>protocol.h</b>
+            file <b>protocol.c</b>
+            <br />
+            &#x1F4E1; Server packet processor: client communication handling,
+            protocol state management, and packet dispatch file <b
+            >protocol.h</b>
             <br />
             Server packet processing and protocol implementation.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>SERVER_PROTOCOL_REASON_BUFFER_SIZE</b> 257
+            <br />
+            #define <b>SERVER_PROTOCOL_PRETTY_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>SERVER_PROTOCOL_SIZE_BUFFER_SIZE</b> 32
+            <br />
             <br />
           </p>
         </section>
@@ -87,15 +78,92 @@
           </h2>
           <br />
           <p class="Pp">
-            void <b>handle_audio_opus_batch_packet</b> (<b>client_info_t</b>
+            void <b>disconnect_client_for_bad_data</b> (<b>client_info_t</b>
+            *client, const char *format,...)
+            <br />
+            void <b>handle_client_join_packet</b> (<b>client_info_t</b> *client,
+            const void *data, size_t len)
+            <br />
+            Process CLIENT_JOIN packet - client announces identity and
+            capabilities. void
+            <b>handle_protocol_version_packet</b> (<b>client_info_t</b> *client,
+            const void *data, size_t len)
+            <br />
+            Process PROTOCOL_VERSION packet - validate protocol compatibility.
+            void
+            <b>handle_client_leave_packet</b> (<b>client_info_t</b> *client,
+            const void *data, size_t len)
+            <br />
+            Process CLIENT_LEAVE packet - handle clean client disconnect. void
+            <b>handle_stream_start_packet</b> (<b>client_info_t</b> *client,
+            const void *data, size_t len)
+            <br />
+            Process STREAM_START packet - client requests to begin media
+            transmission. void <b>handle_stream_stop_packet</b> (<b
+            >client_info_t</b> *client, const void *data, size_t len)
+            <br />
+            Process STREAM_STOP packet - client requests to halt media
+            transmission. void
+            <b>handle_ping_packet</b> (<b>client_info_t</b> *client, const void
+            *data, size_t len)
+            <br />
+            Handle PING packet - respond with PONG. void <b
+            >handle_pong_packet</b>
+            (<b>client_info_t</b> *client, const void *data, size_t len)
+            <br />
+            Handle PONG packet - client acknowledged our PING. void
+            <b>handle_image_frame_packet</b> (<b>client_info_t</b> *client,
+            const void *data, size_t len)
+            <br />
+            Process IMAGE_FRAME packet - store client's video data for
+            rendering. void
+            <b>handle_image_frame_h265_packet</b> (<b>client_info_t</b> *client,
+            const void *data, size_t len)
+            <br />
+            Process H.265-encoded image frame from client. void <b
+            >handle_audio_packet</b>
+            (<b>client_info_t</b> *client, const void *data, size_t len)
+            <br />
+            Process AUDIO packet - store single audio sample batch (legacy
+            format). void
+            <b>handle_remote_log_packet_from_client</b> (<b>client_info_t</b>
             *client, const void *data, size_t len)
             <br />
+            void <b>handle_audio_batch_packet</b> (<b>client_info_t</b> *client,
+            const void *data, size_t len)
+            <br />
+            Process AUDIO_BATCH packet - store efficiently batched audio
+            samples. void
+            <b>handle_audio_opus_batch_packet</b> (<b>client_info_t</b> *client,
+            const void *data, size_t len)
+            <br />
             Process AUDIO_OPUS_BATCH packet - efficient Opus-encoded audio batch
-            from client. void
-            <b>handle_audio_opus_packet</b> (<b>client_info_t</b> *client, const
-            void *data, size_t len)
+            from client. void <b>handle_audio_opus_packet</b> (<b
+            >client_info_t</b> *client, const void *data, size_t len)
             <br />
             Process AUDIO_OPUS packet - decode single Opus frame from client.
+            void
+            <b>handle_client_capabilities_packet</b> (<b>client_info_t</b>
+            *client, const void *data, size_t len)
+            <br />
+            <b>asciichat_error_t</b> <b>handle_runtime_settings</b> (<b
+            >client_info_t</b>
+            *client, const void *data, size_t length)
+            <br />
+            void <b>handle_size_packet</b> (<b>client_info_t</b> *client, const
+            void *data, size_t len)
+            <br />
+            Process terminal size update packet - handle client window resize.
+            int
+            <b>send_server_state_to_client</b> (<b>client_info_t</b> *client)
+            <br />
+            Send current server state to a specific client. void
+            <b>broadcast_clear_console_to_all_clients</b> (void)
+            <br />
+            Signal all active clients to clear their displays before next video
+            frame. void <b>handle_image_frame_h264_packet</b> (<b
+            >client_info_t</b> *client, const void *data, size_t len)
+            <br />
             <br />
           </p>
         </section>
@@ -105,11 +173,54 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          &#x1F4E1; Network packet processing and protocol implementation
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SERVER_PROTOCOL_PRETTY_BUFFER_SIZE___64">
+            <a
+              class="permalink"
+              href="#_define_SERVER_PROTOCOL_PRETTY_BUFFER_SIZE___64"
+            >#define SERVER_PROTOCOL_PRETTY_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>120</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>handle_image_frame_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SERVER_PROTOCOL_REASON_BUFFER_SIZE___257">
+            <a
+              class="permalink"
+              href="#_define_SERVER_PROTOCOL_REASON_BUFFER_SIZE___257"
+            >#define SERVER_PROTOCOL_REASON_BUFFER_SIZE 257</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>119</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>handle_client_leave_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SERVER_PROTOCOL_SIZE_BUFFER_SIZE___32">
+            <a
+              class="permalink"
+              href="#_define_SERVER_PROTOCOL_SIZE_BUFFER_SIZE___32"
+            >#define SERVER_PROTOCOL_SIZE_BUFFER_SIZE 32</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>121</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>handle_image_frame_packet()</b>.</p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Function_Documentation">
@@ -117,17 +228,406 @@
           >Function Documentation</a>
         </h1>
         <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_broadcast_clear_console_to_all_clients_(void_)"
+          >
+            <a
+              class="permalink"
+              href="#void_broadcast_clear_console_to_all_clients_(void_)"
+            >void broadcast_clear_console_to_all_clients (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Sets the
+              needs_display_clear flag for all currently connected and active
+              clients. This is used when the grid layout changes (clients
+              join/leave) to ensure all clients clear their displays before
+              receiving frames with the new layout.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">ARCHITECTURE:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Uses atomic flag (needs_display_clear) instead of packet queue
+            </li>
+            <li>
+              Send thread checks flag and sends CLEAR_CONSOLE before next video
+              frame
+            </li>
+            <li>
+              Guarantees CLEAR_CONSOLE arrives before new grid layout frame
+            </li>
+          </ul>
+          <p class="Pp">SYNCHRONIZATION:</p>
+          <ul class="Bl-bullet">
+            <li>Acquires g_client_manager_rwlock for reading</li>
+            <li>Uses atomic operations for flag setting (no mutex needed)</li>
+            <li>Thread-safe access to client list</li>
+          </ul>
+          <p class="Pp">USAGE SCENARIO:</p>
+          <ul class="Bl-bullet">
+            <li>Called when active video source count changes</li>
+            <li>Ensures all clients clear before new grid layout is sent</li>
+            <li>Prevents visual artifacts from old content</li>
+          </ul>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This function iterates all clients but only flags active ones
+            <p class="Pp"></p>
+            <p class="Pp">Non-blocking - just sets atomic flags</p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>2058</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>2058                                                   {
+2059   SET_ERRNO(ERROR_INVALID_STATE, &quot;Unexpected console clear broadcast&quot;);
+2060   log_warn(&quot;CLEAR_CONSOLE is now sent from render threads, not broadcast&quot;);
+2061 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_STATE</b>, <b>log_warn</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_disconnect_client_for_bad_data_(">
+            <a class="permalink" href="#void_disconnect_client_for_bad_data_("
+            >void disconnect_client_for_bad_data (<b>client_info_t</b> * client,
+              const char * format, ...)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>171</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>172                                          {
+173   if (!client) {
+174     return;
+175   }
+176
+177   protocol_cleanup_thread_locals();
+178
+179   // Atomically set the disconnect flag and get the old value
+180   // This ensures only one thread proceeds to disconnect (the first one)
+181   bool already_requested =
+182       atomic_exchange_bool(&amp;client-&gt;protocol_disconnect_requested, true);
+183   if (already_requested) {
+184     return; // Already disconnecting, don't do it again
+185   }
+186
+187   char reason[BUFFER_SIZE_SMALL] = {0};
+188   if (format) {
+189     va_list args;
+190     va_start(args, format);
+191     safe_vsnprintf(reason, sizeof(reason), format, args);
+192     va_end(args);
+193   } else {
+194     SAFE_STRNCPY(reason, &quot;Protocol violation&quot;, sizeof(reason));
+195   }
+196
+197   const char *reason_str = reason[0] != '\0' ? reason : &quot;Protocol violation&quot;;
+198   const char *client_id = client-&gt;client_id;
+199
+200   log_warn(&quot;Disconnecting client %s due to protocol violation: %s&quot;, client_id,
+201            reason_str);
+202   mutex_lock(&amp;client-&gt;send_mutex);
+203   if (client-&gt;transport)
+204     acip_send_error(client-&gt;transport, ERROR_NETWORK_PROTOCOL, reason_str);
+205   mutex_unlock(&amp;client-&gt;send_mutex);
+206
+207   log_debug(&quot;Setting active=false (client_id=%s, reason=%s)&quot;, client_id,
+208             reason_str);
+209   atomic_store_bool(&amp;client-&gt;active, false);
+210   atomic_store_bool(&amp;client-&gt;shutting_down, true);
+211   network_connection_request_stop(client-&gt;network_connection);
+212   atomic_store_bool(&amp;client-&gt;video_render_thread_running, false);
+213   atomic_store_bool(&amp;client-&gt;audio_render_thread_running, false);
+214 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_send_error()</b>, <b>client_info::active</b>,
+            <b>args</b>, <b>client_info::audio_render_thread_running</b>,
+            <b>BUFFER_SIZE_SMALL</b>, <b>client_info::client_id</b>,
+            <b>ERROR_NETWORK_PROTOCOL</b>, <b>log_debug</b>, <b>log_warn</b>,
+            <b>client_info::network_connection</b>,
+            <b>network_connection_request_stop()</b>,
+            <b>client_info::protocol_disconnect_requested</b>, <b
+            >SAFE_STRNCPY</b>,
+            <b>client_info::send_mutex</b>, <b>client_info::shutting_down</b>,
+            <b>client_info::transport</b>, and
+            <b>client_info::video_render_thread_running</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>handle_audio_batch_packet()</b>,
+            <b>handle_audio_opus_batch_packet()</b>, <b
+            >handle_audio_opus_packet()</b>,
+            <b>handle_client_capabilities_packet()</b>,
+            <b>handle_client_join_packet()</b>, <b
+            >handle_image_frame_h264_packet()</b>,
+            <b>handle_image_frame_h265_packet()</b>, <b
+            >handle_image_frame_packet()</b>,
+            <b>handle_protocol_version_packet()</b>,
+            <b>handle_remote_log_packet_from_client()</b>, and
+            <b>process_decrypted_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_audio_batch_packet_(">
+            <a class="permalink" href="#void_handle_audio_batch_packet_("
+            >void handle_audio_batch_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Handles the
+              optimized audio packet format that bundles multiple sample chunks
+              into a single packet. This reduces packet overhead and improves
+              network efficiency for audio streaming.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET STRUCTURE EXPECTED:</p>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd><b>audio_batch_packet_t</b> header:</dd>
+          </dl>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd>
+              <b>uint32_t</b> batch_count: Number of sample chunks in this batch
+            </dd>
+            <dt>&#x2022;</dt>
+            <dd>
+              <b>uint32_t</b> total_samples: Total number of float samples
+            </dd>
+            <dt>&#x2022;</dt>
+            <dd>
+              <b>uint32_t</b> sample_rate: Samples per second (typically 44100)
+            </dd>
+            <dt>&#x2022;</dt>
+            <dd>
+              <b>uint32_t</b> channels: Number of audio channels (1 = mono)
+            </dd>
+          </dl>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd>float samples[total_samples]: IEEE 754 sample data</dd>
+          </dl>
+          <p class="Pp">PERFORMANCE ADVANTAGES:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Reduces packet count by 5-10x compared to single audio packets
+            </li>
+            <li>Lower network overhead and CPU context switching</li>
+            <li>Better burst tolerance with larger buffers</li>
+          </ul>
+          <p class="Pp">VALIDATION PERFORMED:</p>
+          <ul class="Bl-bullet">
+            <li>Header size matches <b>audio_batch_packet_t</b></li>
+            <li>Total packet size matches header + samples</li>
+            <li>Sample count is within reasonable bounds</li>
+            <li>Client is authorized to send audio</li>
+          </ul>
+          <p class="Pp">BUFFER MANAGEMENT:</p>
+          <ul class="Bl-bullet">
+            <li>Extracts samples from packet payload</li>
+            <li>
+              Stores in client-&gt;incoming_audio_buffer (same as single format)
+            </li>
+            <li>Ring buffer automatically handles overflow</li>
+            <li><b>mixer.c</b> consumes batched samples identically</li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>Invalid batch headers are logged and packet dropped</li>
+            <li>Oversized batches are rejected (prevents DoS)</li>
+            <li>Buffer allocation failures are handled gracefully</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Source client providing batched audio data
+            <br />
+            <i>data</i> Packet payload containing batch header and samples
+            <br />
+            <i>len</i> Total size of packet payload in bytes
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This is the preferred audio packet format
+            <p class="Pp"></p>
+            <p class="Pp">
+              Batching is transparent to audio processing pipeline
+            </p>
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>handle_audio_packet()</b> For legacy single-batch format
+            <p class="Pp"></p>
+            <p class="Pp">
+              <b>AUDIO_BATCH_SAMPLES</b> For maximum batch size constant
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>1294</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>1295                                            {
+1296   // Log every audio batch packet reception
+1297   log_debug_every(LOG_RATE_DEFAULT,
+1298                   &quot;Received audio batch packet from client %s (len=%zu, &quot;
+1299                   &quot;is_sending_audio=%d)&quot;,
+1300                   client-&gt;client_id, len,
+1301                   atomic_load_bool(&amp;client-&gt;is_sending_audio));
+1302
+1303   VALIDATE_NOTNULL_DATA(client, data, &quot;AUDIO_BATCH&quot;);
+1304   VALIDATE_MIN_SIZE(client, len, sizeof(audio_batch_packet_t), &quot;AUDIO_BATCH&quot;);
+1305   VALIDATE_AUDIO_STREAM_ENABLED(client, &quot;AUDIO_BATCH&quot;);
+1306
+1307   // Parse batch header using utility function
+1308   audio_batch_info_t batch_info;
+1309   asciichat_error_t parse_result =
+1310       audio_parse_batch_header(data, len, &amp;batch_info);
+1311   if (parse_result != ASCIICHAT_OK) {
+1312     disconnect_client_for_bad_data(client,
+1313                                    &quot;Failed to parse audio batch header&quot;);
+1314     return;
+1315   }
+1316
+1317   uint32_t packet_batch_count = batch_info.batch_count;
+1318   uint32_t total_samples = batch_info.total_samples;
+1319   uint32_t sample_rate = batch_info.sample_rate;
+1320   if (sample_rate != AUDIO_SAMPLE_RATE ||
+1321       (batch_info.channels != 1 &amp;&amp; batch_info.channels != 2) ||
+1322       total_samples % batch_info.channels) {
+1323     disconnect_client_for_bad_data(client, &quot;Unsupported PCM audio format&quot;);
+1324     return;
+1325   }
+1326
+1327   (void)packet_batch_count;
+1328   (void)sample_rate;
+1329
+1330   VALIDATE_NONZERO(client, packet_batch_count, &quot;batch_count&quot;, &quot;AUDIO_BATCH&quot;);
+1331   VALIDATE_NONZERO(client, total_samples, &quot;total_samples&quot;, &quot;AUDIO_BATCH&quot;);
+1332
+1333   size_t samples_bytes = 0;
+1334   if (safe_size_mul(total_samples, sizeof(uint32_t), &amp;samples_bytes)) {
+1335     disconnect_client_for_bad_data(
+1336         client, &quot;AUDIO_BATCH sample size overflow (samples=%u)&quot;, total_samples);
+1337     return;
+1338   }
+1339
+1340   size_t expected_size = sizeof(audio_batch_packet_t) + samples_bytes;
+1341   if (len != expected_size) {
+1342     disconnect_client_for_bad_data(
+1343         client, &quot;AUDIO_BATCH length mismatch: got %zu expected %zu&quot;, len,
+1344         expected_size);
+1345     return;
+1346   }
+1347
+1348   // Bounds check to prevent integer overflow on allocation
+1349   // Maximum allowed samples: AUDIO_BATCH_SAMPLES * 2 (2048 samples)
+1350   // This prevents total_samples * sizeof(float) from exceeding 8KB
+1351   const uint32_t MAX_AUDIO_SAMPLES = AUDIO_BATCH_SAMPLES * 2;
+1352   if (total_samples &gt; MAX_AUDIO_SAMPLES) {
+1353     disconnect_client_for_bad_data(client,
+1354                                    &quot;AUDIO_BATCH too many samples: %u (max: %u)&quot;,
+1355                                    total_samples, MAX_AUDIO_SAMPLES);
+1356     return;
+1357   }
+1358
+1359   const uint8_t *samples_ptr =
+1360       (const uint8_t *)data + sizeof(audio_batch_packet_t);
+1361
+1362   // Safe allocation: total_samples is bounded above, so multiplication won't
+1363   // overflow
+1364   size_t alloc_size = (size_t)total_samples * AUDIO_CHANNELS * sizeof(float);
+1365   float *samples = SAFE_MALLOC(alloc_size, float *);
+1366   if (!samples) {
+1367     SET_ERRNO(ERROR_MEMORY,
+1368               &quot;Failed to allocate memory for audio sample conversion&quot;);
+1369     return;
+1370   }
+1371
+1372   // Use helper function to dequantize samples
+1373   asciichat_error_t dq_result =
+1374       audio_dequantize_samples(samples_ptr, total_samples, samples);
+1375   if (dq_result != ASCIICHAT_OK) {
+1376     SAFE_FREE(samples);
+1377     return;
+1378   }
+1379
+1380 #ifndef NDEBUG
+1381   static int recv_count = 0;
+1382   recv_count++;
+1383   if (recv_count % 100 == 0) {
+1384     uint32_t raw0 =
+1385         bytes_read_u32_unaligned(samples_ptr + 0 * sizeof(uint32_t));
+1386     uint32_t raw1 =
+1387         bytes_read_u32_unaligned(samples_ptr + 1 * sizeof(uint32_t));
+1388     uint32_t raw2 =
+1389         bytes_read_u32_unaligned(samples_ptr + 2 * sizeof(uint32_t));
+1390     int32_t scaled0 = (int32_t)NET_TO_HOST_U32(raw0);
+1391     int32_t scaled1 = (int32_t)NET_TO_HOST_U32(raw1);
+1392     int32_t scaled2 = (int32_t)NET_TO_HOST_U32(raw2);
+1393     log_debug_every(
+1394         US_PER_SEC_INT,
+1395         &quot;RECV: network[0]=0x%08x, network[1]=0x%08x, network[2]=0x%08x&quot;, raw0,
+1396         raw1, raw2);
+1397     log_debug_every(US_PER_SEC_INT,
+1398                     &quot;RECV: scaled[0]=%d, scaled[1]=%d, scaled[2]=%d&quot;, scaled0,
+1399                     scaled1, scaled2);
+1400     log_debug_every(US_PER_SEC_INT,
+1401                     &quot;RECV: samples[0]=%.6f, samples[1]=%.6f, samples[2]=%.6f&quot;,
+1402                     samples[0], samples[1], samples[2]);
+1403   }
+1404 #endif
+1405
+1406   if (client-&gt;incoming_audio_buffer) {
+1407     uint32_t frames = total_samples / batch_info.channels;
+1408     (void)audio_convert_channels(samples, frames, batch_info.channels, samples,
+1409                                  AUDIO_CHANNELS);
+1410     asciichat_error_t write_result = audio_ring_buffer_write(
+1411         client-&gt;incoming_audio_buffer, samples, frames * AUDIO_CHANNELS);
+1412     if (write_result != ASCIICHAT_OK) {
+1413       log_error(&quot;Failed to write decoded audio batch to buffer: %s&quot;,
+1414                 asciichat_error_format(NULL, write_result));
+1415     }
+1416   }
+1417
+1418   SAFE_FREE(samples);
+1419 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_error_format()</b>, <b>ASCIICHAT_OK</b>,
+            <b>AUDIO_BATCH_SAMPLES</b>, <b>AUDIO_CHANNELS</b>,
+            <b>audio_convert_channels()</b>, <b>audio_dequantize_samples()</b>,
+            <b>audio_parse_batch_header()</b>, <b>audio_ring_buffer_write()</b>,
+            <b>AUDIO_SAMPLE_RATE</b>, <b>audio_batch_info_t::batch_count</b>,
+            <b>audio_batch_info_t::channels</b>, <b>client_info::client_id</b>,
+            <b>disconnect_client_for_bad_data()</b>, <b>ERROR_MEMORY</b>,
+            <b>client_info::incoming_audio_buffer</b>,
+            <b>client_info::is_sending_audio</b>, <b>log_debug_every</b>,
+            <b>log_error</b>, <b>LOG_RATE_DEFAULT</b>, <b>NET_TO_HOST_U32</b>,
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b>safe_size_mul</b>,
+            <b>audio_batch_info_t::sample_rate</b>, <b>SET_ERRNO</b>,
+            <b>audio_batch_info_t::total_samples</b>, <b>US_PER_SEC_INT</b>,
+            <b>VALIDATE_AUDIO_STREAM_ENABLED</b>, <b>VALIDATE_MIN_SIZE</b>,
+            <b>VALIDATE_NONZERO</b>, and <b>VALIDATE_NOTNULL_DATA</b>.
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="void_handle_audio_opus_batch_packet_(">
             <a class="permalink" href="#void_handle_audio_opus_batch_packet_("
             >void handle_audio_opus_batch_packet (<b>client_info_t</b> * client,
               const void * data, size_t len)</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Process AUDIO_OPUS_BATCH packet - efficient Opus-encoded audio batch
-            from client. Handles batched Opus-encoded audio frames sent by the
-            client. This provides ~98% bandwidth reduction compared to raw PCM
-            audio while maintaining excellent audio quality.
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Handles batched
+              Opus-encoded audio frames sent by the client. This provides ~98%
+              bandwidth reduction compared to raw PCM audio while maintaining
+              excellent audio quality.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">PACKET STRUCTURE EXPECTED:</p>
@@ -183,168 +683,198 @@
           </div>
           <p class="Pp"><b>See also</b></p>
           <div class="Bd-indent">
-            av_receive_audio_opus_batch() For <b>Packet Types</b>
-            parsing
+            av_receive_audio_opus_batch() For packet parsing
             <p class="Pp"></p>
             <p class="Pp"><b>opus_codec_decode()</b> For Opus decoding</p>
             <p class="Pp"></p>
             <p class="Pp">
-              <b>handle_audio_batch_packet()</b> For raw PCM <b>Audio</b> batch
+              <b>handle_audio_batch_packet()</b> For raw PCM <b>audio</b> batch
               handling
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>1303</b> of file <b>server/protocol.c</b>.
+            Definition at line <b>1459</b> of file
+            <b>server/protocol.c</b>.
           </p>
-          <pre>
-1303                                                                                          {
-1304   log_debug_every(LOG_RATE_SLOW, &quot;Received Opus audio batch from client %s (len=%zu)&quot;, client-&gt;client_id, len);
-1305
-1306   VALIDATE_NOTNULL_DATA(client, data, &quot;AUDIO_OPUS_BATCH&quot;);
-1307   VALIDATE_AUDIO_STREAM_ENABLED(client, &quot;AUDIO_OPUS_BATCH&quot;);
-1308   VALIDATE_RESOURCE_INITIALIZED(client, client-&gt;opus_decoder, &quot;Opus decoder&quot;);
-1309
-1310   // Parse Opus batch packet
-1311   const uint8_t *opus_data = NULL;
-1312   size_t opus_size = 0;
-1313   const uint16_t *frame_sizes = NULL;
-1314   int sample_rate = 0;
-1315   int frame_duration = 0;
-1316   int frame_count = 0;
-1317
-1318   asciichat_error_t result = packet_parse_opus_batch(data, len, &amp;opus_data, &amp;opus_size, &amp;frame_sizes, &amp;sample_rate,
-1319                                                      &amp;frame_duration, &amp;frame_count);
-1320
-1321   if (result != ASCIICHAT_OK) {
-1322     disconnect_client_for_bad_data(client, &quot;Failed to parse AUDIO_OPUS_BATCH packet&quot;);
-1323     return;
-1324   }
-1325
-1326   VALIDATE_NONZERO(client, frame_count, &quot;frame_count&quot;, &quot;AUDIO_OPUS_BATCH&quot;);
-1327   VALIDATE_NONZERO(client, opus_size, &quot;opus_size&quot;, &quot;AUDIO_OPUS_BATCH&quot;);
-1328
-1329   // Calculate samples per frame (20ms @ 48kHz = OPUS_FRAME_SAMPLES samples)
-1330   int samples_per_frame = (sample_rate * frame_duration) / 1000 * AUDIO_CHANNELS;
-1331   VALIDATE_RANGE(client, samples_per_frame, 1, AUDIO_OPUS_MAX_DECODE_SAMPLES * AUDIO_CHANNELS, &quot;samples_per_frame&quot;,
-1332                  &quot;AUDIO_OPUS_BATCH&quot;);
-1333
-1334   // Use static buffer for common case to avoid malloc in hot path
-1335   // Typical batches: 1-32 frames of OPUS_FRAME_SAMPLES samples = up to 30,720 samples
-1336   // Static buffer holds 32 frames @ 48kHz 20ms = 30,720 samples (120KB)
-1337 #define OPUS_DECODE_STATIC_MAX_SAMPLES (32 * OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)
-1338   // Each client receive thread decodes independently. Sharing this scratch
-1339   // buffer lets concurrent clients overwrite one another's PCM before it is
-1340   // written to their source rings.
-1341   static _Thread_local float static_decode_buffer[OPUS_DECODE_STATIC_MAX_SAMPLES];
-1342
-1343   size_t total_samples = (size_t)samples_per_frame * (size_t)frame_count;
-1344   float *decoded_samples;
-1345   bool used_malloc = false;
-1346
-1347   if (total_samples &lt;= OPUS_DECODE_STATIC_MAX_SAMPLES) {
-1348     decoded_samples = static_decode_buffer;
-1349   } else {
-1350     // Unusual large batch - fall back to malloc
-1351     log_warn(&quot;Client %s: Large audio batch requires malloc (%zu samples)&quot;, client-&gt;client_id, total_samples);
-1352     decoded_samples = SAFE_MALLOC(total_samples * sizeof(float), float *);
-1353     if (!decoded_samples) {
-1354       SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate buffer for Opus decoded samples&quot;);
-1355       return;
-1356     }
-1357     used_malloc = true;
-1358   }
-1359
-1360   // Decode each Opus frame using frame_sizes array
-1361   int total_decoded = 0;
-1362   size_t opus_offset = 0;
-1363
-1364   for (int i = 0; i &lt; frame_count; i++) {
-1365     // Get exact frame size from frame_sizes array (convert from network byte order)
-1366     size_t frame_size = (size_t)NET_TO_HOST_U16(frame_sizes[i]);
-1367
-1368     // DEBUG: Log the actual bytes of each Opus frame
-1369     if (frame_size &gt; 0) {
-1370       log_debug_every(LOG_RATE_DEFAULT, &quot;Client %s: Opus frame %d: size=%zu, first_bytes=[0x%02x,0x%02x,0x%02x,0x%02x]&quot;,
-1371                       client-&gt;client_id, i, frame_size, opus_data[opus_offset] &amp; 0xFF,
-1372                       frame_size &gt; 1 ? (opus_data[opus_offset + 1] &amp; 0xFF) : 0,
-1373                       frame_size &gt; 2 ? (opus_data[opus_offset + 2] &amp; 0xFF) : 0,
-1374                       frame_size &gt; 3 ? (opus_data[opus_offset + 3] &amp; 0xFF) : 0);
-1375     }
-1376
-1377     if (opus_offset + frame_size &gt; opus_size) {
-1378       log_error(&quot;Client %s: Frame %d size overflow (offset=%zu, frame_size=%zu, total=%zu)&quot;, client-&gt;client_id, i + 1,
-1379                 opus_offset, frame_size, opus_size);
-1380       if (used_malloc) {
-1381         SAFE_FREE(decoded_samples);
-1382       }
-1383       return;
-1384     }
-1385
-1386     // SECURITY: Bounds check before writing decoded samples to prevent buffer overflow
-1387     // An attacker could send malicious Opus frames that decode to more samples than expected
-1388     if ((size_t)total_decoded + (size_t)samples_per_frame &gt; total_samples) {
-1389       log_error(&quot;Client %s: Opus decode would overflow buffer (decoded=%d, frame_samples=%d, max=%zu)&quot;,
-1390                 client-&gt;client_id, total_decoded, samples_per_frame, total_samples);
-1391       if (used_malloc) {
-1392         SAFE_FREE(decoded_samples);
-1393       }
-1394       return;
-1395     }
-1396
-1397     int decoded_count = opus_codec_decode((opus_codec_t *)client-&gt;opus_decoder, &amp;opus_data[opus_offset], frame_size,
-1398                                           &amp;decoded_samples[total_decoded], samples_per_frame);
-1399
-1400     if (decoded_count &lt; 0) {
-1401       log_error(&quot;Client %s: Opus decoding failed for frame %d/%d (size=%zu)&quot;, client-&gt;client_id, i + 1, frame_count,
-1402                 frame_size);
-1403       if (used_malloc) {
-1404         SAFE_FREE(decoded_samples);
-1405       }
-1406       return;
-1407     }
-1408
-1409     total_decoded += decoded_count;
-1410     opus_offset += frame_size;
-1411   }
-1412
-1413   log_debug_every(LOG_RATE_DEFAULT, &quot;Client %s: Decoded %d Opus frames -&gt; %d samples&quot;, client-&gt;client_id, frame_count,
-1414                   total_decoded);
-1415
-1416   // DEBUG: Log sample values to detect all-zero issue
-1417   static _Thread_local int server_decode_count = 0;
-1418   server_decode_count++;
-1419   if (total_decoded &gt; 0 &amp;&amp; (server_decode_count &lt;= 10 || server_decode_count % 100 == 0)) {
-1420     float peak = 0.0f, rms = 0.0f;
-1421     for (int i = 0; i &lt; total_decoded &amp;&amp; i &lt; 100; i++) {
-1422       float abs_val = fabsf(decoded_samples[i]);
-1423       if (abs_val &gt; peak)
-1424         peak = abs_val;
-1425       rms += decoded_samples[i] * decoded_samples[i];
-1426     }
-1427     rms = sqrtf(rms / (total_decoded &gt; 100 ? 100 : total_decoded));
-1428     // Log first 4 bytes of Opus data to compare with client encode
-1429     log_debug_every(
-1430         US_PER_SEC_INT,
-1431         &quot;SERVER OPUS DECODE #%d from client %s: decoded_rms=%.6f, opus_first4=[0x%02x,0x%02x,0x%02x,0x%02x]&quot;,
-1432         server_decode_count, client-&gt;client_id, rms, opus_size &gt; 0 ? opus_data[0] : 0, opus_size &gt; 1 ? opus_data[1] : 0,
-1433         opus_size &gt; 2 ? opus_data[2] : 0, opus_size &gt; 3 ? opus_data[3] : 0);
-1434   }
-1435
-1436   // Write decoded samples to client's incoming audio buffer
-1437   // Note: audio_ring_buffer_write returns error code, not sample count
-1438   // Buffer overflow warnings are logged inside audio_ring_buffer_write if buffer is full
-1439   if (client-&gt;incoming_audio_buffer &amp;&amp; total_decoded &gt; 0) {
-1440     asciichat_error_t result = audio_ring_buffer_write(client-&gt;incoming_audio_buffer, decoded_samples, total_decoded);
-1441     if (result != ASCIICHAT_OK) {
-1442       log_error(&quot;Client %s: Failed to write decoded audio to buffer: %s&quot;, client-&gt;client_id,
-1443                 asciichat_error_format(NULL, result));
-1444     }
-1445   }
-1446
-1447   if (used_malloc) {
-1448     SAFE_FREE(decoded_samples);
-1449   }
-1450 }</pre>
+          <pre>1460                                                 {
+1461   log_debug_every(LOG_RATE_SLOW,
+1462                   &quot;Received Opus audio batch from client %s (len=%zu)&quot;,
+1463                   client-&gt;client_id, len);
+1464
+1465   VALIDATE_NOTNULL_DATA(client, data, &quot;AUDIO_OPUS_BATCH&quot;);
+1466   VALIDATE_AUDIO_STREAM_ENABLED(client, &quot;AUDIO_OPUS_BATCH&quot;);
+1467   VALIDATE_RESOURCE_INITIALIZED(client, client-&gt;opus_decoder, &quot;Opus decoder&quot;);
+1468
+1469   // Parse Opus batch packet
+1470   const uint8_t *opus_data = NULL;
+1471   size_t opus_size = 0;
+1472   const uint16_t *frame_sizes = NULL;
+1473   int sample_rate = 0;
+1474   int frame_duration = 0;
+1475   int frame_count = 0;
+1476
+1477   asciichat_error_t result =
+1478       packet_parse_opus_batch(data, len, &amp;opus_data, &amp;opus_size, &amp;frame_sizes,
+1479                               &amp;sample_rate, &amp;frame_duration, &amp;frame_count);
+1480
+1481   if (result != ASCIICHAT_OK) {
+1482     disconnect_client_for_bad_data(client,
+1483                                    &quot;Failed to parse AUDIO_OPUS_BATCH packet&quot;);
+1484     return;
+1485   }
+1486
+1487   VALIDATE_NONZERO(client, frame_count, &quot;frame_count&quot;, &quot;AUDIO_OPUS_BATCH&quot;);
+1488   VALIDATE_NONZERO(client, opus_size, &quot;opus_size&quot;, &quot;AUDIO_OPUS_BATCH&quot;);
+1489
+1490   // Calculate samples per frame (20ms @ 48kHz = OPUS_FRAME_SAMPLES samples)
+1491   int samples_per_frame =
+1492       (sample_rate * frame_duration) / 1000 * AUDIO_CHANNELS;
+1493   VALIDATE_RANGE(client, samples_per_frame, 1,
+1494                  AUDIO_OPUS_MAX_DECODE_SAMPLES * AUDIO_CHANNELS,
+1495                  &quot;samples_per_frame&quot;, &quot;AUDIO_OPUS_BATCH&quot;);
+1496
+1497   // Use static buffer for common case to avoid malloc in hot path
+1498   // Typical batches: 1-32 frames of OPUS_FRAME_SAMPLES samples = up to 30,720
+1499   // samples Static buffer holds 32 frames @ 48kHz 20ms = 30,720 samples (120KB)
+1500 #define OPUS_DECODE_STATIC_MAX_SAMPLES                                         \
+1501   (32 * OPUS_FRAME_SAMPLES * AUDIO_CHANNELS)
+1502   // Each client receive thread decodes independently. Sharing this scratch
+1503   // buffer lets concurrent clients overwrite one another's PCM before it is
+1504   // written to their source rings.
+1505   static _Thread_local float
+1506       static_decode_buffer[OPUS_DECODE_STATIC_MAX_SAMPLES];
+1507
+1508   size_t total_samples = (size_t)samples_per_frame * (size_t)frame_count;
+1509   float *decoded_samples;
+1510   bool used_malloc = false;
+1511
+1512   if (total_samples &lt;= OPUS_DECODE_STATIC_MAX_SAMPLES) {
+1513     decoded_samples = static_decode_buffer;
+1514   } else {
+1515     // Unusual large batch - fall back to malloc
+1516     log_warn(&quot;Client %s: Large audio batch requires malloc (%zu samples)&quot;,
+1517              client-&gt;client_id, total_samples);
+1518     decoded_samples = SAFE_MALLOC(total_samples * sizeof(float), float *);
+1519     if (!decoded_samples) {
+1520       SET_ERRNO(ERROR_MEMORY,
+1521                 &quot;Failed to allocate buffer for Opus decoded samples&quot;);
+1522       return;
+1523     }
+1524     used_malloc = true;
+1525   }
+1526
+1527   // Decode each Opus frame using frame_sizes array
+1528   int total_decoded = 0;
+1529   size_t opus_offset = 0;
+1530
+1531   for (int i = 0; i &lt; frame_count; i++) {
+1532     // Get exact frame size from frame_sizes array (convert from network byte
+1533     // order)
+1534     size_t frame_size = (size_t)NET_TO_HOST_U16(frame_sizes[i]);
+1535
+1536     // Validate frame against remaining payload before any read (including
+1537     // logging).
+1538     if (frame_size &gt; opus_size - opus_offset) {
+1539       log_error(&quot;Client %s: Frame %d size overflow (offset=%zu, &quot;
+1540                 &quot;frame_size=%zu, total=%zu)&quot;,
+1541                 client-&gt;client_id, i + 1, opus_offset, frame_size, opus_size);
+1542       if (used_malloc) {
+1543         SAFE_FREE(decoded_samples);
+1544       }
+1545       return;
+1546     }
+1547
+1548     // DEBUG: Log the actual bytes of each Opus frame
+1549     if (frame_size &gt; 0) {
+1550       log_debug_every(
+1551           LOG_RATE_DEFAULT,
+1552           &quot;Client %s: Opus frame %d: size=%zu, &quot;
+1553           &quot;first_bytes=[0x%02x,0x%02x,0x%02x,0x%02x]&quot;,
+1554           client-&gt;client_id, i, frame_size,
+1555           (unsigned int)opus_data[opus_offset] &amp; 0xFFU,
+1556           frame_size &gt; 1 ? ((unsigned int)opus_data[opus_offset + 1] &amp; 0xFFU)
+1557                          : 0U,
+1558           frame_size &gt; 2 ? ((unsigned int)opus_data[opus_offset + 2] &amp; 0xFFU)
+1559                          : 0U,
+1560           frame_size &gt; 3 ? ((unsigned int)opus_data[opus_offset + 3] &amp; 0xFFU)
+1561                          : 0U);
+1562     }
+1563
+1564     // SECURITY: Bounds check before writing decoded samples to prevent buffer
+1565     // overflow An attacker could send malicious Opus frames that decode to more
+1566     // samples than expected
+1567     if ((size_t)total_decoded + (size_t)samples_per_frame &gt; total_samples) {
+1568       log_error(&quot;Client %s: Opus decode would overflow buffer (decoded=%d, &quot;
+1569                 &quot;frame_samples=%d, max=%zu)&quot;,
+1570                 client-&gt;client_id, total_decoded, samples_per_frame,
+1571                 total_samples);
+1572       if (used_malloc) {
+1573         SAFE_FREE(decoded_samples);
+1574       }
+1575       return;
+1576     }
+1577
+1578     int decoded_count = opus_codec_decode(
+1579         (opus_codec_t *)client-&gt;opus_decoder, &amp;opus_data[opus_offset],
+1580         frame_size, &amp;decoded_samples[total_decoded], samples_per_frame);
+1581
+1582     if (decoded_count &lt; 0) {
+1583       log_error(&quot;Client %s: Opus decoding failed for frame %d/%d (size=%zu)&quot;,
+1584                 client-&gt;client_id, i + 1, frame_count, frame_size);
+1585       if (used_malloc) {
+1586         SAFE_FREE(decoded_samples);
+1587       }
+1588       return;
+1589     }
+1590
+1591     total_decoded += decoded_count;
+1592     opus_offset += frame_size;
+1593   }
+1594
+1595   log_debug_every(LOG_RATE_DEFAULT,
+1596                   &quot;Client %s: Decoded %d Opus frames -&gt; %d samples&quot;,
+1597                   client-&gt;client_id, frame_count, total_decoded);
+1598
+1599   // DEBUG: Log sample values to detect all-zero issue
+1600   static _Thread_local int server_decode_count = 0;
+1601   server_decode_count++;
+1602   if (total_decoded &gt; 0 &amp;&amp;
+1603       (server_decode_count &lt;= 10 || server_decode_count % 100 == 0)) {
+1604     float peak = 0.0f, rms = 0.0f;
+1605     for (int i = 0; i &lt; total_decoded &amp;&amp; i &lt; 100; i++) {
+1606       float abs_val = fabsf(decoded_samples[i]);
+1607       if (abs_val &gt; peak)
+1608         peak = abs_val;
+1609       rms += decoded_samples[i] * decoded_samples[i];
+1610     }
+1611     rms = sqrtf(rms / (total_decoded &gt; 100 ? 100 : total_decoded));
+1612     // Log first 4 bytes of Opus data to compare with client encode
+1613     log_debug_every(
+1614         US_PER_SEC_INT,
+1615         &quot;SERVER OPUS DECODE #%d from client %s: decoded_rms=%.6f, &quot;
+1616         &quot;opus_first4=[0x%02x,0x%02x,0x%02x,0x%02x]&quot;,
+1617         server_decode_count, client-&gt;client_id, rms,
+1618         opus_size &gt; 0 ? opus_data[0] : 0, opus_size &gt; 1 ? opus_data[1] : 0,
+1619         opus_size &gt; 2 ? opus_data[2] : 0, opus_size &gt; 3 ? opus_data[3] : 0);
+1620   }
+1621
+1622   // Write decoded samples to client's incoming audio buffer
+1623   // Note: audio_ring_buffer_write returns error code, not sample count
+1624   // Buffer overflow warnings are logged inside audio_ring_buffer_write if
+1625   // buffer is full
+1626   if (client-&gt;incoming_audio_buffer &amp;&amp; total_decoded &gt; 0) {
+1627     asciichat_error_t write_result = audio_ring_buffer_write(
+1628         client-&gt;incoming_audio_buffer, decoded_samples, total_decoded);
+1629     if (write_result != ASCIICHAT_OK) {
+1630       log_error(&quot;Client %s: Failed to write decoded audio to buffer: %s&quot;,
+1631                 client-&gt;client_id, asciichat_error_format(NULL, write_result));
+1632     }
+1633   }
+1634
+1635   if (used_malloc) {
+1636     SAFE_FREE(decoded_samples);
+1637   }
+1638 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
@@ -352,19 +882,17 @@
             <b>AUDIO_CHANNELS</b>, <b>AUDIO_OPUS_MAX_DECODE_SAMPLES</b>,
             <b>audio_ring_buffer_write()</b>, <b>client_info::client_id</b>,
             <b>disconnect_client_for_bad_data()</b>, <b>ERROR_MEMORY</b>,
-            <b>handle_audio_opus_batch_packet()</b>,
             <b>client_info::incoming_audio_buffer</b>, <b>log_debug_every</b>,
             <b>log_error</b>, <b>LOG_RATE_DEFAULT</b>, <b>LOG_RATE_SLOW</b>,
             <b>log_warn</b>, <b>NET_TO_HOST_U16</b>, <b>opus_codec_decode()</b>,
-            <b>OPUS_DECODE_STATIC_MAX_SAMPLES</b>,
-            <b>client_info::opus_decoder</b>, <b>packet_parse_opus_batch()</b>,
-            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b>SET_ERRNO</b>,
-            <b>US_PER_SEC_INT</b>, <b>VALIDATE_AUDIO_STREAM_ENABLED</b>,
-            <b>VALIDATE_NONZERO</b>, <b>VALIDATE_NOTNULL_DATA</b>,
-            <b>VALIDATE_RANGE</b>, and <b>VALIDATE_RESOURCE_INITIALIZED</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>handle_audio_opus_batch_packet()</b>.
+            <b>OPUS_DECODE_STATIC_MAX_SAMPLES</b>, <b
+            >client_info::opus_decoder</b>,
+            <b>packet_parse_opus_batch()</b>, <b>SAFE_FREE</b>, <b
+            >SAFE_MALLOC</b>,
+            <b>SET_ERRNO</b>, <b>US_PER_SEC_INT</b>,
+            <b>VALIDATE_AUDIO_STREAM_ENABLED</b>, <b>VALIDATE_NONZERO</b>,
+            <b>VALIDATE_NOTNULL_DATA</b>, <b>VALIDATE_RANGE</b>, and
+            <b>VALIDATE_RESOURCE_INITIALIZED</b>.
           </p>
         </section>
         <section class="Ss">
@@ -373,11 +901,10 @@
             >void handle_audio_opus_packet (<b>client_info_t</b> * client, const
               void * data, size_t len)</a>
           </h2>
-          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
           <p class="Pp">
-            Process AUDIO_OPUS packet - decode single Opus frame from client.
-            Handles single Opus-encoded audio frames sent by clients. The packet
-            format includes a 16-byte header followed by the Opus-encoded data.
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Handles single
+              Opus-encoded audio frames sent by clients. The packet format
+              includes a 16-byte header followed by the Opus-encoded data.</b>
           </p>
           <p class="Pp"></p>
           <p class="Pp">PACKET STRUCTURE:</p>
@@ -402,101 +929,2026 @@
             <i>len</i> Packet length
           </div>
           <p class="Pp">
-            Definition at line <b>1470</b> of file <b>server/protocol.c</b>.
+            Definition at line <b>1658</b> of file
+            <b>server/protocol.c</b>.
           </p>
-          <pre>
-1470                                                                                    {
-1471   log_debug_every(LOG_RATE_DEFAULT, &quot;Received Opus audio from client %s (len=%zu)&quot;, client-&gt;client_id, len);
-1472
-1473   if (VALIDATE_PACKET_NOT_NULL(client, data, &quot;AUDIO_OPUS&quot;)) {
-1474     return;
-1475   }
-1476
-1477   // Minimum size: 16-byte header + at least 1 byte of Opus data
-1478   if (len &lt; 17) {
-1479     disconnect_client_for_bad_data(client, &quot;AUDIO_OPUS packet too small: %zu bytes&quot;, len);
-1480     return;
-1481   }
-1482
-1483   if (!atomic_load_bool(&amp;client-&gt;is_sending_audio)) {
-1484     disconnect_client_for_bad_data(client, &quot;AUDIO_OPUS received before audio stream enabled&quot;);
-1485     return;
-1486   }
-1487
-1488   if (!client-&gt;opus_decoder) {
-1489     disconnect_client_for_bad_data(client, &quot;Opus decoder not initialized&quot;);
-1490     return;
-1491   }
-1492
-1493   // Parse header (16 bytes) - convert from network byte order
-1494   const uint8_t *buf = (const uint8_t *)data;
-1495   uint32_t sample_rate_net, frame_duration_net;
-1496   memcpy(&amp;sample_rate_net, buf, 4);
-1497   memcpy(&amp;frame_duration_net, buf + 4, 4);
-1498   uint32_t sample_rate = NET_TO_HOST_U32(sample_rate_net);
-1499   uint32_t frame_duration = NET_TO_HOST_U32(frame_duration_net);
-1500
-1501   // Extract Opus data (after 16-byte header)
-1502   const uint8_t *opus_data = buf + 16;
-1503   size_t opus_size = len - 16;
-1504
-1505   // Validate parameters
-1506   if (sample_rate == 0 || sample_rate &gt; 192000) {
-1507     disconnect_client_for_bad_data(client, &quot;AUDIO_OPUS invalid sample_rate: %u&quot;, sample_rate);
-1508     return;
-1509   }
-1510
-1511   if (frame_duration == 0 || frame_duration &gt; 120) {
-1512     disconnect_client_for_bad_data(client, &quot;AUDIO_OPUS invalid frame_duration: %u ms&quot;, frame_duration);
-1513     return;
-1514   }
-1515
-1516   // Calculate expected samples per frame
-1517   int samples_per_frame = (int)((sample_rate * frame_duration) / 1000) * AUDIO_CHANNELS;
-1518   if (samples_per_frame &lt;= 0 ||
-1519       samples_per_frame &gt; AUDIO_OPUS_MAX_DECODE_SAMPLES * AUDIO_CHANNELS) { // Max 120ms @ 48kHz
-1520     disconnect_client_for_bad_data(client, &quot;AUDIO_OPUS invalid samples_per_frame: %d&quot;, samples_per_frame);
-1521     return;
-1522   }
-1523
-1524   // Decode Opus frame
-1525   float decoded_samples[AUDIO_OPUS_MAX_DECODE_SAMPLES * AUDIO_CHANNELS]; // Max Opus frame size (120ms @ 48kHz)
-1526   int decoded_count =
-1527       opus_codec_decode((opus_codec_t *)client-&gt;opus_decoder, opus_data, opus_size, decoded_samples, samples_per_frame);
-1528
-1529   if (decoded_count &lt; 0) {
-1530     log_error(&quot;Client %s: Opus decoding failed (size=%zu)&quot;, client-&gt;client_id, opus_size);
-1531     return;
-1532   }
-1533
-1534   log_debug_every(LOG_RATE_VERY_FAST, &quot;Client %s: Decoded Opus frame -&gt; %d samples&quot;, client-&gt;client_id, decoded_count);
-1535
-1536   // Write decoded samples to client's incoming audio buffer
-1537   if (client-&gt;incoming_audio_buffer &amp;&amp; decoded_count &gt; 0) {
-1538     asciichat_error_t write_result =
-1539         audio_ring_buffer_write(client-&gt;incoming_audio_buffer, decoded_samples, decoded_count);
-1540     if (write_result != ASCIICHAT_OK) {
-1541       log_error(&quot;Failed to write decoded Opus samples to buffer: %s&quot;, asciichat_error_format(NULL, write_result));
-1542     }
-1543   }
-1544 }</pre>
+          <pre>1659                                           {
+1660   log_debug_every(LOG_RATE_DEFAULT,
+1661                   &quot;Received Opus audio from client %s (len=%zu)&quot;,
+1662                   client-&gt;client_id, len);
+1663
+1664   if (VALIDATE_PACKET_NOT_NULL(client, data, &quot;AUDIO_OPUS&quot;)) {
+1665     return;
+1666   }
+1667
+1668   // Minimum size: 16-byte header + at least 1 byte of Opus data
+1669   if (len &lt; 17) {
+1670     disconnect_client_for_bad_data(
+1671         client, &quot;AUDIO_OPUS packet too small: %zu bytes&quot;, len);
+1672     return;
+1673   }
+1674
+1675   if (!atomic_load_bool(&amp;client-&gt;is_sending_audio)) {
+1676     disconnect_client_for_bad_data(
+1677         client, &quot;AUDIO_OPUS received before audio stream enabled&quot;);
+1678     return;
+1679   }
+1680
+1681   if (!client-&gt;opus_decoder) {
+1682     disconnect_client_for_bad_data(client, &quot;Opus decoder not initialized&quot;);
+1683     return;
+1684   }
+1685
+1686   // Parse header (16 bytes) - convert from network byte order
+1687   const uint8_t *buf = (const uint8_t *)data;
+1688   uint32_t sample_rate_net, frame_duration_net;
+1689   memcpy(&amp;sample_rate_net, buf, 4);
+1690   memcpy(&amp;frame_duration_net, buf + 4, 4);
+1691   uint32_t sample_rate = NET_TO_HOST_U32(sample_rate_net);
+1692   uint32_t frame_duration = NET_TO_HOST_U32(frame_duration_net);
+1693
+1694   // Extract Opus data (after 16-byte header)
+1695   const uint8_t *opus_data = buf + 16;
+1696   size_t opus_size = len - 16;
+1697
+1698   // Validate parameters
+1699   if (sample_rate == 0 || sample_rate &gt; 192000) {
+1700     disconnect_client_for_bad_data(client, &quot;AUDIO_OPUS invalid sample_rate: %u&quot;,
+1701                                    sample_rate);
+1702     return;
+1703   }
+1704
+1705   if (frame_duration == 0 || frame_duration &gt; 120) {
+1706     disconnect_client_for_bad_data(
+1707         client, &quot;AUDIO_OPUS invalid frame_duration: %u ms&quot;, frame_duration);
+1708     return;
+1709   }
+1710
+1711   // Calculate expected samples per frame
+1712   int samples_per_frame =
+1713       (int)((sample_rate * frame_duration) / 1000) * AUDIO_CHANNELS;
+1714   if (samples_per_frame &lt;= 0 ||
+1715       samples_per_frame &gt;
+1716           AUDIO_OPUS_MAX_DECODE_SAMPLES * AUDIO_CHANNELS) { // Max 120ms @ 48kHz
+1717     disconnect_client_for_bad_data(
+1718         client, &quot;AUDIO_OPUS invalid samples_per_frame: %d&quot;, samples_per_frame);
+1719     return;
+1720   }
+1721
+1722   // Decode Opus frame
+1723   float decoded_samples[AUDIO_OPUS_MAX_DECODE_SAMPLES *
+1724                         AUDIO_CHANNELS]; // Max Opus frame size (120ms @ 48kHz)
+1725   int decoded_count =
+1726       opus_codec_decode((opus_codec_t *)client-&gt;opus_decoder, opus_data,
+1727                         opus_size, decoded_samples, samples_per_frame);
+1728
+1729   if (decoded_count &lt; 0) {
+1730     log_error(&quot;Client %s: Opus decoding failed (size=%zu)&quot;, client-&gt;client_id,
+1731               opus_size);
+1732     return;
+1733   }
+1734
+1735   log_debug_every(LOG_RATE_VERY_FAST,
+1736                   &quot;Client %s: Decoded Opus frame -&gt; %d samples&quot;,
+1737                   client-&gt;client_id, decoded_count);
+1738
+1739   // Write decoded samples to client's incoming audio buffer
+1740   if (client-&gt;incoming_audio_buffer &amp;&amp; decoded_count &gt; 0) {
+1741     asciichat_error_t write_result = audio_ring_buffer_write(
+1742         client-&gt;incoming_audio_buffer, decoded_samples, decoded_count);
+1743     if (write_result != ASCIICHAT_OK) {
+1744       log_error(&quot;Failed to write decoded Opus samples to buffer: %s&quot;,
+1745                 asciichat_error_format(NULL, write_result));
+1746     }
+1747   }
+1748 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>asciichat_error_format()</b>, <b>ASCIICHAT_OK</b>,
-            <b>atomic_load_bool()</b>, <b>AUDIO_CHANNELS</b>,
-            <b>AUDIO_OPUS_MAX_DECODE_SAMPLES</b>,
+            <b>AUDIO_CHANNELS</b>, <b>AUDIO_OPUS_MAX_DECODE_SAMPLES</b>,
             <b>audio_ring_buffer_write()</b>, <b>client_info::client_id</b>,
             <b>disconnect_client_for_bad_data()</b>,
-            <b>handle_audio_opus_packet()</b>,
             <b>client_info::incoming_audio_buffer</b>,
             <b>client_info::is_sending_audio</b>, <b>log_debug_every</b>,
-            <b>log_error</b>, <b>LOG_RATE_DEFAULT</b>,
-            <b>LOG_RATE_VERY_FAST</b>, <b>NET_TO_HOST_U32</b>,
-            <b>opus_codec_decode()</b>, <b>client_info::opus_decoder</b>, and
-            <b>VALIDATE_PACKET_NOT_NULL</b>.
+            <b>log_error</b>, <b>LOG_RATE_DEFAULT</b>, <b
+            >LOG_RATE_VERY_FAST</b>,
+            <b>NET_TO_HOST_U32</b>, <b>opus_codec_decode()</b>,
+            <b>client_info::opus_decoder</b>, and <b
+            >VALIDATE_PACKET_NOT_NULL</b>.
           </p>
-          <p class="Pp">Referenced by <b>handle_audio_opus_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_audio_packet_(">
+            <a class="permalink" href="#void_handle_audio_packet_("
+            >void handle_audio_packet (<b>client_info_t</b> * client, const void
+              * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Handles the original
+              audio packet format that sends one batch of float samples per
+              packet. This format is less efficient than AUDIO_BATCH but still
+              supported for backward compatibility.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET STRUCTURE:</p>
+          <ul class="Bl-bullet">
+            <li>float samples[len/sizeof(float)] (IEEE 754 format)</li>
+            <li>Sample rate assumed to be 44100 Hz</li>
+            <li>Mono audio (single channel)</li>
+          </ul>
+          <p class="Pp">PERFORMANCE CHARACTERISTICS:</p>
+          <ul class="Bl-bullet">
+            <li>Less efficient than <b>handle_audio_batch_packet()</b></li>
+            <li>Higher packet overhead per sample</li>
+            <li>Still real-time capable for typical loads</li>
+          </ul>
+          <p class="Pp">BUFFER MANAGEMENT:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Stores samples in client-&gt;incoming_audio_buffer (lock-free ring
+              buffer)
+            </li>
+            <li>
+              Buffer overflow drops oldest samples to maintain real-time
+              behavior
+            </li>
+            <li>
+              <b>mixer.c</b> consumes samples for multi-client audio mixing
+            </li>
+          </ul>
+          <p class="Pp">STATE VALIDATION:</p>
+          <ul class="Bl-bullet">
+            <li>Only processes if client-&gt;is_sending_audio is true</li>
+            <li>Requires valid buffer pointer and non-zero length</li>
+            <li>Handles buffer pointer safely during shutdown</li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>Invalid packets are silently ignored</li>
+            <li>Buffer overflow is handled by ring buffer (drops old data)</li>
+            <li>Graceful shutdown behavior</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Source client providing audio data
+            <br />
+            <i>data</i> Packet payload containing float audio samples
+            <br />
+            <i>len</i> Size of packet payload in bytes
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Prefer AUDIO_BATCH format for better efficiency
+            <p class="Pp"></p>
+            <p class="Pp">
+              Audio processing happens in mixer threads, not here
+            </p>
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>handle_audio_batch_packet()</b> For efficient batched format
+            <p class="Pp"></p>
+            <p class="Pp">
+              <b>audio_ring_buffer_write()</b> For storage implementation
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>1181</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>1181                                                                               {
+1182   VALIDATE_NOTNULL_DATA(client, data, &quot;AUDIO&quot;);
+1183   VALIDATE_AUDIO_ALIGNMENT(client, len, sizeof(float), &quot;AUDIO&quot;);
+1184   VALIDATE_AUDIO_STREAM_ENABLED(client, &quot;AUDIO&quot;);
+1185
+1186   int num_samples = (int)(len / sizeof(float));
+1187   VALIDATE_AUDIO_SAMPLE_COUNT(client, num_samples, AUDIO_SAMPLES_PER_PACKET,
+1188                               &quot;AUDIO&quot;);
+1189   VALIDATE_RESOURCE_INITIALIZED(client, client-&gt;incoming_audio_buffer,
+1190                                 &quot;audio buffer&quot;);
+1191
+1192   const float *samples = (const float *)data;
+1193   asciichat_error_t result = ASCIICHAT_OK;
+1194   float *stereo = SAFE_MALLOC(
+1195       (size_t)num_samples * AUDIO_CHANNELS * sizeof(float), float *);
+1196   if (audio_convert_channels(samples, (size_t)num_samples, 1, stereo,
+1197                              AUDIO_CHANNELS) == ASCIICHAT_OK)
+1198     result = audio_ring_buffer_write(client-&gt;incoming_audio_buffer, stereo,
+1199                                      num_samples * AUDIO_CHANNELS);
+1200   SAFE_FREE(stereo);
+1201   if (result != ASCIICHAT_OK) {
+1202     log_error(&quot;Failed to write audio samples to buffer: %s&quot;,
+1203               asciichat_error_format(NULL, result));
+1204   }
+1205 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_error_format()</b>, <b>ASCIICHAT_OK</b>,
+            <b>AUDIO_CHANNELS</b>, <b>audio_convert_channels()</b>,
+            <b>audio_ring_buffer_write()</b>, <b>AUDIO_SAMPLES_PER_PACKET</b>,
+            <b>client_info::incoming_audio_buffer</b>, <b>log_error</b>,
+            <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, <b
+            >VALIDATE_AUDIO_ALIGNMENT</b>,
+            <b>VALIDATE_AUDIO_SAMPLE_COUNT</b>, <b
+            >VALIDATE_AUDIO_STREAM_ENABLED</b>,
+            <b>VALIDATE_NOTNULL_DATA</b>, and <b
+            >VALIDATE_RESOURCE_INITIALIZED</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_client_capabilities_packet_(">
+            <a
+              class="permalink"
+              href="#void_handle_client_capabilities_packet_("
+            >void handle_client_capabilities_packet (<b>client_info_t</b> *
+              client, const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Bootstrap a viewer's
+              rendering state from its initial terminal capabilities. Later
+              advertisements update codecs while SETTINGS_SYNC owns live
+              preferences. Publish under the client mutex, then send the initial
+              effective settings unlocked.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>1785</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>1786                                                    {
+1787   if (!data || len != sizeof(terminal_capabilities_packet_t)) {
+1788     disconnect_client_for_bad_data(client, &quot;Invalid capabilities size&quot;);
+1789     return;
+1790   }
+1791   terminal_capabilities_packet_t packet;
+1792   memcpy(&amp;packet, data, sizeof(packet));
+1793   if (NET_TO_HOST_U32(packet.capabilities) &amp;
+1794       ACIP_CAP_ORDERED_RENDER_DIMENSIONS) {
+1795     mutex_lock(&amp;client-&gt;send_mutex);
+1796     if (client-&gt;transport)
+1797       atomic_store_bool(&amp;client-&gt;transport-&gt;send_render_dimensions, true);
+1798     mutex_unlock(&amp;client-&gt;send_mutex);
+1799   }
+1800   mutex_lock(&amp;client-&gt;client_state_mutex);
+1801   atomic_store_bool(&amp;client-&gt;supports_video_upload_target,
+1802                     (NET_TO_HOST_U32(packet.capabilities) &amp;
+1803                      ACIP_CAP_VIDEO_UPLOAD_TARGET) != 0);
+1804   client-&gt;codec_capabilities_video =
+1805       NET_TO_HOST_U32(packet.codec_capabilities_video);
+1806   client-&gt;codec_capabilities_audio =
+1807       NET_TO_HOST_U32(packet.codec_capabilities_audio);
+1808   // Encoder changes advertise codec support without overwriting live
+1809   // preferences.
+1810   if (client-&gt;has_terminal_caps) {
+1811     mutex_unlock(&amp;client-&gt;client_state_mutex);
+1812     return;
+1813   }
+1814   client-&gt;render_settings.fps_limit =
+1815       (uint16_t)(GET_OPTION(fps) &gt; 0 ? GET_OPTION(fps) : DEFAULT_MAX_FPS);
+1816   asciichat_error_t result =
+1817       acip_render_settings_capabilities(&amp;client-&gt;render_settings, &amp;packet);
+1818   if (result == ASCIICHAT_OK) {
+1819     publish_render_settings(client);
+1820     log_info(
+1821         &quot;Client %s rendering configured: %ux%u, color=%u, palette=%u, mode=%u, &quot;
+1822         &quot;fps=%u&quot;,
+1823         client-&gt;client_id, client-&gt;width, client-&gt;height,
+1824         client-&gt;terminal_caps.color_level, client-&gt;terminal_caps.palette_type,
+1825         client-&gt;terminal_caps.render_mode, client-&gt;terminal_caps.desired_fps);
+1826   }
+1827   mutex_unlock(&amp;client-&gt;client_state_mutex);
+1828   if (result != ASCIICHAT_OK)
+1829     disconnect_client_for_bad_data(client, &quot;Invalid render capabilities&quot;);
+1830   else {
+1831     uint8_t query[ACIP_SETTINGS_HEADER_SIZE];
+1832     size_t query_length;
+1833     acip_settings_header_t header = {.schema = 1,
+1834                                      .expected_revision = UINT32_MAX};
+1835     if (acip_settings_encode(&amp;header, &quot;&quot;, query, sizeof(query),
+1836                              &amp;query_length) == ASCIICHAT_OK)
+1837       (void)handle_runtime_settings(client, query, query_length);
+1838   }
+1839 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_CAP_ORDERED_RENDER_DIMENSIONS</b>,
+            <b>ACIP_CAP_VIDEO_UPLOAD_TARGET</b>,
+            <b>acip_render_settings_capabilities()</b>, <b
+            >acip_settings_encode()</b>,
+            <b>ACIP_SETTINGS_HEADER_SIZE</b>, <b>ASCIICHAT_OK</b>,
+            <b>terminal_capabilities_packet_t::capabilities</b>,
+            <b>client_info::client_id</b>, <b
+            >client_info::client_state_mutex</b>,
+            <b>client_info::codec_capabilities_audio</b>,
+            <b>terminal_capabilities_packet_t::codec_capabilities_audio</b>,
+            <b>client_info::codec_capabilities_video</b>,
+            <b>terminal_capabilities_packet_t::codec_capabilities_video</b>,
+            <b>DEFAULT_MAX_FPS</b>, <b>disconnect_client_for_bad_data()</b>,
+            <b>acip_render_settings_t::fps_limit</b>, <b>GET_OPTION</b>,
+            <b>handle_runtime_settings()</b>, <b
+            >client_info::has_terminal_caps</b>,
+            <b>client_info::height</b>, <b>log_info</b>, <b>NET_TO_HOST_U32</b>,
+            <b>client_info::render_settings</b>, <b>client_info::send_mutex</b>,
+            <b>acip_transport::send_render_dimensions</b>,
+            <b>client_info::supports_video_upload_target</b>,
+            <b>client_info::terminal_caps</b>, <b>client_info::transport</b>,
+            and
+            <b>client_info::width</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_client_join_packet_(">
+            <a class="permalink" href="#void_handle_client_join_packet_("
+            >void handle_client_join_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>This is the first
+              substantive packet clients send after establishing a TCP
+              connection. It provides the server with essential information for
+              managing the client throughout its session.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET STRUCTURE EXPECTED:</p>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd><b>client_info_packet_t</b> containing:</dd>
+          </dl>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd>display_name: Human-readable client identifier</dd>
+            <dt>&#x2022;</dt>
+            <dd>capabilities: Bitmask of CLIENT_CAP_* flags</dd>
+          </dl>
+          <p class="Pp">STATE CHANGES PERFORMED:</p>
+          <ul class="Bl-bullet">
+            <li>Updates client-&gt;display_name from packet</li>
+            <li>Sets client-&gt;can_send_video based on CLIENT_CAP_VIDEO</li>
+            <li>Sets client-&gt;can_send_audio based on CLIENT_CAP_AUDIO</li>
+            <li>Sets client-&gt;wants_stretch based on CLIENT_CAP_STRETCH</li>
+          </ul>
+          <p class="Pp">PROTOCOL BEHAVIOR:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Does NOT automatically start media streams (requires STREAM_START)
+            </li>
+            <li>
+              Does NOT send CLEAR_CONSOLE to other clients (prevents flicker)
+            </li>
+            <li>Logs client capabilities for debugging</li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>Silently ignores packets with wrong size</li>
+            <li>Invalid display names are truncated safely</li>
+            <li>Missing capabilities default to false</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Target client whose state will be updated
+            <br />
+            <i>data</i> Packet payload (should be <b>client_info_packet_t</b>)
+            <br />
+            <i>len</i> Size of packet payload in bytes
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This function should only be called by client receive threads
+            <p class="Pp"></p>
+            <p class="Pp">
+              Client state is already protected by receive thread serialization
+            </p>
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>handle_stream_start_packet()</b> For enabling <b>Media Sources
+              and Output</b> transmission
+          </div>
+          <p class="Pp">
+            Definition at line <b>259</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>260                                            {
+261   VALIDATE_PACKET_SIZE(client, data, len, sizeof(client_info_packet_t),
+262                        &quot;CLIENT_JOIN&quot;);
+263
+264   const client_info_packet_t *join_info = (const client_info_packet_t *)data;
+265
+266   // Validate display name is present and not just whitespace
+267   if (join_info-&gt;display_name[0] == '\0') {
+268     disconnect_client_for_bad_data(client,
+269                                    &quot;CLIENT_JOIN display_name cannot be empty&quot;);
+270     return;
+271   }
+272
+273   uint32_t capabilities = NET_TO_HOST_U32(join_info-&gt;capabilities);
+274
+275   // Validate at least one capability flag is set
+276   const uint32_t VALID_CAP_MASK = CLIENT_CAP_VIDEO | CLIENT_CAP_AUDIO |
+277                                   CLIENT_CAP_COLOR | CLIENT_CAP_STRETCH;
+278   VALIDATE_CAPABILITY_FLAGS(client, capabilities, VALID_CAP_MASK,
+279                             &quot;CLIENT_JOIN&quot;);
+280
+281   // Validate no unknown capability bits are set
+282   VALIDATE_FLAGS_MASK(client, capabilities, VALID_CAP_MASK, &quot;CLIENT_JOIN&quot;);
+283
+284   SAFE_STRNCPY(client-&gt;display_name, join_info-&gt;display_name,
+285                MAX_DISPLAY_NAME_LEN - 1);
+286
+287   client-&gt;can_send_video = (capabilities &amp; CLIENT_CAP_VIDEO) != 0;
+288   client-&gt;can_send_audio = (capabilities &amp; CLIENT_CAP_AUDIO) != 0;
+289   client-&gt;wants_stretch = (capabilities &amp; CLIENT_CAP_STRETCH) != 0;
+290
+291   log_info(&quot;Client %s joined: %s (video=%d, audio=%d, stretch=%d)&quot;,
+292            client-&gt;client_id, client-&gt;display_name, client-&gt;can_send_video,
+293            client-&gt;can_send_audio, client-&gt;wants_stretch);
+294
+295   // Notify client of successful join (encrypted channel)
+296   if (client-&gt;transport != NULL) {
+297     log_info_client(client, &quot;Joined as '%s' (video=%s, audio=%s)&quot;,
+298                     client-&gt;display_name, client-&gt;can_send_video ? &quot;yes&quot; : &quot;no&quot;,
+299                     client-&gt;can_send_audio ? &quot;yes&quot; : &quot;no&quot;);
+300   }
+301 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>client_info::can_send_audio</b>,
+            <b>client_info::can_send_video</b>,
+            <b>client_info_packet_t::capabilities</b>, <b>CLIENT_CAP_AUDIO</b>,
+            <b>CLIENT_CAP_COLOR</b>, <b>CLIENT_CAP_STRETCH</b>, <b
+            >CLIENT_CAP_VIDEO</b>,
+            <b>client_info::client_id</b>, <b
+            >disconnect_client_for_bad_data()</b>,
+            <b>client_info::display_name</b>, <b
+            >client_info_packet_t::display_name</b>,
+            <b>log_info</b>, <b>log_info_client</b>, <b
+            >MAX_DISPLAY_NAME_LEN</b>,
+            <b>NET_TO_HOST_U32</b>, <b>SAFE_STRNCPY</b>, <b
+            >client_info::transport</b>,
+            <b>VALIDATE_CAPABILITY_FLAGS</b>, <b>VALIDATE_FLAGS_MASK</b>,
+            <b>VALIDATE_PACKET_SIZE</b>, and <b>client_info::wants_stretch</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_client_leave_packet_(">
+            <a class="permalink" href="#void_handle_client_leave_packet_("
+            >void handle_client_leave_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Clients may send
+              this packet before disconnecting to allow the server to log the
+              disconnect reason and perform clean state management. This is
+              optional but preferred over abrupt disconnects.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET STRUCTURE EXPECTED:</p>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd>Optional string containing disconnect reason (0-256 bytes)</dd>
+          </dl>
+          <p class="Pp">PROTOCOL BEHAVIOR:</p>
+          <ul class="Bl-bullet">
+            <li>Client logs the disconnect reason if provided</li>
+            <li>
+              Server deactivates the client and requests transport shutdown
+            </li>
+            <li>
+              The normal connection-closed callback performs final removal
+            </li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>Empty payload is handled gracefully</li>
+            <li>Oversized payloads are rejected</li>
+            <li>
+              Invalid UTF-8 in reason is handled gracefully (logged as-is)
+            </li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Client that sent the leave packet
+            <br />
+            <i>data</i> Packet payload (optional reason string)
+            <br />
+            <i>len</i> Size of packet payload in bytes (0-256)
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            The transport shutdown request is asynchronous; final removal occurs
+            from the connection-closed callback.
+          </div>
+          <p class="Pp">
+            Definition at line <b>428</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>429                                             {
+430   if (!client) {
+431     return;
+432   }
+433
+434   const char *client_id = client-&gt;client_id;
+435
+436   if (len == 0) {
+437     // Empty reason - client disconnecting without explanation
+438     log_info(&quot;Client %s sent leave notification (no reason)&quot;, client_id);
+439   } else if (len &lt;= 256) {
+440     // Reason provided - extract and log it
+441     if (!data) {
+442       SET_ERRNO(ERROR_INVALID_STATE,
+443                 &quot;Client %s sent leave notification with non-zero length but &quot;
+444                 &quot;NULL data&quot;,
+445                 client_id);
+446       return;
+447     }
+448
+449     char reason[SERVER_PROTOCOL_REASON_BUFFER_SIZE] = {0};
+450     memcpy(reason, data, len);
+451     reason[len] = '\0';
+452
+453     // Validate reason is printable (handle potential non-UTF8 gracefully)
+454     bool all_printable = true;
+455     for (size_t i = 0; i &lt; len; i++) {
+456       uint8_t c = (uint8_t)reason[i];
+457       if (c &lt; 32 &amp;&amp; c != '\t' &amp;&amp; c != '\n') {
+458         all_printable = false;
+459         break;
+460       }
+461     }
+462
+463     if (all_printable) {
+464       log_info(&quot;Client %s sent leave notification: %s&quot;, client_id, reason);
+465     } else {
+466       log_info(&quot;Client %s sent leave notification (reason contains &quot;
+467                &quot;non-printable characters)&quot;,
+468                client_id);
+469     }
+470   } else {
+471     // Oversized reason - shouldn't happen with validation.h checks
+472     log_warn(&quot;Client %s sent oversized leave reason (%zu bytes, max 256)&quot;,
+473              client_id, len);
+474   }
+475
+476   // Deactivate client to stop processing packets
+477   // Sets client-&gt;active = false immediately - triggers client cleanup
+478   // procedures
+479   log_debug(&quot;Setting active=false (client_id=%s)&quot;, client_id);
+480   atomic_store_bool(&amp;client-&gt;active, false);
+481
+482   // Request transport shutdown immediately. This keeps the server's client
+483   // accounting from depending on the peer closing its socket after sending
+484   // CLIENT_LEAVE. Final resource removal remains serialized in the normal
+485   // connection-closed callback.
+486   if (client-&gt;network_connection) {
+487     network_connection_request_stop(client-&gt;network_connection);
+488   }
+489 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>client_info::active</b>,
+            <b>client_info::client_id</b>, <b>ERROR_INVALID_STATE</b>, <b
+            >log_debug</b>,
+            <b>log_info</b>, <b>log_warn</b>, <b
+            >client_info::network_connection</b>,
+            <b>network_connection_request_stop()</b>,
+            <b>SERVER_PROTOCOL_REASON_BUFFER_SIZE</b>, and <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_image_frame_h264_packet_(">
+            <a class="permalink" href="#void_handle_image_frame_h264_packet_("
+            >void handle_image_frame_h264_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/protocol.h</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1395</b> of file
+            <b>src/server/client.c</b>.
+          </p>
+          <pre>1396                                                 {
+1397   asciichat_error_t result =
+1398       acip_handle_server_packet(client-&gt;transport, PACKET_TYPE_IMAGE_FRAME_H264,
+1399                                 data, len, client, &amp;g_acip_server_callbacks);
+1400   if (result != ASCIICHAT_OK)
+1401     disconnect_client_for_bad_data(client, &quot;Invalid H.264 packet&quot;);
+1402 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_handle_server_packet()</b>,
+            <b>ASCIICHAT_OK</b>, <b>disconnect_client_for_bad_data()</b>,
+            <b>PACKET_TYPE_IMAGE_FRAME_H264</b>, and <b
+            >client_info::transport</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_image_frame_h265_packet_(">
+            <a class="permalink" href="#void_handle_image_frame_h265_packet_("
+            >void handle_image_frame_h265_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Handles incoming
+              H.265/HEVC-encoded video frames from clients. Frames are decoded
+              to ASCII art and added to the compositing pipeline.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">FLOW:</p>
+          <dl class="Bl-tag">
+            <dt>1.</dt>
+            <dd>Validate packet structure and minimum size</dd>
+            <dt>2.</dt>
+            <dd>Auto-enable video stream on first frame</dd>
+            <dt>3.</dt>
+            <dd>Decode H.265 packet to ASCII grid</dd>
+            <dt>4.</dt>
+            <dd>Convert ASCII to frame buffer format for rendering</dd>
+            <dt>5.</dt>
+            <dd>Store in client's incoming_video_buffer</dd>
+          </dl>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Client connection info
+            <br />
+            <i>data</i> H.265 packet payload (includes header with frame
+            dimensions)
+            <br />
+            <i>len</i> Payload size in bytes
+          </div>
+          <p class="Pp">
+            PACKET FORMAT: [flags: u8][width: u16][height: u16][x265_data...]
+          </p>
+          <ul class="Bl-bullet">
+            <li>flags: H265_FLAG_KEYFRAME, H265_FLAG_SIZE_CHANGE</li>
+            <li>width/height: Frame dimensions in characters</li>
+            <li>x265_data: H.265-encoded frame data</li>
+          </ul>
+          <p class="Pp">
+            Definition at line <b>1012</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>1013                                                 {
+1014   // Validate codec capability for H.265 frames
+1015   if (!VIDEO_CODEC_SUPPORTED(client-&gt;codec_capabilities_video,
+1016                              VIDEO_CODEC_H265)) {
+1017     log_error(&quot;Client %s sent H.265 frame but does not support &quot;
+1018               &quot;VIDEO_CODEC_H265 (capabilities=0x%x)&quot;,
+1019               client-&gt;client_id, client-&gt;codec_capabilities_video);
+1020     disconnect_client_for_bad_data(
+1021         client, &quot;VIDEO_CODEC_H265 not supported by client (capabilities=0x%x)&quot;,
+1022         client-&gt;codec_capabilities_video);
+1023     return;
+1024   }
+1025
+1026   if (!data || len &lt; 5) {
+1027     disconnect_client_for_bad_data(
+1028         client, &quot;H265_FRAME payload too small: %zu bytes (min 5)&quot;, len);
+1029     return;
+1030   }
+1031
+1032   // Auto-enable video stream if not already enabled
+1033   // Use atomic_exchange to atomically set flag and check old value
+1034   bool was_sending_video =
+1035       atomic_exchange_bool(&amp;client-&gt;is_sending_video, true);
+1036   if (!was_sending_video) {
+1037     log_info(
+1038         &quot;Client %s auto-enabled H.265 video stream (received IMAGE_FRAME_H265)&quot;,
+1039         client-&gt;client_id);
+1040     if (client-&gt;transport != NULL) {
+1041       log_info_client(client,
+1042                       &quot;First H.265 video frame received - streaming active&quot;);
+1043     }
+1044   }
+1045
+1046   uint8_t flags = *(const uint8_t *)data;
+1047   bool is_keyframe = ((unsigned int)flags &amp; 0x01U) != 0;
+1048   bool size_changed = ((unsigned int)flags &amp; 0x02U) != 0;
+1049
+1050   log_debug_every(
+1051       US_PER_SEC_INT,
+1052       &quot;H265_FRAME: flags=0x%02x, keyframe=%s, size_change=%s, len=%zu&quot;, flags,
+1053       is_keyframe ? &quot;yes&quot; : &quot;no&quot;, size_changed ? &quot;yes&quot; : &quot;no&quot;, len);
+1054
+1055   if (!client-&gt;incoming_video_buffer) {
+1056     log_error(&quot;Client %s has no incoming video buffer for H.265 frames&quot;,
+1057               client-&gt;client_id);
+1058     return;
+1059   }
+1060
+1061   // Get H.265 server context (may be NULL during shutdown)
+1062   h265_server_context_t *h265_ctx = g_h265_server;
+1063   if (!h265_ctx) {
+1064     if (!atomic_load_bool(&amp;g_should_exit)) {
+1065       log_error(&quot;H.265 codec server context not initialized&quot;);
+1066     }
+1067     return;
+1068   }
+1069
+1070   // Get or create decoder for this client
+1071   uint32_t client_id_num = 0;
+1072   char *end = NULL;
+1073   unsigned long parsed = strtoul(client-&gt;client_id, &amp;end, 10);
+1074   if (end != client-&gt;client_id &amp;&amp; *end == '\0') {
+1075     client_id_num = (uint32_t)parsed;
+1076   } else {
+1077     // Fallback to string hash if can't parse as number
+1078     client_id_num = 0;
+1079     for (int i = 0; client-&gt;client_id[i]; i++) {
+1080       client_id_num = (uint32_t)((uint64_t)client_id_num * 31 +
+1081                                  (unsigned char)client-&gt;client_id[i]);
+1082     }
+1083   }
+1084
+1085   h265_server_client_t *client_decoder =
+1086       h265_server_get_client_decoder(h265_ctx, client_id_num);
+1087   if (!client_decoder) {
+1088     log_error(&quot;Failed to get H.265 decoder for client %s&quot;, client-&gt;client_id);
+1089     disconnect_client_for_bad_data(client,
+1090                                    &quot;Failed to initialize H.265 decoder&quot;);
+1091     return;
+1092   }
+1093
+1094   uint8_t *rgba_buf = NULL;
+1095   uint16_t frame_width = 0;
+1096   uint16_t frame_height = 0;
+1097   size_t rgba_size = 0;
+1098
+1099   asciichat_error_t decode_result = h265_server_decode_and_convert(
+1100       client_decoder, (const uint8_t *)data, len, &amp;rgba_buf, &amp;frame_width,
+1101       &amp;frame_height, &amp;rgba_size);
+1102
+1103   if (decode_result != ASCIICHAT_OK) {
+1104     log_error(&quot;H.265 decoding failed for client %s: %s&quot;, client-&gt;client_id,
+1105               asciichat_error_format(NULL, decode_result));
+1106     disconnect_client_for_bad_data(client, &quot;H.265 frame decode error&quot;);
+1107     return;
+1108   }
+1109
+1110   // Write decoded frame to video buffer
+1111   video_frame_t *frame =
+1112       video_frame_begin_write_sized(client-&gt;incoming_video_buffer, rgba_size);
+1113   if (frame &amp;&amp; frame-&gt;data) {
+1114     memcpy(frame-&gt;data, rgba_buf, rgba_size);
+1115     frame-&gt;size = rgba_size;
+1116     frame-&gt;width = frame_width;
+1117     frame-&gt;height = frame_height;
+1118     frame-&gt;is_keyframe = is_keyframe;
+1119
+1120     // Update frame metadata
+1121     frame-&gt;receive_timestamp_ns = time_get_realtime_ns();
+1122     frame-&gt;sequence_number = client-&gt;frames_received++;
+1123
+1124     log_debug_every(
+1125         US_PER_SEC_INT,
+1126         &quot;RECV_H265 #%llu: client_id=%s size=%zu dims=%ux%u keyframe=%s&quot;,
+1127         (unsigned long long)frame-&gt;sequence_number, client-&gt;client_id,
+1128         rgba_size, frame_width, frame_height, is_keyframe ? &quot;yes&quot; : &quot;no&quot;);
+1129
+1130     video_frame_commit(client-&gt;incoming_video_buffer);
+1131   } else {
+1132     log_warn(
+1133         &quot;Failed to get write buffer for client %s (frame=%p, frame-&gt;data=%p)&quot;,
+1134         client-&gt;client_id, (void *)frame, frame ? frame-&gt;data : NULL);
+1135   }
+1136
+1137   buffer_release(rgba_buf);
+1138 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_error_format()</b>, <b>ASCIICHAT_OK</b>,
+            <b>buffer_release</b>, <b>client_info::client_id</b>,
+            <b>client_info::codec_capabilities_video</b>, <b
+            >video_frame_t::data</b>,
+            <b>disconnect_client_for_bad_data()</b>,
+            <b>client_info::frames_received</b>, <b>g_h265_server</b>,
+            <b>g_should_exit</b>, <b>h265_server_decode_and_convert()</b>,
+            <b>h265_server_get_client_decoder()</b>, <b
+            >video_frame_t::height</b>,
+            <b>client_info::incoming_video_buffer</b>,
+            <b>video_frame_t::is_keyframe</b>, <b
+            >client_info::is_sending_video</b>,
+            <b>log_debug_every</b>, <b>log_error</b>, <b>log_info</b>,
+            <b>log_info_client</b>, <b>log_warn</b>,
+            <b>video_frame_t::receive_timestamp_ns</b>,
+            <b>video_frame_t::sequence_number</b>, <b>video_frame_t::size</b>,
+            <b>client_info::transport</b>, <b>US_PER_SEC_INT</b>,
+            <b>VIDEO_CODEC_H265</b>, <b>VIDEO_CODEC_SUPPORTED</b>,
+            <b>video_frame_begin_write_sized()</b>, <b>video_frame_commit()</b>,
+            and
+            <b>video_frame_t::width</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_image_frame_packet_(">
+            <a class="permalink" href="#void_handle_image_frame_packet_("
+            >void handle_image_frame_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>This is the most
+              performance-critical packet handler, processing real-time video
+              data from clients. It validates, stores, and tracks video frames
+              for subsequent ASCII conversion and grid layout.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET STRUCTURE EXPECTED:</p>
+          <ul class="Bl-bullet">
+            <li><b>uint32_t</b> width (network byte order)</li>
+            <li><b>uint32_t</b> height (network byte order)</li>
+            <li><b>rgb_pixel_t</b> pixels[width * height] (RGB888 format)</li>
+          </ul>
+          <p class="Pp">PERFORMANCE CHARACTERISTICS:</p>
+          <ul class="Bl-bullet">
+            <li>Called at 30fps per active client</li>
+            <li>Uses zero-copy storage when possible</li>
+            <li>Validates packet size before processing</li>
+            <li>Implements frame counting for debug logging</li>
+          </ul>
+          <p class="Pp">STATE CHANGES PERFORMED:</p>
+          <ul class="Bl-bullet">
+            <li>Auto-enables client-&gt;is_sending_video if not already set</li>
+            <li>Increments client-&gt;frames_received counter</li>
+            <li>Updates client dimensions if changed</li>
+          </ul>
+          <p class="Pp">BUFFER MANAGEMENT:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Stores entire packet (including dimensions) in
+              client-&gt;incoming_video_buffer
+            </li>
+            <li>Uses multi-frame ringbuffer for burst handling</li>
+            <li>
+              Buffer overflow drops oldest frames (maintains real-time
+              performance)
+            </li>
+            <li>render.c threads consume frames for ASCII conversion</li>
+          </ul>
+          <p class="Pp">VALIDATION PERFORMED:</p>
+          <ul class="Bl-bullet">
+            <li>Packet size matches width * height * 3 + 8 bytes</li>
+            <li>
+              Width and height are reasonable (prevents memory exhaustion)
+            </li>
+            <li>Buffer pointers are valid before access</li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>Invalid packets are logged and dropped</li>
+            <li>Buffer overflow is handled gracefully</li>
+            <li>Shutdown conditions don't generate error spam</li>
+          </ul>
+          <p class="Pp">PERFORMANCE OPTIMIZATIONS:</p>
+          <ul class="Bl-bullet">
+            <li>Debug logging is throttled (every 25000 frames)</li>
+            <li>Fast path for common case (valid packet with buffer space)</li>
+            <li>Minimal CPU work in receive thread (storage only)</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Source client providing video data
+            <br />
+            <i>data</i> Packet payload containing image dimensions and RGB data
+            <br />
+            <i>len</i> Total size of packet payload in bytes
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This function is called by client receive threads at high frequency
+            <p class="Pp"></p>
+            <p class="Pp">
+              Actual ASCII conversion happens in render threads (render.c)
+            </p>
+            <p class="Pp"></p>
+            <p class="Pp">
+              Frame timestamps are added for synchronization purposes
+            </p>
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>framebuffer_write_multi_frame()</b> For <b>Owned Buffers</b>
+            storage implementation
+            <p class="Pp"></p>
+            <p class="Pp">
+              <b>create_mixed_ascii_frame_for_client()</b> For frame consumption
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>780</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>781                                            {
+782   // Handle incoming image data from client
+783   // New format:
+784   // [width:4][height:4][compressed_flag:4][data_size:4][rgb_data:data_size] Old
+785   // format: [width:4][height:4][rgb_data:w*h*3] (for backward compatibility)
+786   // Use atomic compare-and-swap to avoid race condition - ensures thread-safe
+787   // auto-enabling of video stream
+788
+789   log_debug_every(US_PER_SEC_INT, &quot;RECV_IMAGE_FRAME: client_id=%s, len=%zu&quot;,
+790                   client-&gt;client_id, len);
+791
+792   // Validate codec capability for RGBA frames
+793   if (!VIDEO_CODEC_SUPPORTED(client-&gt;codec_capabilities_video,
+794                              VIDEO_CODEC_RGBA)) {
+795     log_error(&quot;Client %s sent RGBA frame but does not support VIDEO_CODEC_RGBA &quot;
+796               &quot;(capabilities=0x%x)&quot;,
+797               client-&gt;client_id, client-&gt;codec_capabilities_video);
+798     disconnect_client_for_bad_data(
+799         client, &quot;VIDEO_CODEC_RGBA not supported by client (capabilities=0x%x)&quot;,
+800         client-&gt;codec_capabilities_video);
+801     return;
+802   }
+803
+804   if (!data || len &lt; sizeof(uint32_t) * 2) {
+805     disconnect_client_for_bad_data(
+806         client, &quot;IMAGE_FRAME payload too small: %zu bytes&quot;, len);
+807     return;
+808   }
+809   bool was_sending_video = atomic_load_bool(&amp;client-&gt;is_sending_video);
+810   if (!was_sending_video) {
+811     // Try to atomically enable video sending
+812     // Use atomic_compare_exchange_strong to avoid spurious failures
+813     if (atomic_cas_bool(&amp;client-&gt;is_sending_video, &amp;was_sending_video, true)) {
+814       log_info(&quot;Client %s auto-enabled video stream (received IMAGE_FRAME)&quot;,
+815                client-&gt;client_id);
+816       // Notify client that their first video frame was received
+817       if (client-&gt;transport != NULL) {
+818         log_info_client(client,
+819                         &quot;First video frame received - streaming active&quot;);
+820       }
+821     }
+822   } else {
+823     // Log periodically to confirm we're receiving frames
+824     // Use per-client counter protected by client_state_mutex to avoid race
+825     // conditions
+826     mutex_lock(&amp;client-&gt;client_state_mutex);
+827     client-&gt;frames_received_logged++;
+828     if (client-&gt;frames_received_logged % 25000 == 0) {
+829       char pretty[SERVER_PROTOCOL_PRETTY_BUFFER_SIZE];
+830       format_bytes_pretty(len, pretty, sizeof(pretty));
+831       log_debug(&quot;Client %s has sent %u IMAGE_FRAME packets (%s)&quot;,
+832                 client-&gt;client_id, client-&gt;frames_received_logged, pretty);
+833     }
+834     mutex_unlock(&amp;client-&gt;client_state_mutex);
+835   }
+836
+837   // Parse image dimensions (use memcpy to avoid unaligned access)
+838   uint32_t img_width_net, img_height_net;
+839   memcpy(&amp;img_width_net, data, sizeof(uint32_t));
+840   memcpy(&amp;img_height_net, (const char *)data + sizeof(uint32_t),
+841          sizeof(uint32_t));
+842   uint32_t img_width = NET_TO_HOST_U32(img_width_net);
+843   uint32_t img_height = NET_TO_HOST_U32(img_height_net);
+844
+845   log_debug_every(US_PER_SEC_INT,
+846                   &quot;IMAGE_FRAME packet: width=%u, height=%u, payload_len=%zu&quot;,
+847                   img_width, img_height, len);
+848
+849   // Validate dimensions using image utility functions
+850   if (image_validate_dimensions((size_t)img_width, (size_t)img_height) !=
+851       ASCIICHAT_OK) {
+852     log_error(&quot;IMAGE_FRAME validation failed for dimensions: %u x %u&quot;,
+853               img_width, img_height);
+854     disconnect_client_for_bad_data(client, &quot;IMAGE_FRAME invalid dimensions&quot;);
+855     return;
+856   }
+857
+858   // Calculate RGB buffer size with overflow checking
+859   size_t rgb_size = 0;
+860   if (image_calc_rgb_size((size_t)img_width, (size_t)img_height, &amp;rgb_size) !=
+861       ASCIICHAT_OK) {
+862     disconnect_client_for_bad_data(
+863         client, &quot;IMAGE_FRAME buffer size calculation failed&quot;);
+864     return;
+865   }
+866
+867   // Validate final buffer size against maximum
+868   if (image_validate_buffer_size(rgb_size) != ASCIICHAT_OK) {
+869     disconnect_client_for_bad_data(client,
+870                                    &quot;IMAGE_FRAME buffer size exceeds maximum&quot;);
+871     return;
+872   }
+873
+874   // Only support legacy format: [width:4][height:4][rgb_data:w*h*3]
+875   size_t expected_size;
+876   if (ckd_add(&amp;expected_size, FRAME_HEADER_SIZE_LEGACY, rgb_size)) {
+877     char size_str[SERVER_PROTOCOL_SIZE_BUFFER_SIZE];
+878     format_bytes_pretty(rgb_size, size_str, sizeof(size_str));
+879     disconnect_client_for_bad_data(
+880         client, &quot;IMAGE_FRAME legacy packet size overflow: %s&quot;, size_str);
+881     return;
+882   }
+883
+884   if (len != expected_size) {
+885     disconnect_client_for_bad_data(
+886         client, &quot;IMAGE_FRAME size mismatch: expected %zu bytes got %zu&quot;,
+887         expected_size, len);
+888     return;
+889   }
+890
+891   // Validate legacy format
+892   asciichat_error_t validate_result = frame_validate_legacy(len, rgb_size);
+893   if (validate_result != ASCIICHAT_OK) {
+894     disconnect_client_for_bad_data(client,
+895                                    &quot;IMAGE_FRAME legacy validation failed&quot;);
+896     return;
+897   }
+898
+899   const unsigned char *rgb_data =
+900       (const unsigned char *)data + FRAME_HEADER_SIZE_LEGACY;
+901   size_t rgb_data_size = rgb_size;
+902
+903   if (client-&gt;incoming_video_buffer) {
+904     size_t old_packet_size = FRAME_HEADER_SIZE_LEGACY + rgb_data_size;
+905     if (old_packet_size &gt; VIDEO_FRAME_BUFFER_MAX_SIZE) {
+906       disconnect_client_for_bad_data(
+907           client, &quot;IMAGE_FRAME repacked frame too large (%zu bytes)&quot;,
+908           old_packet_size);
+909       return;
+910     }
+911     video_frame_t *frame = video_frame_begin_write_sized(
+912         client-&gt;incoming_video_buffer, old_packet_size);
+913
+914     if (frame &amp;&amp; frame-&gt;data) {
+915       // Build the packet in the old format for internal storage:
+916       // [width:4][height:4][rgb_data:w*h*3] Use frame_check_size_overflow to
+917       // validate overflow before repacking
+918       asciichat_error_t overflow_check =
+919           frame_check_size_overflow(FRAME_HEADER_SIZE_LEGACY, rgb_data_size);
+920       if (overflow_check != ASCIICHAT_OK) {
+921         disconnect_client_for_bad_data(
+922             client, &quot;IMAGE_FRAME size overflow while repacking&quot;);
+923         return;
+924       }
+925       uint32_t width_net = HOST_TO_NET_U32(img_width);
+926       uint32_t height_net = HOST_TO_NET_U32(img_height);
+927
+928       // Pack in old format for internal consistency
+929       memcpy(frame-&gt;data, &amp;width_net, sizeof(uint32_t));
+930       memcpy((char *)frame-&gt;data + sizeof(uint32_t), &amp;height_net,
+931              sizeof(uint32_t));
+932       memcpy((char *)frame-&gt;data + sizeof(uint32_t) * 2, rgb_data,
+933              rgb_data_size);
+934
+935       frame-&gt;size = old_packet_size;
+936       frame-&gt;width = img_width;
+937       frame-&gt;height = img_height;
+938       frame-&gt;capture_timestamp_ns = (uint64_t)time(NULL) * NS_PER_SEC_INT;
+939       frame-&gt;sequence_number = ++client-&gt;frames_received;
+940
+941       // DEBUG: Compute hash of incoming RGB data to detect duplicates
+942       uint32_t incoming_rgb_hash = 0;
+943       for (size_t i = 0; i &lt; rgb_data_size &amp;&amp; i &lt; 1000; i++) {
+944         incoming_rgb_hash =
+945             (uint32_t)((uint64_t)incoming_rgb_hash * 31 + rgb_data[i]);
+946       }
+947
+948       // Per-client hash tracking (not static!) to avoid cross-client
+949       // interference
+950       const char *client_id = client-&gt;client_id;
+951       bool is_new_frame =
+952           (incoming_rgb_hash != client-&gt;last_received_frame_hash);
+953
+954       if (is_new_frame) {
+955         log_debug_every(US_PER_SEC_INT,
+956                         &quot;RECV_FRAME #%llu NEW: Client %s size=%zu dims=%ux%u &quot;
+957                         &quot;hash=0x%08x (prev=0x%08x)&quot;,
+958                         (unsigned long long)client-&gt;frames_received, client_id,
+959                         rgb_data_size, img_width, img_height, incoming_rgb_hash,
+960                         client-&gt;last_received_frame_hash);
+961         client-&gt;last_received_frame_hash = incoming_rgb_hash;
+962       } else {
+963         log_debug_every(
+964             US_PER_SEC_INT,
+965             &quot;RECV_FRAME #%llu DUP: Client %s size=%zu dims=%ux%u hash=0x%08x&quot;,
+966             (unsigned long long)client-&gt;frames_received, client_id,
+967             rgb_data_size, img_width, img_height, incoming_rgb_hash);
+968       }
+969
+970       video_frame_commit(client-&gt;incoming_video_buffer);
+971     } else {
+972       LOG_ERRNO_IF_SET(&quot;Discarding incoming video frame&quot;);
+973       log_warn(
+974           &quot;Failed to get write buffer for client %s (frame=%p, frame-&gt;data=%p)&quot;,
+975           client-&gt;client_id, (void *)frame, frame ? frame-&gt;data : NULL);
+976     }
+977   } else {
+978     // During shutdown, this is expected - don't spam error logs
+979     if (!atomic_load_bool(&amp;g_should_exit)) {
+980       SET_ERRNO(ERROR_INVALID_STATE, &quot;Client %s has no incoming video buffer!&quot;,
+981                 client-&gt;client_id);
+982     } else {
+983       log_debug(&quot;Client %s: ignoring video packet during shutdown&quot;,
+984                 client-&gt;client_id);
+985     }
+986   }
+987 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>video_frame_t::capture_timestamp_ns</b>, <b
+            >client_info::client_id</b>,
+            <b>client_info::client_state_mutex</b>,
+            <b>client_info::codec_capabilities_video</b>, <b
+            >video_frame_t::data</b>,
+            <b>disconnect_client_for_bad_data()</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>format_bytes_pretty()</b>, <b>frame_check_size_overflow()</b>,
+            <b>FRAME_HEADER_SIZE_LEGACY</b>, <b>frame_validate_legacy()</b>,
+            <b>client_info::frames_received</b>,
+            <b>client_info::frames_received_logged</b>, <b>g_should_exit</b>,
+            <b>video_frame_t::height</b>, <b>HOST_TO_NET_U32</b>,
+            <b>image_calc_rgb_size()</b>, <b>image_validate_buffer_size()</b>,
+            <b>image_validate_dimensions()</b>,
+            <b>client_info::incoming_video_buffer</b>,
+            <b>client_info::is_sending_video</b>,
+            <b>client_info::last_received_frame_hash</b>, <b>log_debug</b>,
+            <b>log_debug_every</b>, <b>LOG_ERRNO_IF_SET</b>, <b>log_error</b>,
+            <b>log_info</b>, <b>log_info_client</b>, <b>log_warn</b>,
+            <b>NET_TO_HOST_U32</b>, <b>NS_PER_SEC_INT</b>,
+            <b>video_frame_t::sequence_number</b>,
+            <b>SERVER_PROTOCOL_PRETTY_BUFFER_SIZE</b>,
+            <b>SERVER_PROTOCOL_SIZE_BUFFER_SIZE</b>, <b>SET_ERRNO</b>,
+            <b>video_frame_t::size</b>, <b>client_info::transport</b>,
+            <b>US_PER_SEC_INT</b>, <b>VIDEO_CODEC_RGBA</b>,
+            <b>VIDEO_CODEC_SUPPORTED</b>, <b
+            >video_frame_begin_write_sized()</b>,
+            <b>VIDEO_FRAME_BUFFER_MAX_SIZE</b>, <b>video_frame_commit()</b>, and
+            <b>video_frame_t::width</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_ping_packet_(">
+            <a class="permalink" href="#void_handle_ping_packet_("
+            >void handle_ping_packet (<b>client_info_t</b> * client, const void
+              * data, size_t len)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>690</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>690                                                                              {
+691   (void)data;
+692   (void)len;
+693
+694   // Serialize the complete PONG write with the sender. TCP packets cannot be
+695   // sent concurrently without risking byte-stream interleaving.
+696   mutex_lock(&amp;client-&gt;send_mutex);
+697   if (atomic_load_bool(&amp;client-&gt;shutting_down) || !client-&gt;transport) {
+698     mutex_unlock(&amp;client-&gt;send_mutex);
+699     return;
+700   }
+701   acip_transport_t *pong_transport = client-&gt;transport;
+702   asciichat_error_t pong_result = acip_send_pong(pong_transport);
+703   mutex_unlock(&amp;client-&gt;send_mutex);
+704   if (pong_result != ASCIICHAT_OK) {
+705     SET_ERRNO(ERROR_NETWORK, &quot;Failed to send PONG response to client %s: %s&quot;,
+706               client-&gt;client_id, asciichat_error_string(pong_result));
+707   }
+708 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_send_pong()</b>, <b>ASCIICHAT_OK</b>,
+            <b>client_info::client_id</b>, <b>ERROR_NETWORK</b>,
+            <b>client_info::send_mutex</b>, <b>SET_ERRNO</b>,
+            <b>client_info::shutting_down</b>, and <b
+            >client_info::transport</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_pong_packet_(">
+            <a class="permalink" href="#void_handle_pong_packet_("
+            >void handle_pong_packet (<b>client_info_t</b> * client, const void
+              * data, size_t len)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>713</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>713                                                                              {
+714   (void)client;
+715   (void)data;
+716   (void)len;
+717   // No action needed - client acknowledged our PING
+718 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_protocol_version_packet_(">
+            <a class="permalink" href="#void_handle_protocol_version_packet_("
+            >void handle_protocol_version_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Clients send this
+              packet to announce their protocol version and capabilities. The
+              server validates that the major version matches and logs any
+              version mismatches for debugging purposes.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET STRUCTURE EXPECTED:</p>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd><b>protocol_version_packet_t</b> containing:</dd>
+          </dl>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd>
+              protocol_version: Major version number (must match
+              PROTOCOL_VERSION_MAJOR)
+            </dd>
+            <dt>&#x2022;</dt>
+            <dd>protocol_revision: Minor version number</dd>
+            <dt>&#x2022;</dt>
+            <dd>protocol_patch: Patch version number</dd>
+            <dt>&#x2022;</dt>
+            <dd>supports_encryption: Encryption capability flag</dd>
+            <dt>&#x2022;</dt>
+            <dd>compression_algorithms: Supported compression bitmask</dd>
+            <dt>&#x2022;</dt>
+            <dd>feature_flags: Optional feature flags</dd>
+          </dl>
+          <p class="Pp">VALIDATION PERFORMED:</p>
+          <ul class="Bl-bullet">
+            <li>Packet size matches sizeof(protocol_version_packet_t)</li>
+            <li>Major protocol version matches (PROTOCOL_VERSION_MAJOR)</li>
+            <li>Reserved bytes are zero (future-proofing)</li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Version mismatch is logged but NOT fatal (backward compatibility)
+            </li>
+            <li>Invalid packet size triggers disconnect</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Client that sent the packet
+            <br />
+            <i>data</i> Packet payload (<b>protocol_version_packet_t</b>)
+            <br />
+            <i>len</i> Size of packet payload in bytes
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            This is typically the first packet in the handshake
+            <p class="Pp"></p>
+            <p class="Pp">Protocol version validation ensures compatibility</p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>336</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>337                                                 {
+338   if (!data) {
+339     disconnect_client_for_bad_data(client, &quot;PROTOCOL_VERSION payload missing&quot;);
+340     return;
+341   }
+342
+343   if (len != sizeof(protocol_version_packet_t)) {
+344     disconnect_client_for_bad_data(
+345         client, &quot;PROTOCOL_VERSION invalid size: %zu (expected %zu)&quot;, len,
+346         sizeof(protocol_version_packet_t));
+347     return;
+348   }
+349
+350   const protocol_version_packet_t *version =
+351       (const protocol_version_packet_t *)data;
+352   uint16_t client_major = NET_TO_HOST_U16(version-&gt;protocol_version);
+353   uint16_t client_minor = NET_TO_HOST_U16(version-&gt;protocol_revision);
+354   uint16_t client_patch = NET_TO_HOST_U16(version-&gt;protocol_patch);
+355
+356   // Validate major version match (minor version can differ for backward compat)
+357   if (client_major != PROTOCOL_VERSION_MAJOR) {
+358     log_warn(
+359         &quot;Client %s protocol version mismatch: client=%u.%u.%u, server=%u.%u.%u&quot;,
+360         client-&gt;client_id, client_major, client_minor, client_patch,
+361         PROTOCOL_VERSION_MAJOR, PROTOCOL_VERSION_MINOR, PROTOCOL_VERSION_PATCH);
+362     // Note: We don't disconnect on version mismatch for backward compatibility
+363     // Clients may be older or newer than server
+364   } else if (client_minor != PROTOCOL_VERSION_MINOR) {
+365     log_info(&quot;Client %s has different protocol revision: client=%u.%u.%u, &quot;
+366              &quot;server=%u.%u.%u&quot;,
+367              client-&gt;client_id, client_major, client_minor, client_patch,
+368              PROTOCOL_VERSION_MAJOR, PROTOCOL_VERSION_MINOR,
+369              PROTOCOL_VERSION_PATCH);
+370   }
+371
+372   // Validate reserved bytes are zero
+373   for (size_t i = 0; i &lt; sizeof(version-&gt;reserved); i++) {
+374     if (version-&gt;reserved[i] != 0) {
+375       log_warn(
+376           &quot;Client %s sent non-zero reserved bytes in PROTOCOL_VERSION packet&quot;,
+377           client-&gt;client_id);
+378       // Don't disconnect - reserved bytes may be used in future versions
+379       break;
+380     }
+381   }
+382
+383   // Log supported features
+384   if (ACIP_CRYPTO_HAS_ENCRYPT(version-&gt;supports_encryption)) {
+385     log_debug(&quot;Client %s supports encryption&quot;, client-&gt;client_id);
+386   }
+387   if (version-&gt;compression_algorithms != 0) {
+388     log_debug(&quot;Client %s supports compression: 0x%02x&quot;, client-&gt;client_id,
+389               version-&gt;compression_algorithms);
+390   }
+391   if (version-&gt;feature_flags != 0) {
+392     uint16_t feature_flags = NET_TO_HOST_U16(version-&gt;feature_flags);
+393     atomic_store_bool(&amp;client-&gt;supports_recoverable_errors,
+394                       (feature_flags &amp; PROTOCOL_FEATURE_RECOVERABLE_ERRORS) !=
+395                           0);
+396     log_debug(&quot;Client %s supports features: 0x%04x&quot;, client-&gt;client_id,
+397               feature_flags);
+398   }
+399 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_CRYPTO_HAS_ENCRYPT</b>,
+            <b>client_info::client_id</b>,
+            <b>protocol_version_packet_t::compression_algorithms</b>,
+            <b>disconnect_client_for_bad_data()</b>,
+            <b>protocol_version_packet_t::feature_flags</b>, <b>log_debug</b>,
+            <b>log_info</b>, <b>log_warn</b>, <b>NET_TO_HOST_U16</b>,
+            <b>PROTOCOL_FEATURE_RECOVERABLE_ERRORS</b>,
+            <b>protocol_version_packet_t::protocol_patch</b>,
+            <b>protocol_version_packet_t::protocol_revision</b>,
+            <b>protocol_version_packet_t::protocol_version</b>,
+            <b>protocol_version_packet_t::reserved</b>,
+            <b>protocol_version_packet_t::supports_encryption</b>, and
+            <b>client_info::supports_recoverable_errors</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_remote_log_packet_from_client_(">
+            <a
+              class="permalink"
+              href="#void_handle_remote_log_packet_from_client_("
+            >void handle_remote_log_packet_from_client (<b>client_info_t</b> *
+              client, const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1207</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>1208                                                                         {
+1209   if (!client) {
+1210     return;
+1211   }
+1212
+1213   log_level_t remote_level = LOG_INFO;
+1214   remote_log_direction_t direction = REMOTE_LOG_DIRECTION_UNKNOWN;
+1215   uint16_t flags = 0;
+1216   char message[MAX_REMOTE_LOG_MESSAGE_LENGTH + 1] = {0};
+1217
+1218   asciichat_error_t parse_result =
+1219       packet_parse_remote_log(data, len, &amp;remote_level, &amp;direction, &amp;flags,
+1220                               message, sizeof(message), NULL);
+1221   if (parse_result != ASCIICHAT_OK) {
+1222     disconnect_client_for_bad_data(client, &quot;Invalid REMOTE_LOG packet: %s&quot;,
+1223                                    asciichat_error_string(parse_result));
+1224     return;
+1225   }
+1226
+1227   if (direction != REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER) {
+1228     disconnect_client_for_bad_data(client, &quot;REMOTE_LOG direction mismatch: %u&quot;,
+1229                                    direction);
+1230     return;
+1231   }
+1232
+1233   const bool truncated = (flags &amp; REMOTE_LOG_FLAG_TRUNCATED) != 0;
+1234   const char *display_name =
+1235       client-&gt;display_name[0] ? client-&gt;display_name : &quot;(unnamed)&quot;;
+1236   const char *client_id = client-&gt;client_id;
+1237
+1238   if (truncated) {
+1239     log_msg(remote_level, __FILE__, __LINE__, __func__,
+1240             &quot;[REMOTE CLIENT %s \&quot;%s\&quot;] %s [message truncated]&quot;, client_id,
+1241             display_name, message);
+1242   } else {
+1243     log_msg(remote_level, __FILE__, __LINE__, __func__,
+1244             &quot;[REMOTE CLIENT %s \&quot;%s\&quot;] %s&quot;, client_id, display_name, message);
+1245   }
+1246 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>client_info::client_id</b>,
+            <b>disconnect_client_for_bad_data()</b>, <b
+            >client_info::display_name</b>,
+            <b>LOG_INFO</b>, <b>log_msg()</b>, <b
+            >MAX_REMOTE_LOG_MESSAGE_LENGTH</b>,
+            <b>packet_parse_remote_log()</b>,
+            <b>REMOTE_LOG_DIRECTION_CLIENT_TO_SERVER</b>,
+            <b>REMOTE_LOG_DIRECTION_UNKNOWN</b>, and
+            <b>REMOTE_LOG_FLAG_TRUNCATED</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> handle_runtime_settings (<b
+            >client_info_t</b> * client, const void * data, size_t length)
+          </h2>
+          <p class="Pp">#include &lt;<b>src/server/protocol.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>1841</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>1842                                                                            {
+1843   uint8_t reply[ACIP_SETTINGS_MAX_SIZE];
+1844   size_t reply_length = 0;
+1845   mutex_lock(&amp;client-&gt;client_state_mutex);
+1846   if (!client-&gt;has_terminal_caps || atomic_load_bool(&amp;client-&gt;shutting_down)) {
+1847     mutex_unlock(&amp;client-&gt;client_state_mutex);
+1848     return SET_ERRNO(ERROR_INVALID_STATE,
+1849                      &quot;Settings require an active bootstrapped viewer&quot;);
+1850   }
+1851   asciichat_error_t result =
+1852       acip_settings_request(&amp;client-&gt;render_settings, data, length, reply,
+1853                             sizeof(reply), &amp;reply_length);
+1854   if (result == ASCIICHAT_OK)
+1855     publish_render_settings(client);
+1856   mutex_unlock(&amp;client-&gt;client_state_mutex);
+1857   if (result == ASCIICHAT_OK) {
+1858     // Teardown takes this mutex before releasing the transport.
+1859     mutex_lock(&amp;client-&gt;send_mutex);
+1860     if (atomic_load_bool(&amp;client-&gt;shutting_down) || !client-&gt;transport)
+1861       result = SET_ERRNO(ERROR_INVALID_STATE, &quot;Viewer is shutting down&quot;);
+1862     else
+1863       result = packet_send_via_transport(client-&gt;transport,
+1864                                          PACKET_TYPE_ACIP_SETTINGS_ACK, reply,
+1865                                          reply_length, 0);
+1866     mutex_unlock(&amp;client-&gt;send_mutex);
+1867   }
+1868   return result;
+1869 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ACIP_SETTINGS_MAX_SIZE</b>,
+            <b>acip_settings_request()</b>, <b>ASCIICHAT_OK</b>,
+            <b>client_info::client_state_mutex</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>client_info::has_terminal_caps</b>, <b
+            >packet_send_via_transport()</b>,
+            <b>PACKET_TYPE_ACIP_SETTINGS_ACK</b>, <b
+            >client_info::render_settings</b>,
+            <b>client_info::send_mutex</b>, <b>SET_ERRNO</b>,
+            <b>client_info::shutting_down</b>, and <b
+            >client_info::transport</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>handle_client_capabilities_packet()</b>, and
+            <b>server_dispatch_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_size_packet_(">
+            <a class="permalink" href="#void_handle_size_packet_("
+            >void handle_size_packet (<b>client_info_t</b> * client, const void
+              * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Clients send this
+              packet when their terminal window is resized, allowing the server
+              to adjust ASCII frame dimensions accordingly. This ensures optimal
+              use of the client's display area.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET STRUCTURE EXPECTED:</p>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd><b>size_packet_t</b> containing:</dd>
+          </dl>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd><b>uint16_t</b> width: New terminal width in characters</dd>
+            <dt>&#x2022;</dt>
+            <dd><b>uint16_t</b> height: New terminal height in characters</dd>
+          </dl>
+          <p class="Pp">STATE CHANGES PERFORMED:</p>
+          <ul class="Bl-bullet">
+            <li>Updates client-&gt;width with new dimensions</li>
+            <li>Updates client-&gt;height with new dimensions</li>
+            <li>Thread-safe update using client state mutex</li>
+          </ul>
+          <p class="Pp">RENDERING IMPACT:</p>
+          <ul class="Bl-bullet">
+            <li>Subsequent ASCII frames will use new dimensions</li>
+            <li>Grid layout calculations will incorporate new size</li>
+            <li>No immediate frame regeneration (happens on next cycle)</li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>Invalid packet sizes are ignored silently</li>
+            <li>Extreme dimensions are accepted (client responsibility)</li>
+            <li>Concurrent updates are handled safely</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Target client whose terminal was resized
+            <br />
+            <i>data</i> Packet payload containing new dimensions
+            <br />
+            <i>len</i> Size of packet payload (should be sizeof(size_packet_t))
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Changes take effect on the next rendering cycle
+            <p class="Pp"></p>
+            <p class="Pp">No validation of reasonable dimension ranges</p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>1905</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>1905                                                                              {
+1906   VALIDATE_PACKET_SIZE(client, data, len, sizeof(size_packet_t), &quot;SIZE&quot;);
+1907
+1908   const size_packet_t *size_pkt = (const size_packet_t *)data;
+1909
+1910   // Extract and validate new dimensions
+1911   uint16_t width = NET_TO_HOST_U16((uint16_t)size_pkt-&gt;width);
+1912   uint16_t height = NET_TO_HOST_U16((uint16_t)size_pkt-&gt;height);
+1913
+1914   VALIDATE_NONZERO(client, width, &quot;width&quot;, &quot;SIZE&quot;);
+1915   VALIDATE_NONZERO(client, height, &quot;height&quot;, &quot;SIZE&quot;);
+1916   VALIDATE_RANGE(client, width, 1, 4096, &quot;width&quot;, &quot;SIZE&quot;);
+1917   VALIDATE_RANGE(client, height, 1, 4096, &quot;height&quot;, &quot;SIZE&quot;);
+1918
+1919   mutex_lock(&amp;client-&gt;client_state_mutex);
+1920   client-&gt;width = width;
+1921   client-&gt;height = height;
+1922   mutex_unlock(&amp;client-&gt;client_state_mutex);
+1923
+1924   log_info(&quot;Client %s updated terminal size: %ux%u&quot;, client-&gt;client_id, width,
+1925            height);
+1926 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>client_info::client_id</b>,
+            <b>client_info::client_state_mutex</b>, <b>client_info::height</b>,
+            <b>height</b>, <b>size_packet_t::height</b>, <b>log_info</b>,
+            <b>NET_TO_HOST_U16</b>, <b>VALIDATE_NONZERO</b>,
+            <b>VALIDATE_PACKET_SIZE</b>, <b>VALIDATE_RANGE</b>,
+            <b>client_info::width</b>, <b>size_packet_t::width</b>, and
+            <b>width</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_stream_start_packet_(">
+            <a class="permalink" href="#void_handle_stream_start_packet_("
+            >void handle_stream_start_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Clients send this
+              packet to indicate they're ready to start sending video and/or
+              audio data. The server updates its internal state to expect and
+              process media packets from this client.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET STRUCTURE EXPECTED:</p>
+          <ul class="Bl-bullet">
+            <li><b>uint32_t</b> stream_type (network byte order)</li>
+            <li>
+              Bitmask containing STREAM_TYPE_VIDEO and/or STREAM_TYPE_AUDIO
+            </li>
+          </ul>
+          <p class="Pp">STATE CHANGES PERFORMED:</p>
+          <ul class="Bl-bullet">
+            <li>
+              VIDEO: Records intention to send video (is_sending_video set by
+              first IMAGE_FRAME)
+            </li>
+            <li>
+              AUDIO: Sets client-&gt;is_sending_audio = true if
+              STREAM_TYPE_AUDIO present
+            </li>
+            <li>
+              Enables render threads to include this client in output generation
+            </li>
+          </ul>
+          <p class="Pp">PROTOCOL BEHAVIOR:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Client must have announced capabilities via CLIENT_JOIN first
+            </li>
+            <li>Server will start processing IMAGE_FRAME and AUDIO packets</li>
+            <li>Render threads will begin generating output for this client</li>
+            <li>Grid layout will be recalculated to include this client</li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>Ignores packets with incorrect size</li>
+            <li>Invalid stream types are silently ignored</li>
+            <li>Graceful handling if client lacks necessary capabilities</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Target client starting media transmission
+            <br />
+            <i>data</i> Packet payload containing stream type flags
+            <br />
+            <i>len</i> Size of packet payload (should be sizeof(uint32_t))
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Changes take effect immediately for subsequent media packets
+            <p class="Pp"></p>
+            <p class="Pp">
+              Render threads will detect the state change on their next cycle
+            </p>
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>handle_stream_stop_packet()</b> For stopping <b>Media Sources and
+              Output</b> transmission
+            <p class="Pp"></p>
+            <p class="Pp">
+              <b>handle_image_frame_packet()</b> For <b>Video to ASCII
+                Conversion</b> data processing
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>529</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>530                                             {
+531   VALIDATE_PACKET_SIZE(client, data, len, sizeof(uint32_t), &quot;STREAM_START&quot;);
+532
+533   uint32_t stream_type;
+534   memcpy(&amp;stream_type, data, sizeof(uint32_t));
+535   stream_type = NET_TO_HOST_U32(stream_type);
+536
+537   /* Older browser/WASM packet serializers emitted this control payload in
+538    * host order while the enclosing ACIP header remained in network order.
+539    * Accept that unambiguous two-bit form so a connected browser is not
+540    * disconnected before it can send its first frame. */
+541   const uint32_t VALID_STREAM_MASK = STREAM_TYPE_VIDEO | STREAM_TYPE_AUDIO;
+542   if ((stream_type &amp; VALID_STREAM_MASK) == 0) {
+543     uint32_t host_order_stream_type = HOST_TO_NET_U32(stream_type);
+544     if ((host_order_stream_type &amp; ~VALID_STREAM_MASK) == 0 &amp;&amp;
+545         host_order_stream_type != 0) {
+546       log_debug(&quot;Normalizing legacy host-order STREAM_START flags 0x%x&quot;,
+547                 stream_type);
+548       stream_type = host_order_stream_type;
+549     }
+550   }
+551
+552   // Validate at least one stream type flag is set
+553   VALIDATE_CAPABILITY_FLAGS(client, stream_type, VALID_STREAM_MASK,
+554                             &quot;STREAM_START&quot;);
+555
+556   // Validate no unknown stream type bits are set
+557   VALIDATE_FLAGS_MASK(client, stream_type, VALID_STREAM_MASK, &quot;STREAM_START&quot;);
+558
+559   if (stream_type &amp; STREAM_TYPE_VIDEO) {
+560     atomic_store_bool(&amp;client-&gt;video_upload_stopped, false);
+561     atomic_store_bool(&amp;client-&gt;is_sending_video, true);
+562   }
+563   if (stream_type &amp; STREAM_TYPE_AUDIO) {
+564     atomic_store_bool(&amp;client-&gt;is_sending_audio, true);
+565     if (g_audio_mixer)
+566       mixer_set_source_active(g_audio_mixer, client-&gt;client_id, true);
+567
+568     // Create Opus decoder for this client if not already created
+569     if (!client-&gt;opus_decoder) {
+570       client-&gt;opus_decoder =
+571           opus_codec_create_decoder_channels(AUDIO_SAMPLE_RATE, AUDIO_CHANNELS);
+572       if (client-&gt;opus_decoder) {
+573         log_info(&quot;Client %s: Opus decoder created (48kHz)&quot;, client-&gt;client_id);
+574       } else {
+575         log_error(&quot;Client %s: Failed to create Opus decoder&quot;,
+576                   client-&gt;client_id);
+577       }
+578     }
+579   }
+580
+581   if (stream_type &amp; STREAM_TYPE_VIDEO) {
+582     log_info(&quot;Client %s announced video stream (waiting for first frame)&quot;,
+583              client-&gt;client_id);
+584   }
+585   if (stream_type &amp; STREAM_TYPE_AUDIO) {
+586     log_info(&quot;Client %s started audio stream&quot;, client-&gt;client_id);
+587   }
+588
+589   // Notify client of stream start acknowledgment
+590   const char *streams =
+591       (stream_type &amp; STREAM_TYPE_VIDEO) &amp;&amp; (stream_type &amp; STREAM_TYPE_AUDIO)
+592           ? &quot;video+audio&quot;
+593           : ((stream_type &amp; STREAM_TYPE_VIDEO) ? &quot;video&quot; : &quot;audio&quot;);
+594   if (client-&gt;transport != NULL) {
+595     log_info_client(client, &quot;Stream started: %s&quot;, streams);
+596   }
+597 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>AUDIO_CHANNELS</b>, <b>AUDIO_SAMPLE_RATE</b>,
+            <b>client_info::client_id</b>, <b>g_audio_mixer</b>, <b
+            >HOST_TO_NET_U32</b>,
+            <b>client_info::is_sending_audio</b>, <b
+            >client_info::is_sending_video</b>,
+            <b>log_debug</b>, <b>log_error</b>, <b>log_info</b>, <b
+            >log_info_client</b>,
+            <b>mixer_set_source_active()</b>, <b>NET_TO_HOST_U32</b>,
+            <b>opus_codec_create_decoder_channels()</b>,
+            <b>client_info::opus_decoder</b>, <b>STREAM_TYPE_AUDIO</b>,
+            <b>STREAM_TYPE_VIDEO</b>, <b>client_info::transport</b>,
+            <b>VALIDATE_CAPABILITY_FLAGS</b>, <b>VALIDATE_FLAGS_MASK</b>,
+            <b>VALIDATE_PACKET_SIZE</b>, and
+            <b>client_info::video_upload_stopped</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_handle_stream_stop_packet_(">
+            <a class="permalink" href="#void_handle_stream_stop_packet_("
+            >void handle_stream_stop_packet (<b>client_info_t</b> * client,
+              const void * data, size_t len)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Clients send this
+              packet to gracefully stop sending video and/or audio data. The
+              server updates its state to exclude this client from active media
+              processing and grid layout calculations.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET STRUCTURE EXPECTED:</p>
+          <ul class="Bl-bullet">
+            <li><b>uint32_t</b> stream_type (network byte order)</li>
+            <li>
+              Bitmask containing STREAM_TYPE_VIDEO and/or STREAM_TYPE_AUDIO
+            </li>
+          </ul>
+          <p class="Pp">STATE CHANGES PERFORMED:</p>
+          <ul class="Bl-bullet">
+            <li>
+              Sets client-&gt;is_sending_video = false if STREAM_TYPE_VIDEO
+              present
+            </li>
+            <li>
+              Sets client-&gt;is_sending_audio = false if STREAM_TYPE_AUDIO
+              present
+            </li>
+            <li>Render threads will stop including this client in output</li>
+          </ul>
+          <p class="Pp">PROTOCOL BEHAVIOR:</p>
+          <ul class="Bl-bullet">
+            <li>Client remains connected but won't appear in video grid</li>
+            <li>
+              Existing buffered media from this client will still be processed
+            </li>
+            <li>Grid layout recalculates to exclude this client</li>
+            <li>Client can restart streaming with STREAM_START packet</li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>Ignores packets with incorrect size</li>
+            <li>Invalid stream types are silently ignored</li>
+            <li>Safe to call multiple times or when not streaming</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Target client stopping media transmission
+            <br />
+            <i>data</i> Packet payload containing stream type flags
+            <br />
+            <i>len</i> Size of packet payload (should be sizeof(uint32_t))
+          </div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Changes take effect immediately
+            <p class="Pp"></p>
+            <p class="Pp">
+              Render threads will detect the state change on their next cycle
+            </p>
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>handle_stream_start_packet()</b> For starting <b>Media Sources
+              and Output</b> transmission
+          </div>
+          <p class="Pp">
+            Definition at line <b>635</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>636                                            {
+637   VALIDATE_PACKET_SIZE(client, data, len, sizeof(uint32_t), &quot;STREAM_STOP&quot;);
+638
+639   uint32_t stream_type;
+640   memcpy(&amp;stream_type, data, sizeof(uint32_t));
+641   stream_type = NET_TO_HOST_U32(stream_type);
+642
+643   // Validate at least one stream type flag is set
+644   const uint32_t VALID_STREAM_MASK = STREAM_TYPE_VIDEO | STREAM_TYPE_AUDIO;
+645   VALIDATE_CAPABILITY_FLAGS(client, stream_type, VALID_STREAM_MASK,
+646                             &quot;STREAM_STOP&quot;);
+647
+648   // Validate no unknown stream type bits are set
+649   VALIDATE_FLAGS_MASK(client, stream_type, VALID_STREAM_MASK, &quot;STREAM_STOP&quot;);
+650
+651   if (stream_type &amp; STREAM_TYPE_VIDEO) {
+652     bool upload_targets =
+653         atomic_load_bool(&amp;client-&gt;supports_video_upload_target);
+654     if (upload_targets)
+655       mutex_lock(&amp;client-&gt;send_mutex);
+656     atomic_store_bool(&amp;client-&gt;video_upload_stopped, true);
+657     atomic_store_bool(&amp;client-&gt;is_sending_video, false);
+658     if (upload_targets) {
+659       // Require fresh media after resume, even if the view has the same size.
+660       client-&gt;video_upload_generation_floor =
+661           (uint32_t)atomic_load_u64(&amp;client-&gt;video_upload_generation_sent) + 1;
+662       client-&gt;last_video_upload_target = UINT64_MAX;
+663       mutex_unlock(&amp;client-&gt;send_mutex);
+664     }
+665   }
+666   if (stream_type &amp; STREAM_TYPE_AUDIO) {
+667     atomic_store_bool(&amp;client-&gt;is_sending_audio, false);
+668   }
+669
+670   if (stream_type &amp; STREAM_TYPE_VIDEO) {
+671     log_info(&quot;Client %s stopped video stream&quot;, client-&gt;client_id);
+672   }
+673   if (stream_type &amp; STREAM_TYPE_AUDIO) {
+674     log_info(&quot;Client %s stopped audio stream&quot;, client-&gt;client_id);
+675   }
+676
+677   // Notify client of stream stop acknowledgment
+678   const char *streams =
+679       (stream_type &amp; STREAM_TYPE_VIDEO) &amp;&amp; (stream_type &amp; STREAM_TYPE_AUDIO)
+680           ? &quot;video+audio&quot;
+681           : ((stream_type &amp; STREAM_TYPE_VIDEO) ? &quot;video&quot; : &quot;audio&quot;);
+682   if (client-&gt;transport != NULL) {
+683     log_info_client(client, &quot;Stream stopped: %s&quot;, streams);
+684   }
+685 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>client_info::client_id</b>,
+            <b>client_info::is_sending_audio</b>, <b
+            >client_info::is_sending_video</b>,
+            <b>client_info::last_video_upload_target</b>, <b>log_info</b>,
+            <b>log_info_client</b>, <b>NET_TO_HOST_U32</b>,
+            <b>client_info::send_mutex</b>, <b>STREAM_TYPE_AUDIO</b>,
+            <b>STREAM_TYPE_VIDEO</b>, <b
+            >client_info::supports_video_upload_target</b>,
+            <b>client_info::transport</b>, <b>VALIDATE_CAPABILITY_FLAGS</b>,
+            <b>VALIDATE_FLAGS_MASK</b>, <b>VALIDATE_PACKET_SIZE</b>,
+            <b>client_info::video_upload_generation_floor</b>,
+            <b>client_info::video_upload_generation_sent</b>, and
+            <b>client_info::video_upload_stopped</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_send_server_state_to_client_(">
+            <a class="permalink" href="#int_send_server_state_to_client_("
+            >int send_server_state_to_client (<b>client_info_t</b> * client)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/server/protocol.c</b>&gt;<b>Generates and queues
+              a SERVER_STATE packet containing information about the current
+              number of connected and active clients. This helps clients
+              understand the multi-user environment and adjust their behavior
+              accordingly.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">PACKET CONTENT GENERATED:</p>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd><b>server_state_packet_t</b> containing:</dd>
+          </dl>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd>connected_client_count: Total clients connected to server</dd>
+            <dt>&#x2022;</dt>
+            <dd>active_client_count: Clients actively sending video/audio</dd>
+            <dt>&#x2022;</dt>
+            <dd>reserved: Padding for future extensions</dd>
+          </dl>
+          <p class="Pp">USAGE SCENARIOS:</p>
+          <ul class="Bl-bullet">
+            <li>Initial state after client joins server</li>
+            <li>Periodic updates when client count changes</li>
+            <li>Response to client requests for server information</li>
+          </ul>
+          <p class="Pp">IMPLEMENTATION DETAILS:</p>
+          <ul class="Bl-bullet">
+            <li>Counts active clients by scanning global client manager</li>
+            <li>Converts data to network byte order before queuing</li>
+            <li>Uses client's video queue for delivery</li>
+            <li>Non-blocking operation (queues for later delivery)</li>
+          </ul>
+          <p class="Pp">THREAD SAFETY:</p>
+          <ul class="Bl-bullet">
+            <li>Uses reader lock on global client manager</li>
+            <li>Safe to call from any thread</li>
+            <li>Atomic snapshot of client counts</li>
+          </ul>
+          <p class="Pp">ERROR HANDLING:</p>
+          <ul class="Bl-bullet">
+            <li>Returns -1 if client or queue is invalid</li>
+            <li>Queue overflow handled by <b>packet_queue_push_copy()</b></li>
+            <li>No side effects on failure</li>
+          </ul>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>client</i> Target client to receive server state information
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">0 on successful queuing, -1 on error</div>
+          <p class="Pp"><b>Note</b></p>
+          <div class="Bd-indent">
+            Packet delivery happens asynchronously via send thread
+            <p class="Pp"></p>
+            <p class="Pp">
+              Client count may change between queuing and delivery
+            </p>
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>broadcast_server_state_to_all_clients()</b> For multi-client
+            updates
+          </div>
+          <p class="Pp">
+            Definition at line <b>1980</b> of file
+            <b>server/protocol.c</b>.
+          </p>
+          <pre>1980                                                        {
+1981   if (!client) {
+1982     return -1;
+1983   }
+1984
+1985   // Count active clients - LOCK OPTIMIZATION: Use atomic reads, no rwlock
+1986   // needed
+1987   int active_count = 0;
+1988   for (int i = 0; i &lt; MAX_CLIENTS; i++) {
+1989     if (atomic_load_bool(&amp;g_client_manager.clients[i].active)) {
+1990       active_count++;
+1991     }
+1992   }
+1993
+1994   // Prepare server state packet
+1995   server_state_packet_t state;
+1996   state.connected_client_count = active_count;
+1997   state.active_client_count = active_count; // For now, all connected are active
+1998   memset(state.reserved, 0, sizeof(state.reserved));
+1999
+2000   // Convert to network byte order
+2001   server_state_packet_t net_state;
+2002   net_state.connected_client_count =
+2003       HOST_TO_NET_U32(state.connected_client_count);
+2004   net_state.active_client_count = HOST_TO_NET_U32(state.active_client_count);
+2005   memset(net_state.reserved, 0, sizeof(net_state.reserved));
+2006   net_state.video_decode_capabilities =
+2007       HOST_TO_NET_U32(video_rgb_decoder_capabilities());
+2008
+2009   // Send server state via ACIP transport
+2010   // Protect socket writes with send_mutex to prevent race with send_thread.
+2011   mutex_lock(&amp;client-&gt;send_mutex);
+2012   asciichat_error_t result =
+2013       acip_send_server_state(client-&gt;transport, &amp;net_state);
+2014   mutex_unlock(&amp;client-&gt;send_mutex);
+2015
+2016   if (result != ASCIICHAT_OK) {
+2017     SET_ERRNO(ERROR_NETWORK, &quot;Failed to send server state to client %s: %s&quot;,
+2018               client-&gt;client_id, asciichat_error_string(result));
+2019     return -1;
+2020   }
+2021
+2022   log_debug(&quot;Sent server state to client %s: %u connected, %u active&quot;,
+2023             client-&gt;client_id, state.connected_client_count,
+2024             state.active_client_count);
+2025   return 0;
+2026 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>acip_send_server_state()</b>,
+            <b>server_state_packet_t::active_client_count</b>, <b
+            >ASCIICHAT_OK</b>,
+            <b>client_info::client_id</b>,
+            <b>server_state_packet_t::connected_client_count</b>, <b
+            >ERROR_NETWORK</b>,
+            <b>g_client_manager</b>, <b>HOST_TO_NET_U32</b>, <b>log_debug</b>,
+            <b>MAX_CLIENTS</b>, <b>server_state_packet_t::reserved</b>,
+            <b>client_info::send_mutex</b>, <b>SET_ERRNO</b>,
+            <b>client_info::transport</b>,
+            <b>server_state_packet_t::video_decode_capabilities</b>, and
+            <b>video_rgb_decoder_capabilities()</b>.
+          </p>
         </section>
       </section>
       <section class="Sh">
@@ -508,7 +2960,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

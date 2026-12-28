@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>thread_filter_list(3)</title>
   </head>
@@ -59,8 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          thread_filter_list - Dynamic array of thread IDs for filtering
-          instrumentation logs.
+          thread_filter_list - Owned fields extracted from one instrumentation
+          log line.
         </p>
         <p class="Pp"></p>
       </section>
@@ -90,10 +62,18 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
+        <p class="Pp">Configuration for panic report generation</p>
+        <p class="Pp"></p>
         <p class="Pp">
-          Dynamic array of thread IDs for filtering instrumentation logs.
+          Dynamic array of thread IDs for filtering instrumentation logs
         </p>
-        <p class="Pp">Definition at line <b>42</b> of file <b>report.c</b>.</p>
+        <p class="Pp"></p>
+        <p class="Pp">Hash table entry for thread-local last log record</p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Dynamic array of thread IDs for filtering instrumentation logs
+        </p>
+        <p class="Pp">Definition at line <b>52</b> of file <b>report.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -105,9 +85,8 @@
             <a class="permalink" href="#size_t_thread_filter_list::capacity"
             >size_t thread_filter_list::capacity</a>
           </h2>
-          <p class="Pp">Allocated capacity.</p>
           <p class="Pp">
-            Definition at line <b>45</b> of file <b>report.c</b>.
+            Definition at line <b>55</b> of file <b>report.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -115,16 +94,14 @@
             <a class="permalink" href="#size_t_thread_filter_list::count"
             >size_t thread_filter_list::count</a>
           </h2>
-          <p class="Pp">Number of thread IDs.</p>
           <p class="Pp">
-            Definition at line <b>44</b> of file <b>report.c</b>.
+            Definition at line <b>54</b> of file <b>report.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b>* thread_filter_list::values</h2>
-          <p class="Pp">Array of thread IDs.</p>
           <p class="Pp">
-            Definition at line <b>43</b> of file <b>report.c</b>.
+            Definition at line <b>53</b> of file <b>report.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -138,7 +115,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

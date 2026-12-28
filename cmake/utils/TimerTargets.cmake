@@ -33,13 +33,8 @@ set(_ASCIICHAT_TIMER_TARGETS_INCLUDED TRUE)
 #        Then use: COMMAND ${_cmd}
 function(timer_start_command name output_var)
   set(${output_var}
-      ${CMAKE_COMMAND}
-      -DACTION=start
-      -DTARGET_NAME=${name}
-      -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
-      -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
-      -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
+      ${CMAKE_COMMAND} -DACTION=start -DTARGET_NAME=${name} -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+      -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
       PARENT_SCOPE)
 endfunction()
 
@@ -51,13 +46,8 @@ endfunction()
 #        Then use: COMMAND ${_cmd}
 function(timer_end_command name output_var)
   set(${output_var}
-      ${CMAKE_COMMAND}
-      -DACTION=end
-      -DTARGET_NAME=${name}
-      -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
-      -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR}
-      -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
+      ${CMAKE_COMMAND} -DACTION=end -DTARGET_NAME=${name} -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+      -DCMAKE_BINARY_DIR=${CMAKE_BINARY_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/utils/Timer.cmake
       PARENT_SCOPE)
 endfunction()
 
@@ -97,21 +87,13 @@ function(add_timer_targets)
   # Create start target if it doesn't exist
   if(NOT TARGET ${_start_target})
     timer_start_command(${_TT_NAME} _start_cmd)
-    add_custom_target(
-      ${_start_target}
-      COMMAND ${_start_cmd}
-      COMMENT "${_TT_COMMENT_START}"
-      VERBATIM)
+    add_custom_target(${_start_target} COMMAND ${_start_cmd} COMMENT "${_TT_COMMENT_START}" VERBATIM)
   endif()
 
   # Create end target if it doesn't exist
   if(NOT TARGET ${_end_target})
     timer_end_command(${_TT_NAME} _end_cmd)
-    add_custom_target(
-      ${_end_target}
-      COMMAND ${_end_cmd}
-      COMMENT "${_TT_COMMENT_END}"
-      VERBATIM)
+    add_custom_target(${_end_target} COMMAND ${_end_cmd} COMMENT "${_TT_COMMENT_END}" VERBATIM)
     # End depends on start
     add_dependencies(${_end_target} ${_start_target})
   endif()
@@ -127,13 +109,9 @@ timer_start_command(build-total _build_timer_start_cmd)
 add_custom_command(
   OUTPUT "${CMAKE_BINARY_DIR}/.build_timer_start.stamp"
   COMMAND ${_build_timer_start_cmd}
-  COMMAND
-    ${CMAKE_COMMAND} -E touch "${CMAKE_BINARY_DIR}/.build_timer_start.stamp"
+  COMMAND ${CMAKE_COMMAND} -E touch "${CMAKE_BINARY_DIR}/.build_timer_start.stamp"
   COMMENT "Starting build timer..."
   VERBATIM)
 
 # Create the target that depends on the stamp file
-add_custom_target(
-  build-timer-start
-  ALL
-  DEPENDS "${CMAKE_BINARY_DIR}/.build_timer_start.stamp")
+add_custom_target(build-timer-start ALL DEPENDS "${CMAKE_BINARY_DIR}/.build_timer_start.stamp")

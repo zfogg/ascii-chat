@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_client_like_config(3)</title>
   </head>
@@ -73,7 +45,7 @@
           <p class="Pp">
             <b>session_client_like_run_fn</b> <b>run_fn</b>
             <br />
-            <b>asciichat_error_t</b>(*) <b>prepare_fn</b> (void *user_data)
+            <b>asciichat_error_t</b>(* <b>prepare_fn</b> )(void *user_data)
             <br />
             void * <b>run_user_data</b>
             <br />
@@ -81,14 +53,13 @@
             <br />
             void * <b>discovery</b>
             <br />
-            <b>bool</b>(*) <b>custom_should_exit</b> (void *user_data)
+            bool(* <b>custom_should_exit</b> )(void *user_data)
             <br />
             void * <b>exit_user_data</b>
             <br />
             int <b>max_reconnect_attempts</b>
             <br />
-            <b>bool</b>(*) <b>should_reconnect_callback</b> (<b
-            >asciichat_error_t</b>
+            bool(* <b>should_reconnect_callback</b> )(<b>asciichat_error_t</b>
             last_error, int attempt_number, void *user_data)
             <br />
             void * <b>reconnect_user_data</b>
@@ -97,7 +68,9 @@
             <br />
             <b>session_keyboard_handler_fn</b> <b>keyboard_handler</b>
             <br />
-            <b>bool</b> <b>print_newline_on_tty_exit</b>
+            bool(* <b>captions_enabled</b> )(void)
+            <br />
+            bool <b>print_newline_on_tty_exit</b>
             <br />
             <br />
           </p>
@@ -112,12 +85,11 @@
         <p class="Pp"></p>
         <p class="Pp">
           All media, display, audio, FPS, and snapshot settings are read
-          automatically from
-          <b>GET_OPTION()</b> inside the function. Callers only provide the
-          fields below that differ per mode.
+          automatically from <b>GET_OPTION()</b> inside the function. Callers
+          only provide the fields below that differ per mode.
         </p>
         <p class="Pp">
-          Definition at line <b>112</b> of file <b>client_like.h</b>.
+          Definition at line <b>133</b> of file <b>client_like.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -126,14 +98,37 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>(*) session_client_like_config::custom_should_exit(void
-            *user_data)
+          <h2
+            class="Ss"
+            id="bool(*_session_client_like_config::captions_enabled)_(void)"
+          >
+            <a
+              class="permalink"
+              href="#bool(*_session_client_like_config::captions_enabled)_(void)"
+            >bool(* session_client_like_config::captions_enabled) (void)</a>
+          </h2>
+          <p class="Pp">
+            Optional live caption demand used by mirror audio capture.
+          </p>
+          <p class="Pp">
+            Definition at line <b>245</b> of file <b>client_like.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool(*_session_client_like_config::custom_should_exit)_(void_*user_data)"
+          >
+            <a
+              class="permalink"
+              href="#bool(*_session_client_like_config::custom_should_exit)_(void_*user_data)"
+            >bool(* session_client_like_config::custom_should_exit) (void
+              *user_data)</a>
           </h2>
           <p class="Pp">
             Optional additional exit condition. Called in the exit check logic
-            alongside the global
-            <b>should_exit()</b>. The loop exits when EITHER
+            alongside the global <b>should_exit()</b>. The loop exits when
+            EITHER
             <b>should_exit()</b> OR <b>custom_should_exit()</b> returns true.
           </p>
           <p class="Pp"></p>
@@ -141,13 +136,13 @@
           <dl class="Bl-tag">
             <dt>&#x2022;</dt>
             <dd>
-              discovery: also exit when
-              <b>discovery_session_is_active()</b> becomes false
+              discovery: also exit when <b>discovery_session_is_active()</b>
+              becomes false
             </dd>
           </dl>
           <p class="Pp">NULL = use only the global <b>should_exit()</b>.</p>
           <p class="Pp">
-            Definition at line <b>156</b> of file <b>client_like.h</b>.
+            Definition at line <b>178</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -161,12 +156,12 @@
             Active discovery session for this connection (opaque void *). When
             non-NULL, events will be processed periodically inside the shared
             exit check, and the session will be stopped during teardown. NULL
-            for mirror mode and TCP client mode. Cast from
-            <b>discovery_session_t</b> * when used (include
-            <b>src/discovery/session.h</b>).
+            for mirror mode and TCP client mode. Cast from <b
+            >discovery_session_t</b> * when used (include <b
+            >src/discovery/session.h</b>).
           </p>
           <p class="Pp">
-            Definition at line <b>140</b> of file <b>client_like.h</b>.
+            Definition at line <b>162</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -178,7 +173,7 @@
           </h2>
           <p class="Pp">User data for custom_should_exit callback</p>
           <p class="Pp">
-            Definition at line <b>159</b> of file <b>client_like.h</b>.
+            Definition at line <b>181</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -198,16 +193,17 @@
             (server drives display).
           </p>
           <p class="Pp">
-            Definition at line <b>219</b> of file <b>client_like.h</b>.
+            Definition at line <b>242</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>session_client_like_kind_t</b> session_client_like_config::kind
+            <b>session_client_like_kind_t</b>
+            session_client_like_config::kind
           </h2>
           <p class="Pp">Explicit client-like mode kind.</p>
           <p class="Pp">
-            Definition at line <b>131</b> of file <b>client_like.h</b>.
+            Definition at line <b>153</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -232,29 +228,35 @@
           </p>
           <p class="Pp"></p>
           <p class="Pp">
-            When run_fn returns non-OK, <b>session_client_like_run()</b> checks
-            this to decide whether to retry or exit.
+            When run_fn returns non-OK, <b>session_client_like_run()</b>
+            checks this to decide whether to retry or exit.
           </p>
           <p class="Pp">
-            Definition at line <b>177</b> of file <b>client_like.h</b>.
+            Definition at line <b>199</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b>(*)
-            session_client_like_config::prepare_fn(void *user_data)
+            <b>asciichat_error_t</b>(* session_client_like_config::prepare_fn)
+            (void *user_data)
           </h2>
           <p class="Pp">
             Optional preparation after splash startup, before media
             initialization; receives run_user_data.
           </p>
           <p class="Pp">
-            Definition at line <b>121</b> of file <b>client_like.h</b>.
+            Definition at line <b>143</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_client_like_config::print_newline_on_tty_exit
+          <h2
+            class="Ss"
+            id="bool_session_client_like_config::print_newline_on_tty_exit"
+          >
+            <a
+              class="permalink"
+              href="#bool_session_client_like_config::print_newline_on_tty_exit"
+            >bool session_client_like_config::print_newline_on_tty_exit</a>
           </h2>
           <p class="Pp">When true, write a bare '</p>
           <p class="Pp"></p>
@@ -263,7 +265,7 @@
             manages cursor).
           </p>
           <p class="Pp">
-            Definition at line <b>232</b> of file <b>client_like.h</b>.
+            Definition at line <b>258</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -287,7 +289,7 @@
             calculate delay based on attempt number.
           </p>
           <p class="Pp">
-            Definition at line <b>206</b> of file <b>client_like.h</b>.
+            Definition at line <b>229</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -302,18 +304,19 @@
           </h2>
           <p class="Pp">User data for should_reconnect_callback</p>
           <p class="Pp">
-            Definition at line <b>196</b> of file <b>client_like.h</b>.
+            Definition at line <b>219</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>session_client_like_run_fn</b> session_client_like_config::run_fn
+            <b>session_client_like_run_fn</b>
+            session_client_like_config::run_fn
           </h2>
           <p class="Pp">
             Mode-specific main loop callback (required, never NULL)
           </p>
           <p class="Pp">
-            Definition at line <b>118</b> of file <b>client_like.h</b>.
+            Definition at line <b>139</b> of file <b>client_like.h</b>.
           </p>
           <p class="Pp">Referenced by <b>session_client_like_run()</b>.</p>
         </section>
@@ -326,15 +329,20 @@
           </h2>
           <p class="Pp">User data passed to run_fn</p>
           <p class="Pp">
-            Definition at line <b>124</b> of file <b>client_like.h</b>.
+            Definition at line <b>146</b> of file <b>client_like.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>(*)
-            session_client_like_config::should_reconnect_callback(<b
-            >asciichat_error_t</b>
-            last_error, int attempt_number, void *user_data)
+          <h2
+            class="Ss"
+            id="bool(*_session_client_like_config::should_reconnect_callback)_("
+          >
+            <a
+              class="permalink"
+              href="#bool(*_session_client_like_config::should_reconnect_callback)_("
+            >bool(* session_client_like_config::should_reconnect_callback) (<b
+              >asciichat_error_t</b> last_error, int attempt_number, void
+              *user_data)</a>
           </h2>
           <p class="Pp">
             Optional callback to determine if should attempt reconnection.
@@ -359,7 +367,7 @@
             reached).
           </p>
           <p class="Pp">
-            Definition at line <b>193</b> of file <b>client_like.h</b>.
+            Definition at line <b>215</b> of file <b>client_like.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -373,7 +381,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

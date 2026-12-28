@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>RendererSessionBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">RendererSessionBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">RendererSessionBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">RendererSessionBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>RendererSessionBinding</b> ()
+            <br />
+            <b>~RendererSessionBinding</b> ()
+            <br />
+            <b>RendererSessionBinding</b> (const <b>RendererSessionBinding</b>
+            &amp;)=delete
+            <br />
+            <b>RendererSessionBinding</b> &amp; <b>operator=</b> (const
+            <b>RendererSessionBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Static_Public_Member_Functions">
+            <a class="permalink" href="#Static_Public_Member_Functions"
+            >Static Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            static int <b>apiVersion</b> ()
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>20</b> of file <b>renderer.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="RendererSessionBinding::RendererSessionBinding_()">
+            <a
+              class="permalink"
+              href="#RendererSessionBinding::RendererSessionBinding_()"
+            >RendererSessionBinding::RendererSessionBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>24</b> of file <b>renderer.cpp</b>.
+          </p>
+          <pre>24                            {
+25     if (active_) {
+26       result_ = SET_ERRNO(ERROR_INVALID_STATE,
+27                           &quot;Renderer session is already initialized&quot;);
+28       return;
+29     }
+30     result_ = mirror_init();
+31     if (result_ != 0) {
+32       result_ = SET_ERRNO(ERROR_INIT, &quot;Failed to initialize renderer session&quot;);
+33       return;
+34     }
+35     active_ = true;
+36     owns_session_ = true;
+37   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INIT</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>mirror_init()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>operator=()</b>, and
+            <b>RendererSessionBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="RendererSessionBinding::_RendererSessionBinding_()"
+          >
+            <a
+              class="permalink"
+              href="#RendererSessionBinding::_RendererSessionBinding_()"
+            >RendererSessionBinding::~RendererSessionBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>38</b> of file <b>renderer.cpp</b>.
+          </p>
+          <pre>38 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="RendererSessionBinding::RendererSessionBinding_(const_"
+          >
+            <a
+              class="permalink"
+              href="#RendererSessionBinding::RendererSessionBinding_(const_"
+            >RendererSessionBinding::RendererSessionBinding (const <b
+              >RendererSessionBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>RendererSessionBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_RendererSessionBinding::apiVersion_()">
+            <a
+              class="permalink"
+              href="#int_RendererSessionBinding::apiVersion_()"
+            >int RendererSessionBinding::apiVersion () [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>22</b> of file <b>renderer.cpp</b>.
+          </p>
+          <pre>22 { return 1; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_RendererSessionBinding::close_()">
+            <a class="permalink" href="#void_RendererSessionBinding::close_()"
+            >void RendererSessionBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>44</b> of file <b>renderer.cpp</b>.
+          </p>
+          <pre>44                {
+45     if (!owns_session_)
+46       return;
+47     mirror_cleanup();
+48     owns_session_ = false;
+49     active_ = false;
+50   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>mirror_cleanup()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~RendererSessionBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_RendererSessionBinding::error_()_const">
+            <a
+              class="permalink"
+              href="#int_RendererSessionBinding::error_()_const"
+            >int RendererSessionBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file <b>renderer.cpp</b>.
+          </p>
+          <pre>43 { return result_; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>RendererSessionBinding</b> &amp;
+            RendererSessionBinding::operator= (const <b
+            >RendererSessionBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>RendererSessionBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_RendererSessionBinding::valid_()_const">
+            <a
+              class="permalink"
+              href="#bool_RendererSessionBinding::valid_()_const"
+            >bool RendererSessionBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>42</b> of file <b>renderer.cpp</b>.
+          </p>
+          <pre>42 { return owns_session_; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_client_data_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">acds_client_data_t - Per-client connection data.</p>
+        <p class="Pp">
+          acds_client_data_t - Network statistics for both TCP and WebSocket
+          connections.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -74,27 +49,28 @@
           <p class="Pp">
             <b>uint8_t</b> <b>session_id</b> [<b>SESSION_ID_SIZE</b>]
             <br />
-            Session UUID (valid if joined_session). <b>uint8_t</b>
-            <b>participant_id</b>
+            Session UUID (valid if joined_session). <b>uint8_t</b> <b
+            >participant_id</b>
             [<b>SESSION_ID_SIZE</b>]
             <br />
-            Participant UUID (valid if joined_session). <b>bool</b>
-            <b>joined_session</b>
+            bool <b>joined_session</b>
             <br />
-            Whether client has successfully joined a session.
-            <b>network_negotiation_t</b>
+            Whether client has successfully joined a session. <b
+            >network_negotiation_t</b>
             <b>negotiation</b>
+            <br />
+            <b>uint8_t</b> <b>create_transport_metadata</b> [521]
+            <br />
+            size_t <b>create_transport_length</b>
             <br />
             <b>acds_create_key_set_t</b> <b>create_keys</b>
             <br />
-            Pending connection-local key set. <b>acip_transport_t</b> *
-            <b>transport</b>
+            Pending connection-local key set. <b>acip_transport_t</b> * <b
+            >transport</b>
             <br />
-            Persistent transport for this client connection. <b>bool</b>
+            Persistent transport for this client connection. bool
             <b>session_established</b>
             <br />
-            True after SESSION_CREATE/SESSION_JOIN completes; handler exits
-            loop.
             <br />
           </p>
         </section>
@@ -104,7 +80,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Per-client connection data.</p>
+        <p class="Pp">Per-client connection data</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Stored in network connection registry to track which session and
           participant this connection represents. Used by signaling relay to map
@@ -117,7 +94,7 @@
           validation.
         </p>
         <p class="Pp">
-          Definition at line <b>55</b> of file
+          Definition at line <b>62</b> of file
           <b>src/discovery-service/server.h</b>.
         </p>
       </section>
@@ -130,50 +107,51 @@
           <h2 class="Ss">
             <b>acds_create_key_set_t</b> acds_client_data_t::create_keys
           </h2>
-          <p class="Pp">Pending connection-local key set.</p>
           <p class="Pp">
-            Definition at line <b>64</b> of file
+            Definition at line <b>75</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acds_client_data_t::joined_session</h2>
-          <p class="Pp">Whether client has successfully joined a session.</p>
-          <p class="Pp">
-            Definition at line <b>58</b> of file
-            <b>src/discovery-service/server.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>acds_on_host_announcement()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>network_negotiation_t</b> acds_client_data_t::negotiation
+          <h2
+            class="Ss"
+            id="size_t_acds_client_data_t::create_transport_length"
+          >
+            <a
+              class="permalink"
+              href="#size_t_acds_client_data_t::create_transport_length"
+            >size_t acds_client_data_t::create_transport_length</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>61</b> of file
+            Definition at line <b>74</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint8_t</b>
-            acds_client_data_t::participant_id[<b>SESSION_ID_SIZE</b>]
+            acds_client_data_t::create_transport_metadata[521]
           </h2>
-          <p class="Pp">Participant UUID (valid if joined_session).</p>
           <p class="Pp">
-            Definition at line <b>57</b> of file
+            Definition at line <b>73</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>acds_on_host_announcement()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acds_client_data_t::joined_session">
+            <a class="permalink" href="#bool_acds_client_data_t::joined_session"
+            >bool acds_client_data_t::joined_session</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>67</b> of file
+            <b>src/discovery-service/server.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>bool</b> acds_client_data_t::session_established
+            <b>network_negotiation_t</b> acds_client_data_t::negotiation
           </h2>
-          <p class="Pp">
-            True after SESSION_CREATE/SESSION_JOIN completes; handler exits
-            loop.
-          </p>
           <p class="Pp">
             Definition at line <b>70</b> of file
             <b>src/discovery-service/server.h</b>.
@@ -182,22 +160,47 @@
         <section class="Ss">
           <h2 class="Ss">
             <b>uint8_t</b>
-            acds_client_data_t::session_id[<b>SESSION_ID_SIZE</b>]
+            acds_client_data_t::participant_id[<b>SESSION_ID_SIZE</b>]
           </h2>
-          <p class="Pp">Session UUID (valid if joined_session).</p>
+          <p class="Pp">Participant UUID (valid if joined_session)</p>
           <p class="Pp">
-            Definition at line <b>56</b> of file
+            Definition at line <b>65</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>acds_on_host_announcement()</b>.</p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_acds_client_data_t::session_established">
+            <a
+              class="permalink"
+              href="#bool_acds_client_data_t::session_established"
+            >bool acds_client_data_t::session_established</a>
+          </h2>
+          <p class="Pp">
+            True after SESSION_CREATE/SESSION_JOIN completes; handler exits loop
+          </p>
+          <p class="Pp">
+            Definition at line <b>82</b> of file
+            <b>src/discovery-service/server.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint8_t</b>
+            acds_client_data_t::session_id[<b>SESSION_ID_SIZE</b>]
+          </h2>
+          <p class="Pp">
+            Definition at line <b>64</b> of file
+            <b>src/discovery-service/server.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_on_host_announcement_ex()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>acip_transport_t</b>* acds_client_data_t::transport
           </h2>
-          <p class="Pp">Persistent transport for this client connection.</p>
           <p class="Pp">
-            Definition at line <b>67</b> of file
+            Definition at line <b>79</b> of file
             <b>src/discovery-service/server.h</b>.
           </p>
           <p class="Pp"></p>
@@ -212,7 +215,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

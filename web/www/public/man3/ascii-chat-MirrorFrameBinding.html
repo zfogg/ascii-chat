@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>MirrorFrameBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">MirrorFrameBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">MirrorFrameBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">MirrorFrameBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>MirrorFrameBinding</b> ()
+            <br />
+            <b>~MirrorFrameBinding</b> ()
+            <br />
+            <b>MirrorFrameBinding</b> (const <b>MirrorFrameBinding</b>
+            &amp;)=delete
+            <br />
+            <b>MirrorFrameBinding</b> &amp; <b>operator=</b> (const
+            <b>MirrorFrameBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            void <b>reset</b> ()
+            <br />
+            std::optional&lt; std::string &gt; <b>convert</b> (RgbaBytes rgba,
+            int
+            <b>width</b>, int <b>height</b>, bool contain)
+            <br />
+            emscripten::val <b>processFrame</b> (RgbaBytes rgba, int <b
+            >width</b>, int
+            <b>height</b>, bool contain)
+            <br />
+            int <b>transform</b> (RgbaBytes rgba, int <b>width</b>, int <b
+            >height</b>)
+            <br />
+            void <b>submitAudio</b> (VisualizationSamples samples, int <b
+            >source</b>)
+            <br />
+            std::optional&lt; std::string &gt; <b>renderAudio</b> (unsigned <b
+            >width</b>, unsigned <b>height</b>, int <b>source</b>)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Static_Public_Member_Functions">
+            <a class="permalink" href="#Static_Public_Member_Functions"
+            >Static Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            static int <b>transformRequired</b> ()
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>29</b> of file <b>frame.cpp</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="MirrorFrameBinding::MirrorFrameBinding_()">
+            <a
+              class="permalink"
+              href="#MirrorFrameBinding::MirrorFrameBinding_()"
+            >MirrorFrameBinding::MirrorFrameBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>31 : context_(mirror_render_context_create()) {}</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>mirror_render_context_create()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>MirrorFrameBinding()</b>, and
+            <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="MirrorFrameBinding::_MirrorFrameBinding_()">
+            <a
+              class="permalink"
+              href="#MirrorFrameBinding::_MirrorFrameBinding_()"
+            >MirrorFrameBinding::~MirrorFrameBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>32 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="MirrorFrameBinding::MirrorFrameBinding_(const_">
+            <a
+              class="permalink"
+              href="#MirrorFrameBinding::MirrorFrameBinding_(const_"
+            >MirrorFrameBinding::MirrorFrameBinding (const <b
+              >MirrorFrameBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>MirrorFrameBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_MirrorFrameBinding::close_()">
+            <a class="permalink" href="#void_MirrorFrameBinding::close_()"
+            >void MirrorFrameBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>39</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>39                {
+40     mirror_render_context_destroy(context_);
+41     context_ = nullptr;
+42   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>mirror_render_context_destroy()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~MirrorFrameBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="std::optional__std::string___MirrorFrameBinding::convert_(RgbaBytes_rgba,_int_width,_int_height,_bool_contain)"
+          >
+            <a
+              class="permalink"
+              href="#std::optional__std::string___MirrorFrameBinding::convert_(RgbaBytes_rgba,_int_width,_int_height,_bool_contain)"
+            >std::optional&lt; std::string &gt; MirrorFrameBinding::convert
+              (RgbaBytes rgba, int width, int height, bool contain) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>52                                                    {
+53     if (!context_)
+54       return std::nullopt;
+55     const size_t length = rgba[&quot;byteLength&quot;].as&lt;size_t&gt;();
+56     if (width &lt;= 0 || height &lt;= 0 ||
+57         static_cast&lt;uint64_t&gt;(width) * static_cast&lt;uint64_t&gt;(height) * 4 !=
+58             length) {
+59       SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid mirror image: %dx%d, %zu bytes&quot;,
+60                 width, height, length);
+61       return std::nullopt;
+62     }
+63     input_.resize(length);
+64     emscripten::val view =
+65         emscripten::val(emscripten::typed_memory_view(length, input_.data()));
+66     view.call&lt;void&gt;(&quot;set&quot;, rgba);
+67     char *frame =
+68         mirror_convert_frame(context_, input_.data(), width, height, contain);
+69     if (!frame) {
+70       SET_ERRNO(ERROR_DISPLAY, &quot;Mirror frame conversion failed&quot;);
+71       return std::nullopt;
+72     }
+73     std::string result(frame);
+74     std::free(frame);
+75     return result;
+76   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_DISPLAY</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>height</b>, <b>mirror_convert_frame()</b>, <b>SET_ERRNO</b>, and
+            <b>width</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>processFrame()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_MirrorFrameBinding::error_()_const">
+            <a class="permalink" href="#int_MirrorFrameBinding::error_()_const"
+            >int MirrorFrameBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>36</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>36                     {
+37     return valid() ? 0 : static_cast&lt;int&gt;(ERROR_INVALID_STATE);
+38   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_STATE</b>, and <b>valid()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, <b>processFrame()</b>,
+            and <b>transform()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>MirrorFrameBinding</b> &amp; MirrorFrameBinding::operator= (const
+            <b>MirrorFrameBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>MirrorFrameBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_MirrorFrameBinding::processFrame_(RgbaBytes_rgba,_int_width,_int_height,_bool_contain)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_MirrorFrameBinding::processFrame_(RgbaBytes_rgba,_int_width,_int_height,_bool_contain)"
+            >emscripten::val MirrorFrameBinding::processFrame (RgbaBytes rgba,
+              int width, int height, bool contain) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>77</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>78                                              {
+79     emscripten::val result = emscripten::val::object();
+80     const auto text = convert(rgba, width, height, contain);
+81     result.set(&quot;ok&quot;, text.has_value());
+82     const int code = text ? 0 : error();
+83     result.set(&quot;code&quot;, code);
+84     if (code) {
+85       asciichat_error_context_t context{};
+86       const bool has_context = errno_has(&amp;context);
+87       result.set(&quot;message&quot;, has_context &amp;&amp; context.context_message[0]
+88                                 ? std::string(context.context_message)
+89                                 : std::string(asciichat_error_string(
+90                                       static_cast&lt;asciichat_error_t&gt;(code))));
+91       // Renderer failures are local input/state errors, never transport
+92       // retries.
+93       result.set(&quot;retryable&quot;, false);
+94     }
+95     result.set(&quot;text&quot;, text ? emscripten::val(*text) : emscripten::val::null());
+96     result.set(&quot;width&quot;, width);
+97     result.set(&quot;height&quot;, height);
+98     result.set(&quot;changed&quot;, text.has_value());
+99     return result;
+100   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_error_context_t::context_message</b>,
+            <b>convert()</b>, <b>errno_has()</b>, <b>error()</b>, <b>height</b>,
+            and
+            <b>width</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="std::optional__std::string___MirrorFrameBinding::renderAudio_(unsigned_width,_unsigned_height,_int_source)"
+          >
+            <a
+              class="permalink"
+              href="#std::optional__std::string___MirrorFrameBinding::renderAudio_(unsigned_width,_unsigned_height,_int_source)"
+            >std::optional&lt; std::string &gt; MirrorFrameBinding::renderAudio
+              (unsigned width, unsigned height, int source) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>151</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>152                                                      {
+153     if (!context_)
+154       return std::nullopt;
+155     if (!width || !height || (source != 0 &amp;&amp; source != 1)) {
+156       SET_ERRNO(ERROR_INVALID_PARAM,
+157                 &quot;Invalid audio visualization dimensions or source&quot;);
+158       return std::nullopt;
+159     }
+160     char *frame =
+161         mirror_render_audio_visualization(context_, width, height, source);
+162     if (!frame) {
+163       SET_ERRNO(ERROR_DISPLAY, &quot;Audio visualization rendering failed&quot;);
+164       return std::nullopt;
+165     }
+166     std::string result(frame);
+167     std::free(frame);
+168     return result;
+169   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_DISPLAY</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>height</b>, <b>mirror_render_audio_visualization()</b>, <b
+            >SET_ERRNO</b>,
+            <b>source</b>, and <b>width</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_MirrorFrameBinding::reset_()">
+            <a class="permalink" href="#void_MirrorFrameBinding::reset_()"
+            >void MirrorFrameBinding::reset () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>46                {
+47     if (!context_)
+48       return;
+49     mirror_render_context_reset(context_);
+50   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>mirror_render_context_reset()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_MirrorFrameBinding::submitAudio_(VisualizationSamples_samples,_int_source)"
+          >
+            <a
+              class="permalink"
+              href="#void_MirrorFrameBinding::submitAudio_(VisualizationSamples_samples,_int_source)"
+            >void MirrorFrameBinding::submitAudio (VisualizationSamples samples,
+              int source) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>124</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>124                                                              {
+125     if (!context_) {
+126       SET_ERRNO(ERROR_INVALID_STATE, &quot;Mirror frame binding is closed&quot;);
+127       return;
+128     }
+129     if (source != 0 &amp;&amp; source != 1) {
+130       SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid audio visualization source: %d&quot;,
+131                 source);
+132       return;
+133     }
+134     const size_t length = samples[&quot;length&quot;].as&lt;size_t&gt;();
+135     if (!length)
+136       return;
+137     const size_t chunk_size = std::min(length, size_t{8192});
+138     audio_.resize(chunk_size);
+139     for (size_t offset = 0; offset &lt; length;) {
+140       const size_t count = std::min(chunk_size, length - offset);
+141       emscripten::val part =
+142           samples.call&lt;emscripten::val&gt;(&quot;subarray&quot;, offset, offset + count);
+143       emscripten::val view =
+144           emscripten::val(emscripten::typed_memory_view(count, audio_.data()));
+145       view.call&lt;void&gt;(&quot;set&quot;, part);
+146       mirror_submit_audio_samples(context_, audio_.data(),
+147                                   static_cast&lt;int&gt;(count), source);
+148       offset += count;
+149     }
+150   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>mirror_submit_audio_samples()</b>, <b>SET_ERRNO</b>, and
+            <b>source</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_MirrorFrameBinding::transform_(RgbaBytes_rgba,_int_width,_int_height)"
+          >
+            <a
+              class="permalink"
+              href="#int_MirrorFrameBinding::transform_(RgbaBytes_rgba,_int_width,_int_height)"
+            >int MirrorFrameBinding::transform (RgbaBytes rgba, int width, int
+              height) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>101</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>101                                                        {
+102     if (!context_)
+103       return error();
+104     const size_t length = rgba[&quot;byteLength&quot;].as&lt;size_t&gt;();
+105     if (width &lt;= 0 || height &lt;= 0 ||
+106         static_cast&lt;uint64_t&gt;(width) * static_cast&lt;uint64_t&gt;(height) * 4 !=
+107             length)
+108       return SET_ERRNO(ERROR_INVALID_PARAM,
+109                        &quot;Invalid capture image: %dx%d, %zu bytes&quot;, width, height,
+110                        length);
+111     input_.resize(length);
+112     emscripten::val view =
+113         emscripten::val(emscripten::typed_memory_view(length, input_.data()));
+114     view.call&lt;void&gt;(&quot;set&quot;, rgba);
+115     const int result =
+116         browser_capture_transform_rgba(input_.data(), width, height);
+117     if (!result) {
+118       emscripten::val result_view =
+119           emscripten::val(emscripten::typed_memory_view(length, input_.data()));
+120       rgba.call&lt;void&gt;(&quot;set&quot;, result_view);
+121     }
+122     return result;
+123   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>browser_capture_transform_rgba()</b>,
+            <b>error()</b>, <b>ERROR_INVALID_PARAM</b>, <b>height</b>, <b
+            >SET_ERRNO</b>, and <b>width</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_MirrorFrameBinding::transformRequired_()">
+            <a
+              class="permalink"
+              href="#int_MirrorFrameBinding::transformRequired_()"
+            >int MirrorFrameBinding::transformRequired () [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>43</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>43                                  {
+44     return browser_capture_transform_required();
+45   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>browser_capture_transform_required()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_MirrorFrameBinding::valid_()_const">
+            <a class="permalink" href="#bool_MirrorFrameBinding::valid_()_const"
+            >bool MirrorFrameBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>35</b> of file <b>frame.cpp</b>.
+          </p>
+          <pre>35 { return context_ != nullptr; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>error()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

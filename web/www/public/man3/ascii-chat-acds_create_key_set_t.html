@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_create_key_set_t(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">acds_create_key_set_t</p>
+        <p class="Pp">
+          acds_create_key_set_t - The useful part of acds create key set is in
+          <b>request</b><b>, </b><b>count</b><b>: together they describe what is
+            pending, who owns it, and how much data is valid. Keep the object
+            with its parent operation and use the parent cleanup path. request
+            and reserved_string are adjacent to preserve the legacy trailing
+            name.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -93,10 +73,9 @@
         </h1>
         <p class="Pp">
           Connection-local ordered Ed25519 create sequence. Never persists
-          partial sets. request and reserved_string are adjacent to preserve the
-          legacy trailing name.
+          partial sets.
         </p>
-        <p class="Pp">Definition at line <b>7</b> of file <b>key_set.h</b>.</p>
+        <p class="Pp">Definition at line <b>27</b> of file <b>key_set.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -109,7 +88,7 @@
             >size_t acds_create_key_set_t::count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>11</b> of file <b>key_set.h</b>.
+            Definition at line <b>31</b> of file <b>key_set.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_create_key_set_collect()</b>.</p>
         </section>
@@ -120,7 +99,7 @@
             >ED25519_PUBLIC_KEY_SIZE</b>]
           </h2>
           <p class="Pp">
-            Definition at line <b>10</b> of file <b>key_set.h</b>.
+            Definition at line <b>30</b> of file <b>key_set.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_create_key_set_collect()</b>.</p>
         </section>
@@ -129,7 +108,7 @@
             <b>acip_session_create_t</b> acds_create_key_set_t::request
           </h2>
           <p class="Pp">
-            Definition at line <b>8</b> of file <b>key_set.h</b>.
+            Definition at line <b>28</b> of file <b>key_set.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_create_key_set_collect()</b>.</p>
         </section>
@@ -142,7 +121,7 @@
               >ACIP_MAX_SESSION_STRING_LEN</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>9</b> of file <b>key_set.h</b>.
+            Definition at line <b>29</b> of file <b>key_set.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acds_create_key_set_collect()</b>.</p>
           <p class="Pp"></p>
@@ -157,7 +136,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>BrowserSessionBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">BrowserSessionBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">BrowserSessionBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">BrowserSessionBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>BrowserSessionBinding</b> (bool server, int encryption, PeerBytes
+            password, PeerBytes identity, PeerBytes expected)
+            <br />
+            <b>BrowserSessionBinding</b> (const <b>BrowserSessionBinding</b>
+            &amp;)=delete
+            <br />
+            <b>BrowserSessionBinding</b> &amp; <b>operator=</b> (const
+            <b>BrowserSessionBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            bool <b>ready</b> () const
+            <br />
+            std::string <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            emscripten::val <b>process</b> (emscripten::val event)
+            <br />
+            emscripten::val <b>processBatch</b> (emscripten::val events)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>30</b> of file
+          <b>browser_session.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="BrowserSessionBinding::BrowserSessionBinding_(bool_server,_int_encryption,_PeerBytes_password,_PeerBytes_identity,_PeerBytes_expected)"
+          >
+            <a
+              class="permalink"
+              href="#BrowserSessionBinding::BrowserSessionBinding_(bool_server,_int_encryption,_PeerBytes_password,_PeerBytes_identity,_PeerBytes_expected)"
+            >BrowserSessionBinding::BrowserSessionBinding (bool server, int
+              encryption, PeerBytes password, PeerBytes identity, PeerBytes
+              expected) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>32</b> of file
+            <b>browser_session.cpp</b>.
+          </p>
+          <pre>33                                                                 {
+34     auto pass = binding_copy_input(password);
+35     auto secret = binding_copy_input(identity);
+36     auto key = binding_copy_input(expected);
+37     if ((!secret.empty() &amp;&amp; secret.size() != 64) ||
+38         (!key.empty() &amp;&amp; key.size() != 32)) {
+39       SET_ERRNO(ERROR_INVALID_PARAM,
+40                 &quot;Invalid peer identity or verification key length&quot;);
+41       construction_error_ = &quot;Invalid peer identity or verification key length&quot;;
+42     } else {
+43       pass.push_back(0);
+44       session_.reset(browser_session_create(
+45           server, encryption,
+46           pass.size() &gt; 1 ? reinterpret_cast&lt;char *&gt;(pass.data()) : nullptr,
+47           secret.empty() ? nullptr : secret.data(),
+48           key.empty() ? nullptr : key.data()));
+49     }
+50     if (!pass.empty())
+51       sodium_memzero(pass.data(), pass.size());
+52     if (!secret.empty())
+53       sodium_memzero(secret.data(), secret.size());
+54     if (!key.empty())
+55       sodium_memzero(key.data(), key.size());
+56   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>binding_copy_input()</b>,
+            <b>browser_session_create()</b>, <b>ERROR_INVALID_PARAM</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>BrowserSessionBinding()</b>, and
+            <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="BrowserSessionBinding::BrowserSessionBinding_(const_"
+          >
+            <a
+              class="permalink"
+              href="#BrowserSessionBinding::BrowserSessionBinding_(const_"
+            >BrowserSessionBinding::BrowserSessionBinding (const <b
+              >BrowserSessionBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>BrowserSessionBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_BrowserSessionBinding::close_()">
+            <a class="permalink" href="#void_BrowserSessionBinding::close_()"
+            >void BrowserSessionBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>69</b> of file
+            <b>browser_session.cpp</b>.
+          </p>
+          <pre>69 { session_.reset(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="std::string_BrowserSessionBinding::error_()_const">
+            <a
+              class="permalink"
+              href="#std::string_BrowserSessionBinding::error_()_const"
+            >std::string BrowserSessionBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>64</b> of file
+            <b>browser_session.cpp</b>.
+          </p>
+          <pre>64                           {
+65     if (!session_ &amp;&amp; !construction_error_.empty())
+66       return construction_error_;
+67     return browser_session_error(session_.get());
+68   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>browser_session_error()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>processBatch()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>BrowserSessionBinding</b> &amp; BrowserSessionBinding::operator=
+            (const <b>BrowserSessionBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>BrowserSessionBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_BrowserSessionBinding::process_(emscripten::val_event)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_BrowserSessionBinding::process_(emscripten::val_event)"
+            >emscripten::val BrowserSessionBinding::process (emscripten::val
+              event) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>70</b> of file
+            <b>browser_session.cpp</b>.
+          </p>
+          <pre>70                                              {
+71     emscripten::val result = emscripten::val::object();
+72     if (!session_) {
+73       const int code =
+74           SET_ERRNO(ERROR_INVALID_STATE, &quot;Browser session is not initialized&quot;);
+75       result.set(&quot;code&quot;, code);
+76       result.set(&quot;ok&quot;, false);
+77       result.set(&quot;message&quot;, &quot;Browser session is not initialized&quot;);
+78       result.set(&quot;retryable&quot;, false);
+79       result.set(&quot;outputs&quot;, emscripten::val::array());
+80       result.set(&quot;received&quot;, emscripten::val::null());
+81       result.set(&quot;queuedBytes&quot;, 0);
+82       result.set(&quot;writable&quot;, false);
+83       return result;
+84     }
+85     result.set(&quot;code&quot;, 0);
+86     const std::string type = event[&quot;type&quot;].as&lt;std::string&gt;();
+87     if (type == &quot;start&quot;) {
+88       result.set(&quot;code&quot;,
+89                  static_cast&lt;int&gt;(browser_session_start(session_.get())));
+90     } else if (type == &quot;connected&quot; || type == &quot;disconnected&quot;) {
+91       browser_session_set_connected(session_.get(), type == &quot;connected&quot;);
+92     } else if (type == &quot;send&quot; || type == &quot;receive&quot;) {
+93       auto bytes = binding_copy_input(event[&quot;packet&quot;]);
+94       const int code = input_bytes(bytes, type == &quot;receive&quot;);
+95       result.set(&quot;code&quot;, code);
+96       if (!bytes.empty())
+97         sodium_memzero(bytes.data(), bytes.size());
+98     } else if (type == &quot;tick&quot;) {
+99       result.set(&quot;code&quot;,
+100                  static_cast&lt;int&gt;(browser_session_tick(session_.get())));
+101     } else if (type == &quot;quic-begin&quot;) {
+102       result.set(&quot;code&quot;,
+103                  static_cast&lt;int&gt;(browser_session_quic_begin(session_.get())));
+104     } else if (type == &quot;quic-event&quot; &amp;&amp;
+105                event[&quot;operation&quot;].as&lt;std::string&gt;() == &quot;init&quot;) {
+106       result.set(&quot;code&quot;, static_cast&lt;int&gt;(
+107                              browser_session_security_init(session_.get())));
+108     } else if (type == &quot;quic-event&quot; &amp;&amp;
+109                event[&quot;operation&quot;].as&lt;std::string&gt;() == &quot;tick&quot;) {
+110       int code =
+111           static_cast&lt;int&gt;(browser_session_security_tick(session_.get()));
+112       result.set(&quot;epoch&quot;, browser_session_security_epoch(session_.get()));
+113       emscripten::val quic_outputs = emscripten::val::array();
+114       for (unsigned i = 0; i &lt; 16; ++i) {
+115         uint8_t data[256];
+116         size_t length = 0;
+117         uint32_t flow = 0;
+118         code = browser_session_security_output(session_.get(), data,
+119                                                sizeof(data), &amp;length, &amp;flow);
+120         if (code || !length)
+121           break;
+122         emscripten::val output = emscripten::val::object();
+123         output.set(&quot;code&quot;, code);
+124         output.set(&quot;flow&quot;, flow);
+125         output.set(&quot;packet&quot;, binding_copy_output(data, length));
+126         quic_outputs.call&lt;void&gt;(&quot;push&quot;, output);
+127       }
+128       result.set(&quot;code&quot;, code);
+129       result.set(&quot;quicOutputs&quot;, quic_outputs);
+130     } else if (type == &quot;quic-event&quot; &amp;&amp;
+131                event[&quot;operation&quot;].as&lt;std::string&gt;() == &quot;state&quot;) {
+132       result.set(&quot;epoch&quot;, browser_session_security_epoch(session_.get()));
+133     } else if (type == &quot;quic-event&quot; &amp;&amp;
+134                (event[&quot;operation&quot;].as&lt;std::string&gt;() == &quot;seal&quot; ||
+135                 event[&quot;operation&quot;].as&lt;std::string&gt;() == &quot;open&quot;)) {
+136       auto packet = binding_copy_input(event[&quot;packet&quot;]);
+137       const bool seal = event[&quot;operation&quot;].as&lt;std::string&gt;() == &quot;seal&quot;;
+138       std::vector&lt;uint8_t&gt; output(packet.size() + (seal ? 94 : 0));
+139       size_t length = 0;
+140       uint64_t sequence = 0;
+141       const int code = browser_session_security_packet(
+142           session_.get(), seal, event[&quot;flow&quot;].as&lt;unsigned&gt;(),
+143           event[&quot;delivery&quot;].as&lt;unsigned&gt;(), packet.data(), packet.size(),
+144           output.data(), output.size(), &amp;length, &amp;sequence);
+145       result.set(&quot;code&quot;, code);
+146       result.set(&quot;packet&quot;,
+147                  binding_copy_output(output.data(), code ? 0 : length));
+148       result.set(&quot;sequence&quot;,
+149                  emscripten::val::global(&quot;BigInt&quot;)(std::to_string(sequence)));
+150       if (!packet.empty())
+151         sodium_memzero(packet.data(), packet.size());
+152       if (!output.empty())
+153         sodium_memzero(output.data(), output.size());
+154     } else {
+155       result.set(&quot;code&quot;, SET_ERRNO(ERROR_INVALID_PARAM,
+156                                    &quot;Unknown browser session event&quot;));
+157     }
+158     const int code = result[&quot;code&quot;].as&lt;int&gt;();
+159     if (code) {
+160       asciichat_error_context_t context{};
+161       const bool has_context = errno_has(&amp;context);
+162       result.set(&quot;message&quot;, has_context &amp;&amp; context.context_message[0]
+163                                 ? std::string(context.context_message)
+164                                 : std::string(asciichat_error_string(
+165                                       static_cast&lt;asciichat_error_t&gt;(code))));
+166       result.set(&quot;retryable&quot;,
+167                  network_error_action(static_cast&lt;asciichat_error_t&gt;(code)) ==
+168                      NETWORK_ERROR_RETRY);
+169     }
+170     emscripten::val outputs = emscripten::val::array();
+171     for (unsigned i = 0; i &lt; 16; ++i) {
+172       const void *data = browser_session_output_data(session_.get());
+173       if (!data)
+174         break;
+175       outputs.call&lt;void&gt;(
+176           &quot;push&quot;, binding_copy_output(
+177                       data, browser_session_output_size(session_.get())));
+178       browser_session_output_pop(session_.get());
+179     }
+180     result.set(&quot;outputs&quot;, outputs);
+181     const void *received = browser_session_received_data(session_.get());
+182     const size_t received_size = browser_session_received_size(session_.get());
+183     result.set(&quot;received&quot;, received &amp;&amp; received_size
+184                                ? binding_copy_output(received, received_size)
+185                                : emscripten::val::null());
+186     result.set(&quot;queuedBytes&quot;, browser_session_queued_bytes(session_.get()));
+187     result.set(&quot;writable&quot;, browser_session_writable(session_.get(), 0));
+188     result.set(&quot;ok&quot;, result[&quot;code&quot;].as&lt;int&gt;() == 0);
+189     return result;
+190   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>binding_copy_input()</b>,
+            <b>binding_copy_output()</b>, <b>browser_session_output_data()</b>,
+            <b>browser_session_output_pop()</b>, <b
+            >browser_session_output_size()</b>,
+            <b>browser_session_queued_bytes()</b>, <b
+            >browser_session_quic_begin()</b>,
+            <b>browser_session_received_data()</b>,
+            <b>browser_session_received_size()</b>,
+            <b>browser_session_security_epoch()</b>,
+            <b>browser_session_security_init()</b>,
+            <b>browser_session_security_output()</b>,
+            <b>browser_session_security_packet()</b>,
+            <b>browser_session_security_tick()</b>,
+            <b>browser_session_set_connected()</b>, <b
+            >browser_session_start()</b>,
+            <b>browser_session_tick()</b>, <b>browser_session_writable()</b>,
+            <b>asciichat_error_context_t::context_message</b>, <b
+            >errno_has()</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_INVALID_STATE</b>,
+            <b>network_error_action()</b>, <b>NETWORK_ERROR_RETRY</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>processBatch()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="emscripten::val_BrowserSessionBinding::processBatch_(emscripten::val_events)"
+          >
+            <a
+              class="permalink"
+              href="#emscripten::val_BrowserSessionBinding::processBatch_(emscripten::val_events)"
+            >emscripten::val BrowserSessionBinding::processBatch
+              (emscripten::val events) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>192</b> of file
+            <b>browser_session.cpp</b>.
+          </p>
+          <pre>192                                                    {
+193     emscripten::val batch = emscripten::val::array();
+194     const unsigned count = events[&quot;length&quot;].as&lt;unsigned&gt;();
+195     if (count &gt; 128) {
+196       emscripten::val error = emscripten::val::object();
+197       error.set(&quot;code&quot;, static_cast&lt;int&gt;(SET_ERRNO(
+198                             ERROR_INVALID_PARAM,
+199                             &quot;Browser session event batch exceeds 128 events&quot;)));
+200       error.set(&quot;ok&quot;, false);
+201       error.set(&quot;message&quot;, &quot;Browser session event batch exceeds 128 events&quot;);
+202       error.set(&quot;retryable&quot;, false);
+203       batch.call&lt;void&gt;(&quot;push&quot;, error);
+204       return batch;
+205     }
+206     for (unsigned index = 0; index &lt; count; ++index)
+207       batch.call&lt;void&gt;(&quot;push&quot;, process(events[index]));
+208     return batch;
+209   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>error()</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>process()</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_BrowserSessionBinding::ready_()_const">
+            <a
+              class="permalink"
+              href="#bool_BrowserSessionBinding::ready_()_const"
+            >bool BrowserSessionBinding::ready () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>61</b> of file
+            <b>browser_session.cpp</b>.
+          </p>
+          <pre>61                      {
+62     return session_ &amp;&amp; browser_session_ready(session_.get());
+63   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>browser_session_ready()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_BrowserSessionBinding::valid_()_const">
+            <a
+              class="permalink"
+              href="#bool_BrowserSessionBinding::valid_()_const"
+            >bool BrowserSessionBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>60</b> of file
+            <b>browser_session.cpp</b>.
+          </p>
+          <pre>60 { return static_cast&lt;bool&gt;(session_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

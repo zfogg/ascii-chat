@@ -13,8 +13,7 @@ foreach(page IN LISTS TOPIC_MARKDOWN_PAGES)
     # Reuse the crypto group tree so this compatibility page retains the
     # full Topics/group sidebar and opens in the same context as the
     # migrated topic.
-    string(REPLACE "initNavTree('${filename}','','')"
-           "initNavTree('group__module__crypto.html','','')" html "${html}")
+    string(REPLACE "initNavTree('${filename}','','')" "initNavTree('group__module__crypto.html','','')" html "${html}")
     file(WRITE "${DOC_OUTPUT_DIR}/${alias}" "${html}")
   endif()
 endforeach()

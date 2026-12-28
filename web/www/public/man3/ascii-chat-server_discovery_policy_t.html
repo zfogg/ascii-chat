@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server_discovery_policy_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">server_discovery_policy_t</p>
+        <p class="Pp">
+          server_discovery_policy_t - server stats visit is intentionally a
+          small, concrete record. Fields such as view, active, queued give
+          callers the identity and current value they need. It is normally
+          borrowed from, or owned by, the surrounding subsystem&#x2014;not
+          independently managed.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -72,13 +51,13 @@
           <p class="Pp">
             const char * <b>password</b>
             <br />
-            <b>bool</b> <b>has_password</b>
+            bool <b>has_password</b>
             <br />
-            <b>bool</b> <b>has_identity</b>
+            bool <b>has_identity</b>
             <br />
-            <b>bool</b> <b>explicit_expose</b>
+            bool <b>explicit_expose</b>
             <br />
-            <b>bool</b> <b>expose_ip</b>
+            bool <b>expose_ip</b>
             <br />
             <br />
           </p>
@@ -90,7 +69,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>1233</b> of file <b>server/main.c</b>.
+          Definition at line <b>1353</b> of file <b>server/main.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -99,33 +78,47 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> server_discovery_policy_t::explicit_expose
+          <h2 class="Ss" id="bool_server_discovery_policy_t::explicit_expose">
+            <a
+              class="permalink"
+              href="#bool_server_discovery_policy_t::explicit_expose"
+            >bool server_discovery_policy_t::explicit_expose</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1237</b> of file <b>server/main.c</b>.
+            Definition at line <b>1357</b> of file <b>server/main.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> server_discovery_policy_t::expose_ip</h2>
+          <h2 class="Ss" id="bool_server_discovery_policy_t::expose_ip">
+            <a
+              class="permalink"
+              href="#bool_server_discovery_policy_t::expose_ip"
+            >bool server_discovery_policy_t::expose_ip</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1238</b> of file <b>server/main.c</b>.
+            Definition at line <b>1358</b> of file <b>server/main.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> server_discovery_policy_t::has_identity
+          <h2 class="Ss" id="bool_server_discovery_policy_t::has_identity">
+            <a
+              class="permalink"
+              href="#bool_server_discovery_policy_t::has_identity"
+            >bool server_discovery_policy_t::has_identity</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1236</b> of file <b>server/main.c</b>.
+            Definition at line <b>1356</b> of file <b>server/main.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> server_discovery_policy_t::has_password
+          <h2 class="Ss" id="bool_server_discovery_policy_t::has_password">
+            <a
+              class="permalink"
+              href="#bool_server_discovery_policy_t::has_password"
+            >bool server_discovery_policy_t::has_password</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1235</b> of file <b>server/main.c</b>.
+            Definition at line <b>1355</b> of file <b>server/main.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -136,7 +129,7 @@
             >const char* server_discovery_policy_t::password</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1234</b> of file <b>server/main.c</b>.
+            Definition at line <b>1354</b> of file <b>server/main.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -150,7 +143,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

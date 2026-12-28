@@ -140,7 +140,7 @@ static void get_audio_codec_from_extension(const char *path,
     *audio_codec = NULL;
     *sample_fmt = AV_SAMPLE_FMT_NONE;
   } else {
-    // AAC for containers without standard Opus support (flv, 3gp, unknown)
+    // AAC for containers without standard Opus support (mov, flv, 3gp, unknown)
     *has_audio = 1;
     *audio_codec = "aac";
     *sample_fmt = AV_SAMPLE_FMT_FLTP;
@@ -757,9 +757,16 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
       ret = avio_open(&enc->fmt_ctx->pb, open_path, AVIO_FLAG_WRITE);
     }
     if (ret < 0) {
+      av_dict_free(&opts);
       sws_freeContext(enc->sws_ctx);
       av_frame_free(&enc->frame);
       av_frame_free(&enc->frame_encoded);
+      if (enc->has_audio_stream) {
+        swr_free(&enc->audio_swr_ctx);
+        av_frame_free(&enc->audio_frame);
+        avcodec_free_context(&enc->audio_codec_ctx);
+        SAFE_FREE(enc->audio_partial_buf);
+      }
       av_packet_free(&enc->pkt);
       avcodec_free_context(&enc->codec_ctx);
       avformat_free_context(enc->fmt_ctx);
@@ -777,6 +784,12 @@ static asciichat_error_t encoder_open_output(ffmpeg_encoder_t *enc,
     sws_freeContext(enc->sws_ctx);
     av_frame_free(&enc->frame);
     av_frame_free(&enc->frame_encoded);
+    if (enc->has_audio_stream) {
+      swr_free(&enc->audio_swr_ctx);
+      av_frame_free(&enc->audio_frame);
+      avcodec_free_context(&enc->audio_codec_ctx);
+      SAFE_FREE(enc->audio_partial_buf);
+    }
     av_packet_free(&enc->pkt);
     avcodec_free_context(&enc->codec_ctx);
     avformat_free_context(enc->fmt_ctx);

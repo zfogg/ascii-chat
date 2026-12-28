@@ -51,6 +51,7 @@
 #include <ascii-chat/video/ascii/palette.h>
 #include <ascii-chat/video/ascii/render/render.h>
 #include <ascii-chat/video/ascii/rle.h>
+#include <ascii-chat/video/face_follow.h>
 #include <ascii-chat/video/rgba/color_filter.h>
 #include <ascii-chat/video/rgba/image.h>
 #include <ascii-chat/video/terminal/ansi.h>
@@ -123,6 +124,11 @@ typedef struct session_display_ctx {
 
   /** @brief Digital rain effect context (NULL if disabled) */
   digital_rain_t *digital_rain;
+  unsigned char *rain_face_results;
+  unsigned char *rain_face_bgr;
+  face_follow_rect_t rain_faces[FACE_FOLLOW_MAX_DETECTIONS];
+  size_t rain_face_count;
+  uint32_t rain_face_frame_counter;
   ascii_stabilizer_t stabilizer;
   ascii_stabilizer_t recording_stabilizer;
   color_filter_t previous_stabilizer_filter;
@@ -514,6 +520,10 @@ void session_display_destroy(session_display_ctx_t *ctx) {
     digital_rain_destroy(ctx->digital_rain);
     ctx->digital_rain = NULL;
   }
+  SAFE_FREE(ctx->rain_face_results);
+  SAFE_FREE(ctx->rain_face_bgr);
+  ctx->rain_face_count = 0;
+  ctx->rain_face_frame_counter = 0;
 
   image_destroy(ctx->resize_workspace);
   image_destroy(ctx->flip_workspace);
@@ -891,11 +901,78 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
 
   // Apply digital rain effect if enabled
   if (result && ctx->digital_rain) {
+    if (ctx->digital_rain->num_columns != width ||
+        ctx->digital_rain->num_rows != height) {
+      (void)digital_rain_resize(ctx->digital_rain, width, height);
+    }
+
+    // Update webcam/video subject silhouette + throttled face detection.
+    if (display_image && display_image->pixels && display_image->w > 0 &&
+        display_image->h > 0) {
+      const int rain_face_w = 120;
+      const int rain_face_h = 90;
+      if ((ctx->rain_face_frame_counter++ % 16u) == 0u) {
+        if (!ctx->rain_face_results) {
+          ctx->rain_face_results =
+              SAFE_MALLOC(FACE_FOLLOW_RESULT_BUFFER_SIZE, unsigned char *);
+        }
+        if (!ctx->rain_face_bgr) {
+          ctx->rain_face_bgr = SAFE_MALLOC(
+              (size_t)rain_face_w * (size_t)rain_face_h * 3u, unsigned char *);
+        }
+        if (ctx->rain_face_results && ctx->rain_face_bgr) {
+          for (int dy = 0; dy < rain_face_h; dy++) {
+            int sy = (int)(((int64_t)dy * (int64_t)display_image->h +
+                            display_image->h / 2) /
+                           rain_face_h);
+            if (sy >= display_image->h)
+              sy = display_image->h - 1;
+            const rgb_pixel_t *src_row =
+                display_image->pixels + (size_t)sy * (size_t)display_image->w;
+            unsigned char *dst_row =
+                ctx->rain_face_bgr + (size_t)dy * (size_t)rain_face_w * 3u;
+            for (int dx = 0; dx < rain_face_w; dx++) {
+              int sx = (int)(((int64_t)dx * (int64_t)display_image->w +
+                              display_image->w / 2) /
+                             rain_face_w);
+              if (sx >= display_image->w)
+                sx = display_image->w - 1;
+              const rgb_pixel_t px = src_row[sx];
+              dst_row[(size_t)dx * 3u + 0u] = px.b;
+              dst_row[(size_t)dx * 3u + 1u] = px.g;
+              dst_row[(size_t)dx * 3u + 2u] = px.r;
+            }
+          }
+          face_follow_detection_t detected[FACE_FOLLOW_MAX_DETECTIONS];
+          size_t detected_count = 0;
+          face_follow_detect(ctx->rain_face_results, ctx->rain_face_bgr,
+                             rain_face_w, rain_face_h, detected,
+                             FACE_FOLLOW_MAX_DETECTIONS, &detected_count);
+          size_t kept = 0;
+          for (size_t i = 0;
+               i < detected_count && kept < FACE_FOLLOW_MAX_DETECTIONS; i++) {
+            if (detected[i].confidence >= 0.65f) {
+              ctx->rain_faces[kept++] = detected[i].box;
+            }
+          }
+          ctx->rain_face_count = kept;
+        }
+      }
+      digital_rain_update_subject(ctx->digital_rain, display_image->pixels,
+                                  display_image->w, display_image->h,
+                                  ctx->rain_faces, ctx->rain_face_count, false,
+                                  false);
+    }
+
     uint64_t t_rain_start = time_get_ns();
     uint64_t current_time_ns = t_rain_start;
     float delta_time = (float)(current_time_ns - ctx->last_frame_time_ns) /
                        (float)NS_PER_SEC_INT;
     ctx->last_frame_time_ns = current_time_ns;
+    if (delta_time < 0.0f)
+      delta_time = 0.0f;
+    else if (delta_time > 0.05f)
+      delta_time = 0.05f;
 
     // Update digital rain color from current filter (allows live filter
     // changes)
@@ -1308,11 +1385,9 @@ void session_display_write_ascii_frame(session_display_ctx_t *ctx,
   }
 
   // Output routing logic
-  // A snapshot still needs terminal cursor framing when stdout is a real TTY.
-  // `terminal_is_interactive()` also depends on stdin, which is commonly false
-  // for scripted snapshot invocations even though the PTY can display output.
-  bool use_tty_control =
-      ctx->has_tty || (ctx->snapshot_mode && platform_isatty(STDOUT_FILENO));
+  // A snapshot still needs terminal cursor framing when stdout is a real TTY,
+  // while redirected stdout (file or pipe) must never hijack /dev/tty.
+  bool use_tty_control = ctx->has_tty;
 
   uint64_t frame_write_started_ns = time_get_ns();
 

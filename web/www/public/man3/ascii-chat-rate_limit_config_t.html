@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>rate_limit_config_t(3)</title>
   </head>
@@ -58,7 +30,9 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">rate_limit_config_t - Rate limit configuration.</p>
+        <p class="Pp">
+          rate_limit_config_t - One sliding-window rate-limit policy.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -88,9 +62,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Rate limit configuration.</p>
         <p class="Pp">
-          Definition at line <b>66</b> of file <b>rate_limit.h</b>.
+          A caller may allow at most <b>max_events</b><b>
+            occurrences of one event type during
+          </b><b>window_secs</b><b>; both the memory and SQLite backends use
+            this pair when deciding whether an address may proceed.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>91</b> of file <b>rate_limit.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -100,17 +79,17 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> rate_limit_config_t::max_events</h2>
-          <p class="Pp">Maximum events allowed.</p>
           <p class="Pp">
-            Definition at line <b>67</b> of file <b>rate_limit.h</b>.
+            Definition at line <b>92</b> of file <b>rate_limit.h</b>.
           </p>
+          <p class="Pp">Referenced by <b>http_server_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> rate_limit_config_t::window_secs</h2>
-          <p class="Pp">Time window in seconds.</p>
           <p class="Pp">
-            Definition at line <b>68</b> of file <b>rate_limit.h</b>.
+            Definition at line <b>93</b> of file <b>rate_limit.h</b>.
           </p>
+          <p class="Pp">Referenced by <b>http_server_init()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -123,7 +102,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>acds_client_t(3)</title>
   </head>
@@ -58,7 +30,9 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">acds_client_t - ACDS client connection handle.</p>
+        <p class="Pp">
+          acds_client_t - State for an authenticated ACDS connection.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -76,12 +50,12 @@
           <p class="Pp">
             <b>acds_client_config_t</b> <b>config</b>
             <br />
-            <b>bool</b> <b>connected</b>
+            bool <b>connected</b>
             <br />
             Connection status. <b>acip_transport_t</b> * <b>transport</b>
             <br />
-            Transport used for the initial crypto handshake.
-            <b>network_connection_t</b> *
+            Transport used for the initial crypto handshake. <b
+            >network_connection_t</b> *
             <b>connection</b>
             <br />
             <b>crypto_handshake_context_t</b> * <b>handshake_ctx</b>
@@ -96,9 +70,11 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">ACDS client connection handle.</p>
         <p class="Pp">
-          Definition at line <b>136</b> of file <b>acds_client.h</b>.
+          Borrowed members follow the lifetime of their connection owner.
+        </p>
+        <p class="Pp">
+          Definition at line <b>177</b> of file <b>acds_client.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -109,20 +85,21 @@
         <section class="Ss">
           <h2 class="Ss"><b>acds_client_config_t</b> acds_client_t::config</h2>
           <p class="Pp">
-            Definition at line <b>137</b> of file <b>acds_client.h</b>.
+            Definition at line <b>178</b> of file <b>acds_client.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>acds_client_connect()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> acds_client_t::connected</h2>
-          <p class="Pp">Connection status.</p>
+          <h2 class="Ss" id="bool_acds_client_t::connected">
+            <a class="permalink" href="#bool_acds_client_t::connected"
+            >bool acds_client_t::connected</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>138</b> of file <b>acds_client.h</b>.
+            Definition at line <b>179</b> of file <b>acds_client.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acds_client_connect()</b>,
-            <b>acds_client_disconnect()</b>, <b>acds_session_create()</b>,
-            <b>acds_session_join()</b>, and <b>acds_session_lookup()</b>.
+            Referenced by <b>acds_client_disconnect()</b>,
+            <b>acds_session_create()</b>, <b>acds_session_join()</b>, and
+            <b>acds_session_lookup()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -130,36 +107,25 @@
             <b>network_connection_t</b>* acds_client_t::connection
           </h2>
           <p class="Pp">
-            Definition at line <b>140</b> of file <b>acds_client.h</b>.
+            Definition at line <b>182</b> of file <b>acds_client.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acds_client_connect()</b>, and
-            <b>acds_client_disconnect()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>acds_client_disconnect()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>crypto_handshake_context_t</b>* acds_client_t::handshake_ctx
           </h2>
-          <p class="Pp">Borrowed from connection owner.</p>
           <p class="Pp">
-            Definition at line <b>141</b> of file <b>acds_client.h</b>.
+            Definition at line <b>183</b> of file <b>acds_client.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acds_client_connect()</b>, and
-            <b>acds_client_disconnect()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>acds_client_disconnect()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>acip_transport_t</b>* acds_client_t::transport</h2>
-          <p class="Pp">Transport used for the initial crypto handshake.</p>
           <p class="Pp">
-            Definition at line <b>139</b> of file <b>acds_client.h</b>.
+            Definition at line <b>181</b> of file <b>acds_client.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acds_client_connect()</b>, and
-            <b>acds_client_disconnect()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>acds_client_disconnect()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -172,7 +138,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

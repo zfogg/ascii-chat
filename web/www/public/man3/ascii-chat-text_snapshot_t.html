@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>text_snapshot_t(3)</title>
   </head>
@@ -72,9 +44,9 @@
           <p class="Pp">
             int <b>fd</b>
             <br />
-            <b>bool</b> <b>media</b>
+            bool <b>media</b>
             <br />
-            <b>terminal_size_t</b> <b>dimensions</b>
+            terminal_size_t <b>dimensions</b>
             <br />
             size_t <b>len</b>
             <br />
@@ -90,7 +62,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>72</b> of file <b>tui/controller.c</b>.
+          Definition at line <b>100</b> of file <b>tui/controller.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -99,9 +71,14 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>terminal_size_t</b> text_snapshot_t::dimensions</h2>
+          <h2 class="Ss" id="terminal_size_t_text_snapshot_t::dimensions">
+            <a
+              class="permalink"
+              href="#terminal_size_t_text_snapshot_t::dimensions"
+            >terminal_size_t text_snapshot_t::dimensions</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>75</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>103</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -110,7 +87,7 @@
             >int text_snapshot_t::fd</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>73</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>101</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -119,13 +96,16 @@
             >size_t text_snapshot_t::len</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>76</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>104</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> text_snapshot_t::media</h2>
+          <h2 class="Ss" id="bool_text_snapshot_t::media">
+            <a class="permalink" href="#bool_text_snapshot_t::media"
+            >bool text_snapshot_t::media</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>74</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>102</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -134,7 +114,7 @@
             >const char* text_snapshot_t::text</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>77</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>105</b> of file <b>tui/controller.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -148,7 +128,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

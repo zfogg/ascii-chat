@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>log_io_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">log_io_t - Opaque handle for IO capture state.</p>
+        <p class="Pp">
+          log_io_t - Saved descriptors and temporary file used during
+          stdout/stderr capture.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -88,8 +63,19 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Opaque handle for IO capture state.</p>
-        <p class="Pp">Definition at line <b>32</b> of file <b>io.h</b>.</p>
+        <p class="Pp">
+          Saved descriptors and temporary file used during stdout/stderr capture
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          <b>log_io_start()</b><b>
+            redirects both standard streams and stores their original
+            descriptors here.
+          </b><b>output</b><b>
+            receives the captured bytes and is closed by
+          </b><b>log_io_stop()</b><b>, which also restores the descriptors.</b>
+        </p>
+        <p class="Pp">Definition at line <b>43</b> of file <b>io.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -101,8 +87,7 @@
             <a class="permalink" href="#FILE*_log_io_t::output"
             >FILE* log_io_t::output</a>
           </h2>
-          <p class="Pp">Temporary capture file, deleted on close.</p>
-          <p class="Pp">Definition at line <b>35</b> of file <b>io.h</b>.</p>
+          <p class="Pp">Definition at line <b>46</b> of file <b>io.h</b>.</p>
           <p class="Pp">
             Referenced by <b>log_io_start()</b>, and <b>log_io_stop()</b>.
           </p>
@@ -112,8 +97,7 @@
             <a class="permalink" href="#int_log_io_t::saved_stderr_fd"
             >int log_io_t::saved_stderr_fd</a>
           </h2>
-          <p class="Pp">Saved stderr file descriptor.</p>
-          <p class="Pp">Definition at line <b>34</b> of file <b>io.h</b>.</p>
+          <p class="Pp">Definition at line <b>45</b> of file <b>io.h</b>.</p>
           <p class="Pp">
             Referenced by <b>log_io_start()</b>, and <b>log_io_stop()</b>.
           </p>
@@ -123,8 +107,7 @@
             <a class="permalink" href="#int_log_io_t::saved_stdout_fd"
             >int log_io_t::saved_stdout_fd</a>
           </h2>
-          <p class="Pp">Saved stdout file descriptor.</p>
-          <p class="Pp">Definition at line <b>33</b> of file <b>io.h</b>.</p>
+          <p class="Pp">Definition at line <b>44</b> of file <b>io.h</b>.</p>
           <p class="Pp">
             Referenced by <b>log_io_start()</b>, and <b>log_io_stop()</b>.
           </p>
@@ -140,7 +123,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

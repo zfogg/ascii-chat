@@ -25,14 +25,8 @@ function(configure_gcc_pre_project)
   if(NOT CMAKE_CXX_COMPILER)
     set(CMAKE_CXX_COMPILER "${_gxx}" CACHE FILEPATH "GCC C++ compiler")
   endif()
-  foreach(
-    _pair
-    IN
-    ITEMS
-    "ASCIICHAT_GCC_AR_EXECUTABLE;${_ar}"
-    "ASCIICHAT_GCC_RANLIB_EXECUTABLE;${_ranlib}"
-    "ASCIICHAT_GCC_NM_EXECUTABLE;${_nm}"
-    "ASCIICHAT_GCC_OBJDUMP_EXECUTABLE;${_objdump}")
+  foreach(_pair IN ITEMS "ASCIICHAT_GCC_AR_EXECUTABLE;${_ar}" "ASCIICHAT_GCC_RANLIB_EXECUTABLE;${_ranlib}"
+          "ASCIICHAT_GCC_NM_EXECUTABLE;${_nm}" "ASCIICHAT_GCC_OBJDUMP_EXECUTABLE;${_objdump}")
     list(GET _pair 0 _name)
     list(GET _pair 1 _value)
     set(${_name} "${_value}" CACHE FILEPATH "GCC tool" FORCE)
@@ -49,37 +43,22 @@ function(configure_gcc_pre_project)
     find_file(
       _gcc_libclang
       NAMES libclang.dll libclang.lib
-      PATHS
-        "${_gcc_llvm_bin}" "$ENV{LLVM_ROOT}/bin" "$ENV{ProgramFiles}/LLVM/bin"
-        NO_DEFAULT_PATH
+      PATHS "${_gcc_llvm_bin}" "$ENV{LLVM_ROOT}/bin" "$ENV{ProgramFiles}/LLVM/bin" NO_DEFAULT_PATH
       REQUIRED)
   else()
-    find_program(
-      _gcc_llvm_config
-      NAMES llvm-config llvm-config-20 llvm-config-19 llvm-config-18
-      REQUIRED)
+    find_program(_gcc_llvm_config NAMES llvm-config llvm-config-20 llvm-config-19 llvm-config-18 REQUIRED)
     execute_process(
       COMMAND "${_gcc_llvm_config}" --libdir
       OUTPUT_VARIABLE _gcc_llvm_libdir OUTPUT_STRIP_TRAILING_WHITESPACE
       RESULT_VARIABLE _gcc_llvm_config_result)
     if(NOT _gcc_llvm_config_result EQUAL 0 OR NOT _gcc_llvm_libdir)
-      message(
-        FATAL_ERROR
-          "llvm-config could not report the libclang directory for GCC defer transformations"
-      )
+      message(FATAL_ERROR "llvm-config could not report the libclang directory for GCC defer transformations")
     endif()
-    find_file(
-      _gcc_libclang
-      NAMES libclang.so libclang.so.1
-      PATHS "${_gcc_llvm_libdir}" NO_DEFAULT_PATH
-      REQUIRED)
+    find_file(_gcc_libclang NAMES libclang.so libclang.so.1 PATHS "${_gcc_llvm_libdir}" NO_DEFAULT_PATH REQUIRED)
   endif()
-  set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast"
-      CACHE PATH "Recast source tree" FORCE)
-  set(RECAST_PYTHON_COMMAND "${Python3_EXECUTABLE}"
-      CACHE FILEPATH "Recast Python interpreter" FORCE)
-  set(RECAST_LIBCLANG_PATH "${_gcc_libclang}"
-      CACHE FILEPATH "libclang shared library" FORCE)
+  set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast" CACHE PATH "Recast source tree" FORCE)
+  set(RECAST_PYTHON_COMMAND "${Python3_EXECUTABLE}" CACHE FILEPATH "Recast Python interpreter" FORCE)
+  set(RECAST_LIBCLANG_PATH "${_gcc_libclang}" CACHE FILEPATH "libclang shared library" FORCE)
   # GCC 11, still shipped by supported Ubuntu LTS releases, does not accept
   # C++26. Select the supported C++23 dialect before project() performs
   # compiler feature detection.

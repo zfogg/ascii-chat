@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ice_config_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">ice_config_t - ICE gathering configuration.</p>
+        <p class="Pp">
+          ice_config_t - Credentials and callback used while gathering ICE
+          candidates.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -93,8 +68,14 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">ICE gathering configuration.</p>
-        <p class="Pp">Definition at line <b>163</b> of file <b>ice.h</b>.</p>
+        <p class="Pp">
+          The ICE agent borrows the offer's username fragment and password, then
+          calls <b>send_callback</b><b>
+            for each candidate it discovers. The opaque
+          </b><b>user_data</b><b>
+            is passed back unchanged to the callback.</b>
+        </p>
+        <p class="Pp">Definition at line <b>186</b> of file <b>ice.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -106,16 +87,15 @@
             <a class="permalink" href="#const_char*_ice_config_t::pwd"
             >const char* ice_config_t::pwd</a>
           </h2>
-          <p class="Pp">Password for ICE (from offer).</p>
-          <p class="Pp">Definition at line <b>165</b> of file <b>ice.h</b>.</p>
+          <p class="Pp">Definition at line <b>188</b> of file <b>ice.h</b>.</p>
           <p class="Pp">Referenced by <b>ice_gather_candidates()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>ice_send_candidate_callback_t</b> ice_config_t::send_callback
+            <b>ice_send_candidate_callback_t</b>
+            ice_config_t::send_callback
           </h2>
-          <p class="Pp">Called for each gathered candidate.</p>
-          <p class="Pp">Definition at line <b>166</b> of file <b>ice.h</b>.</p>
+          <p class="Pp">Definition at line <b>190</b> of file <b>ice.h</b>.</p>
           <p class="Pp">Referenced by <b>ice_gather_candidates()</b>.</p>
         </section>
         <section class="Ss">
@@ -123,8 +103,7 @@
             <a class="permalink" href="#const_char*_ice_config_t::ufrag"
             >const char* ice_config_t::ufrag</a>
           </h2>
-          <p class="Pp">Username fragment for ICE (from offer).</p>
-          <p class="Pp">Definition at line <b>164</b> of file <b>ice.h</b>.</p>
+          <p class="Pp">Definition at line <b>187</b> of file <b>ice.h</b>.</p>
           <p class="Pp">Referenced by <b>ice_gather_candidates()</b>.</p>
         </section>
         <section class="Ss">
@@ -132,8 +111,7 @@
             <a class="permalink" href="#void*_ice_config_t::user_data"
             >void* ice_config_t::user_data</a>
           </h2>
-          <p class="Pp">Passed to callback.</p>
-          <p class="Pp">Definition at line <b>167</b> of file <b>ice.h</b>.</p>
+          <p class="Pp">Definition at line <b>191</b> of file <b>ice.h</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -146,7 +124,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

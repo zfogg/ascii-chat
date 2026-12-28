@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>thread_lock_stack_t(3)</title>
   </head>
@@ -74,7 +46,7 @@
             <br />
             int <b>depth</b>
             <br />
-            <b>atomic_t</b> <b>guard</b>
+            atomic_t <b>guard</b>
             <br />
             <b>mutex_wait_snapshot_t</b> <b>telemetry</b>
             <br />
@@ -87,9 +59,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          Definition at line <b>41</b> of file <b>debug/mutex.c</b>.
-        </p>
+        <p class="Pp">Definition at line <b>47</b> of file <b>mutex.c</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -101,21 +71,21 @@
             <a class="permalink" href="#int_thread_lock_stack_t::depth"
             >int thread_lock_stack_t::depth</a>
           </h2>
-          <p class="Pp">
-            Definition at line <b>43</b> of file <b>debug/mutex.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>49</b> of file <b>mutex.c</b>.</p>
           <p class="Pp">
             Referenced by <b>mutex_stack_detect_deadlocks()</b>,
-            <b>mutex_stack_get_all_threads()</b>,
-            <b>mutex_stack_get_current()</b>, <b>mutex_stack_mark_locked()</b>,
-            <b>mutex_stack_pop()</b>, and <b>mutex_stack_try_snapshot()</b>.
+            <b>mutex_stack_get_all_threads()</b>, <b
+            >mutex_stack_get_current()</b>,
+            <b>mutex_stack_mark_locked()</b>, <b>mutex_stack_pop()</b>, and
+            <b>mutex_stack_try_snapshot()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> thread_lock_stack_t::guard</h2>
-          <p class="Pp">
-            Definition at line <b>44</b> of file <b>debug/mutex.c</b>.
-          </p>
+          <h2 class="Ss" id="atomic_t_thread_lock_stack_t::guard">
+            <a class="permalink" href="#atomic_t_thread_lock_stack_t::guard"
+            >atomic_t thread_lock_stack_t::guard</a>
+          </h2>
+          <p class="Pp">Definition at line <b>50</b> of file <b>mutex.c</b>.</p>
           <p class="Pp">
             Referenced by <b>mutex_stack_detect_deadlocks()</b>, and
             <b>mutex_stack_try_snapshot()</b>.
@@ -125,23 +95,20 @@
           <h2 class="Ss">
             <b>mutex_stack_entry_t</b> thread_lock_stack_t::stack[64]
           </h2>
-          <p class="Pp">
-            Definition at line <b>42</b> of file <b>debug/mutex.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>48</b> of file <b>mutex.c</b>.</p>
           <p class="Pp">
             Referenced by <b>mutex_stack_detect_deadlocks()</b>,
-            <b>mutex_stack_get_all_threads()</b>,
-            <b>mutex_stack_get_current()</b>, <b>mutex_stack_mark_locked()</b>,
-            <b>mutex_stack_pop()</b>, and <b>mutex_stack_try_snapshot()</b>.
+            <b>mutex_stack_get_all_threads()</b>, <b
+            >mutex_stack_get_current()</b>,
+            <b>mutex_stack_mark_locked()</b>, <b>mutex_stack_pop()</b>, and
+            <b>mutex_stack_try_snapshot()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>mutex_wait_snapshot_t</b> thread_lock_stack_t::telemetry
           </h2>
-          <p class="Pp">
-            Definition at line <b>45</b> of file <b>debug/mutex.c</b>.
-          </p>
+          <p class="Pp">Definition at line <b>51</b> of file <b>mutex.c</b>.</p>
           <p class="Pp">Referenced by <b>mutex_stack_try_snapshot()</b>.</p>
           <p class="Pp"></p>
         </section>
@@ -155,7 +122,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

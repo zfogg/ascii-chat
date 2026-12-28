@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>log_format_spec_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">log_format_spec_t - A single parsed format specifier.</p>
+        <p class="Pp">
+          log_format_spec_t - One literal or conversion token in a compiled log
+          format.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -87,9 +62,16 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">A single parsed format specifier.</p>
         <p class="Pp">
-          Definition at line <b>53</b> of file <b>log/format.h</b>.
+          <b>type</b><b>
+            tells the formatter which runtime value to insert. Literal and time
+            tokens use the heap-owned
+          </b><b>literal</b><b>
+            text and its byte length; the containing compiled format releases
+            those strings with the specifier array.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>73</b> of file <b>log/format.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -103,7 +85,7 @@
             >char* log_format_spec_t::literal</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>55</b> of file <b>log/format.h</b>.
+            Definition at line <b>75</b> of file <b>log/format.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>log_template_apply()</b>, and
@@ -116,14 +98,14 @@
             >size_t log_format_spec_t::literal_len</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>56</b> of file <b>log/format.h</b>.
+            Definition at line <b>77</b> of file <b>log/format.h</b>.
           </p>
           <p class="Pp">Referenced by <b>log_template_apply()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>log_template_type_t</b> log_format_spec_t::type</h2>
           <p class="Pp">
-            Definition at line <b>54</b> of file <b>log/format.h</b>.
+            Definition at line <b>74</b> of file <b>log/format.h</b>.
           </p>
           <p class="Pp">Referenced by <b>log_template_apply()</b>.</p>
           <p class="Pp"></p>
@@ -138,7 +120,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

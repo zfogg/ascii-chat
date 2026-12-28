@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>websocket_server_config_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          websocket_server_config_t - WebSocket server configuration.
+          websocket_server_config_t - Listener settings and callbacks used to
+          create a WebSocket server.
         </p>
         <p class="Pp"></p>
       </section>
@@ -78,17 +51,21 @@
           <p class="Pp">
             int <b>port</b>
             <br />
-            Port to listen on. <b>websocket_client_handler_fn</b>
-            <b>client_handler</b>
+            Port to listen on. const char * <b>bind_address</b>
+            <br />
+            <b>websocket_client_handler_fn</b> <b>client_handler</b>
             <br />
             Handler for new connections. void * <b>user_data</b>
             <br />
             User data passed to handlers. const char * <b>tls_cert_path</b>
             <br />
-            TLS certificate file path (optional, for wss://). const char *
+            TLS certificate PEM or path (optional, for wss://). const char *
             <b>tls_key_path</b>
             <br />
-            TLS private key file path (optional, for wss://).
+            TLS private key PEM or path (optional, for wss://). const char *
+            <b>tls_key_password</b>
+            <br />
+            Optional password for the TLS private key.
             <br />
           </p>
         </section>
@@ -98,9 +75,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">WebSocket server configuration.</p>
         <p class="Pp">
-          Definition at line <b>94</b> of file
+          Definition at line <b>109</b> of file
           <b>include/ascii-chat/network/websocket/server.h</b>.
         </p>
       </section>
@@ -110,13 +86,31 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
+          <h2
+            class="Ss"
+            id="const_char*_websocket_server_config_t::bind_address"
+          >
+            <a
+              class="permalink"
+              href="#const_char*_websocket_server_config_t::bind_address"
+            >const char* websocket_server_config_t::bind_address</a>
+          </h2>
+          <p class="Pp">
+            Numeric local address to listen on (never a wildcard by default)
+          </p>
+          <p class="Pp">
+            Definition at line <b>111</b> of file
+            <b>include/ascii-chat/network/websocket/server.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss">
             <b>websocket_client_handler_fn</b>
             websocket_server_config_t::client_handler
           </h2>
-          <p class="Pp">Handler for new connections.</p>
           <p class="Pp">
-            Definition at line <b>96</b> of file
+            Definition at line <b>113</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
@@ -126,9 +120,8 @@
             <a class="permalink" href="#int_websocket_server_config_t::port"
             >int websocket_server_config_t::port</a>
           </h2>
-          <p class="Pp">Port to listen on.</p>
           <p class="Pp">
-            Definition at line <b>95</b> of file
+            Definition at line <b>110</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
@@ -143,12 +136,26 @@
               href="#const_char*_websocket_server_config_t::tls_cert_path"
             >const char* websocket_server_config_t::tls_cert_path</a>
           </h2>
-          <p class="Pp">TLS certificate file path (optional, for wss://).</p>
           <p class="Pp">
-            Definition at line <b>98</b> of file
+            Definition at line <b>116</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="const_char*_websocket_server_config_t::tls_key_password"
+          >
+            <a
+              class="permalink"
+              href="#const_char*_websocket_server_config_t::tls_key_password"
+            >const char* websocket_server_config_t::tls_key_password</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>119</b> of file
+            <b>include/ascii-chat/network/websocket/server.h</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2
@@ -160,9 +167,8 @@
               href="#const_char*_websocket_server_config_t::tls_key_path"
             >const char* websocket_server_config_t::tls_key_path</a>
           </h2>
-          <p class="Pp">TLS private key file path (optional, for wss://).</p>
           <p class="Pp">
-            Definition at line <b>99</b> of file
+            Definition at line <b>118</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
@@ -174,9 +180,8 @@
               href="#void*_websocket_server_config_t::user_data"
             >void* websocket_server_config_t::user_data</a>
           </h2>
-          <p class="Pp">User data passed to handlers.</p>
           <p class="Pp">
-            Definition at line <b>97</b> of file
+            Definition at line <b>114</b> of file
             <b>include/ascii-chat/network/websocket/server.h</b>.
           </p>
           <p class="Pp">Referenced by <b>websocket_server_init()</b>.</p>
@@ -192,7 +197,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

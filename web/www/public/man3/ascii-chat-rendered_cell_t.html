@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>rendered_cell_t(3)</title>
   </head>
@@ -78,7 +50,7 @@
             <br />
             <b>uint8_t</b> * <b>pixels</b>
             <br />
-            <b>bool</b> <b>valid</b>
+            bool <b>valid</b>
             <br />
             <br />
           </p>
@@ -90,7 +62,8 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>75</b> of file <b>media/render/terminal.c</b>.
+          Definition at line <b>93</b> of file
+          <b>lib/media/render/terminal.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -101,28 +74,32 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> rendered_cell_t::background</h2>
           <p class="Pp">
-            Definition at line <b>76</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>94</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">Referenced by <b>term_renderer_feed()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> rendered_cell_t::character</h2>
           <p class="Pp">
-            Definition at line <b>76</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>94</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">Referenced by <b>term_renderer_feed()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> rendered_cell_t::foreground</h2>
           <p class="Pp">
-            Definition at line <b>76</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>94</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">Referenced by <b>term_renderer_feed()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b>* rendered_cell_t::pixels</h2>
           <p class="Pp">
-            Definition at line <b>77</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>95</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>term_renderer_destroy()</b>, and
@@ -130,11 +107,18 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> rendered_cell_t::valid</h2>
+          <h2 class="Ss" id="bool_rendered_cell_t::valid">
+            <a class="permalink" href="#bool_rendered_cell_t::valid"
+            >bool rendered_cell_t::valid</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>78</b> of file <b>media/render/terminal.c</b>.
+            Definition at line <b>96</b> of file
+            <b>lib/media/render/terminal.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>term_renderer_feed()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>term_renderer_feed()</b>, and
+            <b>term_renderer_set_plain_text()</b>.
+          </p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -147,7 +131,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

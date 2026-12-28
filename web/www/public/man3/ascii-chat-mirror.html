@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>mirror(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">mirror(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">mirror(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">mirror - Mirror Mode</p>
+        <p class="Pp">
+          <br />
+          - Local media capture, ASCII rendering, and interactive preview.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>main.c</b>
+            <br />
+            Local media mirror mode: view webcam or media files as ASCII art
+            without network. file <b>main.h</b>
+            <br />
+            ascii-chat Mirror Mode Interface
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int <b>mirror_main</b> (void)
+            <br />
+            Run mirror mode main loop.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          The <b>Mirror Mode</b><b>
+            mode previews camera, file, URL, or synthetic input locally. Its
+            entry point configures the
+          </b><b>shared session</b><b>
+            capture and display lifecycle and the
+          </b><b>video rendering pipeline</b><b>. The native mode and the </b><b
+          >Browser WASM Bindings</b><b>
+            expose separate entry points for the same rendering work.</b>
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          See <b>Open media during a session</b> to change the source during a
+          session and <b>Recording session audio and ASCII video</b> for saving
+          session output.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int_mirror_main_(void_)">
+            <a class="permalink" href="#int_mirror_main_(void_)"
+            >int mirror_main (void )</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>src/mirror/main.c</b>&gt;<b>Initializes webcam and
+              terminal, then continuously captures frames, converts them to
+              ASCII art, and displays them locally.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Uses the session library for unified capture and display management.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            0 on success, non-zero error code on failure
+          </div>
+          <p class="Pp">
+            Entry point for mirror mode. Initializes media source (webcam or
+            file), sets up terminal display, and then continuously captures
+            frames, converts them to ASCII art, and displays them locally. The
+            function runs until the user presses Ctrl+C, the media reaches EOF,
+            or an error occurs.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The function uses the unified session library for initialization:
+          </p>
+          <ul class="Bl-bullet">
+            <li>
+              Detects and opens media source (webcam, file, URL, test pattern)
+            </li>
+            <li>Probes frame rate automatically</li>
+            <li>Initializes terminal with capability detection</li>
+            <li>Sets up audio if available and enabled</li>
+            <li>Shows splash screen animation</li>
+            <li>
+              Runs the main render loop (frame capture &#x2192; ASCII conversion
+              &#x2192; display)
+            </li>
+            <li>Performs proper cleanup on exit</li>
+          </ul>
+          <p class="Pp">
+            All settings are read from command-line options (e.g., --file,
+            --url, --fps, etc.). No parameters are required - configuration is
+            global.
+          </p>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Return_Value">
+            <a class="permalink" href="#Return_Value">Return Value</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>0: Success (Ctrl+C, EOF, or snapshot complete)</li>
+            <li>
+              Non-zero: Error code (ASCIICHAT_OK is 0, other codes indicate
+              failure)
+            </li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Example_Flow">
+            <a class="permalink" href="#Example_Flow">Example Flow</a>
+          </h2>
+          <pre>$ ascii-chat mirror --file video.mp4 --enable-audio
+1. Media source created (FFmpeg decoder for video.mp4)
+2. FPS detected (e.g., 24 FPS)
+3. Terminal initialized (e.g., 256-color palette)
+4. Audio initialized (from video.mp4)
+5. Splash screen shown (5 seconds with animation)
+6. Render loop starts:
+<br/>
+   - Read frame from FFmpeg
+<br/>
+   - Convert to ASCII (luminance + color codes)
+<br/>
+   - Render to terminal
+<br/>
+   - Sleep to maintain 24 FPS
+<br/>
+   - Poll keyboard for 'q' to quit
+7. On EOF or Ctrl+C:
+<br/>
+   - Destroy display, audio, media source
+<br/>
+   - Return 0</pre>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">
+            0 on success (clean exit or Ctrl+C)
+            <p class="Pp"></p>
+            <p class="Pp">Non-zero error code on failure</p>
+          </div>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent">
+            <b>src/mirror/main.c</b> - Full implementation
+            <p class="Pp"></p>
+            <p class="Pp">
+              <b>src/common/session/client_like.h</b> - Shared initialization
+            </p>
+          </div>
+          <p class="Pp">
+            Definition at line <b>318</b> of file <b>mirror/main.c</b>.
+          </p>
+          <pre>318                       {
+319
+320   // Configure mode-specific session settings
+321   session_client_like_config_t config = {
+322       .run_fn = mirror_run,
+323       .run_user_data = NULL,
+324       .kind = SESSION_CLIENT_LIKE_KIND_MIRROR,
+325       .keyboard_handler = mirror_keyboard_handler,
+326       .captions_enabled = native_captions_enabled,
+327       .print_newline_on_tty_exit =
+328           true, // Mirror prints newline to separate frame from prompt
+329   };
+330
+331   // Run shared initialization/teardown with mode-specific loop
+332   asciichat_error_t result = session_client_like_run(&amp;config);
+333   log_debug(&quot;session_client_like_run returned with result=%d&quot;, result);
+334
+335   if (result != ASCIICHAT_OK) {
+336     log_set_terminal_output(true);
+337     NOTICE(WARNING, &quot;MIRROR FAILED&quot;, &quot;%s&quot;,
+338            asciichat_error_format(&quot;Mirror mode failed&quot;, result));
+339   }
+340
+341   return (int)result;
+342 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>asciichat_error_format()</b>, <b>ASCIICHAT_OK</b>,
+            <b>log_debug</b>, <b>log_set_terminal_output()</b>,
+            <b>native_captions_enabled()</b>, <b>NOTICE</b>,
+            <b>SESSION_CLIENT_LIKE_KIND_MIRROR</b>, and
+            <b>session_client_like_run()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

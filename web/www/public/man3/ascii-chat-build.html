@@ -150,15 +150,18 @@ cmake --list-presets=test
           >Compiler caching across Git worktrees</a>
         </h1>
         <p class="Pp">
-          For native Clang and GCC builds with Ninja or Make, ascii-chat
-          configures worktree sharing when the compiler launcher is sccache 0.21
-          or later. CMake writes the current source and build roots into each
-          compiler command. Identical compilations can share the existing
-          sccache store as worktrees come and go. Each worktree still needs its
-          own build directory. The launcher disables sccache's direct mode so
-          the compiler preprocesses headers in the current checkout before
-          looking up an object. Source paths in cached objects are relative to
-          the build and source trees.
+          With Ninja or Make and sccache 0.21 or later,
+          deps/cmake-utils/CacheLauncher.cmake configures worktree sharing by
+          default (USE_SCCACHE_WORKTREE_SHARING=ON). Its environment launcher
+          passes the current checkout root in SCCACHE_BASEDIRS to each compiler
+          invocation and disables sccache's direct mode
+          (USE_SCCACHE_WORKTREE_DIRECT_MODE=OFF) so the compiler preprocesses
+          headers in the current checkout before looking up an object. Each
+          worktree still needs its own build directory. By default,
+          cross-worktree sharing is disabled for Debug, Dev, RelWithDebInfo, and
+          coverage builds so debug info keeps real checkout paths; pass
+          -DUSE_SCCACHE_REPRODUCIBLE_PATHS=ON to enable compiler path mapping
+          and share debug objects across worktrees.
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -181,28 +184,43 @@ cmake --list-presets=test
           order Clang, then GCC, then MSVC; use default-clang, default-gcc, or
           default-msvc to pin a family. CMAKE_UTILS_COMPILER and
           CMAKE_UTILS_BUILD_SYSTEM_ORDER select a compiler or its fallback
-          order. CMAKE_UTILS_LINKER selects MOLD, GOLD, LLVM, GNU, MSVC, SYSTEM,
-          or LD; CMAKE_LINKER_TYPE can also select a supported CMake linker. The
-          default CMAKE_UTILS_LINKER_ORDER tries mold, gold, the compiler's
-          matching linker, the platform linker, then ld. mold and gold are used
-          only for compatible native Linux ELF targets. An explicit compiler,
-          linker type, or toolchain takes precedence. Keep separate build
-          directories when switching compiler installations or sanitizer
-          runtimes. The native <b>Recast transformer</b> requires LLVM 19 or
-          newer, its C++ development headers and libraries, and libclang. The
-          dependency installers provision these; ASCIICHAT_LLVM_DEV_ROOT selects
-          an existing compatible development archive. On Windows the installer
-          uses the verified LLVM 23.1.3 archive by default. The optional Python
+          order. CMAKE_UTILS_LINKER selects WILD, MOLD, GOLD, LLVM, GNU, MSVC,
+          SYSTEM, or LD; CMAKE_LINKER_TYPE can also select a supported CMake
+          linker. On Linux (both glibc and musl), the default
+          CMAKE_UTILS_LINKER_ORDER tries WILD, MOLD, LLVM (ld.lld), the
+          compiler's matching linker, the platform linker, then ld (musl never
+          selects GOLD). On macOS, the default order tries MOLD (ld64.mold on
+          Apple Silicon), LLVM (ld64.lld), then Apple ld. On Windows, it uses
+          lld-link or link.exe. The resolved linker, binary path, version, and
+          IPO/LTO status are printed in the final CMake configuration summary
+          and can be verified against generated Ninja rules with
+          scripts/verify-linker-ninja.py. An explicit compiler, linker type, or
+          toolchain takes precedence. Keep separate build directories when
+          switching compiler installations or sanitizer runtimes. The native
+          <b>Recast transformer</b> requires LLVM 19 or newer, its C++
+          development headers and libraries, and libclang. The dependency
+          installers provision these; ASCIICHAT_LLVM_DEV_ROOT selects an
+          existing compatible development archive. On Windows the installer uses
+          the verified LLVM 23.1.3 archive by default. The optional Python
           compatibility backend accepts RECAST_LIBCLANG_PATH when it cannot
           discover libclang.
         </p>
         <p class="Pp"></p>
         <p class="Pp">
           Linux release builds can use USE_MUSL=ON; CMake exposes that option
-          only on Linux. The path needs musl-gcc and GCC as its underlying
-          compiler. macOS uses Clang, Apple frameworks, and the configured
-          Homebrew/system dependencies. Windows release builds use the vcpkg
-          configuration and static triplet selected by the preset.
+          only on Linux. Musl builds produce fully static-PIE executables via
+          cmake/toolchains/Musl.cmake, cmake/toolchains/MuslFlags.cmake, and
+          cmake/platform/Musl.cmake (invoking clang/clang++ directly with a
+          staged musl symlink --sysroot and --rtlib=compiler-rt, or gcc/g++
+          directly, with zero shell wrapper scripts and unified wild -&gt; mold
+          -&gt; lld -&gt; bfd linker selection). Musl-specific environment setup
+          lives in cmake/utils/MuslDep.cmake (asciichat_musl_prepare_env(),
+          asciichat_musl_cmake_args(), and ASCIICHAT_MUSL_TOOLCHAIN_ID), while
+          source-built dependencies across platforms share the unified helper
+          API in cmake/utils/ExternalDep.cmake (see <b>Unified external
+            dependency helpers</b>). macOS uses Clang, Apple frameworks, and the
+          configured Homebrew/system dependencies. Windows release builds use
+          the vcpkg configuration and static triplet selected by the preset.
         </p>
       </section>
       <section class="Sh">
@@ -219,32 +237,79 @@ cmake --list-presets=test
           artifacts across incompatible SDKs, architectures, compilers, or
           musl/glibc configurations.
         </p>
-        <p class="Pp"></p>
-        <p class="Pp">
-          Gotel uses Sequel's C library. Native builds set SEQUEL_BUILD_CXX=OFF
-          so Sequel's optional C++ facade adds no C++2d requirement.
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp">
-          On Windows, Clang AddressSanitizer uses dependencies linked against
-          the release DLL C runtime. windows-debug keeps those packages under
-          .deps-cache/vcpkg-windows-asan and builds the application in Debug
-          mode. Existing vcpkg-windows-release caches can still be reused by the
-          toolchain.
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp">
-          Git submodules are not required by the documentation-only project.
-          Native configuration may initialize declared submodules when a
-          dependency or feature needs them. If initialization reports that a
-          submodule directory is non-empty, repair that specific partial
-          checkout before retrying.
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp">
-          See <b>Dependencies</b> for the dependency inventory and platform
-          notes.
-        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Unified_external_dependency_helpers">
+            <a class="permalink" href="#Unified_external_dependency_helpers"
+            >Unified external dependency helpers</a>
+          </h2>
+          <p class="Pp">
+            Source-built dependencies in cmake/deps/ share the platform-agnostic
+            helper layer in cmake/utils/ExternalDep.cmake so USE_MUSL=ON,
+            PLATFORM_IOS, EMSCRIPTEN, and native Linux/macOS builds all go
+            through one invocation and one canonical &lt;name&gt;-<b>Build
+              System</b><b>
+              target per dependency (rather than per-platform
+            </b>&lt;name&gt;-musl<b>
+              or
+            </b>&lt;name&gt;-ios<b> duplicates):</b>
+          </p>
+          <p class="Pp"></p>
+          <ul class="Bl-bullet">
+            <li>
+              asciichat_ios_prepare_env() resolves and caches the xcrun SDK
+              path, deployment target, architecture flags, and Autoconf --host
+              triple for iOS device and simulator builds.
+            </li>
+            <li>
+              asciichat_external_prepare_env() normalizes compiler and linker
+              flags, configures PKG_CONFIG_DIRS (appending or isolating via
+              ISOLATE_PKG_CONFIG), builds a cmake -E env prefix, and hashes all
+              toolchain and dependency inputs into a deterministic CACHE_KEY
+              (delegating to cmake/utils/MuslDep.cmake when USE_MUSL=ON).
+            </li>
+            <li>
+              asciichat_external_autotools_project() wraps a cache-checked
+              ExternalProject_Add with &lt;PREFIX&gt;, &lt;CC&gt;,
+              &lt;CFLAGS&gt;, &lt;LDFLAGS&gt;, &lt;LIBS&gt;, and &lt;HOST&gt;
+              placeholder substitution, ready-stamp cache hits, canonical
+              &lt;name&gt;-<b>Build System</b><b>
+                target creation, and optional
+              </b>IMPORTED_TARGET<b>
+                registration.
+              </b>asciichat_musl_autotools_project()<b>
+                in
+              </b>cmake/utils/MuslDep.cmake<b>
+                remains as a backwards-compatible wrapper defaulting to
+              </b>&lt;name&gt;-musl<b>.</b>
+            </li>
+          </ul>
+          <p class="Pp">
+            Gotel uses Sequel's C library. Native builds set
+            SEQUEL_BUILD_CXX=OFF so Sequel's optional C++ facade adds no C++2d
+            requirement.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            On Windows, Clang AddressSanitizer uses dependencies linked against
+            the release DLL C runtime. windows-debug keeps those packages under
+            .deps-cache/vcpkg-windows-asan and builds the application in Debug
+            mode. Existing vcpkg-windows-release caches can still be reused by
+            the toolchain.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Git submodules are not required by the documentation-only project.
+            Native configuration may initialize declared submodules when a
+            dependency or feature needs them. If initialization reports that a
+            submodule directory is non-empty, repair that specific partial
+            checkout before retrying.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            See <b>Dependencies</b> for the dependency inventory and platform
+            notes.
+          </p>
+        </section>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Important_options">
@@ -435,6 +500,28 @@ cmake --build build/dev --target package</pre>
           DEB, RPM, PKG, or NSIS.
         </p>
         <section class="Ss">
+          <h2 class="Ss" id="Release_package_provenance">
+            <a class="permalink" href="#Release_package_provenance"
+            >Release package provenance</a>
+          </h2>
+          <p class="Pp">
+            The Linux, macOS, and Windows release jobs attest files named
+            ascii-chat* and libasciichat* in the package staging directory and
+            in the portable archives' bin/ and lib/ directories. Users can
+            verify a package or the bytes of an extracted executable or library.
+            The website deployment job attests the exact install.ps1 file before
+            deploying it. These attestations bind the download's digest to the
+            GitHub Actions workflow that produced or deployed it. Tagged
+            releases run the workflow from the default branch and check out the
+            verified release tag for packaging. Use the release run to identify
+            the tag and commit that were packaged.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"></p>
+          <pre>gh attestation verify ./downloaded-package.zip --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
+gh attestation verify ./install.ps1 --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/deploy-web-www.yml</pre>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Windows_services">
             <a class="permalink" href="#Windows_services">Windows services</a>
           </h2>
@@ -563,7 +650,10 @@ Start-Service -Name 'ascii-chat-Server'</pre>
           after changing listener ports or the image description. The release
           workflow runs that target automatically. The web image renders its
           frontend snapshots in a builder stage using the initialized
-          deps/raplace submodule.
+          deps/raplace submodule. The container publishing workflow builds Linux
+          amd64 and arm64 images on native runners with separate dependency
+          caches, then publishes a combined manifest after both builds succeed.
+          A manual run can select amd64 alone.
         </p>
         <p class="Pp"></p>
         <p class="Pp">
@@ -663,7 +753,7 @@ Start-Service -Name 'ascii-chat-Server'</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.16.125</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

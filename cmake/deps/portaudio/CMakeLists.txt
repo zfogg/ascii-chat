@@ -27,23 +27,12 @@ endif()
 file(WRITE "${CMAKE_BINARY_DIR}/portaudio-link-libraries.cmake"
      "set(ASCIICHAT_PORTAUDIO_LINK_LIBRARIES [==[${_portaudio_links}]==])\n")
 set_target_properties(
-  ${_portaudio_target}
-  PROPERTIES
-    OUTPUT_NAME
-    portaudio
-    DEBUG_POSTFIX
-    ""
-    ARCHIVE_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/bin")
+  ${_portaudio_target} PROPERTIES OUTPUT_NAME portaudio DEBUG_POSTFIX "" ARCHIVE_OUTPUT_DIRECTORY
+                                  "${CMAKE_BINARY_DIR}/lib" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                                  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    ${_portaudio_target}
-    PROPERTIES
-      "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
+    ${_portaudio_target} PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                                    "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                                    "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
 endforeach()

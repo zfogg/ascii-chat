@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>options_state(3)</title>
   </head>
@@ -58,7 +30,11 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">options_state</p>
+        <p class="Pp">
+          options_state - Immutable, RCU-published snapshot of the application's
+          runtime configuration.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -71,15 +47,13 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_mode_t</b> <b>detected_mode</b>
+            asciichat_mode_t <b>detected_mode</b>
             <br />
             Mode detected from command-line arguments. int <b>mode_arg_index</b>
             <br />
-            Explicit mode token in original argv, or -1 for implicit
-            discovery/session strings.
-            <b>bool</b> <b>help</b>
+            bool <b>help</b>
             <br />
-            Show help message. <b>bool</b> <b>version</b>
+            Show help message. bool <b>version</b>
             <br />
             Show version information. char <b>config_file</b> [256]
             <br />
@@ -88,145 +62,159 @@
             Terminal width in characters (int for OPTION_TYPE_INT compat). int
             <b>height</b>
             <br />
-            Terminal height in characters (int for OPTION_TYPE_INT compat).
-            <b>bool</b>
-            <b>auto_width</b>
+            bool <b>auto_width</b>
             <br />
-            Auto-detect width from terminal. <b>bool</b> <b>auto_height</b>
+            Auto-detect width from terminal. bool <b>auto_height</b>
             <br />
-            Auto-detect height from terminal. <b>bool</b>
-            <b>address_explicit</b>
+            Auto-detect height from terminal. char <b>address</b> [256]
             <br />
-            Native client destination overrides automatic LAN discovery. char
-            <b>address</b> [256]
-            <br />
-            Server address (client) or bind address (server). char
-            <b>address6</b> [256]
+            (server) char <b>address6</b> [256]
             <br />
             IPv6 bind address (server only). int <b>port</b>
             <br />
             Server port number. int <b>websocket_port</b>
             <br />
-            WebSocket server port (server/discovery-service only). char
-            <b>websocket_tls_cert</b> [256]
+            WebSocket server port (server/discovery-service only). char <b
+            >tls_cert</b>
+            [16384]
             <br />
-            WebSocket TLS certificate file path (server/discovery-service only).
-            char
-            <b>websocket_tls_key</b> [256]
+            char <b>tls_key</b> [16384]
             <br />
-            WebSocket TLS private key file path (server/discovery-service only).
-            char
-            <b>websocket_tls_key_password</b> [256]
+            char <b>tls_key_password</b> [4096]
             <br />
-            WebSocket TLS key password (server/discovery-service only). int
-            <b>max_clients</b>
+            Resolved TLS private key password. char <b
+            >webtransport_bind_address</b> [256]
             <br />
-            Maximum concurrent clients (server only). char
-            <b>session_string</b> [(38+1)]
+            listener address. char <b>webtransport_origin</b> [256]
             <br />
-            <b>bool</b> <b>discovery</b>
+            Allowed browser origin. char <b>webtransport_path</b> [256]
+            <br />
+            HTTP/3 CONNECT path. char <b>quic_bind_address</b> [256]
+            <br />
+            address; empty disables QUIC. char <b>tls_ca_file</b> [16384]
+            <br />
+            bool <b>quic_visual_datagrams</b>
+            <br />
+            Prefer negotiated visual datagrams. bool <b>quic_audio_datagrams</b>
+            <br />
+            Prefer negotiated QUIC datagrams for audio. bool <b
+            >discovery_quic</b>
+            <br />
+            Use QUIC for a disclosed discovery host endpoint. char
+            <b>webtransport_public_url</b> [256]
+            <br />
+            int <b>quic_port</b>
+            <br />
+            QUIC UDP port, or zero to use the TCP server port. int
+            <b>quic_fallback_port</b>
+            <br />
+            TCP fallback port, or zero to disable fallback. int <b
+            >max_clients</b>
+            <br />
+            Maximum concurrent clients (server only). char <b>session_string</b>
+            [(38+1)]
+            <br />
+            bool <b>discovery</b>
             <br />
             Enable discovery session registration (default: false). char
             <b>discovery_server</b> [256]
             <br />
-            discovery server address (default: 127.0.0.1) <b>bool</b>
-            <b>mcp_server_restricted</b>
+            (default: 127.0.0.1) bool <b>mcp_server_restricted</b>
             <br />
-            Restrict MCP capabilities for cloud deployment. char
-            <b>mcp_transport</b>
+            Restrict MCP capabilities for cloud deployment. char <b
+            >mcp_downloads_dir</b>
             [256]
+            <br />
+            override char <b>mcp_downloads_url_prefix</b> [256]
+            <br />
+            download links char <b>mcp_transport</b> [256]
             <br />
             MCP transport: stdio or http. char <b>http_origin</b> [256]
             <br />
-            Allowed HTTP Origin. char <b>http_tls_cert</b> [256]
+            Allowed HTTP Origin. <b>uint64_t</b> <b>http_renderer_max_frames</b>
             <br />
-            HTTP TLS certificate path. char <b>http_tls_key</b> [256]
+            Maximum number of rendered frames. <b>uint64_t</b>
+            <b>http_renderer_max_output</b>
             <br />
-            HTTP TLS key path. char <b>http_tls_key_password</b> [256]
+            Maximum rendered file size in bytes. <b>uint64_t</b> <b
+            >http_upload_limit</b>
             <br />
-            HTTP TLS key password. int <b>discovery_port</b>
+            Upload size override, or zero for the mode default. int <b
+            >discovery_port</b>
             <br />
-            discovery server port (default: 27225) char
-            <b>discovery_service_url</b> [256]
+            discovery server port (default: 27225) char <b
+            >discovery_service_key</b> [256]
             <br />
-            exclusive with discovery_port) char
-            <b>discovery_service_key</b> [256]
+            bool <b>discovery_database_password_cli</b>
             <br />
-            HTTPS URL). <b>bool</b> <b>webrtc</b>
+            bool <b>discovery_database_migrate</b>
             <br />
-            Enable WebRTC mode for discovery session (default: true, P2P
-            WebRTC). char
-            <b>discovery_database_path</b> [256]
+            char <b>discovery_database_password_file</b>
+            [PLATFORM_MAX_PATH_LENGTH]
             <br />
-            ~/.ascii-chat/discovery.db) <b>bool</b> <b>lan_discovery</b>
+            char <b>discovery_database_path</b> [256]
             <br />
-            Enable LAN service discovery via mDNS (client only). <b>bool</b>
+            ~/.ascii-chat/discovery.db) bool <b>lan_discovery</b>
+            <br />
+            Enable LAN service discovery via mDNS (client only). bool
             <b>no_mdns_advertise</b>
             <br />
-            Disable mDNS service advertisement (server only). int
-            <b>compression_level</b>
+            Disable mDNS service advertisement (server only). int <b
+            >compression_level</b>
             <br />
-            zstd compression level (1-9) <b>bool</b> <b>no_compress</b>
+            zstd compression level (1-9) bool <b>no_compress</b>
             <br />
-            Disable compression entirely. <b>bool</b> <b>encode_audio</b>
+            Disable compression entirely. bool <b>encode_audio</b>
             <br />
             Enable Opus audio encoding. int <b>reconnect_attempts</b>
             <br />
-            Number of reconnection attempts (-1=infinite, 0=none). int
-            <b>webcam_index</b>
+            int <b>webcam_index</b>
             <br />
-            Webcam device index (0 = first). <b>bool</b> <b>test_pattern</b>
+            Webcam device index (0 = first). bool <b>test_pattern</b>
             <br />
             Use test pattern instead of webcam. int <b>test_pattern_index</b>
             <br />
-            Synthetic pattern selector (0 or 1). <b>bool</b>
-            <b>no_audio_mixer</b>
+            Synthetic pattern selector (0 or 1). bool <b>no_audio_mixer</b>
             <br />
-            Disable audio mixer (debug). <b>media_playlist_t</b>
-            <b>media_playlist</b>
+            Disable audio mixer (debug). <b>media_playlist_t</b> <b
+            >media_playlist</b>
             <br />
-            Ordered CLI artifacts shared with live media input. char
-            <b>media_file</b>
+            Ordered CLI artifacts shared with live media input. char <b
+            >media_file</b>
             [256]
             <br />
-            Media file path or <i>-&quot;</i>for<i>stdin.</i> char
-            <b>media_url</b> [256]
+            Media file path or <i>-&quot;</i>for<i>stdin.</i> char <b
+            >media_url</b> [256]
             <br />
-            Network URL (HTTP/HTTPS/YouTube/RTSP) - takes priority over
-            media_file.
-            <b>bool</b> <b>media_loop</b>
+            bool <b>media_loop</b>
             <br />
-            Loop media file playback. <b>bool</b> <b>media_from_stdin</b>
+            Loop media file playback. bool <b>media_from_stdin</b>
             <br />
             Reading from stdin (detected from <i>--file</i>-&quot;).<i></i>
             double
             <b>media_seek_timestamp</b>
             <br />
-            Seek to timestamp in seconds before playback. <b>bool</b>
-            <b>pause</b>
+            Seek to timestamp in seconds before playback. bool <b>pause</b>
             <br />
-            Start playback paused (toggle with spacebar). char
-            <b>yt_dlp_options</b> [512]
+            Start playback paused (toggle with spacebar). char <b
+            >yt_dlp_options</b> [512]
             <br />
-            <i>--cookies-from-browser=chrome</i>--embed-subs&quot;)<i></i> int
-            <b>color</b>
+            int <b>color</b>
             <br />
-            Color setting (COLOR_SETTING_AUTO/TRUE/FALSE).
-            <b>terminal_color_mode_t</b>
+            Color setting (COLOR_SETTING_AUTO/TRUE/FALSE). terminal_color_mode_t
             <b>color_mode</b>
             <br />
-            Color mode (auto/none/16/256/truecolor). <b>color_filter_t</b>
-            <b>color_filter</b>
+            Color mode (auto/none/16/256/truecolor). color_filter_t <b
+            >color_filter</b>
             <br />
             Monochromatic color filter (none/black/white/green/etc). char
             <b>color_scheme_name</b> [64]
             <br />
-            Color scheme name (e.g., <i>pastel&quot;,</i>nord<i>).</i>
-            <b>render_mode_t</b>
-            <b>render_mode</b>
+            <i>pastel&quot;,</i>nord<i>)</i> terminal_render_mode_t <b
+            >render_mode</b>
             <br />
-            Render mode (foreground/background/half-block). <b>bool</b>
-            <b>show_capabilities</b>
+            Render mode (foreground/background/half-block). bool <b
+            >show_capabilities</b>
             <br />
             Show terminal capabilities and exit. int <b>force_utf8</b>
             <br />
@@ -234,110 +222,112 @@
             <br />
             Periodic plain statistics on stdout; zero disables. int <b>fps</b>
             <br />
-            Target framerate (0 = auto, 1-144). <b>bool</b>
-            <b>fps_explicitly_set</b>
+            Target framerate (0 = auto, 1-144). bool <b>fps_explicitly_set</b>
             <br />
-            True if FPS was explicitly configured by the user. <b>bool</b>
-            <b>face_follow</b>
+            True if FPS was explicitly configured by the user. bool <b
+            >face_follow</b>
             <br />
-            Automatically frame and follow the selected face. <b>bool</b>
+            Automatically frame and follow the selected face. bool
             <b>face_follow_debug</b>
             <br />
-            Developer diagnostic face outline. <b>bool</b> <b>flip_x</b>
+            Developer diagnostic face outline. bool <b>flip_x</b>
             <br />
-            Effective horizontal orientation. <b>bool</b> <b>flip_x_explicit</b>
+            Effective horizontal orientation. bool <b>flip_x_explicit</b>
             <br />
-            User selected an orientation for this process lifetime. <b>bool</b>
-            <b>media_input</b>
+            bool <b>media_input</b>
             <br />
-            Active input is a file/URL rather than the webcam. <b>bool</b>
-            <b>flip_y</b>
+            Active input is a file/URL rather than the webcam. bool <b
+            >flip_y</b>
             <br />
-            Flip video vertically (Y-axis). <b>bool</b>
-            <b>audio_pitch_correct</b>
+            Flip video vertically (Y-axis). bool <b>audio_pitch_correct</b>
             <br />
-            <b>bool</b> <b>test_audio</b>
+            bool <b>test_audio</b>
             <br />
-            Replace microphone capture with a repeating audible test signal.
-            <b>bool</b>
-            <b>audio_spectral_agc</b>
+            bool <b>audio_spectral_agc</b>
             <br />
-            <b>bool</b> <b>audio_spectral</b>
+            bool <b>audio_spectral</b>
             <br />
-            <b>bool</b> <b>audio_spectral_mixer</b>
+            bool <b>audio_spectral_mixer</b>
             <br />
-            Explicit post-mix processing; disabled by default. <b>bool</b>
-            <b>audio_spectral_gate</b>
+            bool <b>audio_spectral_gate</b>
             <br />
-            <b>bool</b> <b>audio_multiband</b>
+            bool <b>reduce_noise</b>
             <br />
-            <b>bool</b> <b>audio_adaptive_eq</b>
+            bool <b>audio_multiband</b>
+            <br />
+            bool <b>audio_adaptive_eq</b>
             <br />
             int <b>audio_fft_size</b>
             <br />
-            <b>bool</b> <b>audio_enabled</b>
+            bool <b>audio_enabled</b>
             <br />
-            Enable audio streaming. <b>audio_source_t</b> <b>audio_source</b>
+            Enable audio streaming. bool <b>captions_enabled</b>
             <br />
-            Visualization source (all/call/mic/media).
-            <b>audio_capture_source_t</b>
+            Start local live captions when a session opens. char <b
+            >caption_model</b>
+            [256]
+            <br />
+            Local Whisper model. char <b>caption_language</b> [32]
+            <br />
+            Spoken language or auto. <b>audio_source_t</b> <b>audio_source</b>
+            <br />
+            Visualization source (all/call/mic/media). <b
+            >audio_capture_source_t</b>
             <b>audio_capture_source</b>
             <br />
-            Local capture/media selection policy. <b>bool</b> <b>waveform</b>
+            Local capture/media selection policy. bool <b>waveform</b>
             <br />
-            Replace the video image with a live audio waveform. <b>bool</b>
-            <b>fft</b>
+            Replace the video image with a live audio waveform. bool <b>fft</b>
             <br />
-            Replace the video image with a live audio frequency spectrogram. int
-            <b>microphone_channels</b>
+            Replace the video image with a live audio frequency spectrogram.
+            char
+            <b>fft_scale</b> [32]
             <br />
-            Selected microphone channels: 1 (speech) or 2 (stereo). int
-            <b>microphone_channel</b>
+            Amplitude scale for the FFT visualization. int <b
+            >microphone_channels</b>
             <br />
-            First zero-based input channel; -1 downmixes all inputs. int
-            <b>microphone_index</b>
+            int <b>microphone_channel</b>
+            <br />
+            int <b>microphone_index</b>
             <br />
             Microphone device index (-1 = default). int <b>speakers_index</b>
             <br />
-            Speakers device index (-1 = default). float
-            <b>microphone_sensitivity</b>
+            Speakers device index (-1 = default). float <b
+            >microphone_sensitivity</b>
             <br />
-            Microphone volume multiplier (0.0-1.0, default 1.0). float
-            <b>speakers_volume</b>
+            float <b>speakers_volume</b>
             <br />
-            Speaker volume multiplier (0.0-1.0, default 1.0). <b>bool</b>
+            Speaker volume multiplier (0.0-1.0, default 1.0). bool
             <b>audio_analysis_enabled</b>
             <br />
-            Enable audio analysis (debug). <b>bool</b> <b>audio_no_playback</b>
+            Enable audio analysis (debug). bool <b>audio_no_playback</b>
             <br />
-            Disable speaker playback (debug). <b>bool</b> <b>stabilize</b>
+            Disable speaker playback (debug). bool <b>stabilize</b>
             <br />
             Reduce frame-to-frame character flicker. <b>ascii_renderer_t</b>
             <b>renderer</b>
             <br />
-            Character selection algorithm. <b>bool</b> <b>stretch</b>
+            Character selection algorithm. bool <b>stretch</b>
             <br />
             Allow aspect ratio distortion. char <b>video_codec</b> [64]
             <br />
-            Video codec (auto, hevc, h264, raw) - default: auto. <b>bool</b>
-            <b>quiet</b>
+            bool <b>quiet</b>
             <br />
             Quiet mode (suppress logs). unsigned short int <b>verbose_level</b>
             <br />
-            Verbosity level (stackable -V). <b>bool</b> <b>snapshot_mode</b>
+            Verbosity level (stackable -V). bool <b>snapshot_mode</b>
             <br />
             Snapshot mode (one frame and exit). double <b>snapshot_delay</b>
             <br />
             Snapshot delay in seconds. int <b>zalgo</b>
             <br />
-            Combining-mark intensity (0 = disabled, 1-10 = enabled). <b>bool</b>
+            Combining-mark intensity (0 = disabled, 1-10 = enabled). bool
             <b>matrix_rain</b>
             <br />
-            Matrix digital rain effect (false = disabled). <b>bool</b>
-            <b>fps_counter</b>
+            Matrix digital rain effect (false = disabled). bool <b
+            >fps_counter</b>
             <br />
-            Show FPS counter overlay in top-right corner. <b>bool</b>
-            <b>strip_ansi</b>
+            Show FPS counter overlay in top-right corner. bool <b>strip_ansi</b>
             <br />
             Strip ANSI escape sequences. char <b>otel_log_level</b> [256]
             <br />
@@ -363,182 +353,126 @@
             <br />
             Log level threshold. char <b>grep_pattern</b> [256]
             <br />
-            PCRE2 regex for log filtering. <b>bool</b> <b>json</b>
+            PCRE2 regex for log filtering. bool <b>json</b>
             <br />
             Enable JSON logging (--json flag). char <b>log_template</b> [256]
             <br />
-            Custom log format string (formerly --log-format). <b>bool</b>
-            <b>log_format_console_only</b>
+            --log-format) bool <b>log_format_console_only</b>
             <br />
-            Apply log format only to console output. <b>bool</b>
-            <b>enable_keepawake</b>
+            Apply log format only to console output. bool <b
+            >enable_keepawake</b>
             <br />
-            Explicitly enable system sleep prevention. <b>bool</b>
-            <b>disable_keepawake</b>
+            Explicitly enable system sleep prevention. bool <b
+            >disable_keepawake</b>
             <br />
-            Explicitly disable system sleep prevention (allow OS to sleep).
-            <b>bool</b>
-            <b>encrypt_enabled</b>
+            bool <b>encrypt_enabled</b>
             <br />
-            Enable encryption. char <b>encrypt_key</b> [256]
+            Enable encryption. char <b>encrypt_key</b> [16384]
             <br />
-            SSH/GPG key file path (first --key flag, kept for compatibility).
-            char
-            <b>password</b> [256]
+            char <b>password</b> [4096]
             <br />
-            Password string. char <b>encrypt_keyfile</b> [256]
+            Resolved shared password. char <b>encrypt_keyfile</b> [256]
             <br />
-            Alternative key file path. <b>bool</b> <b>no_encrypt</b>
+            Alternative key file path. bool <b>no_encrypt</b>
             <br />
-            Disable encryption (opt-out). <b>bool</b> <b>no_auth</b>
+            Disable encryption (opt-out). bool <b>no_auth</b>
             <br />
-            Disable authentication layer (--no-auth). char
-            <b>server_key</b> [256]
+            Disable authentication layer (--no-auth). char <b>server_key</b>
+            [256]
             <br />
             Expected server public key (client). char <b>client_keys</b> [256]
             <br />
-            Allowed client keys (server). char <b>identity_keys</b> [32][256]
+            Allowed client keys (server). <b>options_identity_key_t</b> *
+            <b>identity_keys</b>
             <br />
-            All identity keys (populated when --key is used multiple times).
-            size_t
-            <b>num_identity_keys</b>
+            size_t <b>num_identity_keys</b>
             <br />
-            Number of identity keys loaded (0 means single-key mode using
-            encrypt_key).
-            <b>bool</b> <b>require_server_identity</b>
+            bool <b>require_server_identity</b>
             <br />
-            ACDS: require servers to provide signed Ed25519 identity.
-            <b>bool</b>
-            <b>require_client_identity</b>
+            bool <b>require_client_identity</b>
             <br />
-            ACDS: require clients to provide signed Ed25519 identity.
-            <b>bool</b>
-            <b>require_server_verify</b>
+            bool <b>require_server_verify</b>
             <br />
-            Server: only accept clients who verified via ACDS. <b>bool</b>
-            <b>require_client_verify</b>
+            bool <b>require_client_verify</b>
             <br />
-            Client: only connect to servers whose identity was verified by ACDS.
-            <b>bool</b> <b>discovery_expose_ip</b>
+            bool <b>discovery_expose_ip</b>
             <br />
-            ACDS: explicitly allow public IP disclosure without verification
-            (opt-in).
-            <b>bool</b> <b>discovery_insecure</b>
+            bool <b>discovery_insecure</b>
             <br />
-            ACDS: skip server key verification (MITM-vulnerable, requires
-            explicit opt-in).
-            <b>bool</b> <b>prefer_webrtc</b>
+            bool <b>prefer_webrtc</b>
             <br />
-            --prefer-webrtc: Try WebRTC before Direct TCP <b>bool</b>
-            <b>no_webrtc</b>
+            --prefer-webrtc: Try WebRTC before Direct TCP bool <b>no_webrtc</b>
             <br />
             --no-webrtc: Disable WebRTC, use Direct TCP only char
             <b>webrtc_bind_address</b> [256]
             <br />
-            Optional numeric local address for WebRTC ICE sockets. <b>bool</b>
-            <b>webrtc_skip_stun</b>
+            bool <b>webrtc_skip_stun</b>
             <br />
-            --webrtc-skip-stun: Skip Stage 2 (STUN), go to TURN <b>bool</b>
+            --webrtc-skip-stun: Skip Stage 2 (STUN), go to TURN bool
             <b>webrtc_relay_only</b>
             <br />
-            --webrtc-relay-only: Require TURN relay candidates <b>bool</b>
+            --webrtc-relay-only: Require TURN relay candidates bool
             <b>webrtc_disable_turn</b>
             <br />
-            --webrtc-disable-turn: Disable Stage 3 (TURN), use STUN only
-            <b>bool</b>
-            <b>webrtc_skip_host</b>
+            bool <b>webrtc_skip_host</b>
             <br />
-            --webrtc-skip-host: Skip host candidates, force STUN/TURN only int
-            <b>webrtc_ice_timeout_ms</b>
+            int <b>webrtc_ice_timeout_ms</b>
             <br />
-            --webrtc-ice-timeout: ICE gathering timeout in milliseconds
-            (default: 10000) int
-            <b>webrtc_reconnect_attempts</b>
+            bool <b>enable_upnp</b>
             <br />
-            --webrtc-reconnect-attempts: Number of retry attempts (default: 3)
-            <b>bool</b>
-            <b>enable_upnp</b>
+            char <b>stun_servers</b> [256]
             <br />
-            Opt-in TCP/WebSocket and WebRTC UDP mapping via --port-forwarding.
-            char
-            <b>stun_servers</b> [256]
+            server URLs char <b>turn_servers</b> [256]
             <br />
-            ACDS: Comma-separated list of STUN server URLs. char
-            <b>turn_servers</b> [256]
+            server URLs char <b>turn_username</b> [4096]
             <br />
-            ACDS: Comma-separated list of TURN server URLs. char
-            <b>turn_username</b>
-            [256]
+            TURN authentication. char <b>turn_credential</b> [4096]
             <br />
-            ACDS: Username for TURN authentication. char
-            <b>turn_credential</b> [256]
+            TURN authentication. char <b>turn_secret</b> [4096]
             <br />
-            ACDS: Credential/password for TURN authentication. char
-            <b>turn_secret</b>
-            [256]
-            <br />
-            ACDS: Shared secret for dynamic TURN credential generation
-            (HMAC-SHA1).
             <b>palette_type_t</b> <b>palette_type</b>
             <br />
-            Selected palette type. char <b>palette_custom</b> [256]
+            Selected palette type. char <b>palette_custom</b>
+            [OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE]
             <br />
-            Custom palette characters. <b>bool</b> <b>palette_custom_set</b>
+            bool <b>palette_custom_set</b>
             <br />
-            True if custom palette was set. <b>bool</b> <b>palette_explicit</b>
+            True if custom palette was set. bool <b>palette_explicit</b>
             <br />
-            Palette explicitly selected. <b>bool</b> <b>splash_screen</b>
+            Palette explicitly selected. bool <b>splash_screen</b>
             <br />
-            Show splash screen (default: true = show, use --no-splash-screen to
-            hide).
-            <b>bool</b> <b>splash_screen_explicitly_set</b>
+            bool <b>splash_screen_explicitly_set</b>
             <br />
-            True if splash screen was explicitly set by user. <b>bool</b>
-            <b>status_screen</b>
+            bool <b>status_screen</b>
             <br />
-            Show status screen (default: true = show, use --no-status-screen to
-            hide).
-            <b>bool</b> <b>status_screen_explicitly_set</b>
+            bool <b>status_screen_explicitly_set</b>
             <br />
-            True if status_screen was explicitly set by user. <b>bool</b>
-            <b>no_check_update</b>
+            bool <b>no_check_update</b>
             <br />
-            Disable automatic update checks (default: false = checks enabled).
-            double
-            <b>debug_errno_stacks_time</b>
+            double <b>debug_errno_stacks_time</b>
             <br />
-            Delay before the error report. <b>bool</b>
-            <b>debug_errno_stacks_time_explicit</b>
+            Delay before the error report. double <b>debug_sync_state_time</b>
             <br />
-            True if --errno-stacks was provided. double
-            <b>debug_sync_state_time</b>
+            Time parameter for --sync-state. double <b>debug_backtrace_time</b>
             <br />
-            Time parameter for --sync-state. <b>bool</b>
-            <b>debug_sync_state_time_explicit</b>
-            <br />
-            True if --sync-state was explicitly provided. double
-            <b>debug_backtrace_time</b>
-            <br />
-            Time parameter for --backtrace option. <b>bool</b>
-            <b>debug_backtrace_time_explicit</b>
-            <br />
-            True if --backtrace was explicitly provided. double
+            Time parameter for --backtrace option. double
             <b>debug_memory_report_interval</b>
             <br />
-            Interval in seconds for periodic memory reports. <b>bool</b>
-            <b>debug_memory_report_interval_explicit</b>
+            char <b>render_file</b> [256]
             <br />
-            True if --memory-report was explicitly provided. char
-            <b>render_file</b> [256]
+            Output file path (e.g. output.mp4). bool <b
+            >captions_file_enabled</b>
             <br />
-            Output file path (e.g. output.mp4). <b>bool</b> <b>render_kitty</b>
+            Export timed subtitles from the recording. char <b>captions_file</b>
+            [256]
+            <br />
+            Explicit subtitle output path. bool <b>render_kitty</b>
             <br />
             Display a snapshot with Kitty graphics. int <b>render_theme</b>
             <br />
             0=dark 1=light 2=auto char <b>render_font</b> [256]
             <br />
-            Font family name or .ttf path (empty = platform default). double
-            <b>render_font_size</b>
+            = platform default) double <b>render_font_size</b>
             <br />
             Font size in points (0 selects an automatic size).
             <br />
@@ -551,8 +485,15 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>961</b> of file
-          <b>include/ascii-chat/options/options.h</b>.
+          The fields cover mode selection, terminal and media rendering, audio,
+          network and discovery endpoints, authentication and encryption policy,
+          logging, and the explicit-value markers used while merging defaults.
+          Readers borrow the current snapshot through <b>options_get()</b><b>;
+            updates allocate and publish a replacement instead of mutating a
+            snapshot that another thread may still be using.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>526</b> of file <b>options.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -565,14 +506,13 @@
             <a class="permalink" href="#char_options_state::address_256_"
             >char options_state::address[256]</a>
           </h2>
-          <p class="Pp">Server address (client) or bind address (server).</p>
+          <p class="Pp">Server address (client) or bind address</p>
           <p class="Pp">
-            Definition at line <b>989</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>553</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ascii_otel_init()</b>, <b>client_main()</b>, and
-            <b>options_t_new()</b>.
+            <b>client_select_destination()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -580,66 +520,56 @@
             <a class="permalink" href="#char_options_state::address6_256_"
             >char options_state::address6[256]</a>
           </h2>
-          <p class="Pp">IPv6 bind address (server only).</p>
           <p class="Pp">
-            Definition at line <b>990</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>555</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::audio_adaptive_eq">
+            <a class="permalink" href="#bool_options_state::audio_adaptive_eq"
+            >bool options_state::audio_adaptive_eq</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>704</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, and <b>options_t_new()</b>.
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::address_explicit</h2>
+          <h2 class="Ss" id="bool_options_state::audio_analysis_enabled">
+            <a
+              class="permalink"
+              href="#bool_options_state::audio_analysis_enabled"
+            >bool options_state::audio_analysis_enabled</a>
+          </h2>
           <p class="Pp">
-            Native client destination overrides automatic LAN discovery.
+            Definition at line <b>725</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>987</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_adaptive_eq</h2>
-          <p class="Pp">
-            Definition at line <b>1090</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_analysis_enabled</h2>
-          <p class="Pp">Enable audio analysis (debug).</p>
-          <p class="Pp">
-            Definition at line <b>1103</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>audio_capture_source_t</b> options_state::audio_capture_source
+            <b>audio_capture_source_t</b>
+            options_state::audio_capture_source
           </h2>
-          <p class="Pp">Local capture/media selection policy.</p>
           <p class="Pp">
-            Definition at line <b>1094</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>712</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>, and
-            <b>options_t_new()</b>.
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_enabled</h2>
-          <p class="Pp">Enable audio streaming.</p>
+          <h2 class="Ss" id="bool_options_state::audio_enabled">
+            <a class="permalink" href="#bool_options_state::audio_enabled"
+            >bool options_state::audio_enabled</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1092</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>706</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::audio_fft_size">
@@ -647,119 +577,182 @@
             >int options_state::audio_fft_size</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1091</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>705</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>, and
-            <b>options_t_new()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_multiband</h2>
-          <p class="Pp">
-            Definition at line <b>1089</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>.
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_no_playback</h2>
-          <p class="Pp">Disable speaker playback (debug).</p>
+          <h2 class="Ss" id="bool_options_state::audio_multiband">
+            <a class="permalink" href="#bool_options_state::audio_multiband"
+            >bool options_state::audio_multiband</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1104</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>703</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+          <p class="Pp">
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_pitch_correct</h2>
+          <h2 class="Ss" id="bool_options_state::audio_no_playback">
+            <a class="permalink" href="#bool_options_state::audio_no_playback"
+            >bool options_state::audio_no_playback</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1083</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>726</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::audio_pitch_correct">
+            <a class="permalink" href="#bool_options_state::audio_pitch_correct"
+            >bool options_state::audio_pitch_correct</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>693</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>.
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>audio_source_t</b> options_state::audio_source</h2>
-          <p class="Pp">Visualization source (all/call/mic/media).</p>
           <p class="Pp">
-            Definition at line <b>1093</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_spectral</h2>
-          <p class="Pp">
-            Definition at line <b>1086</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>, and
-            <b>options_t_new()</b>.
+            Definition at line <b>710</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_spectral_agc</h2>
+          <h2 class="Ss" id="bool_options_state::audio_spectral">
+            <a class="permalink" href="#bool_options_state::audio_spectral"
+            >bool options_state::audio_spectral</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1085</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>697</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_spectral_gate</h2>
-          <p class="Pp">
-            Definition at line <b>1088</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>, and
-            <b>options_t_new()</b>.
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::audio_spectral_mixer</h2>
-          <p class="Pp">Explicit post-mix processing; disabled by default.</p>
+          <h2 class="Ss" id="bool_options_state::audio_spectral_agc">
+            <a class="permalink" href="#bool_options_state::audio_spectral_agc"
+            >bool options_state::audio_spectral_agc</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1087</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>696</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+          <p class="Pp">
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::auto_height</h2>
-          <p class="Pp">Auto-detect height from terminal.</p>
+          <h2 class="Ss" id="bool_options_state::audio_spectral_gate">
+            <a class="permalink" href="#bool_options_state::audio_spectral_gate"
+            >bool options_state::audio_spectral_gate</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>981</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>700</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>options_t_new()</b>, <b>parse_height_option()</b>,
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::audio_spectral_mixer">
+            <a
+              class="permalink"
+              href="#bool_options_state::audio_spectral_mixer"
+            >bool options_state::audio_spectral_mixer</a>
+          </h2>
+          <p class="Pp">Explicit post-mix processing; disabled by default</p>
+          <p class="Pp">
+            Definition at line <b>698</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::auto_height">
+            <a class="permalink" href="#bool_options_state::auto_height"
+            >bool options_state::auto_height</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>548</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>parse_height_option()</b>,
             <b>session_protocol_build_capabilities()</b>,
             <b>update_dimensions_for_full_height()</b>, and
             <b>update_dimensions_to_terminal_size()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::auto_width</h2>
-          <p class="Pp">Auto-detect width from terminal.</p>
+          <h2 class="Ss" id="bool_options_state::auto_width">
+            <a class="permalink" href="#bool_options_state::auto_width"
+            >bool options_state::auto_width</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>980</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>547</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>options_t_new()</b>, <b>parse_width_option()</b>,
+            Referenced by <b>parse_width_option()</b>,
             <b>session_protocol_build_capabilities()</b>,
             <b>update_dimensions_for_full_height()</b>, and
             <b>update_dimensions_to_terminal_size()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::caption_language_32_">
+            <a
+              class="permalink"
+              href="#char_options_state::caption_language_32_"
+            >char options_state::caption_language[32]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>709</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::caption_model_256_">
+            <a class="permalink" href="#char_options_state::caption_model_256_"
+            >char options_state::caption_model[256]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>708</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::captions_enabled">
+            <a class="permalink" href="#bool_options_state::captions_enabled"
+            >bool options_state::captions_enabled</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>707</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::captions_file_256_">
+            <a class="permalink" href="#char_options_state::captions_file_256_"
+            >char options_state::captions_file[256]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>881</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::captions_file_enabled">
+            <a
+              class="permalink"
+              href="#bool_options_state::captions_file_enabled"
+            >bool options_state::captions_file_enabled</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>880</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -767,10 +760,8 @@
             <a class="permalink" href="#char_options_state::client_keys_256_"
             >char options_state::client_keys[256]</a>
           </h2>
-          <p class="Pp">Allowed client keys (server).</p>
           <p class="Pp">
-            Definition at line <b>1155</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>783</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_security_init_options()</b>.</p>
         </section>
@@ -779,52 +770,56 @@
             <a class="permalink" href="#int_options_state::color"
             >int options_state::color</a>
           </h2>
-          <p class="Pp">Color setting (COLOR_SETTING_AUTO/TRUE/FALSE).</p>
           <p class="Pp">
-            Definition at line <b>1063</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>667</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>options_config_validate()</b>, and
-            <b>options_t_new()</b>.
+            Referenced by <b>options_config_validate()</b>,
+            <b>options_init_terminal_defaults()</b>, <b
+            >options_state_init()</b>,
+            <b>options_t_new()</b>, and <b>options_terminal_settings_ptr()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>color_filter_t</b> options_state::color_filter</h2>
+          <h2 class="Ss" id="color_filter_t_options_state::color_filter">
+            <a
+              class="permalink"
+              href="#color_filter_t_options_state::color_filter"
+            >color_filter_t options_state::color_filter</a>
+          </h2>
           <p class="Pp">
-            Monochromatic color filter (none/black/white/green/etc).
-          </p>
-          <p class="Pp">
-            Definition at line <b>1065</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>670</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, <b>options_t_new()</b>,
+            <b>acip_render_settings_prepare()</b>,
             <b>session_protocol_build_capabilities()</b>,
             <b>session_settings_from_values()</b>, and
             <b>session_settings_to_options()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>terminal_color_mode_t</b> options_state::color_mode
+          <h2 class="Ss" id="terminal_color_mode_t_options_state::color_mode">
+            <a
+              class="permalink"
+              href="#terminal_color_mode_t_options_state::color_mode"
+            >terminal_color_mode_t options_state::color_mode</a>
           </h2>
-          <p class="Pp">Color mode (auto/none/16/256/truecolor).</p>
           <p class="Pp">
-            Definition at line <b>1064</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>668</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>,
-            <b>options_config_validate()</b>, <b>options_t_new()</b>,
-            <b>parse_color_mode_option()</b>,
+            <b>acip_render_settings_prepare()</b>, <b
+            >options_config_validate()</b>,
+            <b>options_init_terminal_defaults()</b>, <b
+            >options_state_init()</b>,
+            <b>options_terminal_settings_ptr()</b>, <b
+            >parse_color_mode_option()</b>,
             <b>session_participant_request_settings()</b>,
             <b>session_protocol_build_capabilities()</b>,
-            <b>session_protocol_update_settings()</b>,
             <b>session_settings_from_values()</b>, and
             <b>session_settings_to_options()</b>.
           </p>
@@ -836,36 +831,27 @@
               href="#char_options_state::color_scheme_name_64_"
             >char options_state::color_scheme_name[64]</a>
           </h2>
+          <p class="Pp">Color scheme name (e.g.,</p>
           <p class="Pp">
-            Color scheme name (e.g., &quot;pastel&quot;, &quot;nord&quot;).
+            Definition at line <b>671</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>1066</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::compression_level">
             <a class="permalink" href="#int_options_state::compression_level"
             >int options_state::compression_level</a>
           </h2>
-          <p class="Pp">zstd compression level (1-9)</p>
           <p class="Pp">
-            Definition at line <b>1030</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>628</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::config_file_256_">
             <a class="permalink" href="#char_options_state::config_file_256_"
             >char options_state::config_file[256]</a>
           </h2>
-          <p class="Pp">Config file path (--config).</p>
           <p class="Pp">
-            Definition at line <b>973</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>539</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -875,21 +861,8 @@
               href="#double_options_state::debug_backtrace_time"
             >double options_state::debug_backtrace_time</a>
           </h2>
-          <p class="Pp">Time parameter for --backtrace option.</p>
           <p class="Pp">
-            Definition at line <b>1220</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>debug_sync_start_thread()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> options_state::debug_backtrace_time_explicit
-          </h2>
-          <p class="Pp">True if --backtrace was explicitly provided.</p>
-          <p class="Pp">
-            Definition at line <b>1221</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>872</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -899,22 +872,10 @@
               href="#double_options_state::debug_errno_stacks_time"
             >double options_state::debug_errno_stacks_time</a>
           </h2>
-          <p class="Pp">Delay before the error report.</p>
           <p class="Pp">
-            Definition at line <b>1216</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>870</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>debug_errno_start_thread()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> options_state::debug_errno_stacks_time_explicit
-          </h2>
-          <p class="Pp">True if --errno-stacks was provided.</p>
-          <p class="Pp">
-            Definition at line <b>1217</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
         </section>
         <section class="Ss">
           <h2
@@ -926,22 +887,11 @@
               href="#double_options_state::debug_memory_report_interval"
             >double options_state::debug_memory_report_interval</a>
           </h2>
-          <p class="Pp">Interval in seconds for periodic memory reports.</p>
+          <p class="Pp">Interval in seconds for periodic memory reports</p>
           <p class="Pp">
-            Definition at line <b>1222</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>873</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>debug_stats_start_thread()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> options_state::debug_memory_report_interval_explicit
-          </h2>
-          <p class="Pp">True if --memory-report was explicitly provided.</p>
-          <p class="Pp">
-            Definition at line <b>1223</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="double_options_state::debug_sync_state_time">
@@ -950,62 +900,87 @@
               href="#double_options_state::debug_sync_state_time"
             >double options_state::debug_sync_state_time</a>
           </h2>
-          <p class="Pp">Time parameter for --sync-state.</p>
           <p class="Pp">
-            Definition at line <b>1218</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>debug_sync_start_thread()</b>, and <b>main()</b>.
+            Definition at line <b>871</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> options_state::debug_sync_state_time_explicit
+          <h2 class="Ss" id="asciichat_mode_t_options_state::detected_mode">
+            <a
+              class="permalink"
+              href="#asciichat_mode_t_options_state::detected_mode"
+            >asciichat_mode_t options_state::detected_mode</a>
           </h2>
-          <p class="Pp">True if --sync-state was explicitly provided.</p>
           <p class="Pp">
-            Definition at line <b>1219</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_mode_t</b> options_state::detected_mode
-          </h2>
-          <p class="Pp">Mode detected from command-line arguments.</p>
-          <p class="Pp">
-            Definition at line <b>965</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>530</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>apply_mode_specific_defaults()</b>, <b>main()</b>,
-            and <b>validate_options_and_report()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::disable_keepawake</h2>
-          <p class="Pp">
-            Explicitly disable system sleep prevention (allow OS to sleep).
-          </p>
-          <p class="Pp">
-            Definition at line <b>1143</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::discovery</h2>
-          <p class="Pp">
-            Enable discovery session registration (default: false).
-          </p>
-          <p class="Pp">
-            Definition at line <b>1003</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
+            Referenced by <b>apply_mode_specific_defaults()</b>,
+            <b>options_validate_libflags()</b>, and
             <b>validate_options_and_report()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::disable_keepawake">
+            <a class="permalink" href="#bool_options_state::disable_keepawake"
+            >bool options_state::disable_keepawake</a>
+          </h2>
+          <p class="Pp">
+            Explicitly disable system sleep prevention (allow OS to sleep)
+          </p>
+          <p class="Pp">
+            Definition at line <b>768</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::discovery">
+            <a class="permalink" href="#bool_options_state::discovery"
+            >bool options_state::discovery</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>592</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>validate_options_and_report()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::discovery_database_migrate">
+            <a
+              class="permalink"
+              href="#bool_options_state::discovery_database_migrate"
+            >bool options_state::discovery_database_migrate</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>613</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acds_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_options_state::discovery_database_password_cli"
+          >
+            <a
+              class="permalink"
+              href="#bool_options_state::discovery_database_password_cli"
+            >bool options_state::discovery_database_password_cli</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>612</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_options_state::discovery_database_password_file_PLATFORM_MAX_PATH_LENGTH_"
+          >
+            <a
+              class="permalink"
+              href="#char_options_state::discovery_database_password_file_PLATFORM_MAX_PATH_LENGTH_"
+            >char
+              options_state::discovery_database_password_file[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>614</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1015,50 +990,55 @@
               href="#char_options_state::discovery_database_path_256_"
             >char options_state::discovery_database_path[256]</a>
           </h2>
+          <p class="Pp">discovery database file path (default:</p>
           <p class="Pp">
-            ~/.ascii-chat/discovery.db) discovery database file path (default:
+            Definition at line <b>615</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>1018</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+          <p class="Pp">Referenced by <b>acds_main()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::discovery_expose_ip</h2>
+          <h2 class="Ss" id="bool_options_state::discovery_expose_ip">
+            <a class="permalink" href="#bool_options_state::discovery_expose_ip"
+            >bool options_state::discovery_expose_ip</a>
+          </h2>
           <p class="Pp">
             ACDS: explicitly allow public IP disclosure without verification
-            (opt-in).
+            (opt-in)
           </p>
           <p class="Pp">
-            Definition at line <b>1170</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>801</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::discovery_insecure</h2>
+          <h2 class="Ss" id="bool_options_state::discovery_insecure">
+            <a class="permalink" href="#bool_options_state::discovery_insecure"
+            >bool options_state::discovery_insecure</a>
+          </h2>
           <p class="Pp">
             ACDS: skip server key verification (MITM-vulnerable, requires
-            explicit opt-in).
+            explicit opt-in)
           </p>
           <p class="Pp">
-            Definition at line <b>1171</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>803</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::discovery_port">
             <a class="permalink" href="#int_options_state::discovery_port"
             >int options_state::discovery_port</a>
           </h2>
-          <p class="Pp">discovery server port (default: 27225)</p>
           <p class="Pp">
-            Definition at line <b>1012</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>608</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::discovery_quic">
+            <a class="permalink" href="#bool_options_state::discovery_quic"
+            >bool options_state::discovery_quic</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>577</b> of file <b>options.h</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::discovery_server_256_">
@@ -1067,12 +1047,10 @@
               href="#char_options_state::discovery_server_256_"
             >char options_state::discovery_server[256]</a>
           </h2>
-          <p class="Pp">discovery server address (default: 127.0.0.1)</p>
+          <p class="Pp">discovery server address</p>
           <p class="Pp">
-            Definition at line <b>1004</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>593</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::discovery_service_key_256_">
@@ -1082,82 +1060,63 @@
             >char options_state::discovery_service_key[256]</a>
           </h2>
           <p class="Pp">
-            HTTPS URL). discovery server public key for trust verification
-            (SSH/GPG key or
+            discovery server public key for trust verification (SSH/GPG key or
+            HTTPS URL)
           </p>
           <p class="Pp">
-            Definition at line <b>1015</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>609</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_options_state::discovery_service_url_256_">
-            <a
-              class="permalink"
-              href="#char_options_state::discovery_service_url_256_"
-            >char options_state::discovery_service_url[256]</a>
+          <h2 class="Ss" id="bool_options_state::enable_keepawake">
+            <a class="permalink" href="#bool_options_state::enable_keepawake"
+            >bool options_state::enable_keepawake</a>
           </h2>
           <p class="Pp">
-            exclusive with discovery_port) discovery server WebSocket URL (ws://
-            or wss://, mutually
-          </p>
-          <p class="Pp">
-            Definition at line <b>1013</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>767</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::enable_keepawake</h2>
-          <p class="Pp">Explicitly enable system sleep prevention.</p>
-          <p class="Pp">
-            Definition at line <b>1142</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::enable_upnp</h2>
-          <p class="Pp">
-            Opt-in TCP/WebSocket and WebRTC UDP mapping via --port-forwarding.
-          </p>
-          <p class="Pp">
-            Definition at line <b>1189</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::encode_audio</h2>
-          <p class="Pp">Enable Opus audio encoding.</p>
-          <p class="Pp">
-            Definition at line <b>1032</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::encrypt_enabled</h2>
-          <p class="Pp">Enable encryption.</p>
-          <p class="Pp">
-            Definition at line <b>1148</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_security_init_options()</b>, and
-            <b>options_t_new()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_options_state::encrypt_key_256_">
-            <a class="permalink" href="#char_options_state::encrypt_key_256_"
-            >char options_state::encrypt_key[256]</a>
+          <h2 class="Ss" id="bool_options_state::enable_upnp">
+            <a class="permalink" href="#bool_options_state::enable_upnp"
+            >bool options_state::enable_upnp</a>
           </h2>
           <p class="Pp">
-            SSH/GPG key file path (first --key flag, kept for compatibility).
+            Opt-in TCP/WebSocket and WebRTC UDP mapping via --port-forwarding
           </p>
           <p class="Pp">
-            Definition at line <b>1149</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>828</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::encode_audio">
+            <a class="permalink" href="#bool_options_state::encode_audio"
+            >bool options_state::encode_audio</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>630</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::encrypt_enabled">
+            <a class="permalink" href="#bool_options_state::encrypt_enabled"
+            >bool options_state::encrypt_enabled</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>774</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_security_init_options()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::encrypt_key_16384_">
+            <a class="permalink" href="#char_options_state::encrypt_key_16384_"
+            >char options_state::encrypt_key[16384]</a>
+          </h2>
+          <p class="Pp">
+            SSH/GPG key input (first --key flag, kept for compatibility)
+          </p>
+          <p class="Pp">
+            Definition at line <b>775</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_security_init_options()</b>,
@@ -1172,62 +1131,57 @@
               href="#char_options_state::encrypt_keyfile_256_"
             >char options_state::encrypt_keyfile[256]</a>
           </h2>
-          <p class="Pp">Alternative key file path.</p>
           <p class="Pp">
-            Definition at line <b>1151</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>779</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::face_follow</h2>
-          <p class="Pp">Automatically frame and follow the selected face.</p>
+          <h2 class="Ss" id="bool_options_state::face_follow">
+            <a class="permalink" href="#bool_options_state::face_follow"
+            >bool options_state::face_follow</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1073</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>682</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::face_follow_debug</h2>
-          <p class="Pp">Developer diagnostic face outline.</p>
+          <h2 class="Ss" id="bool_options_state::face_follow_debug">
+            <a class="permalink" href="#bool_options_state::face_follow_debug"
+            >bool options_state::face_follow_debug</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1074</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>683</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::fft</h2>
+          <h2 class="Ss" id="bool_options_state::fft">
+            <a class="permalink" href="#bool_options_state::fft"
+            >bool options_state::fft</a>
+          </h2>
           <p class="Pp">
-            Replace the video image with a live audio frequency spectrogram.
+            Definition at line <b>714</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Definition at line <b>1096</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>options_resolve_flip_x()</b>, and
-            <b>options_t_new()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::flip_x</h2>
-          <p class="Pp">Effective horizontal orientation.</p>
-          <p class="Pp">
-            Definition at line <b>1075</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>options_resolve_flip_x()</b>,
-            <b>options_state_set()</b>, and <b>options_t_new()</b>.
+            Referenced by <b>options_prepare_patch()</b>, and
+            <b>options_resolve_flip_x()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::flip_x_explicit</h2>
+          <h2 class="Ss" id="char_options_state::fft_scale_32_">
+            <a class="permalink" href="#char_options_state::fft_scale_32_"
+            >char options_state::fft_scale[32]</a>
+          </h2>
           <p class="Pp">
-            User selected an orientation for this process lifetime.
+            Definition at line <b>715</b> of file <b>options.h</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::flip_x">
+            <a class="permalink" href="#bool_options_state::flip_x"
+            >bool options_state::flip_x</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1076</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>684</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>options_prepare_patch()</b>,
@@ -1235,27 +1189,44 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::flip_y</h2>
-          <p class="Pp">Flip video vertically (Y-axis).</p>
+          <h2 class="Ss" id="bool_options_state::flip_x_explicit">
+            <a class="permalink" href="#bool_options_state::flip_x_explicit"
+            >bool options_state::flip_x_explicit</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1078</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            User selected an orientation for this process lifetime
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+          <p class="Pp">
+            Definition at line <b>685</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>options_prepare_patch()</b>,
+            <b>options_resolve_flip_x()</b>, <b>options_state_set()</b>, and
+            <b>options_values_json()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::flip_y">
+            <a class="permalink" href="#bool_options_state::flip_y"
+            >bool options_state::flip_y</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>688</b> of file <b>options.h</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::force_utf8">
             <a class="permalink" href="#int_options_state::force_utf8"
             >int options_state::force_utf8</a>
           </h2>
-          <p class="Pp">UTF-8 support setting (auto/true/false).</p>
           <p class="Pp">
-            Definition at line <b>1069</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>677</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
-            <b>session_protocol_build_capabilities()</b>.
+            Referenced by <b>options_init_terminal_defaults()</b>,
+            <b>options_state_init()</b>, <b>options_terminal_settings_ptr()</b>,
+            <b>session_protocol_build_capabilities()</b>, and
+            <b>validate_glyph_palette()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1263,49 +1234,46 @@
             <a class="permalink" href="#int_options_state::fps"
             >int options_state::fps</a>
           </h2>
-          <p class="Pp">Target framerate (0 = auto, 1-144).</p>
           <p class="Pp">
-            Definition at line <b>1071</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>679</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, <b>main()</b>,
-            <b>options_t_new()</b>,
+            <b>acip_render_settings_prepare()</b>,
+            <b>options_terminal_settings_ptr()</b>,
+            <b>session_participant_request_settings()</b>,
             <b>session_protocol_build_capabilities()</b>,
             <b>session_settings_from_values()</b>, and
             <b>session_settings_to_options()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::fps_counter</h2>
-          <p class="Pp">Show FPS counter overlay in top-right corner.</p>
+          <h2 class="Ss" id="bool_options_state::fps_counter">
+            <a class="permalink" href="#bool_options_state::fps_counter"
+            >bool options_state::fps_counter</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1123</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>747</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::fps_explicitly_set</h2>
-          <p class="Pp">True if FPS was explicitly configured by the user.</p>
+          <h2 class="Ss" id="bool_options_state::fps_explicitly_set">
+            <a class="permalink" href="#bool_options_state::fps_explicitly_set"
+            >bool options_state::fps_explicitly_set</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1072</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>681</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::grep_pattern_256_">
             <a class="permalink" href="#char_options_state::grep_pattern_256_"
             >char options_state::grep_pattern[256]</a>
           </h2>
-          <p class="Pp">PCRE2 regex for log filtering.</p>
           <p class="Pp">
-            Definition at line <b>1138</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>762</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::height">
@@ -1313,33 +1281,30 @@
             >int options_state::height</a>
           </h2>
           <p class="Pp">
-            Terminal height in characters (int for OPTION_TYPE_INT compat).
+            Terminal height in characters (int for OPTION_TYPE_INT compat)
           </p>
           <p class="Pp">
-            Definition at line <b>979</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>545</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, <b>options_t_new()</b>,
-            <b>parse_height_option()</b>,
-            <b>session_protocol_update_settings()</b>,
-            <b>session_settings_from_values()</b>,
-            <b>session_settings_to_options()</b>,
+            <b>acip_render_settings_prepare()</b>,
+            <b>options_terminal_settings_ptr()</b>, <b
+            >parse_height_option()</b>,
+            <b>session_settings_from_values()</b>, <b
+            >session_settings_to_options()</b>,
             <b>update_dimensions_for_full_height()</b>, and
             <b>update_dimensions_to_terminal_size()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::help</h2>
-          <p class="Pp">Show help message.</p>
+          <h2 class="Ss" id="bool_options_state::help">
+            <a class="permalink" href="#bool_options_state::help"
+            >bool options_state::help</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>971</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>main()</b>, and <b>options_t_new()</b>.
+            Definition at line <b>537</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1347,113 +1312,96 @@
             <a class="permalink" href="#char_options_state::http_origin_256_"
             >char options_state::http_origin[256]</a>
           </h2>
-          <p class="Pp">Allowed HTTP Origin.</p>
           <p class="Pp">
-            Definition at line <b>1008</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>603</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_options_state::http_tls_cert_256_">
-            <a class="permalink" href="#char_options_state::http_tls_cert_256_"
-            >char options_state::http_tls_cert[256]</a>
-          </h2>
-          <p class="Pp">HTTP TLS certificate path.</p>
-          <p class="Pp">
-            Definition at line <b>1009</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_options_state::http_tls_key_256_">
-            <a class="permalink" href="#char_options_state::http_tls_key_256_"
-            >char options_state::http_tls_key[256]</a>
-          </h2>
-          <p class="Pp">HTTP TLS key path.</p>
-          <p class="Pp">
-            Definition at line <b>1010</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_options_state::http_tls_key_password_256_">
-            <a
-              class="permalink"
-              href="#char_options_state::http_tls_key_password_256_"
-            >char options_state::http_tls_key_password[256]</a>
-          </h2>
-          <p class="Pp">HTTP TLS key password.</p>
-          <p class="Pp">
-            Definition at line <b>1011</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_options_state::identity_keys_32__256_">
-            <a
-              class="permalink"
-              href="#char_options_state::identity_keys_32__256_"
-            >char options_state::identity_keys[32][256]</a>
+          <h2 class="Ss">
+            <b>uint64_t</b> options_state::http_renderer_max_frames
           </h2>
           <p class="Pp">
-            All identity keys (populated when --key is used multiple times).
-          </p>
-          <p class="Pp">
-            Definition at line <b>1159</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>discovery_session_create()</b>, and
-            <b>options_collect_identity_keys()</b>.
+            Definition at line <b>604</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::json</h2>
-          <p class="Pp">Enable JSON logging (--json flag).</p>
+          <h2 class="Ss">
+            <b>uint64_t</b> options_state::http_renderer_max_output
+          </h2>
           <p class="Pp">
-            Definition at line <b>1139</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>605</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::lan_discovery</h2>
-          <p class="Pp">Enable LAN service discovery via mDNS (client only).</p>
+          <h2 class="Ss"><b>uint64_t</b> options_state::http_upload_limit</h2>
           <p class="Pp">
-            Definition at line <b>1024</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>607</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>options_identity_key_t</b>* options_state::identity_keys
+          </h2>
+          <p class="Pp">
+            Ordered --key arguments. Borrowed from the options snapshot.)
+          </p>
+          <p class="Pp">
+            Definition at line <b>785</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>discovery_session_create()</b>,
+            <b>options_clear_identity_keys()</b>,
+            <b>options_collect_identity_keys()</b>, and <b
+            >options_state_set()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::json">
+            <a class="permalink" href="#bool_options_state::json"
+            >bool options_state::json</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>763</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::lan_discovery">
+            <a class="permalink" href="#bool_options_state::lan_discovery"
+            >bool options_state::lan_discovery</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>622</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>client_select_destination()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::log_file_256_">
             <a class="permalink" href="#char_options_state::log_file_256_"
             >char options_state::log_file[256]</a>
           </h2>
-          <p class="Pp">Log file path.</p>
           <p class="Pp">
-            Definition at line <b>1136</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>760</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>main()</b>.</p>
+          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::log_format_console_only</h2>
-          <p class="Pp">Apply log format only to console output.</p>
+          <h2 class="Ss" id="bool_options_state::log_format_console_only">
+            <a
+              class="permalink"
+              href="#bool_options_state::log_format_console_only"
+            >bool options_state::log_format_console_only</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1141</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>766</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>log_level_t</b> options_state::log_level</h2>
-          <p class="Pp">Log level threshold.</p>
           <p class="Pp">
-            Definition at line <b>1137</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>761</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>main()</b>, <b>options_t_new()</b>, and
+            Referenced by <b>initial_options()</b>, and
             <b>parse_log_level_option()</b>.
           </p>
         </section>
@@ -1462,23 +1410,23 @@
             <a class="permalink" href="#char_options_state::log_template_256_"
             >char options_state::log_template[256]</a>
           </h2>
-          <p class="Pp">Custom log format string (formerly --log-format).</p>
+          <p class="Pp">Custom log format string (formerly</p>
           <p class="Pp">
-            Definition at line <b>1140</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>764</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::matrix_rain</h2>
-          <p class="Pp">Matrix digital rain effect (false = disabled).</p>
+          <h2 class="Ss" id="bool_options_state::matrix_rain">
+            <a class="permalink" href="#bool_options_state::matrix_rain"
+            >bool options_state::matrix_rain</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1122</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>746</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, <b>options_t_new()</b>,
+            <b>acip_render_settings_prepare()</b>,
             <b>session_protocol_build_capabilities()</b>,
             <b>session_settings_from_values()</b>, and
             <b>session_settings_to_options()</b>.
@@ -1489,19 +1437,43 @@
             <a class="permalink" href="#int_options_state::max_clients"
             >int options_state::max_clients</a>
           </h2>
-          <p class="Pp">Maximum concurrent clients (server only).</p>
           <p class="Pp">
-            Definition at line <b>996</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>583</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::mcp_server_restricted</h2>
-          <p class="Pp">Restrict MCP capabilities for cloud deployment.</p>
+          <h2 class="Ss" id="char_options_state::mcp_downloads_dir_256_">
+            <a
+              class="permalink"
+              href="#char_options_state::mcp_downloads_dir_256_"
+            >char options_state::mcp_downloads_dir[256]</a>
+          </h2>
+          <p class="Pp">Hosted download directory</p>
           <p class="Pp">
-            Definition at line <b>1006</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>598</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::mcp_downloads_url_prefix_256_">
+            <a
+              class="permalink"
+              href="#char_options_state::mcp_downloads_url_prefix_256_"
+            >char options_state::mcp_downloads_url_prefix[256]</a>
+          </h2>
+          <p class="Pp">Public HTTP origin for</p>
+          <p class="Pp">
+            Definition at line <b>600</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::mcp_server_restricted">
+            <a
+              class="permalink"
+              href="#bool_options_state::mcp_server_restricted"
+            >bool options_state::mcp_server_restricted</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>597</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1509,60 +1481,61 @@
             <a class="permalink" href="#char_options_state::mcp_transport_256_"
             >char options_state::mcp_transport[256]</a>
           </h2>
-          <p class="Pp">MCP transport: stdio or http.</p>
           <p class="Pp">
-            Definition at line <b>1007</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>602</b> of file <b>options.h</b>.
           </p>
+          <p class="Pp">Referenced by <b>config_load_and_apply()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::media_file_256_">
             <a class="permalink" href="#char_options_state::media_file_256_"
             >char options_state::media_file[256]</a>
           </h2>
-          <p class="Pp">Media file path or &quot;-&quot; for stdin.</p>
           <p class="Pp">
-            Definition at line <b>1051</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>651</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::media_from_stdin</h2>
+          <h2 class="Ss" id="bool_options_state::media_from_stdin">
+            <a class="permalink" href="#bool_options_state::media_from_stdin"
+            >bool options_state::media_from_stdin</a>
+          </h2>
           <p class="Pp">
-            Reading from stdin (detected from &quot;--file -&quot;).
+            Definition at line <b>655</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>1054</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::media_input</h2>
-          <p class="Pp">Active input is a file/URL rather than the webcam.</p>
+          <h2 class="Ss" id="bool_options_state::media_input">
+            <a class="permalink" href="#bool_options_state::media_input"
+            >bool options_state::media_input</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1077</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>687</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_resolve_flip_x()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>options_prepare_patch()</b>, and
+            <b>options_resolve_flip_x()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::media_loop</h2>
-          <p class="Pp">Loop media file playback.</p>
+          <h2 class="Ss" id="bool_options_state::media_loop">
+            <a class="permalink" href="#bool_options_state::media_loop"
+            >bool options_state::media_loop</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1053</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>654</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>media_playlist_t</b> options_state::media_playlist
           </h2>
-          <p class="Pp">Ordered CLI artifacts shared with live media input.</p>
           <p class="Pp">
-            Definition at line <b>1050</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>650</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>options_init()</b>, <b>options_state_set()</b>, and
+            <b>session_capture_create()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1572,12 +1545,9 @@
               href="#double_options_state::media_seek_timestamp"
             >double options_state::media_seek_timestamp</a>
           </h2>
-          <p class="Pp">Seek to timestamp in seconds before playback.</p>
           <p class="Pp">
-            Definition at line <b>1055</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>656</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::media_url_256_">
@@ -1585,12 +1555,11 @@
             >char options_state::media_url[256]</a>
           </h2>
           <p class="Pp">
-            Network URL (HTTP/HTTPS/YouTube/RTSP) - takes priority over
-            media_file.
+            Network URL (HTTP/HTTPS/YouTube/RTSP)- takes priority over
+            media_file
           </p>
           <p class="Pp">
-            Definition at line <b>1052</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>652</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1599,13 +1568,11 @@
             >int options_state::microphone_channel</a>
           </h2>
           <p class="Pp">
-            First zero-based input channel; -1 downmixes all inputs.
+            First zero-based input channel; -1 downmixes all inputs
           </p>
           <p class="Pp">
-            Definition at line <b>1098</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>718</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::microphone_channels">
@@ -1613,15 +1580,14 @@
             >int options_state::microphone_channels</a>
           </h2>
           <p class="Pp">
-            Selected microphone channels: 1 (speech) or 2 (stereo).
+            Selected microphone channels: 1 (speech) or 2 (stereo)
           </p>
           <p class="Pp">
-            Definition at line <b>1097</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>716</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>, and
-            <b>options_t_new()</b>.
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1629,12 +1595,9 @@
             <a class="permalink" href="#int_options_state::microphone_index"
             >int options_state::microphone_index</a>
           </h2>
-          <p class="Pp">Microphone device index (-1 = default).</p>
           <p class="Pp">
-            Definition at line <b>1099</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>720</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_options_state::microphone_sensitivity">
@@ -1643,12 +1606,10 @@
               href="#float_options_state::microphone_sensitivity"
             >float options_state::microphone_sensitivity</a>
           </h2>
-          <p class="Pp">Microphone volume multiplier (0.0-1.0, default 1.0).</p>
+          <p class="Pp">Microphone volume multiplier (0.0-1.0, default 1.0)</p>
           <p class="Pp">
-            Definition at line <b>1101</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>722</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::mode_arg_index">
@@ -1657,89 +1618,81 @@
           </h2>
           <p class="Pp">
             Explicit mode token in original argv, or -1 for implicit
-            discovery/session strings.
+            discovery/session strings
           </p>
           <p class="Pp">
-            Definition at line <b>966</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>main()</b>, and <b>options_t_new()</b>.
+            Definition at line <b>531</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::no_audio_mixer</h2>
-          <p class="Pp">Disable audio mixer (debug).</p>
+          <h2 class="Ss" id="bool_options_state::no_audio_mixer">
+            <a class="permalink" href="#bool_options_state::no_audio_mixer"
+            >bool options_state::no_audio_mixer</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1045</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>644</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::no_auth">
+            <a class="permalink" href="#bool_options_state::no_auth"
+            >bool options_state::no_auth</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>781</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_security_init_options()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::no_check_update">
+            <a class="permalink" href="#bool_options_state::no_check_update"
+            >bool options_state::no_check_update</a>
+          </h2>
+          <p class="Pp">
+            Disable automatic update checks (default: false = checks enabled)
+          </p>
+          <p class="Pp">
+            Definition at line <b>864</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::no_auth</h2>
-          <p class="Pp">Disable authentication layer (--no-auth).</p>
+          <h2 class="Ss" id="bool_options_state::no_compress">
+            <a class="permalink" href="#bool_options_state::no_compress"
+            >bool options_state::no_compress</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1153</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_security_init_options()</b>, and
-            <b>options_t_new()</b>.
+            Definition at line <b>629</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::no_check_update</h2>
+          <h2 class="Ss" id="bool_options_state::no_encrypt">
+            <a class="permalink" href="#bool_options_state::no_encrypt"
+            >bool options_state::no_encrypt</a>
+          </h2>
           <p class="Pp">
-            Disable automatic update checks (default: false = checks enabled).
+            Definition at line <b>780</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>1211</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+          <p class="Pp">Referenced by <b>acip_security_init_options()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::no_compress</h2>
-          <p class="Pp">Disable compression entirely.</p>
+          <h2 class="Ss" id="bool_options_state::no_mdns_advertise">
+            <a class="permalink" href="#bool_options_state::no_mdns_advertise"
+            >bool options_state::no_mdns_advertise</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1031</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::no_encrypt</h2>
-          <p class="Pp">Disable encryption (opt-out).</p>
-          <p class="Pp">
-            Definition at line <b>1152</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_security_init_options()</b>, and
-            <b>options_t_new()</b>.
+            Definition at line <b>623</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::no_mdns_advertise</h2>
-          <p class="Pp">Disable mDNS service advertisement (server only).</p>
+          <h2 class="Ss" id="bool_options_state::no_webrtc">
+            <a class="permalink" href="#bool_options_state::no_webrtc"
+            >bool options_state::no_webrtc</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1025</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>810</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::no_webrtc</h2>
-          <p class="Pp">--no-webrtc: Disable WebRTC, use Direct TCP only</p>
-          <p class="Pp">
-            Definition at line <b>1177</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
-            <b>validate_options_and_report()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>validate_options_and_report()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_options_state::num_identity_keys">
@@ -1748,15 +1701,16 @@
           </h2>
           <p class="Pp">
             Number of identity keys loaded (0 means single-key mode using
-            encrypt_key).
+            encrypt_key)
           </p>
           <p class="Pp">
-            Definition at line <b>1161</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>787</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>discovery_session_create()</b>,
-            <b>options_collect_identity_keys()</b>, and <b>options_t_new()</b>.
+            <b>options_clear_identity_keys()</b>,
+            <b>options_collect_identity_keys()</b>, and <b
+            >options_state_set()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1765,8 +1719,7 @@
             >char options_state::otel_ca_file[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1129</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>753</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
         </section>
@@ -1778,12 +1731,9 @@
             >char options_state::otel_enabled_telemetry[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1130</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>754</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, and <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::otel_endpoint_256_">
@@ -1791,11 +1741,11 @@
             >char options_state::otel_endpoint[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1128</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>752</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, and <b>options_t_new()</b>.
+            Referenced by <b>ascii_otel_init()</b>, and
+            <b>options_t_new()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -1804,12 +1754,9 @@
             >char options_state::otel_log_level[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1127</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>751</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, and <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::otel_metrics_interval">
@@ -1819,12 +1766,9 @@
             >int options_state::otel_metrics_interval</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1133</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>757</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, and <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::otel_queue_capacity">
@@ -1832,12 +1776,9 @@
             >int options_state::otel_queue_capacity</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1135</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>759</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, and <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::otel_realtime_max_per_second">
@@ -1847,12 +1788,9 @@
             >int options_state::otel_realtime_max_per_second</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1132</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>756</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, and <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="double_options_state::otel_realtime_sample_rate">
@@ -1862,12 +1800,9 @@
             >double options_state::otel_realtime_sample_rate</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1131</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>755</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, and <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::otel_timeout">
@@ -1875,134 +1810,189 @@
             >int options_state::otel_timeout</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>1134</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>758</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>ascii_otel_init()</b>, and <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_init()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_options_state::palette_custom_256_">
-            <a class="permalink" href="#char_options_state::palette_custom_256_"
-            >char options_state::palette_custom[256]</a>
+          <h2
+            class="Ss"
+            id="char_options_state::palette_custom_OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE_"
+          >
+            <a
+              class="permalink"
+              href="#char_options_state::palette_custom_OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE_"
+            >char
+              options_state::palette_custom[OPTIONS_PALETTE_CUSTOM_BUFFER_SIZE]</a>
           </h2>
-          <p class="Pp">Custom palette characters.</p>
+          <p class="Pp">Custom palette characters</p>
           <p class="Pp">
-            Definition at line <b>1200</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>848</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, <b>main()</b>,
-            <b>parse_palette_chars_option()</b>,
+            <b>acip_render_settings_prepare()</b>, <b
+            >parse_palette_chars_option()</b>,
             <b>session_protocol_build_capabilities()</b>,
-            <b>session_settings_from_values()</b>, and
+            <b>session_settings_from_values()</b>, <b
+            >session_settings_to_options()</b>, and <b
+            >validate_glyph_palette()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::palette_custom_set">
+            <a class="permalink" href="#bool_options_state::palette_custom_set"
+            >bool options_state::palette_custom_set</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>850</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_render_settings_options()</b>,
+            <b>parse_palette_chars_option()</b>,
+            <b>session_protocol_build_capabilities()</b>, and
             <b>session_settings_to_options()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::palette_custom_set</h2>
-          <p class="Pp">True if custom palette was set.</p>
+          <h2 class="Ss" id="bool_options_state::palette_explicit">
+            <a class="permalink" href="#bool_options_state::palette_explicit"
+            >bool options_state::palette_explicit</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1201</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>851</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_render_settings_options()</b>, <b>main()</b>,
-            <b>options_t_new()</b>, <b>parse_palette_chars_option()</b>, and
-            <b>session_protocol_build_capabilities()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::palette_explicit</h2>
-          <p class="Pp">Palette explicitly selected.</p>
-          <p class="Pp">
-            Definition at line <b>1202</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, and
-            <b>parse_palette_chars()</b>.
+            Referenced by <b>acip_render_settings_capabilities()</b>,
+            <b>acip_render_settings_options()</b>,
+            <b>acip_render_settings_prepare()</b>, <b
+            >options_prepare_patch()</b>,
+            <b>parse_palette_chars()</b>, <b
+            >session_protocol_build_capabilities()</b>,
+            <b>session_settings_to_options()</b>, and
+            <b>validate_glyph_palette()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>palette_type_t</b> options_state::palette_type</h2>
-          <p class="Pp">Selected palette type.</p>
           <p class="Pp">
-            Definition at line <b>1199</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>847</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, <b>options_t_new()</b>,
-            <b>parse_palette_chars()</b>, <b>parse_palette_chars_option()</b>,
-            <b>parse_palette_option()</b>,
+            <b>acip_render_settings_prepare()</b>, <b>parse_palette_chars()</b>,
+            <b>parse_palette_chars_option()</b>, <b>parse_palette_option()</b>,
             <b>session_protocol_build_capabilities()</b>,
-            <b>session_settings_from_values()</b>, and
-            <b>session_settings_to_options()</b>.
+            <b>session_settings_from_values()</b>, <b
+            >session_settings_to_options()</b>, and <b
+            >validate_glyph_palette()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_options_state::password_256_">
-            <a class="permalink" href="#char_options_state::password_256_"
-            >char options_state::password[256]</a>
+          <h2 class="Ss" id="char_options_state::password_4096_">
+            <a class="permalink" href="#char_options_state::password_4096_"
+            >char options_state::password[4096]</a>
           </h2>
-          <p class="Pp">Password string.</p>
           <p class="Pp">
-            Definition at line <b>1150</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>778</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_security_init_options()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::pause</h2>
-          <p class="Pp">Start playback paused (toggle with spacebar).</p>
+          <h2 class="Ss" id="bool_options_state::pause">
+            <a class="permalink" href="#bool_options_state::pause"
+            >bool options_state::pause</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1056</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>657</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::port">
             <a class="permalink" href="#int_options_state::port"
             >int options_state::port</a>
           </h2>
-          <p class="Pp">Server port number.</p>
           <p class="Pp">
-            Definition at line <b>991</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>556</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>apply_mode_specific_defaults()</b>,
-            <b>ascii_otel_init()</b>, <b>client_main()</b>,
-            <b>options_t_new()</b>, and <b>validate_port_callback()</b>.
+            Referenced by <b>ascii_otel_init()</b>, <b>client_main()</b>,
+            <b>client_select_destination()</b>, and <b
+            >validate_port_callback()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::prefer_webrtc</h2>
-          <p class="Pp">--prefer-webrtc: Try WebRTC before Direct TCP</p>
+          <h2 class="Ss" id="bool_options_state::prefer_webrtc">
+            <a class="permalink" href="#bool_options_state::prefer_webrtc"
+            >bool options_state::prefer_webrtc</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1176</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>809</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::quiet</h2>
-          <p class="Pp">Quiet mode (suppress logs).</p>
+          <h2 class="Ss" id="bool_options_state::quic_audio_datagrams">
+            <a
+              class="permalink"
+              href="#bool_options_state::quic_audio_datagrams"
+            >bool options_state::quic_audio_datagrams</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1117</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>576</b> of file <b>options.h</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::quic_bind_address_256_">
+            <a
+              class="permalink"
+              href="#char_options_state::quic_bind_address_256_"
+            >char options_state::quic_bind_address[256]</a>
+          </h2>
+          <p class="Pp">Concrete local QUIC listener</p>
           <p class="Pp">
-            Referenced by <b>log_set_terminal_output()</b>, and
-            <b>options_t_new()</b>.
+            Definition at line <b>570</b> of file <b>options.h</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_options_state::quic_fallback_port">
+            <a class="permalink" href="#int_options_state::quic_fallback_port"
+            >int options_state::quic_fallback_port</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>582</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_options_state::quic_port">
+            <a class="permalink" href="#int_options_state::quic_port"
+            >int options_state::quic_port</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>581</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::quic_visual_datagrams">
+            <a
+              class="permalink"
+              href="#bool_options_state::quic_visual_datagrams"
+            >bool options_state::quic_visual_datagrams</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>575</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::quiet">
+            <a class="permalink" href="#bool_options_state::quiet"
+            >bool options_state::quiet</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>741</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>log_set_terminal_output()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::reconnect_attempts">
@@ -2010,23 +2000,35 @@
             >int options_state::reconnect_attempts</a>
           </h2>
           <p class="Pp">
-            Number of reconnection attempts (-1=infinite, 0=none).
+            Number of reconnection attempts (-1=infinite, 0=none)
           </p>
           <p class="Pp">
-            Definition at line <b>1037</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>635</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::reduce_noise">
+            <a class="permalink" href="#bool_options_state::reduce_noise"
+            >bool options_state::reduce_noise</a>
+          </h2>
+          <p class="Pp">
+            Apply neural microphone noise reduction in client-like modes
+          </p>
+          <p class="Pp">
+            Definition at line <b>701</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::render_file_256_">
             <a class="permalink" href="#char_options_state::render_file_256_"
             >char options_state::render_file[256]</a>
           </h2>
-          <p class="Pp">Output file path (e.g. output.mp4).</p>
           <p class="Pp">
-            Definition at line <b>1228</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>879</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2034,12 +2036,9 @@
             <a class="permalink" href="#char_options_state::render_font_256_"
             >char options_state::render_font[256]</a>
           </h2>
+          <p class="Pp">Font family name or .ttf path (empty</p>
           <p class="Pp">
-            Font family name or .ttf path (empty = platform default).
-          </p>
-          <p class="Pp">
-            Definition at line <b>1233</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>886</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2047,33 +2046,35 @@
             <a class="permalink" href="#double_options_state::render_font_size"
             >double options_state::render_font_size</a>
           </h2>
-          <p class="Pp">Font size in points (0 selects an automatic size).</p>
           <p class="Pp">
-            Definition at line <b>1234</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::render_kitty</h2>
-          <p class="Pp">Display a snapshot with Kitty graphics.</p>
-          <p class="Pp">
-            Definition at line <b>1230</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>889</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>render_mode_t</b> options_state::render_mode</h2>
-          <p class="Pp">Render mode (foreground/background/half-block).</p>
+          <h2 class="Ss" id="bool_options_state::render_kitty">
+            <a class="permalink" href="#bool_options_state::render_kitty"
+            >bool options_state::render_kitty</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1067</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>883</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="terminal_render_mode_t_options_state::render_mode">
+            <a
+              class="permalink"
+              href="#terminal_render_mode_t_options_state::render_mode"
+            >terminal_render_mode_t options_state::render_mode</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>675</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, <b>options_t_new()</b>,
-            <b>parse_render_mode_option()</b>,
+            <b>acip_render_settings_prepare()</b>,
+            <b>options_terminal_settings_ptr()</b>, <b
+            >parse_render_mode_option()</b>,
             <b>session_protocol_build_capabilities()</b>,
             <b>session_settings_from_values()</b>, and
             <b>session_settings_to_options()</b>.
@@ -2084,79 +2085,85 @@
             <a class="permalink" href="#int_options_state::render_theme"
             >int options_state::render_theme</a>
           </h2>
-          <p class="Pp">0=dark 1=light 2=auto</p>
           <p class="Pp">
-            Definition at line <b>1232</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>885</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>ascii_renderer_t</b> options_state::renderer</h2>
-          <p class="Pp">Character selection algorithm.</p>
           <p class="Pp">
-            Definition at line <b>1110</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>732</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, and <b>options_t_new()</b>.
+            Referenced by <b>acip_render_settings_capabilities()</b>,
+            <b>acip_render_settings_options()</b>,
+            <b>acip_render_settings_prepare()</b>,
+            <b>session_protocol_build_capabilities()</b>, and
+            <b>validate_glyph_palette()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::require_client_identity</h2>
+          <h2 class="Ss" id="bool_options_state::require_client_identity">
+            <a
+              class="permalink"
+              href="#bool_options_state::require_client_identity"
+            >bool options_state::require_client_identity</a>
+          </h2>
           <p class="Pp">
-            ACDS: require clients to provide signed Ed25519 identity.
+            ACDS: require clients to provide signed Ed25519 identity
           </p>
           <p class="Pp">
-            Definition at line <b>1167</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>795</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::require_client_verify</h2>
+          <h2 class="Ss" id="bool_options_state::require_client_verify">
+            <a
+              class="permalink"
+              href="#bool_options_state::require_client_verify"
+            >bool options_state::require_client_verify</a>
+          </h2>
           <p class="Pp">
-            Client: only connect to servers whose identity was verified by ACDS.
+            Client: only connect to servers whose identity was verified by ACDS
           </p>
           <p class="Pp">
-            Definition at line <b>1169</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>799</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::require_server_identity</h2>
+          <h2 class="Ss" id="bool_options_state::require_server_identity">
+            <a
+              class="permalink"
+              href="#bool_options_state::require_server_identity"
+            >bool options_state::require_server_identity</a>
+          </h2>
           <p class="Pp">
-            ACDS: require servers to provide signed Ed25519 identity.
+            ACDS: require servers to provide signed Ed25519 identity
           </p>
           <p class="Pp">
-            Definition at line <b>1166</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>793</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::require_server_verify</h2>
-          <p class="Pp">Server: only accept clients who verified via ACDS.</p>
+          <h2 class="Ss" id="bool_options_state::require_server_verify">
+            <a
+              class="permalink"
+              href="#bool_options_state::require_server_verify"
+            >bool options_state::require_server_verify</a>
+          </h2>
+          <p class="Pp">Server: only accept clients who verified via ACDS</p>
           <p class="Pp">
-            Definition at line <b>1168</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>797</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acip_security_init_options()</b>, and
-            <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>acip_security_init_options()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::server_key_256_">
             <a class="permalink" href="#char_options_state::server_key_256_"
             >char options_state::server_key[256]</a>
           </h2>
-          <p class="Pp">Expected server public key (client).</p>
           <p class="Pp">
-            Definition at line <b>1154</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>782</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_security_init_options()</b>.</p>
         </section>
@@ -2168,48 +2175,46 @@
             >char options_state::session_string[(38+1)]</a>
           </h2>
           <p class="Pp">
-            Session string for ACDS discovery (calculated max size: 38 chars+
-            null)
+            Session string for ACDS discovery (calculated max size: 38 chars
           </p>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd>null)</dd>
+          </dl>
           <p class="Pp">
-            Definition at line <b>997</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>584</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>acip_security_init_options()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::show_capabilities</h2>
-          <p class="Pp">Show terminal capabilities and exit.</p>
+          <h2 class="Ss" id="bool_options_state::show_capabilities">
+            <a class="permalink" href="#bool_options_state::show_capabilities"
+            >bool options_state::show_capabilities</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1068</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>676</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="double_options_state::snapshot_delay">
             <a class="permalink" href="#double_options_state::snapshot_delay"
             >double options_state::snapshot_delay</a>
           </h2>
-          <p class="Pp">Snapshot delay in seconds.</p>
           <p class="Pp">
-            Definition at line <b>1120</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>744</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
-            <b>parse_snapshot_delay_option()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>parse_snapshot_delay_option()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::snapshot_mode</h2>
-          <p class="Pp">Snapshot mode (one frame and exit).</p>
+          <h2 class="Ss" id="bool_options_state::snapshot_mode">
+            <a class="permalink" href="#bool_options_state::snapshot_mode"
+            >bool options_state::snapshot_mode</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1119</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>743</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
+            Referenced by <b>options_terminal_settings_ptr()</b>, and
             <b>session_protocol_build_capabilities()</b>.
           </p>
         </section>
@@ -2218,58 +2223,59 @@
             <a class="permalink" href="#int_options_state::speakers_index"
             >int options_state::speakers_index</a>
           </h2>
-          <p class="Pp">Speakers device index (-1 = default).</p>
           <p class="Pp">
-            Definition at line <b>1100</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>721</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_options_state::speakers_volume">
             <a class="permalink" href="#float_options_state::speakers_volume"
             >float options_state::speakers_volume</a>
           </h2>
-          <p class="Pp">Speaker volume multiplier (0.0-1.0, default 1.0).</p>
           <p class="Pp">
-            Definition at line <b>1102</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>724</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::splash_screen</h2>
+          <h2 class="Ss" id="bool_options_state::splash_screen">
+            <a class="permalink" href="#bool_options_state::splash_screen"
+            >bool options_state::splash_screen</a>
+          </h2>
           <p class="Pp">
             Show splash screen (default: true = show, use --no-splash-screen to
-            hide).
+            hide)
           </p>
           <p class="Pp">
-            Definition at line <b>1207</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>856</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> options_state::splash_screen_explicitly_set
+          <h2 class="Ss" id="bool_options_state::splash_screen_explicitly_set">
+            <a
+              class="permalink"
+              href="#bool_options_state::splash_screen_explicitly_set"
+            >bool options_state::splash_screen_explicitly_set</a>
           </h2>
-          <p class="Pp">True if splash screen was explicitly set by user.</p>
+          <p class="Pp">True if splash screen was explicitly set by user</p>
           <p class="Pp">
-            Definition at line <b>1208</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>858</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::stabilize</h2>
-          <p class="Pp">Reduce frame-to-frame character flicker.</p>
+          <h2 class="Ss" id="bool_options_state::stabilize">
+            <a class="permalink" href="#bool_options_state::stabilize"
+            >bool options_state::stabilize</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1109</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>731</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_render_settings_options()</b>, and
-            <b>acip_render_settings_prepare()</b>.
+            Referenced by <b>acip_render_settings_capabilities()</b>,
+            <b>acip_render_settings_options()</b>,
+            <b>acip_render_settings_prepare()</b>, <b
+            >options_prepare_patch()</b>, and
+            <b>session_protocol_build_capabilities()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2277,133 +2283,176 @@
             <a class="permalink" href="#int_options_state::stats_interval"
             >int options_state::stats_interval</a>
           </h2>
-          <p class="Pp">Periodic plain statistics on stdout; zero disables.</p>
           <p class="Pp">
-            Definition at line <b>1070</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>678</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::status_screen</h2>
+          <h2 class="Ss" id="bool_options_state::status_screen">
+            <a class="permalink" href="#bool_options_state::status_screen"
+            >bool options_state::status_screen</a>
+          </h2>
           <p class="Pp">
             Show status screen (default: true = show, use --no-status-screen to
-            hide).
+            hide)
           </p>
           <p class="Pp">
-            Definition at line <b>1209</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>860</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>main()</b>, and <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> options_state::status_screen_explicitly_set
+          <h2 class="Ss" id="bool_options_state::status_screen_explicitly_set">
+            <a
+              class="permalink"
+              href="#bool_options_state::status_screen_explicitly_set"
+            >bool options_state::status_screen_explicitly_set</a>
           </h2>
-          <p class="Pp">True if status_screen was explicitly set by user.</p>
+          <p class="Pp">True if status_screen was explicitly set by user</p>
           <p class="Pp">
-            Definition at line <b>1210</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>862</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::stretch</h2>
-          <p class="Pp">Allow aspect ratio distortion.</p>
+          <h2 class="Ss" id="bool_options_state::stretch">
+            <a class="permalink" href="#bool_options_state::stretch"
+            >bool options_state::stretch</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1111</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>733</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::strip_ansi</h2>
-          <p class="Pp">Strip ANSI escape sequences.</p>
+          <h2 class="Ss" id="bool_options_state::strip_ansi">
+            <a class="permalink" href="#bool_options_state::strip_ansi"
+            >bool options_state::strip_ansi</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1124</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>748</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>options_init_terminal_defaults()</b>, and
+            <b>options_state_init()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::stun_servers_256_">
             <a class="permalink" href="#char_options_state::stun_servers_256_"
             >char options_state::stun_servers[256]</a>
           </h2>
-          <p class="Pp">ACDS: Comma-separated list of STUN server URLs.</p>
+          <p class="Pp">ACDS: Comma-separated list of STUN</p>
           <p class="Pp">
-            Definition at line <b>1190</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::test_audio</h2>
-          <p class="Pp">
-            Replace microphone capture with a repeating audible test signal.
-          </p>
-          <p class="Pp">
-            Definition at line <b>1084</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>client_audio_pipeline_config_for_source()</b>, and
-            <b>options_t_new()</b>.
+            Definition at line <b>830</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::test_pattern</h2>
-          <p class="Pp">Use test pattern instead of webcam.</p>
+          <h2 class="Ss" id="bool_options_state::test_audio">
+            <a class="permalink" href="#bool_options_state::test_audio"
+            >bool options_state::test_audio</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1043</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Replace microphone capture with a repeating audible test signal
           </p>
           <p class="Pp">
-            Referenced by <b>options_resolve_flip_x()</b>, and
-            <b>options_t_new()</b>.
+            Definition at line <b>694</b> of file <b>options.h</b>.
           </p>
+          <p class="Pp">
+            Referenced by
+            <b>client_audio_pipeline_config_for_source()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_options_state::test_pattern">
+            <a class="permalink" href="#bool_options_state::test_pattern"
+            >bool options_state::test_pattern</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>642</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>options_resolve_flip_x()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::test_pattern_index">
             <a class="permalink" href="#int_options_state::test_pattern_index"
             >int options_state::test_pattern_index</a>
           </h2>
-          <p class="Pp">Synthetic pattern selector (0 or 1).</p>
           <p class="Pp">
-            Definition at line <b>1044</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>643</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_options_state::turn_credential_256_">
+          <h2 class="Ss" id="char_options_state::tls_ca_file_16384_">
+            <a class="permalink" href="#char_options_state::tls_ca_file_16384_"
+            >char options_state::tls_ca_file[16384]</a>
+          </h2>
+          <p class="Pp">
+            TLS client trust anchors, PEM or path; empty uses system trust.
+          </p>
+          <p class="Pp">
+            Definition at line <b>572</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::tls_cert_16384_">
+            <a class="permalink" href="#char_options_state::tls_cert_16384_"
+            >char options_state::tls_cert[16384]</a>
+          </h2>
+          <p class="Pp">
+            Shared TLS certificate PEM or file path for secure network listeners
+          </p>
+          <p class="Pp">
+            Definition at line <b>558</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>apply_mode_specific_defaults()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::tls_key_16384_">
+            <a class="permalink" href="#char_options_state::tls_key_16384_"
+            >char options_state::tls_key[16384]</a>
+          </h2>
+          <p class="Pp">
+            Shared TLS private key PEM or file path for secure network listeners
+          </p>
+          <p class="Pp">
+            Definition at line <b>561</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>apply_mode_specific_defaults()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::tls_key_password_4096_">
             <a
               class="permalink"
-              href="#char_options_state::turn_credential_256_"
-            >char options_state::turn_credential[256]</a>
+              href="#char_options_state::tls_key_password_4096_"
+            >char options_state::tls_key_password[4096]</a>
           </h2>
-          <p class="Pp">ACDS: Credential/password for TURN authentication.</p>
           <p class="Pp">
-            Definition at line <b>1193</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
-            <b>validate_options_and_report()</b>.
+            Definition at line <b>564</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_options_state::turn_secret_256_">
-            <a class="permalink" href="#char_options_state::turn_secret_256_"
-            >char options_state::turn_secret[256]</a>
+          <h2 class="Ss" id="char_options_state::turn_credential_4096_">
+            <a
+              class="permalink"
+              href="#char_options_state::turn_credential_4096_"
+            >char options_state::turn_credential[4096]</a>
+          </h2>
+          <p class="Pp">ACDS: Credential/password for</p>
+          <p class="Pp">
+            Definition at line <b>836</b> of file <b>options.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>validate_options_and_report()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::turn_secret_4096_">
+            <a class="permalink" href="#char_options_state::turn_secret_4096_"
+            >char options_state::turn_secret[4096]</a>
           </h2>
           <p class="Pp">
             ACDS: Shared secret for dynamic TURN credential generation
-            (HMAC-SHA1).
+            (HMAC-SHA1)
           </p>
           <p class="Pp">
-            Definition at line <b>1194</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>839</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2411,30 +2460,22 @@
             <a class="permalink" href="#char_options_state::turn_servers_256_"
             >char options_state::turn_servers[256]</a>
           </h2>
-          <p class="Pp">ACDS: Comma-separated list of TURN server URLs.</p>
+          <p class="Pp">ACDS: Comma-separated list of TURN</p>
           <p class="Pp">
-            Definition at line <b>1191</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>832</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>nat_detect_quality()</b>, and
-            <b>options_t_new()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>nat_detect_quality()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="char_options_state::turn_username_256_">
-            <a class="permalink" href="#char_options_state::turn_username_256_"
-            >char options_state::turn_username[256]</a>
+          <h2 class="Ss" id="char_options_state::turn_username_4096_">
+            <a class="permalink" href="#char_options_state::turn_username_4096_"
+            >char options_state::turn_username[4096]</a>
           </h2>
-          <p class="Pp">ACDS: Username for TURN authentication.</p>
+          <p class="Pp">ACDS: Username for</p>
           <p class="Pp">
-            Definition at line <b>1192</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>834</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
-            <b>validate_options_and_report()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>validate_options_and_report()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="unsigned_short_int_options_state::verbose_level">
@@ -2443,22 +2484,17 @@
               href="#unsigned_short_int_options_state::verbose_level"
             >unsigned short int options_state::verbose_level</a>
           </h2>
-          <p class="Pp">Verbosity level (stackable -V).</p>
           <p class="Pp">
-            Definition at line <b>1118</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>742</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::version</h2>
-          <p class="Pp">Show version information.</p>
+          <h2 class="Ss" id="bool_options_state::version">
+            <a class="permalink" href="#bool_options_state::version"
+            >bool options_state::version</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>972</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>main()</b>, and <b>options_t_new()</b>.
+            Definition at line <b>538</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2466,22 +2502,22 @@
             <a class="permalink" href="#char_options_state::video_codec_64_"
             >char options_state::video_codec[64]</a>
           </h2>
-          <p class="Pp">Video codec (auto, hevc, h264, raw) - default: auto.</p>
+          <p class="Pp">Video codec (auto, hevc, h264, raw) - default: auto</p>
           <p class="Pp">
-            Definition at line <b>1112</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>734</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::waveform</h2>
-          <p class="Pp">Replace the video image with a live audio waveform.</p>
+          <h2 class="Ss" id="bool_options_state::waveform">
+            <a class="permalink" href="#bool_options_state::waveform"
+            >bool options_state::waveform</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1095</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>713</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>options_resolve_flip_x()</b>, and
-            <b>options_t_new()</b>.
+            Referenced by <b>options_prepare_patch()</b>, and
+            <b>options_resolve_flip_x()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2489,27 +2525,10 @@
             <a class="permalink" href="#int_options_state::webcam_index"
             >int options_state::webcam_index</a>
           </h2>
-          <p class="Pp">Webcam device index (0 = first).</p>
           <p class="Pp">
-            Definition at line <b>1042</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>641</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
-            <b>parse_webcam_index_option()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::webrtc</h2>
-          <p class="Pp">
-            Enable WebRTC mode for discovery session (default: true, P2P
-            WebRTC).
-          </p>
-          <p class="Pp">
-            Definition at line <b>1017</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+          <p class="Pp">Referenced by <b>parse_webcam_index_option()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_options_state::webrtc_bind_address_256_">
@@ -2519,26 +2538,24 @@
             >char options_state::webrtc_bind_address[256]</a>
           </h2>
           <p class="Pp">
-            Optional numeric local address for WebRTC ICE sockets.
+            Optional numeric local address for WebRTC ICE sockets
           </p>
           <p class="Pp">
-            Definition at line <b>1178</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>811</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::webrtc_disable_turn</h2>
+          <h2 class="Ss" id="bool_options_state::webrtc_disable_turn">
+            <a class="permalink" href="#bool_options_state::webrtc_disable_turn"
+            >bool options_state::webrtc_disable_turn</a>
+          </h2>
           <p class="Pp">
             --webrtc-disable-turn: Disable Stage 3 (TURN), use STUN only
           </p>
           <p class="Pp">
-            Definition at line <b>1181</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>818</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
-            <b>validate_options_and_report()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>validate_options_and_report()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::webrtc_ice_timeout_ms">
@@ -2552,58 +2569,39 @@
             (default: 10000)
           </p>
           <p class="Pp">
-            Definition at line <b>1183</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>822</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="int_options_state::webrtc_reconnect_attempts">
-            <a
-              class="permalink"
-              href="#int_options_state::webrtc_reconnect_attempts"
-            >int options_state::webrtc_reconnect_attempts</a>
+          <h2 class="Ss" id="bool_options_state::webrtc_relay_only">
+            <a class="permalink" href="#bool_options_state::webrtc_relay_only"
+            >bool options_state::webrtc_relay_only</a>
           </h2>
           <p class="Pp">
-            --webrtc-reconnect-attempts: Number of retry attempts (default: 3)
+            Definition at line <b>817</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>1184</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
+          <p class="Pp">Referenced by <b>validate_options_and_report()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::webrtc_relay_only</h2>
-          <p class="Pp">--webrtc-relay-only: Require TURN relay candidates</p>
-          <p class="Pp">
-            Definition at line <b>1180</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>options_t_new()</b>, and
-            <b>validate_options_and_report()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::webrtc_skip_host</h2>
+          <h2 class="Ss" id="bool_options_state::webrtc_skip_host">
+            <a class="permalink" href="#bool_options_state::webrtc_skip_host"
+            >bool options_state::webrtc_skip_host</a>
+          </h2>
           <p class="Pp">
             --webrtc-skip-host: Skip host candidates, force STUN/TURN only
           </p>
           <p class="Pp">
-            Definition at line <b>1182</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>820</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> options_state::webrtc_skip_stun</h2>
-          <p class="Pp">--webrtc-skip-stun: Skip Stage 2 (STUN), go to TURN</p>
+          <h2 class="Ss" id="bool_options_state::webrtc_skip_stun">
+            <a class="permalink" href="#bool_options_state::webrtc_skip_stun"
+            >bool options_state::webrtc_skip_stun</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>1179</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>815</b> of file <b>options.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>options_t_new()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_options_state::websocket_port">
@@ -2611,65 +2609,59 @@
             >int options_state::websocket_port</a>
           </h2>
           <p class="Pp">
-            WebSocket server port (server/discovery-service only).
-          </p>
-          <p class="Pp">
-            Definition at line <b>992</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>apply_mode_specific_defaults()</b>, and
-            <b>options_t_new()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_options_state::websocket_tls_cert_256_">
-            <a
-              class="permalink"
-              href="#char_options_state::websocket_tls_cert_256_"
-            >char options_state::websocket_tls_cert[256]</a>
-          </h2>
-          <p class="Pp">
-            WebSocket TLS certificate file path (server/discovery-service only).
-          </p>
-          <p class="Pp">
-            Definition at line <b>993</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>apply_mode_specific_defaults()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="char_options_state::websocket_tls_key_256_">
-            <a
-              class="permalink"
-              href="#char_options_state::websocket_tls_key_256_"
-            >char options_state::websocket_tls_key[256]</a>
-          </h2>
-          <p class="Pp">
-            WebSocket TLS private key file path (server/discovery-service only).
-          </p>
-          <p class="Pp">
-            Definition at line <b>994</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>557</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">Referenced by <b>apply_mode_specific_defaults()</b>.</p>
         </section>
         <section class="Ss">
           <h2
             class="Ss"
-            id="char_options_state::websocket_tls_key_password_256_"
+            id="char_options_state::webtransport_bind_address_256_"
           >
             <a
               class="permalink"
-              href="#char_options_state::websocket_tls_key_password_256_"
-            >char options_state::websocket_tls_key_password[256]</a>
+              href="#char_options_state::webtransport_bind_address_256_"
+            >char options_state::webtransport_bind_address[256]</a>
+          </h2>
+          <p class="Pp">Browser HTTP/3</p>
+          <p class="Pp">
+            Definition at line <b>566</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::webtransport_origin_256_">
+            <a
+              class="permalink"
+              href="#char_options_state::webtransport_origin_256_"
+            >char options_state::webtransport_origin[256]</a>
           </h2>
           <p class="Pp">
-            WebSocket TLS key password (server/discovery-service only).
+            Definition at line <b>568</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::webtransport_path_256_">
+            <a
+              class="permalink"
+              href="#char_options_state::webtransport_path_256_"
+            >char options_state::webtransport_path[256]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>569</b> of file <b>options.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_options_state::webtransport_public_url_256_">
+            <a
+              class="permalink"
+              href="#char_options_state::webtransport_public_url_256_"
+            >char options_state::webtransport_public_url[256]</a>
+          </h2>
+          <p class="Pp">
+            Public HTTPS WebTransport endpoint advertised through ACDS.
           </p>
           <p class="Pp">
-            Definition at line <b>995</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>578</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2678,20 +2670,15 @@
             >int options_state::width</a>
           </h2>
           <p class="Pp">
-            Terminal width in characters (int for OPTION_TYPE_INT compat).
-          </p>
-          <p class="Pp">
-            Definition at line <b>978</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>544</b> of file <b>options.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_render_settings_capabilities()</b>,
             <b>acip_render_settings_options()</b>,
-            <b>acip_render_settings_prepare()</b>, <b>options_t_new()</b>,
-            <b>parse_width_option()</b>,
-            <b>session_protocol_update_settings()</b>,
-            <b>session_settings_from_values()</b>,
-            <b>session_settings_to_options()</b>,
+            <b>acip_render_settings_prepare()</b>,
+            <b>options_terminal_settings_ptr()</b>, <b>parse_width_option()</b>,
+            <b>session_settings_from_values()</b>, <b
+            >session_settings_to_options()</b>,
             <b>update_dimensions_for_full_height()</b>, and
             <b>update_dimensions_to_terminal_size()</b>.
           </p>
@@ -2702,12 +2689,11 @@
             >char options_state::yt_dlp_options[512]</a>
           </h2>
           <p class="Pp">
-            &quot;--cookies-from-browser=chrome --embed-subs&quot;) Arbitrary
-            yt-dlp options (e.g.,
+            Arbitrary yt-dlp options (e.g.,
+            &quot;--cookies-from-browser=chrome--embed-subs&quot;)
           </p>
           <p class="Pp">
-            Definition at line <b>1057</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>658</b> of file <b>options.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -2716,11 +2702,7 @@
             >int options_state::zalgo</a>
           </h2>
           <p class="Pp">
-            Combining-mark intensity (0 = disabled, 1-10 = enabled).
-          </p>
-          <p class="Pp">
-            Definition at line <b>1121</b> of file
-            <b>include/ascii-chat/options/options.h</b>.
+            Definition at line <b>745</b> of file <b>options.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -2734,7 +2716,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

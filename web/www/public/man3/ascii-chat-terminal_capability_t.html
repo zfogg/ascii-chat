@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>terminal_capability_t(3)</title>
   </head>
@@ -79,8 +51,8 @@
           <p class="Pp">
             <b>acip_codec_t</b> <b>codec</b>
             <br />
-            Rendering capability type. <b>terminal_format_params_t</b>
-            <b>format</b>
+            Rendering capability type. <b>terminal_format_params_t</b> <b
+            >format</b>
             <br />
             Format parameters.
             <br />
@@ -92,8 +64,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Supported terminal capability (for offer/answer).</p>
-        <p class="Pp">Definition at line <b>105</b> of file <b>sdp.h</b>.</p>
+        <p class="Pp">Definition at line <b>115</b> of file <b>sdp.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -102,20 +73,20 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>acip_codec_t</b> terminal_capability_t::codec</h2>
-          <p class="Pp">Rendering capability type.</p>
-          <p class="Pp">Definition at line <b>106</b> of file <b>sdp.h</b>.</p>
+          <p class="Pp">Definition at line <b>116</b> of file <b>sdp.h</b>.</p>
           <p class="Pp">
             Referenced by <b>sdp_detect_terminal_capabilities()</b>,
             <b>sdp_generate_answer()</b>, <b>sdp_get_selected_video_codec()</b>,
-            and <b>sdp_parse()</b>.
+            and
+            <b>sdp_parse()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>terminal_format_params_t</b> terminal_capability_t::format
+            <b>terminal_format_params_t</b>
+            terminal_capability_t::format
           </h2>
-          <p class="Pp">Format parameters.</p>
-          <p class="Pp">Definition at line <b>107</b> of file <b>sdp.h</b>.</p>
+          <p class="Pp">Definition at line <b>117</b> of file <b>sdp.h</b>.</p>
           <p class="Pp">
             Referenced by <b>sdp_detect_terminal_capabilities()</b>,
             <b>sdp_generate_answer()</b>, <b>sdp_generate_offer()</b>, and
@@ -133,7 +104,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>instrument_log.h(3)</title>
   </head>
@@ -58,11 +30,7 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">
-          instrument_log.h - &#x1F50D; Debug instrumentation logging runtime for
-          ascii-chat line tracing
-        </p>
-        <p class="Pp"></p>
+        <p class="Pp">instrument_log.h</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -81,17 +49,30 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>asciichat_instr_runtime</b>
+            <b>asciichat_instr_runtime_t</b>
+            <br />
+            Opaque runtime context for instrumentation logging.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Enumerations">
             <a class="permalink" href="#Enumerations">Enumerations</a>
           </h2>
           <br />
           <p class="Pp">
-            <b>enum </b>{ <b>ASCII_INSTR_SOURCE_PRINT_MACRO_NONE</b> = 0u,
+            enum { <b>ASCII_INSTR_SOURCE_PRINT_MACRO_NONE</b>,
             <b>ASCII_INSTR_SOURCE_PRINT_MACRO_EXPANSION</b> = 1u,
-            <b>ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION</b> = 2u }
+            <b>ASCII_INSTR_SOURCE_PRINT_MACRO_INVOCATION</b> }
             <br />
-            Macro expansion indicator values for
-            <b>asciichat_instr_log_line()</b>.
+            Macro expansion indicator values for <b
+            >asciichat_instr_log_line()</b>.
             <br />
           </p>
         </section>
@@ -113,35 +94,22 @@
             <b>asciichat_instr_runtime_global_destroy</b> (void)
             <br />
             Global shutdown of the instrumentation system. void
-            <b>asciichat_instr_log_line</b> (const char *file_path,
+            <b>asciichat_instr_log_line</b> (const char *<b>file_path</b>,
             <b>uint32_t</b> line_number, const char *function_name, const char
-            *snippet, <b>uint8_t</b>
-            is_macro_expansion)
+            *snippet,
+            <b>uint8_t</b> is_macro_expansion)
             <br />
-            Log a source line execution event. <b>bool</b>
+            Log a source line execution event. bool
             <b>asciichat_instr_coverage_enabled</b> (void)
             <br />
-            Check if coverage logging is enabled. void
-            <b>asciichat_instr_log_pc</b>
+            Check if coverage logging is enabled. void <b
+            >asciichat_instr_log_pc</b>
             (uintptr_t program_counter)
             <br />
             Log a program counter for coverage analysis.
             <br />
           </p>
         </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">
-          &#x1F50D; Debug instrumentation logging runtime for ascii-chat line
-          tracing
-        </p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>instrument_log.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -152,7 +120,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

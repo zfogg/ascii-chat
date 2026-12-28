@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>capture_ops_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">capture_ops_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">capture_ops_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">capture_ops_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void *(* <b>malloc_fn</b> )(size_t size)
+            <br />
+            void *(* <b>calloc_fn</b> )(size_t count, size_t size)
+            <br />
+            int(* <b>mutex_init</b> )(mutex_t *mutex, const char *name)
+            <br />
+            <b>media_source_t</b> *(* <b>source_create</b> )(<b
+            >media_source_type_t</b>
+            type, const char *path)
+            <br />
+            <b>media_source_t</b> *(* <b>source_create_interruptible</b>
+            )(<b>media_source_type_t</b> type, const char *path,
+            bool(*cancel)(void *), void *data)
+            <br />
+            void(* <b>source_destroy</b> )(<b>media_source_t</b> *<b>source</b>)
+            <br />
+            <b>asciichat_error_t</b>(* <b>source_start_video</b> )(<b
+            >media_source_t</b>
+            *<b>source</b>)
+            <br />
+            bool(* <b>source_has_audio</b> )(<b>media_source_t</b> *<b
+            >source</b>)
+            <br />
+            size_t(* <b>source_read_audio</b> )(<b>media_source_t</b> *<b
+            >source</b>, float *out, size_t count)
+            <br />
+            <b>asciichat_error_t</b>(* <b>source_seek</b> )(<b
+            >media_source_t</b>
+            *<b>source</b>, double position)
+            <br />
+            <b>asciichat_error_t</b>(* <b>audio_stop_duplex</b> )(<b
+            >audio_context_t</b>
+            *<b>audio</b>)
+            <br />
+            <b>asciichat_error_t</b>(* <b>audio_start_duplex</b> )(<b
+            >audio_context_t</b>
+            *<b>audio</b>)
+            <br />
+            int(* <b>thread_create</b> )(platform_thread_t *thread, const char
+            *name, void *(*worker)(void *), void *arg)
+            <br />
+            int(* <b>thread_join</b> )(platform_thread_t *thread, void **result)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>47</b> of file
+          <b>common/session/capture.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* capture_ops_t::audio_start_duplex) (<b
+            >audio_context_t</b> *<b>audio</b>)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>62</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* capture_ops_t::audio_stop_duplex) (<b
+            >audio_context_t</b> *<b>audio</b>)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>61</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_*(*_capture_ops_t::calloc_fn)_(size_t_count,_size_t_size)"
+          >
+            <a
+              class="permalink"
+              href="#void_*(*_capture_ops_t::calloc_fn)_(size_t_count,_size_t_size)"
+            >void *(* capture_ops_t::calloc_fn) (size_t count, size_t size)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>49</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_*(*_capture_ops_t::malloc_fn)_(size_t_size)">
+            <a
+              class="permalink"
+              href="#void_*(*_capture_ops_t::malloc_fn)_(size_t_size)"
+            >void *(* capture_ops_t::malloc_fn) (size_t size)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int(*_capture_ops_t::mutex_init)_(mutex_t_*mutex,_const_char_*name)"
+          >
+            <a
+              class="permalink"
+              href="#int(*_capture_ops_t::mutex_init)_(mutex_t_*mutex,_const_char_*name)"
+            >int(* capture_ops_t::mutex_init) (mutex_t *mutex, const char
+              *name)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>50</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>media_source_t</b> *(* capture_ops_t::source_create) (<b
+            >media_source_type_t</b> type, const char *path)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>media_source_t</b> *(*
+            capture_ops_t::source_create_interruptible) (<b
+            >media_source_type_t</b> type, const char *path, bool(*cancel)(void
+            *), void *data)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>52</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void(*_capture_ops_t::source_destroy)_(">
+            <a class="permalink" href="#void(*_capture_ops_t::source_destroy)_("
+            >void(* capture_ops_t::source_destroy) (<b>media_source_t</b> *<b
+              >source</b>)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>56</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool(*_capture_ops_t::source_has_audio)_(">
+            <a
+              class="permalink"
+              href="#bool(*_capture_ops_t::source_has_audio)_("
+            >bool(* capture_ops_t::source_has_audio) (<b>media_source_t</b>
+              *<b>source</b>)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>58</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t(*_capture_ops_t::source_read_audio)_(">
+            <a
+              class="permalink"
+              href="#size_t(*_capture_ops_t::source_read_audio)_("
+            >size_t(* capture_ops_t::source_read_audio) (<b>media_source_t</b>
+              *<b>source</b>, float *out, size_t count)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>59</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* capture_ops_t::source_seek) (<b
+            >media_source_t</b> *<b>source</b>, double position)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>60</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b>(* capture_ops_t::source_start_video) (<b
+            >media_source_t</b> *<b>source</b>)
+          </h2>
+          <p class="Pp">
+            Definition at line <b>57</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int(*_capture_ops_t::thread_create)_(platform_thread_t_*thread,_const_char_*name,_void_*(*worker)(void_*),_void_*arg)"
+          >
+            <a
+              class="permalink"
+              href="#int(*_capture_ops_t::thread_create)_(platform_thread_t_*thread,_const_char_*name,_void_*(*worker)(void_*),_void_*arg)"
+            >int(* capture_ops_t::thread_create) (platform_thread_t *thread,
+              const char *name, void *(*worker)(void *), void *arg)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>63</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int(*_capture_ops_t::thread_join)_(platform_thread_t_*thread,_void_**result)"
+          >
+            <a
+              class="permalink"
+              href="#int(*_capture_ops_t::thread_join)_(platform_thread_t_*thread,_void_**result)"
+            >int(* capture_ops_t::thread_join) (platform_thread_t *thread, void
+              **result)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>65</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

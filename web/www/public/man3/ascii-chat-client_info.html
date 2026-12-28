@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_info(3)</title>
   </head>
@@ -75,9 +47,9 @@
             <br />
             <b>network_connection_t</b> * <b>network_connection</b>
             <br />
-            <b>atomic_t</b> <b>event_ready</b>
+            atomic_t <b>event_ready</b>
             <br />
-            <b>atomic_t</b> <b>event_cleanup</b>
+            atomic_t <b>event_cleanup</b>
             <br />
             <b>acip_transport_t</b> * <b>transport</b>
             <br />
@@ -93,17 +65,17 @@
             <br />
             int <b>port</b>
             <br />
-            <b>atomic_t</b> <b>supports_recoverable_errors</b>
+            atomic_t <b>supports_recoverable_errors</b>
             <br />
-            <b>bool</b> <b>can_send_video</b>
+            bool <b>can_send_video</b>
             <br />
-            <b>bool</b> <b>can_send_audio</b>
+            bool <b>can_send_audio</b>
             <br />
-            <b>bool</b> <b>wants_stretch</b>
+            bool <b>wants_stretch</b>
             <br />
-            <b>atomic_t</b> <b>is_sending_video</b>
+            atomic_t <b>is_sending_video</b>
             <br />
-            <b>atomic_t</b> <b>is_sending_audio</b>
+            atomic_t <b>is_sending_audio</b>
             <br />
             <b>uint32_t</b> <b>codec_capabilities_video</b>
             <br />
@@ -111,21 +83,30 @@
             <br />
             void * <b>opus_decoder</b>
             <br />
-            void * <b>video_decoder_ctx</b>
-            <br />
-            void * <b>video_decode_frame</b>
-            <br />
-            void * <b>video_rgb_frame</b>
-            <br />
-            void * <b>video_sws_ctx</b>
+            struct <b>video_rgb_decoder</b> * <b>video_decoder</b>
             <br />
             <b>ascii_stabilizer_t</b> <b>render_stabilizer</b>
             <br />
             <b>acip_render_settings_t</b> <b>render_settings</b>
             <br />
-            <b>terminal_capabilities_t</b> <b>terminal_caps</b>
+            terminal_capabilities_t <b>terminal_caps</b>
             <br />
-            <b>bool</b> <b>has_terminal_caps</b>
+            atomic_t <b>video_upload_stopped</b>
+            <br />
+            atomic_t <b>supports_video_upload_target</b>
+            <br />
+            Peer opted into upload sizing. atomic_t <b
+            >video_upload_generation_sent</b>
+            <br />
+            Most recently announced generation. <b>uint32_t</b>
+            <b>video_upload_generation_floor</b>
+            <br />
+            Reject pre-stop uploads after resume. <b>uint32_t</b>
+            <b>video_upload_generation_received</b>
+            <br />
+            <b>uint64_t</b> <b>last_video_upload_target</b>
+            <br />
+            Last target queued, under send_mutex. bool <b>has_terminal_caps</b>
             <br />
             char <b>client_palette_chars</b> [<b>ASCII_PALETTE_BUFFER_SIZE</b>]
             <br />
@@ -135,7 +116,7 @@
             <br />
             <b>palette_type_t</b> <b>client_palette_type</b>
             <br />
-            <b>bool</b> <b>client_palette_initialized</b>
+            bool <b>client_palette_initialized</b>
             <br />
             <b>digital_rain_t</b> * <b>digital_rain</b>
             <br />
@@ -145,11 +126,11 @@
             <br />
             <b>uint16_t</b> <b>height</b>
             <br />
-            <b>atomic_t</b> <b>active</b>
+            atomic_t <b>active</b>
             <br />
-            <b>atomic_t</b> <b>shutting_down</b>
+            atomic_t <b>shutting_down</b>
             <br />
-            <b>atomic_t</b> <b>protocol_disconnect_requested</b>
+            atomic_t <b>protocol_disconnect_requested</b>
             <br />
             time_t <b>connected_at</b>
             <br />
@@ -169,32 +150,31 @@
             <br />
             <b>audio_ring_buffer_t</b> * <b>incoming_audio_buffer</b>
             <br />
-            <b>atomic_t</b> <b>last_sent_grid_sources</b>
+            atomic_t <b>last_sent_grid_sources</b>
             <br />
-            <b>atomic_t</b> <b>frames_sent_count</b>
+            atomic_t <b>frames_sent_count</b>
             <br />
-            <b>asciichat_thread_t</b> <b>video_render_thread</b>
+            platform_thread_t <b>video_render_thread</b>
             <br />
-            <b>asciichat_thread_t</b> <b>audio_render_thread</b>
+            platform_thread_t <b>audio_render_thread</b>
             <br />
-            <b>atomic_t</b> <b>video_render_thread_running</b>
+            atomic_t <b>video_render_thread_running</b>
             <br />
-            <b>atomic_t</b> <b>audio_render_thread_running</b>
+            atomic_t <b>audio_render_thread_running</b>
             <br />
-            <b>mutex_t</b> <b>client_state_mutex</b>
+            mutex_t <b>client_state_mutex</b>
             <br />
-            <b>mutex_t</b> <b>send_mutex</b>
+            mutex_t <b>send_mutex</b>
             <br />
             <b>crypto_handshake_context_t</b> * <b>crypto_handshake_ctx</b>
             <br />
-            <b>bool</b> <b>crypto_initialized</b>
+            bool <b>crypto_initialized</b>
             <br />
-            <b>bool</b> <b>transport_encrypted</b>
+            bool <b>transport_encrypted</b>
             <br />
-            TLS or DTLS already encrypts this client's transport. <b>bool</b>
-            <b>security_ready</b>
+            bool <b>security_ready</b>
             <br />
-            <b>bool</b> <b>encrypt_data</b>
+            bool <b>encrypt_data</b>
             <br />
             UT_hash_handle <b>hh</b>
             <br />
@@ -208,7 +188,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>39</b> of file
+          Definition at line <b>58</b> of file
           <b>include/ascii-chat/network/client.h</b>.
         </p>
       </section>
@@ -218,29 +198,35 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> client_info::active</h2>
+          <h2 class="Ss" id="atomic_t_client_info::active">
+            <a class="permalink" href="#atomic_t_client_info::active"
+            >atomic_t client_info::active</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>95</b> of file
+            Definition at line <b>129</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>add_transport_client()</b>,
-            <b>any_clients_sending_video()</b>,
-            <b>client_audio_render_thread()</b>,
-            <b>client_video_render_thread()</b>,
+            Referenced by <b>any_clients_sending_video()</b>,
+            <b>client_audio_render_thread()</b>, <b
+            >client_video_render_thread()</b>,
             <b>disconnect_client_for_bad_data()</b>,
-            <b>handle_client_leave_packet()</b>,
-            <b>process_decrypted_packet()</b>,
-            <b>send_server_state_to_client()</b>, and
-            <b>stats_logger_thread()</b>.
+            <b>handle_client_leave_packet()</b>, and
+            <b>process_decrypted_packet()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> client_info::audio_render_thread
+          <h2
+            class="Ss"
+            id="platform_thread_t_client_info::audio_render_thread"
+          >
+            <a
+              class="permalink"
+              href="#platform_thread_t_client_info::audio_render_thread"
+            >platform_thread_t client_info::audio_render_thread</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>118</b> of file
+            Definition at line <b>156</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -249,11 +235,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> client_info::audio_render_thread_running
+          <h2 class="Ss" id="atomic_t_client_info::audio_render_thread_running">
+            <a
+              class="permalink"
+              href="#atomic_t_client_info::audio_render_thread_running"
+            >atomic_t client_info::audio_render_thread_running</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>120</b> of file
+            Definition at line <b>158</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -264,17 +253,23 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_info::can_send_audio</h2>
+          <h2 class="Ss" id="bool_client_info::can_send_audio">
+            <a class="permalink" href="#bool_client_info::can_send_audio"
+            >bool client_info::can_send_audio</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>56</b> of file
+            Definition at line <b>79</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>handle_client_join_packet()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_info::can_send_video</h2>
+          <h2 class="Ss" id="bool_client_info::can_send_video">
+            <a class="permalink" href="#bool_client_info::can_send_video"
+            >bool client_info::can_send_video</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>55</b> of file
+            Definition at line <b>78</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>handle_client_join_packet()</b>.</p>
@@ -285,31 +280,33 @@
             >char client_info::client_id[<b>MAX_CLIENT_ID_LEN</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>46</b> of file
+            Definition at line <b>67</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>add_transport_client()</b>,
-            <b>any_clients_sending_video()</b>,
-            <b>client_audio_render_thread()</b>,
-            <b>client_video_render_thread()</b>,
+            Referenced by <b>any_clients_sending_video()</b>,
+            <b>client_audio_render_thread()</b>, <b
+            >client_video_render_thread()</b>,
             <b>create_client_render_threads()</b>,
-            <b>disconnect_client_for_bad_data()</b>,
-            <b>handle_audio_batch_packet()</b>,
-            <b>handle_audio_opus_batch_packet()</b>,
-            <b>handle_audio_opus_packet()</b>,
+            <b>disconnect_client_for_bad_data()</b>, <b
+            >handle_audio_batch_packet()</b>,
+            <b>handle_audio_opus_batch_packet()</b>, <b
+            >handle_audio_opus_packet()</b>,
             <b>handle_client_capabilities_packet()</b>,
-            <b>handle_client_join_packet()</b>,
-            <b>handle_client_leave_packet()</b>,
-            <b>handle_image_frame_h265_packet()</b>,
-            <b>handle_image_frame_packet()</b>, <b>handle_ping_packet()</b>,
-            <b>handle_protocol_version_packet()</b>,
-            <b>handle_remote_log_packet_from_client()</b>,
-            <b>handle_size_packet()</b>, <b>handle_stream_start_packet()</b>,
-            <b>handle_stream_stop_packet()</b>,
-            <b>process_decrypted_packet()</b>,
-            <b>send_server_state_to_client()</b>, <b>server_send_audio()</b>,
-            and <b>server_send_video()</b>.
+            <b>handle_client_join_packet()</b>, <b
+            >handle_client_leave_packet()</b>,
+            <b>handle_image_frame_h265_packet()</b>, <b
+            >handle_image_frame_packet()</b>,
+            <b>handle_ping_packet()</b>, <b
+            >handle_protocol_version_packet()</b>,
+            <b>handle_remote_log_packet_from_client()</b>, <b
+            >handle_size_packet()</b>,
+            <b>handle_stream_start_packet()</b>, <b
+            >handle_stream_stop_packet()</b>,
+            <b>process_decrypted_packet()</b>, <b
+            >send_server_state_to_client()</b>,
+            <b>server_dispatch_packet()</b>, <b>server_send_audio()</b>, and
+            <b>server_send_video()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -320,7 +317,7 @@
             >char client_info::client_ip[INET_ADDRSTRLEN]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>49</b> of file
+            Definition at line <b>71</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>process_decrypted_packet()</b>.</p>
@@ -334,7 +331,7 @@
               >ASCII_LUMINANCE_LEVELS</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>83</b> of file
+            Definition at line <b>116</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
@@ -345,16 +342,19 @@
               >ASCII_PALETTE_BUFFER_SIZE</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>81</b> of file
+            Definition at line <b>113</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> client_info::client_palette_initialized
+          <h2 class="Ss" id="bool_client_info::client_palette_initialized">
+            <a
+              class="permalink"
+              href="#bool_client_info::client_palette_initialized"
+            >bool client_info::client_palette_initialized</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>85</b> of file
+            Definition at line <b>119</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
@@ -364,7 +364,7 @@
             >size_t client_info::client_palette_len</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>82</b> of file
+            Definition at line <b>115</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
@@ -373,22 +373,26 @@
             <b>palette_type_t</b> client_info::client_palette_type
           </h2>
           <p class="Pp">
-            Definition at line <b>84</b> of file
+            Definition at line <b>118</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> client_info::client_state_mutex</h2>
+          <h2 class="Ss" id="mutex_t_client_info::client_state_mutex">
+            <a class="permalink" href="#mutex_t_client_info::client_state_mutex"
+            >mutex_t client_info::client_state_mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>123</b> of file
+            Definition at line <b>161</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_render_thread()</b>,
+            <b>client_video_render_thread()</b>,
             <b>handle_client_capabilities_packet()</b>,
-            <b>handle_image_frame_packet()</b>,
-            <b>handle_runtime_settings()</b>, <b>handle_size_packet()</b>,
-            <b>server_send_audio()</b>, and <b>server_send_video()</b>.
+            <b>handle_image_frame_packet()</b>, <b
+            >handle_runtime_settings()</b>, and
+            <b>handle_size_packet()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -396,7 +400,7 @@
             <b>uint32_t</b> client_info::codec_capabilities_audio
           </h2>
           <p class="Pp">
-            Definition at line <b>63</b> of file
+            Definition at line <b>86</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -408,7 +412,7 @@
             <b>uint32_t</b> client_info::codec_capabilities_video
           </h2>
           <p class="Pp">
-            Definition at line <b>62</b> of file
+            Definition at line <b>85</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -423,7 +427,7 @@
             >time_t client_info::connected_at</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>98</b> of file
+            Definition at line <b>133</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
@@ -432,23 +436,24 @@
             <b>crypto_handshake_context_t</b>* client_info::crypto_handshake_ctx
           </h2>
           <p class="Pp">
-            Definition at line <b>127</b> of file
+            Definition at line <b>166</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>server_send_video()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_info::crypto_initialized</h2>
+          <h2 class="Ss" id="bool_client_info::crypto_initialized">
+            <a class="permalink" href="#bool_client_info::crypto_initialized"
+            >bool client_info::crypto_initialized</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>128</b> of file
+            Definition at line <b>167</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>server_send_video()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>digital_rain_t</b>* client_info::digital_rain</h2>
           <p class="Pp">
-            Definition at line <b>88</b> of file
+            Definition at line <b>122</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>cleanup_client_media_buffers()</b>.</p>
@@ -461,7 +466,7 @@
             >double client_info::digital_rain_last_update_time</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>89</b> of file
+            Definition at line <b>123</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
@@ -471,33 +476,43 @@
             >char client_info::display_name[<b>MAX_DISPLAY_NAME_LEN</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>48</b> of file
+            Definition at line <b>70</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_render_thread()</b>,
             <b>generate_client_name()</b>, <b>handle_client_join_packet()</b>,
-            and <b>handle_remote_log_packet_from_client()</b>.
+            and
+            <b>handle_remote_log_packet_from_client()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_info::encrypt_data</h2>
+          <h2 class="Ss" id="bool_client_info::encrypt_data">
+            <a class="permalink" href="#bool_client_info::encrypt_data"
+            >bool client_info::encrypt_data</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>131</b> of file
+            Definition at line <b>171</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> client_info::event_cleanup</h2>
+          <h2 class="Ss" id="atomic_t_client_info::event_cleanup">
+            <a class="permalink" href="#atomic_t_client_info::event_cleanup"
+            >atomic_t client_info::event_cleanup</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>43</b> of file
+            Definition at line <b>63</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> client_info::event_ready</h2>
+          <h2 class="Ss" id="atomic_t_client_info::event_ready">
+            <a class="permalink" href="#atomic_t_client_info::event_ready"
+            >atomic_t client_info::event_ready</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>42</b> of file
+            Definition at line <b>62</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -508,7 +523,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> client_info::frames_received</h2>
           <p class="Pp">
-            Definition at line <b>100</b> of file
+            Definition at line <b>135</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -521,7 +536,7 @@
             <b>uint32_t</b> client_info::frames_received_logged
           </h2>
           <p class="Pp">
-            Definition at line <b>101</b> of file
+            Definition at line <b>136</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>handle_image_frame_packet()</b>.</p>
@@ -529,22 +544,28 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> client_info::frames_sent</h2>
           <p class="Pp">
-            Definition at line <b>99</b> of file
+            Definition at line <b>134</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> client_info::frames_sent_count</h2>
+          <h2 class="Ss" id="atomic_t_client_info::frames_sent_count">
+            <a class="permalink" href="#atomic_t_client_info::frames_sent_count"
+            >atomic_t client_info::frames_sent_count</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>114</b> of file
+            Definition at line <b>152</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>server_send_video()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_info::has_terminal_caps</h2>
+          <h2 class="Ss" id="bool_client_info::has_terminal_caps">
+            <a class="permalink" href="#bool_client_info::has_terminal_caps"
+            >bool client_info::has_terminal_caps</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>78</b> of file
+            Definition at line <b>109</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -556,7 +577,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> client_info::height</h2>
           <p class="Pp">
-            Definition at line <b>92</b> of file
+            Definition at line <b>126</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -571,7 +592,7 @@
             >UT_hash_handle client_info::hh</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>134</b> of file
+            Definition at line <b>175</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
@@ -580,13 +601,13 @@
             <b>audio_ring_buffer_t</b>* client_info::incoming_audio_buffer
           </h2>
           <p class="Pp">
-            Definition at line <b>108</b> of file
+            Definition at line <b>146</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>cleanup_client_media_buffers()</b>,
-            <b>handle_audio_batch_packet()</b>,
-            <b>handle_audio_opus_batch_packet()</b>,
+            <b>handle_audio_batch_packet()</b>, <b
+            >handle_audio_opus_batch_packet()</b>,
             <b>handle_audio_opus_packet()</b>, and <b>handle_audio_packet()</b>.
           </p>
         </section>
@@ -595,7 +616,7 @@
             <b>video_frame_buffer_t</b>* client_info::incoming_video_buffer
           </h2>
           <p class="Pp">
-            Definition at line <b>107</b> of file
+            Definition at line <b>145</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -605,32 +626,36 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> client_info::is_sending_audio</h2>
+          <h2 class="Ss" id="atomic_t_client_info::is_sending_audio">
+            <a class="permalink" href="#atomic_t_client_info::is_sending_audio"
+            >atomic_t client_info::is_sending_audio</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>59</b> of file
+            Definition at line <b>82</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>handle_audio_batch_packet()</b>,
-            <b>handle_audio_opus_packet()</b>,
-            <b>handle_stream_start_packet()</b>,
-            <b>handle_stream_stop_packet()</b>, and
-            <b>stats_logger_thread()</b>.
+            <b>handle_audio_opus_packet()</b>, <b
+            >handle_stream_start_packet()</b>, and
+            <b>handle_stream_stop_packet()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> client_info::is_sending_video</h2>
+          <h2 class="Ss" id="atomic_t_client_info::is_sending_video">
+            <a class="permalink" href="#atomic_t_client_info::is_sending_video"
+            >atomic_t client_info::is_sending_video</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>58</b> of file
+            Definition at line <b>81</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>any_clients_sending_video()</b>,
-            <b>handle_image_frame_h265_packet()</b>,
-            <b>handle_image_frame_packet()</b>,
-            <b>handle_stream_start_packet()</b>,
-            <b>handle_stream_stop_packet()</b>, and
-            <b>stats_logger_thread()</b>.
+            <b>handle_image_frame_h265_packet()</b>, <b
+            >handle_image_frame_packet()</b>,
+            <b>handle_stream_start_packet()</b>, and
+            <b>handle_stream_stop_packet()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -638,31 +663,45 @@
             <b>uint32_t</b> client_info::last_received_frame_hash
           </h2>
           <p class="Pp">
-            Definition at line <b>104</b> of file
+            Definition at line <b>141</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>handle_image_frame_packet()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> client_info::last_sent_grid_sources
+          <h2 class="Ss" id="atomic_t_client_info::last_sent_grid_sources">
+            <a
+              class="permalink"
+              href="#atomic_t_client_info::last_sent_grid_sources"
+            >atomic_t client_info::last_sent_grid_sources</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>111</b> of file
+            Definition at line <b>149</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>server_send_video()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
+            <b>uint64_t</b> client_info::last_video_upload_target
+          </h2>
+          <p class="Pp">
+            Definition at line <b>108</b> of file
+            <b>include/ascii-chat/network/client.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>handle_stream_stop_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
             <b>network_connection_t</b>* client_info::network_connection
           </h2>
           <p class="Pp">
-            Definition at line <b>41</b> of file
+            Definition at line <b>61</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>disconnect_client_for_bad_data()</b>.
+            Referenced by <b>disconnect_client_for_bad_data()</b>, and
+            <b>handle_client_leave_packet()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -671,14 +710,14 @@
             >void* client_info::opus_decoder</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>66</b> of file
+            Definition at line <b>89</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>cleanup_client_media_buffers()</b>,
-            <b>handle_audio_opus_batch_packet()</b>,
-            <b>handle_audio_opus_packet()</b>, and
-            <b>handle_stream_start_packet()</b>.
+            <b>handle_audio_opus_batch_packet()</b>, <b
+            >handle_audio_opus_packet()</b>, and <b
+            >handle_stream_start_packet()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -686,7 +725,7 @@
             <b>participant_type_t</b> client_info::participant_type
           </h2>
           <p class="Pp">
-            Definition at line <b>40</b> of file
+            Definition at line <b>60</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
@@ -696,16 +735,22 @@
             >int client_info::port</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>50</b> of file
+            Definition at line <b>72</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> client_info::protocol_disconnect_requested
+          <h2
+            class="Ss"
+            id="atomic_t_client_info::protocol_disconnect_requested"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_client_info::protocol_disconnect_requested"
+            >atomic_t client_info::protocol_disconnect_requested</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file
+            Definition at line <b>131</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -717,7 +762,7 @@
             <b>acip_render_settings_t</b> client_info::render_settings
           </h2>
           <p class="Pp">
-            Definition at line <b>76</b> of file
+            Definition at line <b>97</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -730,29 +775,38 @@
             <b>ascii_stabilizer_t</b> client_info::render_stabilizer
           </h2>
           <p class="Pp">
-            Definition at line <b>75</b> of file
+            Definition at line <b>96</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_info::security_ready</h2>
+          <h2 class="Ss" id="bool_client_info::security_ready">
+            <a class="permalink" href="#bool_client_info::security_ready"
+            >bool client_info::security_ready</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>130</b> of file
+            Definition at line <b>170</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> client_info::send_mutex</h2>
+          <h2 class="Ss" id="mutex_t_client_info::send_mutex">
+            <a class="permalink" href="#mutex_t_client_info::send_mutex"
+            >mutex_t client_info::send_mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>124</b> of file
+            Definition at line <b>162</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>disconnect_client_for_bad_data()</b>,
-            <b>handle_ping_packet()</b>, <b>handle_runtime_settings()</b>,
-            <b>process_decrypted_packet()</b>,
-            <b>send_server_state_to_client()</b>, <b>server_send_audio()</b>,
-            and <b>server_send_video()</b>.
+            <b>handle_client_capabilities_packet()</b>, <b
+            >handle_ping_packet()</b>,
+            <b>handle_runtime_settings()</b>, <b
+            >handle_stream_stop_packet()</b>,
+            <b>process_decrypted_packet()</b>, <b
+            >send_server_state_to_client()</b>,
+            <b>server_send_audio()</b>, and <b>server_send_video()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -761,38 +815,45 @@
             >void* client_info::server_ctx</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>45</b> of file
+            Definition at line <b>66</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> client_info::session_client_id</h2>
           <p class="Pp">
-            Definition at line <b>47</b> of file
+            Definition at line <b>69</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>add_transport_client()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> client_info::shutting_down</h2>
+          <h2 class="Ss" id="atomic_t_client_info::shutting_down">
+            <a class="permalink" href="#atomic_t_client_info::shutting_down"
+            >atomic_t client_info::shutting_down</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>96</b> of file
+            Definition at line <b>130</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_render_thread()</b>,
             <b>client_video_render_thread()</b>,
-            <b>disconnect_client_for_bad_data()</b>,
-            <b>handle_ping_packet()</b>, <b>handle_runtime_settings()</b>,
-            <b>server_send_audio()</b>, and <b>server_send_video()</b>.
+            <b>disconnect_client_for_bad_data()</b>, <b
+            >handle_ping_packet()</b>,
+            <b>handle_runtime_settings()</b>, <b>server_send_audio()</b>, and
+            <b>server_send_video()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> client_info::supports_recoverable_errors
+          <h2 class="Ss" id="atomic_t_client_info::supports_recoverable_errors">
+            <a
+              class="permalink"
+              href="#atomic_t_client_info::supports_recoverable_errors"
+            >atomic_t client_info::supports_recoverable_errors</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>52</b> of file
+            Definition at line <b>75</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -800,11 +861,37 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>terminal_capabilities_t</b> client_info::terminal_caps
+          <h2
+            class="Ss"
+            id="atomic_t_client_info::supports_video_upload_target"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_client_info::supports_video_upload_target"
+            >atomic_t client_info::supports_video_upload_target</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>77</b> of file
+            Definition at line <b>101</b> of file
+            <b>include/ascii-chat/network/client.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>handle_client_capabilities_packet()</b>,
+            <b>handle_stream_stop_packet()</b>, and <b
+            >server_dispatch_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="terminal_capabilities_t_client_info::terminal_caps"
+          >
+            <a
+              class="permalink"
+              href="#terminal_capabilities_t_client_info::terminal_caps"
+            >terminal_capabilities_t client_info::terminal_caps</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>98</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -815,64 +902,59 @@
         <section class="Ss">
           <h2 class="Ss"><b>acip_transport_t</b>* client_info::transport</h2>
           <p class="Pp">
-            Definition at line <b>44</b> of file
+            Definition at line <b>65</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>client_audio_render_thread()</b>,
             <b>client_video_render_thread()</b>,
             <b>disconnect_client_for_bad_data()</b>,
-            <b>handle_client_join_packet()</b>,
-            <b>handle_image_frame_h264_packet()</b>,
-            <b>handle_image_frame_h265_packet()</b>,
-            <b>handle_image_frame_packet()</b>, <b>handle_ping_packet()</b>,
-            <b>handle_runtime_settings()</b>,
-            <b>handle_stream_start_packet()</b>,
-            <b>handle_stream_stop_packet()</b>,
-            <b>process_decrypted_packet()</b>,
-            <b>send_server_state_to_client()</b>,
+            <b>handle_client_capabilities_packet()</b>,
+            <b>handle_client_join_packet()</b>, <b
+            >handle_image_frame_h264_packet()</b>,
+            <b>handle_image_frame_h265_packet()</b>, <b
+            >handle_image_frame_packet()</b>,
+            <b>handle_ping_packet()</b>, <b>handle_runtime_settings()</b>,
+            <b>handle_stream_start_packet()</b>, <b
+            >handle_stream_stop_packet()</b>,
+            <b>process_decrypted_packet()</b>, <b
+            >send_server_state_to_client()</b>,
             <b>server_dispatch_packet()</b>, <b>server_send_audio()</b>, and
             <b>server_send_video()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_info::transport_encrypted</h2>
+          <h2 class="Ss" id="bool_client_info::transport_encrypted">
+            <a class="permalink" href="#bool_client_info::transport_encrypted"
+            >bool client_info::transport_encrypted</a>
+          </h2>
           <p class="Pp">
             TLS or DTLS already encrypts this client's transport.
           </p>
           <p class="Pp">
-            Definition at line <b>129</b> of file
+            Definition at line <b>168</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="void*_client_info::video_decode_frame">
-            <a class="permalink" href="#void*_client_info::video_decode_frame"
-            >void* client_info::video_decode_frame</a>
+          <h2 class="Ss" id="struct_">
+            <a class="permalink" href="#struct_"
+            >struct
+              <b>video_rgb_decoder</b>* client_info::video_decoder</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>70</b> of file
-            <b>include/ascii-chat/network/client.h</b>.
-          </p>
-          <p class="Pp">Referenced by <b>cleanup_client_media_buffers()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void*_client_info::video_decoder_ctx">
-            <a class="permalink" href="#void*_client_info::video_decoder_ctx"
-            >void* client_info::video_decoder_ctx</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>69</b> of file
+            Definition at line <b>93</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>cleanup_client_media_buffers()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint32_t</b> client_info::video_receive_rate_window_frames
+            <b>uint32_t</b>
+            client_info::video_receive_rate_window_frames
           </h2>
           <p class="Pp">
-            Definition at line <b>103</b> of file
+            Definition at line <b>139</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
@@ -881,16 +963,22 @@
             <b>uint64_t</b> client_info::video_receive_rate_window_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>102</b> of file
+            Definition at line <b>138</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> client_info::video_render_thread
+          <h2
+            class="Ss"
+            id="platform_thread_t_client_info::video_render_thread"
+          >
+            <a
+              class="permalink"
+              href="#platform_thread_t_client_info::video_render_thread"
+            >platform_thread_t client_info::video_render_thread</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>117</b> of file
+            Definition at line <b>155</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -899,11 +987,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> client_info::video_render_thread_running
+          <h2 class="Ss" id="atomic_t_client_info::video_render_thread_running">
+            <a
+              class="permalink"
+              href="#atomic_t_client_info::video_render_thread_running"
+            >atomic_t client_info::video_render_thread_running</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>119</b> of file
+            Definition at line <b>157</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -914,31 +1005,71 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="void*_client_info::video_rgb_frame">
-            <a class="permalink" href="#void*_client_info::video_rgb_frame"
-            >void* client_info::video_rgb_frame</a>
+          <h2 class="Ss">
+            <b>uint32_t</b> client_info::video_upload_generation_floor
           </h2>
           <p class="Pp">
-            Definition at line <b>71</b> of file
+            Definition at line <b>105</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>cleanup_client_media_buffers()</b>.</p>
+          <p class="Pp">Referenced by <b>handle_stream_stop_packet()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss" id="void*_client_info::video_sws_ctx">
-            <a class="permalink" href="#void*_client_info::video_sws_ctx"
-            >void* client_info::video_sws_ctx</a>
+          <h2 class="Ss">
+            <b>uint32_t</b>
+            client_info::video_upload_generation_received
+          </h2>
+          <p class="Pp">Latest accepted generation, owned by dispatch.</p>
+          <p class="Pp">
+            Definition at line <b>106</b> of file
+            <b>include/ascii-chat/network/client.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>server_dispatch_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="atomic_t_client_info::video_upload_generation_sent"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_client_info::video_upload_generation_sent"
+            >atomic_t client_info::video_upload_generation_sent</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>72</b> of file
+            Definition at line <b>103</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>cleanup_client_media_buffers()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>handle_stream_stop_packet()</b>, and
+            <b>server_dispatch_packet()</b>.
+          </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> client_info::wants_stretch</h2>
+          <h2 class="Ss" id="atomic_t_client_info::video_upload_stopped">
+            <a
+              class="permalink"
+              href="#atomic_t_client_info::video_upload_stopped"
+            >atomic_t client_info::video_upload_stopped</a>
+          </h2>
+          <p class="Pp">Explicit STREAM_STOP received on this connection.</p>
           <p class="Pp">
-            Definition at line <b>57</b> of file
+            Definition at line <b>99</b> of file
+            <b>include/ascii-chat/network/client.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>handle_stream_start_packet()</b>,
+            <b>handle_stream_stop_packet()</b>, and <b
+            >server_dispatch_packet()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_client_info::wants_stretch">
+            <a class="permalink" href="#bool_client_info::wants_stretch"
+            >bool client_info::wants_stretch</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>80</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">Referenced by <b>handle_client_join_packet()</b>.</p>
@@ -946,7 +1077,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> client_info::width</h2>
           <p class="Pp">
-            Definition at line <b>92</b> of file
+            Definition at line <b>126</b> of file
             <b>include/ascii-chat/network/client.h</b>.
           </p>
           <p class="Pp">
@@ -966,7 +1097,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

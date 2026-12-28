@@ -23,6 +23,7 @@ _test_sys.path.insert(
 )
 import _environment  # noqa: F401
 from ascii_chat_tests.cli import cli_command
+from ascii_chat_tests.process import write_acds_test_key
 
 import argparse
 import hashlib
@@ -173,14 +174,7 @@ def run(options, transport):
             "--status-screen=false",
         ]
         if transport in ("webrtc", "discovery-tcp"):
-            # Public RFC 8032 vector, used only by this isolated fixture.
-            identity = output / "acds-test-key"
-            identity.write_bytes(
-                bytes.fromhex(
-                    "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
-                    "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
-                )
-            )
+            identity, acds_public_key = write_acds_test_key(output)
             server(
                 "acds",
                 [
@@ -204,14 +198,14 @@ def run(options, transport):
                 "--password",
                 "fps-test-password",
                 "--discovery",
+                "--discovery-service-key",
+                str(acds_public_key),
                 "--discovery-service",
                 "127.0.0.1",
                 "--discovery-service-port",
                 str(acds),
             ]
-            if transport == "webrtc":
-                server_flags += ["--webrtc"]
-            else:
+            if transport != "webrtc":
                 server_flags += ["--discovery-expose-ip"]
         host = server("server", server_flags, "info")
         if transport in ("webrtc", "discovery-tcp"):
@@ -231,6 +225,8 @@ def run(options, transport):
             assert session, "No discovery session created"
             flags = [
                 session,
+                "--discovery-service-key",
+                str(acds_public_key),
                 "--discovery-service",
                 "127.0.0.1",
                 "--discovery-service-port",

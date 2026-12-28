@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>wav_writer_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">wav_writer_t - WAV file writer context.</p>
+        <p class="Pp">
+          wav_writer_t - File handle and sample counters needed to finalize a
+          WAV recording.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -89,9 +64,20 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">WAV file writer context.</p>
         <p class="Pp">
-          Definition at line <b>23</b> of file <b>wav_writer.h</b>.
+          File handle and sample counters needed to finalize a WAV recording
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          <b>file</b><b>
+            is the owned output handle;
+          </b><b>samples_written</b><b>, </b><b>sample_rate</b><b>, and
+          </b><b>channels</b><b>
+            let close-time code calculate RIFF and data sizes after samples have
+            been appended.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>34</b> of file <b>wav_writer.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -105,9 +91,8 @@
             >int wav_writer_t::channels</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>wav_writer.h</b>.
+            Definition at line <b>38</b> of file <b>wav_writer.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>wav_writer_open()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="FILE*_wav_writer_t::file">
@@ -115,11 +100,7 @@
             >FILE* wav_writer_t::file</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>24</b> of file <b>wav_writer.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>wav_writer_close()</b>, <b>wav_writer_open()</b>,
-            and <b>wav_writer_write()</b>.
+            Definition at line <b>35</b> of file <b>wav_writer.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -128,9 +109,8 @@
             >int wav_writer_t::sample_rate</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>wav_writer.h</b>.
+            Definition at line <b>37</b> of file <b>wav_writer.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>wav_writer_open()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="size_t_wav_writer_t::samples_written">
@@ -138,11 +118,7 @@
             >size_t wav_writer_t::samples_written</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file <b>wav_writer.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>wav_writer_close()</b>, <b>wav_writer_open()</b>,
-            and <b>wav_writer_write()</b>.
+            Definition at line <b>36</b> of file <b>wav_writer.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -156,7 +132,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

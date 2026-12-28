@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>compression(3)</title>
   </head>
@@ -80,7 +52,23 @@
             &#x1F5DC;&#xFE0F; Fast zstd compression/decompression utilities for
             network payload optimization file <b>compression.h</b>
             <br />
-            &#x1F4E6; Network Packet Compression Utilities
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>compression_workspace_t</b>
+            <br />
+            Owns the temporary storage used by compression workspace. The data
+            pointers and size or cursor fields describe the live portion of the
+            allocation; callers must use the type's cleanup path when the buffer
+            or queue is no longer needed. Output is borrowed until the next call
+            or destruction; never queue it without copying. The caller
+            serializes access to the workspace.
             <br />
           </p>
         </section>
@@ -102,10 +90,18 @@
             <b>decompress_data_exact</b> (const void *input, size_t input_size,
             void *output, size_t expected_size)
             <br />
-            <b>bool</b> <b>should_compress</b> (size_t original_size, size_t
+            bool <b>should_compress</b> (size_t original_size, size_t
             compressed_size)
             <br />
             Determine if compression should be used for given data sizes.
+            <b>asciichat_error_t</b> <b>compress_workspace</b>
+            (<b>compression_workspace_t</b> *workspace, const void *input,
+            size_t size, int level)
+            <br />
+            void <b>compression_workspace_destroy</b> (<b
+            >compression_workspace_t</b>
+            *workspace)
+            <br />
             <br />
           </p>
         </section>
@@ -132,7 +128,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">&#x1F4E6; Network compression utilities for ascii-chat</p>
+        <p class="Pp">&#x1F4E6; Network Packet Compression Utilities</p>
+        <p class="Pp"></p>
         <p class="Pp">
           This header provides compression and decompression utilities for
           network packets in ascii-chat. The system uses zstd compression to
@@ -142,7 +139,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="CORE_FEATURES:">
-          <a class="permalink" href="#CORE_FEATURES:">CORE FEATURES: </a>
+          <a class="permalink" href="#CORE_FEATURES:">CORE FEATURES:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>zstd compression algorithm</li>
@@ -175,7 +173,8 @@
       </section>
       <section class="Sh">
         <h1 class="Sh" id="ALGORITHM:">
-          <a class="permalink" href="#ALGORITHM:">ALGORITHM: </a>
+          <a class="permalink" href="#ALGORITHM:">ALGORITHM:
+          </a>
         </h1>
         <ul class="Bl-bullet">
           <li>Uses Facebook's zstd deflate for compression</li>
@@ -187,7 +186,8 @@
           Compression is optional and only used when beneficial.
           <p class="Pp"></p>
           <p class="Pp">
-            Frame sending functions have been moved to network.h/network.c.
+            Frame sending functions have been moved to
+            <b>network.h</b>/network.c.
           </p>
           <p class="Pp"></p>
           <p class="Pp">
@@ -330,7 +330,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Why_zstd?">
-            <a class="permalink" href="#Why_zstd?">Why zstd? </a>
+            <a class="permalink" href="#Why_zstd?">Why zstd?
+            </a>
           </h2>
           <ul class="Bl-bullet">
             <li>
@@ -536,9 +537,9 @@ send_packet_data(data, data_size);</pre>
                 output buffer, but you're responsible for freeing it</b>
             </li>
             <li>
-              <b>Input buffer must be provided by caller for </b><b
-              >decompress_data()</b><b>**&#x2014;you provide the decompressed
-                output buffer</b><b></b>
+              <b>Input buffer must be provided by caller for
+              </b><b>decompress_data()</b><b>**&#x2014;you provide the
+                decompressed output buffer</b><b></b>
             </li>
             <li>
               <b>**No persistent state</b> (pure functions)&#x2014;no global
@@ -679,9 +680,8 @@ send_packet_data(data, data_size);</pre>
             #include &lt;<b
             >include/ascii-chat/network/compression.h</b>&gt;<b></b>
           </p>
-          <p class="Pp">Minimum packet size to attempt compression (1KB).</p>
           <p class="Pp">
-            Definition at line <b>62</b> of file <b>compression.h</b>.
+            Definition at line <b>70</b> of file <b>compression.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>acip_send_ascii_frame_contract()</b>, and
@@ -698,10 +698,7 @@ send_packet_data(data, data_size);</pre>
             >include/ascii-chat/network/compression.h</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Compression ratio threshold - only use if &lt;80% original size.
-          </p>
-          <p class="Pp">
-            Definition at line <b>59</b> of file <b>compression.h</b>.
+            Definition at line <b>67</b> of file <b>compression.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>send_packet_secure()</b>, and
@@ -721,11 +718,7 @@ send_packet_data(data, data_size);</pre>
             compression_level)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/compression.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Compress data using zstd with configurable compression level.
+            #include &lt;<b>lib/network/compression.c</b>&gt;<b></b>
           </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
@@ -764,9 +757,9 @@ send_packet_data(data, data_size);</pre>
           <p class="Pp"></p>
           <p class="Pp"><b>Note</b></p>
           <div class="Bd-indent">
-            The output buffer is allocated using <b>buffer_alloc()</b>. Caller
-            must release it with
-            <b>buffer_release()</b>
+            The output buffer is allocated using
+            <b>buffer_alloc()</b>. Caller must release it with <b
+            >buffer_release()</b>
             when done using the compressed data.
             <p class="Pp"></p>
             <p class="Pp">
@@ -791,72 +784,176 @@ send_packet_data(data, data_size);</pre>
             memory leaks.
           </div>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>compression.c</b>.
+            Definition at line <b>40</b> of file <b>compression.c</b>.
           </p>
-          <pre>
-30                                                        {
-31   ASCII_OTEL_SCOPE(ZSTD_COMPRESS);
-32   ASCII_OTEL_ATTR_STRING(&quot;compression.algorithm&quot;, &quot;zstd&quot;);
-33   ASCII_OTEL_ATTR_STRING(&quot;compression.library.version&quot;, ZSTD_versionString());
-34   ASCII_OTEL_ATTR_INT(&quot;compression.level&quot;, compression_level);
-35   ASCII_OTEL_ATTR_INT(&quot;compression.input.size&quot;, (int64_t)input_size);
-36   if (!input || input_size == 0 || !output || !output_size) {
-37     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters: input=%p, input_size=%zu, output=%p, output_size=%p&quot;,
-38                      input, input_size, output, output_size);
-39   }
-40
-41   // Validate compression level (1-9 for real-time streaming)
-42   if (compression_level &lt; 1 || compression_level &gt; 9) {
-43     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid compression level %d: must be between 1 and 9&quot;, compression_level);
-44   }
-45
-46   // Calculate maximum compressed size
-47   size_t compressed_size = ZSTD_compressBound(input_size);
-48
-49   // Sanity check ZSTD_compressBound result
-50   // ZSTD_compressBound returns 0 for errors or very large values for huge inputs
-51   if (compressed_size == 0 || compressed_size &gt; 256 * 1024 * 1024) { // Max 256MB compressed buffer
-52     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;ZSTD_compressBound returned unreasonable size: %zu for input %zu&quot;,
-53                      compressed_size, input_size);
-54   }
-55
-56   unsigned char *compressed_data = NULL;
-57   compressed_data = buffer_alloc(NULL, compressed_size);
-58
-59   if (!compressed_data) {
-60     return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate compressed data buffer&quot;);
-61   }
-62
-63   // Compress using zstd with user-specified compression level
-64   size_t ret = ZSTD_compress(compressed_data, compressed_size, input, input_size, compression_level);
-65
-66   if (ZSTD_isError(ret)) {
-67     buffer_release(compressed_data);
-68     return SET_ERRNO(ERROR_GENERAL, &quot;zstd compression failed: %s&quot;, ZSTD_getErrorName(ret));
-69   }
-70
-71   *output = compressed_data;
-72   *output_size = ret;
-73   ASCII_OTEL_ATTR_INT(&quot;compression.output.size&quot;, (int64_t)ret);
-74   ASCII_OTEL_ATTR_INT(&quot;compression.ratio.permille&quot;, (int64_t)(1000.0 * (double)ret / (double)input_size));
-75   compression_measure(input_size, ret, true);
-76
-77   return ASCIICHAT_OK;
-78 }</pre>
+          <pre>42                                                        {
+43   ASCII_OTEL_SCOPE(ZSTD_COMPRESS);
+44   ASCII_OTEL_ATTR_STRING(&quot;compression.algorithm&quot;, &quot;zstd&quot;);
+45   ASCII_OTEL_ATTR_STRING(&quot;compression.library.version&quot;, ZSTD_versionString());
+46   ASCII_OTEL_ATTR_INT(&quot;compression.level&quot;, compression_level);
+47   ASCII_OTEL_ATTR_INT(&quot;compression.input.size&quot;, (int64_t)input_size);
+48   if (!input || input_size == 0 || !output || !output_size) {
+49     return SET_ERRNO(ERROR_INVALID_PARAM,
+50                      &quot;Invalid parameters: input=%p, input_size=%zu, output=%p, &quot;
+51                      &quot;output_size=%p&quot;,
+52                      input, input_size, output, output_size);
+53   }
+54
+55   // Validate compression level (1-9 for real-time streaming)
+56   if (compression_level &lt; 1 || compression_level &gt; 9) {
+57     return SET_ERRNO(ERROR_INVALID_PARAM,
+58                      &quot;Invalid compression level %d: must be between 1 and 9&quot;,
+59                      compression_level);
+60   }
+61
+62   // Calculate maximum compressed size
+63   size_t compressed_size = ZSTD_compressBound(input_size);
+64
+65   // Sanity check ZSTD_compressBound result
+66   // ZSTD_compressBound returns 0 for errors or very large values for huge
+67   // inputs
+68   if (compressed_size == 0 ||
+69       compressed_size &gt; 256 * 1024 * 1024) { // Max 256MB compressed buffer
+70     return SET_ERRNO(
+71         ERROR_INVALID_PARAM,
+72         &quot;ZSTD_compressBound returned unreasonable size: %zu for input %zu&quot;,
+73         compressed_size, input_size);
+74   }
+75
+76   unsigned char *compressed_data = NULL;
+77   compressed_data = buffer_alloc(NULL, compressed_size);
+78
+79   if (!compressed_data) {
+80     return SET_ERRNO(ERROR_MEMORY, &quot;Failed to allocate compressed data buffer&quot;);
+81   }
+82   defer_named(release_compressed, buffer_release(compressed_data));
+83
+84   // Compress using zstd with user-specified compression level
+85   size_t ret = ZSTD_compress(compressed_data, compressed_size, input,
+86                              input_size, compression_level);
+87
+88   if (ZSTD_isError(ret)) {
+89     return SET_ERRNO(ERROR_GENERAL, &quot;zstd compression failed: %s&quot;,
+90                      ZSTD_getErrorName(ret));
+91   }
+92
+93   *output = compressed_data;
+94   defer_cancel(release_compressed);
+95   *output_size = ret;
+96   ASCII_OTEL_ATTR_INT(&quot;compression.output.size&quot;, (int64_t)ret);
+97   ASCII_OTEL_ATTR_INT(&quot;compression.ratio.permille&quot;,
+98                       (int64_t)(1000.0 * (double)ret / (double)input_size));
+99   compression_measure(input_size, ret, true);
+100
+101   return ASCIICHAT_OK;
+102 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCII_OTEL_ATTR_INT</b>,
-            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>ASCIICHAT_OK</b>, <b>buffer_alloc()</b>, <b>buffer_release</b>,
-            <b>compress_data()</b>, <b>ERROR_GENERAL</b>,
-            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>, and
-            <b>SET_ERRNO</b>.
+            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>, <b
+            >ASCIICHAT_OK</b>,
+            <b>buffer_alloc()</b>, <b>buffer_release</b>, <b>ERROR_GENERAL</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>, and <b
+            >SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>send_packet_secure()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> compress_workspace (<b
+            >compression_workspace_t</b> * workspace, const void * input, size_t
+            size, int level)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/compression.c</b>&gt;<b></b>
           </p>
           <p class="Pp">
-            Referenced by <b>compress_data()</b>, and
-            <b>send_packet_secure()</b>.
+            Definition at line <b>164</b> of file <b>compression.c</b>.
           </p>
+          <pre>166                                                 {
+167   ASCII_OTEL_SCOPE(ZSTD_COMPRESS_WORKSPACE);
+168   ASCII_OTEL_ATTR_STRING(&quot;compression.algorithm&quot;, &quot;zstd&quot;);
+169   ASCII_OTEL_ATTR_STRING(&quot;compression.library.version&quot;, ZSTD_versionString());
+170   ASCII_OTEL_ATTR_INT(&quot;compression.level&quot;, level);
+171   ASCII_OTEL_ATTR_INT(&quot;compression.input.size&quot;, (int64_t)size);
+172   if (!workspace || !input || !size || level &lt; 1 || level &gt; 9)
+173     return SET_ERRNO(ERROR_INVALID_PARAM,
+174                      &quot;Invalid compression workspace request&quot;);
+175   workspace-&gt;output.length = 0;
+176   size_t bound = ZSTD_compressBound(size);
+177   if (!bound || bound &gt; 256 * 1024 * 1024)
+178     return SET_ERRNO(ERROR_INVALID_PARAM,
+179                      &quot;Compression workspace exceeds maximum size&quot;);
+180   asciichat_error_t result =
+181       buffer_workspace_reserve(&amp;workspace-&gt;output, NULL, bound);
+182   if (result != ASCIICHAT_OK)
+183     return result;
+184   if (!workspace-&gt;codec)
+185     workspace-&gt;codec = ZSTD_createCCtx();
+186   if (!workspace-&gt;codec)
+187     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot create compression context&quot;);
+188   size_t written = ZSTD_compressCCtx(workspace-&gt;codec, workspace-&gt;output.data,
+189                                      buffer_capacity(workspace-&gt;output.data),
+190                                      input, size, level);
+191   if (ZSTD_isError(written))
+192     return SET_ERRNO(ERROR_GENERAL, &quot;Compression failed: %s&quot;,
+193                      ZSTD_getErrorName(written));
+194   workspace-&gt;output.length = written;
+195   result = buffer_set_size(workspace-&gt;output.data, written);
+196   if (result == ASCIICHAT_OK) {
+197     ASCII_OTEL_ATTR_INT(&quot;compression.output.size&quot;, (int64_t)written);
+198     ASCII_OTEL_ATTR_INT(&quot;compression.ratio.permille&quot;,
+199                         (int64_t)(1000.0 * (double)written / (double)size));
+200     compression_measure(size, written, true);
+201   }
+202   return result;
+203 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCII_OTEL_ATTR_INT</b>,
+            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>, <b
+            >ASCIICHAT_OK</b>,
+            <b>buffer_capacity()</b>, <b>buffer_set_size()</b>,
+            <b>buffer_workspace_reserve()</b>, <b
+            >compression_workspace_t::codec</b>,
+            <b>buffer_workspace_t::data</b>, <b>ERROR_GENERAL</b>,
+            <b>ERROR_INVALID_PARAM</b>, <b>ERROR_MEMORY</b>,
+            <b>buffer_workspace_t::length</b>, <b
+            >compression_workspace_t::output</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_send_ascii_frame_contract()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_compression_workspace_destroy_(">
+            <a class="permalink" href="#void_compression_workspace_destroy_("
+            >void compression_workspace_destroy (<b>compression_workspace_t</b>
+              * workspace)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/network/compression.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>205</b> of file <b>compression.c</b>.
+          </p>
+          <pre>205                                                                        {
+206   if (!workspace)
+207     return;
+208   ZSTD_freeCCtx(workspace-&gt;codec);
+209   workspace-&gt;codec = NULL;
+210   buffer_workspace_destroy(&amp;workspace-&gt;output);
+211 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>buffer_workspace_destroy()</b>,
+            <b>compression_workspace_t::codec</b>, and
+            <b>compression_workspace_t::output</b>.
+          </p>
+          <p class="Pp">Referenced by <b>acip_frame_workspace_destroy()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
@@ -864,10 +961,8 @@ send_packet_data(data, data_size);</pre>
             input_size, void * output, size_t output_size)
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/compression.h</b>&gt;<b></b>
+            #include &lt;<b>lib/network/compression.c</b>&gt;<b></b>
           </p>
-          <p class="Pp">Decompress data using zstd.</p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
             <i>input</i> Compressed input data (must not be NULL)
@@ -906,40 +1001,43 @@ send_packet_data(data, data_size);</pre>
             overflow will occur. Ensure output_size is correct before calling.
           </div>
           <p class="Pp">
-            Definition at line <b>81</b> of file <b>compression.c</b>.
+            Definition at line <b>105</b> of file <b>compression.c</b>.
           </p>
-          <pre>
-81                                                                                                           {
-82   ASCII_OTEL_SCOPE(ZSTD_DECOMPRESS);
-83   ASCII_OTEL_ATTR_STRING(&quot;compression.algorithm&quot;, &quot;zstd&quot;);
-84   ASCII_OTEL_ATTR_STRING(&quot;compression.library.version&quot;, ZSTD_versionString());
-85   ASCII_OTEL_ATTR_INT(&quot;compression.input.size&quot;, (int64_t)input_size);
-86   ASCII_OTEL_ATTR_INT(&quot;compression.output.capacity&quot;, (int64_t)output_size);
-87   if (!input || input_size == 0 || !output || output_size == 0) {
-88     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters: input=%p, input_size=%zu, output=%p, output_size=%zu&quot;,
-89                      input, input_size, output, output_size);
-90   }
-91
-92   size_t ret = ZSTD_decompress(output, output_size, input, input_size);
-93
-94   if (ZSTD_isError(ret)) {
-95     return SET_ERRNO(ERROR_GENERAL, &quot;zstd decompression failed: %s&quot;, ZSTD_getErrorName(ret));
-96   }
-97
-98   ASCII_OTEL_ATTR_INT(&quot;compression.output.size&quot;, (int64_t)ret);
-99   ASCII_OTEL_ATTR_INT(&quot;compression.ratio.permille&quot;, (int64_t)(1000.0 * (double)ret / (double)input_size));
-100   compression_measure(input_size, ret, false);
-101   return ASCIICHAT_OK;
-102 }</pre>
+          <pre>106                                                                     {
+107   ASCII_OTEL_SCOPE(ZSTD_DECOMPRESS);
+108   ASCII_OTEL_ATTR_STRING(&quot;compression.algorithm&quot;, &quot;zstd&quot;);
+109   ASCII_OTEL_ATTR_STRING(&quot;compression.library.version&quot;, ZSTD_versionString());
+110   ASCII_OTEL_ATTR_INT(&quot;compression.input.size&quot;, (int64_t)input_size);
+111   ASCII_OTEL_ATTR_INT(&quot;compression.output.capacity&quot;, (int64_t)output_size);
+112   if (!input || input_size == 0 || !output || output_size == 0) {
+113     return SET_ERRNO(ERROR_INVALID_PARAM,
+114                      &quot;Invalid parameters: input=%p, input_size=%zu, output=%p, &quot;
+115                      &quot;output_size=%zu&quot;,
+116                      input, input_size, output, output_size);
+117   }
+118
+119   size_t ret = ZSTD_decompress(output, output_size, input, input_size);
+120
+121   if (ZSTD_isError(ret)) {
+122     return SET_ERRNO(ERROR_GENERAL, &quot;zstd decompression failed: %s&quot;,
+123                      ZSTD_getErrorName(ret));
+124   }
+125
+126   ASCII_OTEL_ATTR_INT(&quot;compression.output.size&quot;, (int64_t)ret);
+127   ASCII_OTEL_ATTR_INT(&quot;compression.ratio.permille&quot;,
+128                       (int64_t)(1000.0 * (double)ret / (double)input_size));
+129   compression_measure(input_size, ret, false);
+130   return ASCIICHAT_OK;
+131 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCII_OTEL_ATTR_INT</b>,
-            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>ASCIICHAT_OK</b>, <b>decompress_data()</b>, <b>ERROR_GENERAL</b>,
-            <b>ERROR_INVALID_PARAM</b>, and <b>SET_ERRNO</b>.
+            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>, <b
+            >ASCIICHAT_OK</b>,
+            <b>ERROR_GENERAL</b>, <b>ERROR_INVALID_PARAM</b>, and <b
+            >SET_ERRNO</b>.
           </p>
-          <p class="Pp">Referenced by <b>decompress_data()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
@@ -947,55 +1045,59 @@ send_packet_data(data, data_size);</pre>
             size_t input_size, void * output, size_t expected_size)
           </h2>
           <p class="Pp">
-            #include &lt;<b>include/ascii-chat/network/compression.h</b>&gt;<b
-            >Decode an exact-size payload, rejecting short output as well as
+            #include &lt;<b>lib/network/compression.c</b>&gt;<b>Decode an
+              exact-size payload, rejecting short output as well as
               overflow.</b>
           </p>
           <p class="Pp">
-            Definition at line <b>106</b> of file <b>compression.c</b>.
+            Definition at line <b>135</b> of file <b>compression.c</b>.
           </p>
-          <pre>
-106                                                                                                                   {
-107   ASCII_OTEL_SCOPE(ZSTD_DECOMPRESS_EXACT);
-108   ASCII_OTEL_ATTR_STRING(&quot;compression.algorithm&quot;, &quot;zstd&quot;);
-109   ASCII_OTEL_ATTR_STRING(&quot;compression.library.version&quot;, ZSTD_versionString());
-110   ASCII_OTEL_ATTR_INT(&quot;compression.input.size&quot;, (int64_t)input_size);
-111   ASCII_OTEL_ATTR_INT(&quot;compression.expected_output.size&quot;, (int64_t)expected_size);
-112   if (!input || !input_size || !output || !expected_size)
-113     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid exact decompression bounds&quot;);
-114   size_t decoded = ZSTD_decompress(output, expected_size, input, input_size);
-115   if (ZSTD_isError(decoded) || decoded != expected_size)
-116     return SET_ERRNO(ERROR_COMPRESSION, &quot;Decompressed payload does not match expected size %zu&quot;, expected_size);
-117   ASCII_OTEL_ATTR_INT(&quot;compression.output.size&quot;, (int64_t)decoded);
-118   compression_measure(input_size, decoded, false);
-119   return ASCIICHAT_OK;
-120 }</pre>
+          <pre>136                                                                             {
+137   ASCII_OTEL_SCOPE(ZSTD_DECOMPRESS_EXACT);
+138   ASCII_OTEL_ATTR_STRING(&quot;compression.algorithm&quot;, &quot;zstd&quot;);
+139   ASCII_OTEL_ATTR_STRING(&quot;compression.library.version&quot;, ZSTD_versionString());
+140   ASCII_OTEL_ATTR_INT(&quot;compression.input.size&quot;, (int64_t)input_size);
+141   ASCII_OTEL_ATTR_INT(&quot;compression.expected_output.size&quot;,
+142                       (int64_t)expected_size);
+143   if (!input || !input_size || !output || !expected_size)
+144     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid exact decompression bounds&quot;);
+145   size_t decoded = ZSTD_decompress(output, expected_size, input, input_size);
+146   if (ZSTD_isError(decoded) || decoded != expected_size)
+147     return SET_ERRNO(ERROR_COMPRESSION,
+148                      &quot;Decompressed payload does not match expected size %zu&quot;,
+149                      expected_size);
+150   ASCII_OTEL_ATTR_INT(&quot;compression.output.size&quot;, (int64_t)decoded);
+151   compression_measure(input_size, decoded, false);
+152   return ASCIICHAT_OK;
+153 }</pre>
           <pre></pre>
           <p class="Pp"></p>
           <p class="Pp">
             References <b>ASCII_OTEL_ATTR_INT</b>,
-            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>,
-            <b>ASCIICHAT_OK</b>, <b>decompress_data_exact()</b>,
+            <b>ASCII_OTEL_ATTR_STRING</b>, <b>ASCII_OTEL_SCOPE</b>, <b
+            >ASCIICHAT_OK</b>,
             <b>ERROR_COMPRESSION</b>, <b>ERROR_INVALID_PARAM</b>, and
             <b>SET_ERRNO</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>client_decode_frame_data()</b>,
-            <b>decompress_data_exact()</b>, and
+            Referenced by <b>browser_client_decode_frame_data()</b>,
+            <b>client_decode_frame_data()</b>, and
             <b>packet_decode_frame_data_buffer()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> should_compress (size_t original_size, size_t
-            compressed_size)
+          <h2
+            class="Ss"
+            id="bool_should_compress_(size_t_original_size,_size_t_compressed_size)"
+          >
+            <a
+              class="permalink"
+              href="#bool_should_compress_(size_t_original_size,_size_t_compressed_size)"
+            >bool should_compress (size_t original_size, size_t
+              compressed_size)</a>
           </h2>
           <p class="Pp">
-            #include &lt;<b
-            >include/ascii-chat/network/compression.h</b>&gt;<b></b>
-          </p>
-          <p class="Pp">
-            Determine if compression should be used for given data sizes.
+            #include &lt;<b>lib/network/compression.c</b>&gt;<b></b>
           </p>
           <p class="Pp"><b>Parameters</b></p>
           <div class="Bd-indent">
@@ -1035,25 +1137,21 @@ send_packet_data(data, data_size);</pre>
             </p>
           </div>
           <p class="Pp">
-            Definition at line <b>123</b> of file <b>compression.c</b>.
+            Definition at line <b>156</b> of file <b>compression.c</b>.
           </p>
-          <pre>
-123                                                                    {
-124   if (original_size == 0)
-125     return false;
-126
-127   float ratio = (float)compressed_size / (float)original_size;
-128   return ratio &lt; COMPRESSION_RATIO_THRESHOLD;
-129 }</pre>
+          <pre>156                                                                    {
+157   if (original_size == 0)
+158     return false;
+159
+160   float ratio = (float)compressed_size / (float)original_size;
+161   return ratio &lt; COMPRESSION_RATIO_THRESHOLD;
+162 }</pre>
           <pre></pre>
           <p class="Pp"></p>
+          <p class="Pp">References <b>COMPRESSION_RATIO_THRESHOLD</b>.</p>
           <p class="Pp">
-            References <b>COMPRESSION_RATIO_THRESHOLD</b>, and
-            <b>should_compress()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_ascii_frame_contract()</b>,
-            <b>send_packet_secure()</b>, and <b>should_compress()</b>.
+            Referenced by <b>acip_send_ascii_frame_contract()</b>, and
+            <b>send_packet_secure()</b>.
           </p>
         </section>
       </section>
@@ -1066,7 +1164,7 @@ send_packet_data(data, data_size);</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -16,6 +16,9 @@
 #include <limits.h>
 #include <stdckdint.h>
 #include <string.h>
+#if defined(__wasm_simd128__)
+#include <wasm_simd128.h>
+#endif
 
 #include "glyph.h"
 
@@ -277,6 +280,9 @@ typedef struct {
 typedef struct {
   glyph_atlas_t atlas;
   glyph_frame_cache_t cache;
+  int cached_candidates[GLYPH_COUNT];
+  size_t cached_candidate_count;
+  bool atlas_valid;
 } glyph_render_workspace_t;
 
 // Keep scratch storage out of the render thread's stack and reuse it across
@@ -600,11 +606,26 @@ static glyph_fit_t glyph_score_cell(const glyph_atlas_t *atlas,
               8 * value * value - 2 * value * glyphs[index].fine_row_sum[sy];
         }
       } else {
+#if defined(__wasm_simd128__)
+        v128_t mean_vec = wasm_i16x8_splat((int16_t)glyphs[index].fine_mean);
+        v128_t acc = wasm_i32x4_const_splat(0);
+        for (int i = 0; i < 64; i += 8) {
+          v128_t sample_v = wasm_v128_load(cell->fine_samples + i);
+          v128_t mask_v = wasm_u16x8_load8x8(glyphs[index].fine + i);
+          v128_t centered_mask = wasm_i16x8_sub(mask_v, mean_vec);
+          v128_t delta = wasm_i16x8_sub(sample_v, centered_mask);
+          acc = wasm_i32x4_add(acc, wasm_i32x4_dot_i16x8(delta, delta));
+        }
+        fine_error =
+            wasm_i32x4_extract_lane(acc, 0) + wasm_i32x4_extract_lane(acc, 1) +
+            wasm_i32x4_extract_lane(acc, 2) + wasm_i32x4_extract_lane(acc, 3);
+#else
         for (int i = 0; i < 64; ++i) {
           int delta = cell->fine_samples[i] -
                       ((int)glyphs[index].fine[i] - glyphs[index].fine_mean);
           fine_error += delta * delta;
         }
+#endif
       }
       error += (uint64_t)fine_error / 16;
     }
@@ -757,11 +778,20 @@ char *ascii_glyph_render(const image_t *image, ascii_color_t mode,
 
   glyph_render_workspace_t *workspace = &glyph_workspace;
   glyph_atlas_t *atlas = &workspace->atlas;
-  atlas->count = candidate_count;
   atlas->shape_correlation = ops->glyph_shape_correlation
                                  ? ops->glyph_shape_correlation
                                  : glyph_shape_correlation_scalar;
-  glyph_atlas_prepare(atlas, candidates);
+  if (!workspace->atlas_valid ||
+      workspace->cached_candidate_count != candidate_count ||
+      memcmp(workspace->cached_candidates, candidates,
+             candidate_count * sizeof(candidates[0])) != 0) {
+    atlas->count = candidate_count;
+    glyph_atlas_prepare(atlas, candidates);
+    memcpy(workspace->cached_candidates, candidates,
+           candidate_count * sizeof(candidates[0]));
+    workspace->cached_candidate_count = candidate_count;
+    workspace->atlas_valid = true;
+  }
   // Cached matches hold indices into this frame's palette-specific atlas.
   memset(&workspace->cache, 0, sizeof(workspace->cache));
   image_t cells = *image;

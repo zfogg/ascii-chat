@@ -27,18 +27,14 @@ if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   )
   set(CMAKE_CXX_CREATE_SHARED_MODULE "${CMAKE_CXX_CREATE_SHARED_LIBRARY}")
   set(CMAKE_CXX_LINK_EXECUTABLE
-      "<CMAKE_CXX_COMPILER> <FLAGS> <CMAKE_CXX_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES>"
-  )
+      "<CMAKE_CXX_COMPILER> <FLAGS> <CMAKE_CXX_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES>")
 
   set(CMAKE_MSVC_RUNTIME_LIBRARY "")
   set(CMAKE_CXX_STANDARD_LIBRARIES "")
   set(CMAKE_CXX_STANDARD_LIBRARIES_INIT "")
   set(CMAKE_CXX_IMPLICIT_LINK_LIBRARIES "")
 
-  message(
-    STATUS
-      "Overrode CMake Windows-Clang linking rules for query tool to prevent -nostartfiles -nostdlib"
-  )
+  message(STATUS "Overrode CMake Windows-Clang linking rules for query tool to prevent -nostartfiles -nostdlib")
 endif()
 
 # This is a standalone project for the query debug tool
@@ -53,8 +49,7 @@ find_program(
   LLVM_CONFIG_EXECUTABLE
   NAMES llvm-config llvm-config.exe
   HINTS
-    ${HOMEBREW_PREFIX}/opt/llvm/bin
-    /usr/lib/llvm-23/bin # Debian/Ubuntu LLVM 23
+    ${HOMEBREW_PREFIX}/opt/llvm/bin /usr/lib/llvm-23/bin # Debian/Ubuntu LLVM 23
     /usr/lib/llvm-22/bin # Debian/Ubuntu LLVM 22
     /usr/lib/llvm-21/bin # Debian/Ubuntu LLVM 21
     /usr/lib/llvm-20/bin # Debian/Ubuntu LLVM 20
@@ -65,14 +60,11 @@ find_program(
   REQUIRED)
 
 execute_process(
-  COMMAND ${LLVM_CONFIG_EXECUTABLE} --includedir
-  OUTPUT_VARIABLE LLVM_INCLUDE_DIRS OUTPUT_STRIP_TRAILING_WHITESPACE)
+  COMMAND ${LLVM_CONFIG_EXECUTABLE} --includedir OUTPUT_VARIABLE LLVM_INCLUDE_DIRS OUTPUT_STRIP_TRAILING_WHITESPACE)
 execute_process(
-  COMMAND ${LLVM_CONFIG_EXECUTABLE} --libdir
-  OUTPUT_VARIABLE LLVM_LIBRARY_DIRS OUTPUT_STRIP_TRAILING_WHITESPACE)
+  COMMAND ${LLVM_CONFIG_EXECUTABLE} --libdir OUTPUT_VARIABLE LLVM_LIBRARY_DIRS OUTPUT_STRIP_TRAILING_WHITESPACE)
 execute_process(
-  COMMAND ${LLVM_CONFIG_EXECUTABLE} --version
-  OUTPUT_VARIABLE LLVM_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
+  COMMAND ${LLVM_CONFIG_EXECUTABLE} --version OUTPUT_VARIABLE LLVM_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
 
 message(STATUS "LLVM version: ${LLVM_VERSION}")
 message(STATUS "LLVM include: ${LLVM_INCLUDE_DIRS}")
@@ -84,52 +76,32 @@ add_executable(ascii-query-server main.cpp lldb_controller.cpp http_server.cpp)
 # Platform-specific include and compile setup
 if(APPLE)
   execute_process(
-    COMMAND xcrun --show-sdk-path
-    OUTPUT_VARIABLE MACOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    COMMAND xcrun --show-sdk-path OUTPUT_VARIABLE MACOS_SDK_PATH OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
 
   if(MACOS_SDK_PATH)
     message(STATUS "macOS SDK: ${MACOS_SDK_PATH}")
-    message(
-      STATUS
-        "macOS: Using Apple system clang for compilation, Homebrew LLVM/LLDB for libraries"
-    )
+    message(STATUS "macOS: Using Apple system clang for compilation, Homebrew LLVM/LLDB for libraries")
     message(STATUS "  Compiler: ${CMAKE_CXX_COMPILER}")
     message(STATUS "  LLVM libraries: ${LLVM_LIBRARY_DIRS}")
     message(STATUS "  LLVM headers: ${LLVM_INCLUDE_DIRS}")
 
-    target_include_directories(
-      ascii-query-server
-      SYSTEM
-      PRIVATE ${LLVM_INCLUDE_DIRS})
+    target_include_directories(ascii-query-server SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
 
     target_compile_options(
-      ascii-query-server
-      PRIVATE
-        -O2 -fno-rtti -fexceptions -isysroot ${MACOS_SDK_PATH} -stdlib=libc++)
+      ascii-query-server PRIVATE -O2 -fno-rtti -fexceptions -isysroot ${MACOS_SDK_PATH} -stdlib=libc++)
 
     target_link_directories(ascii-query-server PRIVATE ${LLVM_LIBRARY_DIRS})
     target_link_options(
-      ascii-query-server
-      PRIVATE
-        -isysroot ${MACOS_SDK_PATH} -stdlib=libc++ "-L${LLVM_LIBRARY_DIRS}"
-        "-Wl,-rpath,${LLVM_LIBRARY_DIRS}")
+      ascii-query-server PRIVATE -isysroot ${MACOS_SDK_PATH} -stdlib=libc++ "-L${LLVM_LIBRARY_DIRS}"
+                                 "-Wl,-rpath,${LLVM_LIBRARY_DIRS}")
   else()
-    message(
-      WARNING "Could not detect macOS SDK path - query tool may fail to build")
-    target_include_directories(
-      ascii-query-server
-      SYSTEM
-      PRIVATE ${LLVM_INCLUDE_DIRS})
-    target_compile_options(
-      ascii-query-server
-      PRIVATE -O2 -fno-rtti -fexceptions)
+    message(WARNING "Could not detect macOS SDK path - query tool may fail to build")
+    target_include_directories(ascii-query-server SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
+    target_compile_options(ascii-query-server PRIVATE -O2 -fno-rtti -fexceptions)
   endif()
 else()
   # Non-macOS: use SYSTEM includes (Linux, Windows)
-  target_include_directories(
-    ascii-query-server
-    SYSTEM
-    PRIVATE ${LLVM_INCLUDE_DIRS})
+  target_include_directories(ascii-query-server SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
 
   target_compile_options(ascii-query-server PRIVATE -O2 -fno-rtti -fexceptions)
 endif()
@@ -145,10 +117,7 @@ endif()
 if(WIN32)
   # Windows: Link LLDB static library
   # LLDB on Windows typically provides liblldb.lib
-  find_library(
-    LLDB_LIB
-    NAMES lldb liblldb
-    PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+  find_library(LLDB_LIB NAMES lldb liblldb PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
 
   if(NOT LLDB_LIB)
     message(FATAL_ERROR "Could not find LLDB library in ${LLVM_LIBRARY_DIRS}")
@@ -158,20 +127,14 @@ if(WIN32)
 
   # LLVMSupport is required for llvm::cl:: command-line parsing
   target_link_libraries(
-    ascii-query-server
-    PRIVATE
-      ${LLDB_LIB} ${LLVM_LIBRARY_DIRS}/LLVMSupport.lib
-      ${LLVM_LIBRARY_DIRS}/LLVMCore.lib ${LLVM_LIBRARY_DIRS}/LLVMDemangle.lib
-      ${LLVM_LIBRARY_DIRS}/LLVMTargetParser.lib)
+    ascii-query-server PRIVATE ${LLDB_LIB} ${LLVM_LIBRARY_DIRS}/LLVMSupport.lib ${LLVM_LIBRARY_DIRS}/LLVMCore.lib
+                               ${LLVM_LIBRARY_DIRS}/LLVMDemangle.lib ${LLVM_LIBRARY_DIRS}/LLVMTargetParser.lib)
 
   # Windows SDK libraries
-  set(_win_sdk_search_paths
-      "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64"
+  set(_win_sdk_search_paths "C:/Program Files (x86)/Windows Kits/10/Lib/*/um/x64"
       "C:/Program Files (x86)/Windows Kits/10/Lib/*/ucrt/x64")
 
-  find_library(
-    KERNEL32_LIB kernel32
-    PATHS ${_win_sdk_search_paths} NO_DEFAULT_PATH)
+  find_library(KERNEL32_LIB kernel32 PATHS ${_win_sdk_search_paths} NO_DEFAULT_PATH)
 
   if(KERNEL32_LIB)
     get_filename_component(_sdk_lib_dir "${KERNEL32_LIB}" DIRECTORY)
@@ -180,18 +143,14 @@ if(WIN32)
     message(STATUS "Found Windows SDK libraries at: ${_sdk_lib_dir}")
 
     target_link_options(
-      ascii-query-server
-      PRIVATE
-        "LINKER:/LIBPATH:${_sdk_lib_dir}"
-        "LINKER:/LIBPATH:${_sdk_base_dir}/ucrt/x64")
+      ascii-query-server PRIVATE "LINKER:/LIBPATH:${_sdk_lib_dir}" "LINKER:/LIBPATH:${_sdk_base_dir}/ucrt/x64")
 
     # Find MSVC runtime
     set(_msvc_base_paths
         "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC"
         "C:/Program Files/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC"
         "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC"
-        "C:/Program Files/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC"
-    )
+        "C:/Program Files/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC")
 
     set(_msvc_lib_dir "")
     foreach(_msvc_base IN LISTS _msvc_base_paths)
@@ -211,18 +170,12 @@ if(WIN32)
     endforeach()
 
     if(_msvc_lib_dir)
-      target_link_options(
-        ascii-query-server
-        PRIVATE "LINKER:/LIBPATH:${_msvc_lib_dir}")
+      target_link_options(ascii-query-server PRIVATE "LINKER:/LIBPATH:${_msvc_lib_dir}")
     else()
-      message(
-        WARNING
-          "Could not find MSVC runtime libraries - query tool linking may fail")
+      message(WARNING "Could not find MSVC runtime libraries - query tool linking may fail")
     endif()
   else()
-    message(
-      WARNING
-        "Could not find Windows SDK libraries - query tool may fail to link")
+    message(WARNING "Could not find Windows SDK libraries - query tool may fail to link")
   endif()
 
   target_link_libraries(
@@ -232,27 +185,15 @@ if(WIN32)
 
 else()
   # Linux/macOS: Use LLDB shared library
-  find_library(
-    LLDB_SHARED_LIB
-    NAMES lldb liblldb
-    PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
+  find_library(LLDB_SHARED_LIB NAMES lldb liblldb PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
 
   find_library(
     LLVM_SHARED_LIB
-    NAMES
-      LLVM
-      LLVM-23
-      LLVM-22
-      LLVM-21
-      LLVM-20
-      LLVM-19
-      LLVM-18
+    NAMES LLVM LLVM-23 LLVM-22 LLVM-21 LLVM-20 LLVM-19 LLVM-18
     PATHS ${LLVM_LIBRARY_DIRS} NO_DEFAULT_PATH)
 
   if(NOT LLDB_SHARED_LIB)
-    message(
-      FATAL_ERROR
-        "Could not find LLDB library. Please install lldb-dev or lldb package.")
+    message(FATAL_ERROR "Could not find LLDB library. Please install lldb-dev or lldb package.")
   endif()
 
   message(STATUS "Found LLDB library: ${LLDB_SHARED_LIB}")
@@ -278,9 +219,7 @@ endif()
 
 # Set output directory to match parent build
 if(DEFINED OUTPUT_DIR)
-  set_target_properties(
-    ascii-query-server
-    PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${OUTPUT_DIR}")
+  set_target_properties(ascii-query-server PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${OUTPUT_DIR}")
 endif()
 
 # macOS: Sign with get-task-allow entitlement for LLDB debugging
@@ -290,25 +229,13 @@ if(APPLE)
     add_custom_command(
       TARGET ascii-query-server
       POST_BUILD
-      COMMAND
-        codesign
-        --sign
-        -
-        --force
-        --entitlements
-        "${ENTITLEMENTS_FILE}"
-        "$<TARGET_FILE:ascii-query-server>"
+      COMMAND codesign --sign - --force --entitlements "${ENTITLEMENTS_FILE}" "$<TARGET_FILE:ascii-query-server>"
       COMMENT "Code signing ascii-query-server with get-task-allow entitlement"
       VERBATIM)
-    message(
-      STATUS "macOS: Will code sign with entitlements from ${ENTITLEMENTS_FILE}"
-    )
+    message(STATUS "macOS: Will code sign with entitlements from ${ENTITLEMENTS_FILE}")
   else()
     message(WARNING "Entitlements file not found: ${ENTITLEMENTS_FILE}")
-    message(
-      WARNING
-        "Query tool may fail to attach to processes without get-task-allow entitlement"
-    )
+    message(WARNING "Query tool may fail to attach to processes without get-task-allow entitlement")
   endif()
 endif()
 

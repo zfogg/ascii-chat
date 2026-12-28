@@ -539,8 +539,11 @@ static asciichat_error_t update_check_background(update_check_result_t *result,
   if (rc != 0)
     return SET_ERRNO(ERROR_PROCESS_FAILED,
                      "Cannot initialize update process: %s", uv_strerror(rc));
+  static char log_file_arg[] = "--log-file";
+  static char null_log_arg[] = "/dev/null";
   static char check_update_arg[] = "--check-update";
-  char *args[] = {executable, check_update_arg, NULL};
+  char *args[] = {executable, log_file_arg, null_log_arg, check_update_arg,
+                  NULL};
   uv_stdio_container_t streams[3] = {0};
   for (size_t i = 0; i < 3; ++i)
     streams[i].flags = UV_IGNORE;

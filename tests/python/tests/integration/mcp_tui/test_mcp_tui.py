@@ -4,9 +4,9 @@ import pytest
 import json
 import re
 import urllib.request
+from ascii_chat_tests import toon
 from ascii_chat_tests.terminal import capture
 from ascii_chat_tests.process import free_port
-from ascii_chat_tests.toon import decode_toon
 
 
 pytestmark = [
@@ -75,7 +75,7 @@ def test_mcp_tui(binary, tmp_path, terminal_factory):
             },
         )
         with urllib.request.urlopen(request, timeout=10) as response:
-            assert not decode_toon(response.read(), binary=binary)["result"]["isError"]
+            assert not toon.loads(response.read())["result"]["isError"]
         term.write("=")
         term.expect(
             lambda text: "LIVE STATS" in text and re.search(r"mcp_renders\s+1", text),
@@ -112,7 +112,7 @@ def test_mcp_tui(binary, tmp_path, terminal_factory):
             },
         )
         with urllib.request.urlopen(req, timeout=5) as response:
-            assert decode_toon(response.read(), binary=binary)["result"]["isError"], (
+            assert toon.loads(response.read())["result"]["isError"], (
                 "Invalid request was accepted"
             )
         term.expect(

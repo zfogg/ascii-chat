@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>captions.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">captions.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">captions.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          captions.c - Native live caption worker and bounded handoff from call
+          audio.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>native_caption_worker_t</b>
+            <br />
+            struct <b>caption_inference_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>SOURCE_FRAME_SAMPLES</b> (<b>AUDIO_SAMPLE_RATE</b> *
+            <b>AUDIO_CHANNELS</b> / 50)
+            <br />
+            #define <b>SOURCE_QUEUE_SAMPLES</b> (<b>SOURCE_FRAME_SAMPLES</b> *
+            100)
+            <br />
+            #define <b>SOURCE_MAX_PAD_SAMPLES</b> (<b>SOURCE_FRAME_SAMPLES</b> *
+            5)
+            <br />
+            #define <b>SNAPSHOT_BYTES</b> 512
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>caption_work_t</b> { <b>CAPTION_WORK_STOP</b>,
+            <b>CAPTION_WORK_LOAD_MODEL</b>, <b>CAPTION_WORK_AUDIO</b>,
+            <b>CAPTION_WORK_FINISH</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            bool <b>native_captions_init</b> (const char *<b>model</b>, const
+            char *<b>language</b>, bool <b>enabled</b>, bool
+            prepare_before_audio)
+            <br />
+            void <b>native_captions_destroy</b> (void)
+            <br />
+            bool <b>native_captions_enabled</b> (void)
+            <br />
+            bool <b>native_captions_toggle</b> (void)
+            <br />
+            void <b>native_captions_reset</b> (void)
+            <br />
+            void <b>native_captions_media_text</b> (const char *cue)
+            <br />
+            void <b>native_captions_submit</b> (const float *samples, size_t
+            count)
+            <br />
+            void <b>native_captions_finish</b> (void)
+            <br />
+            bool <b>native_captions_snapshot</b> (char *buffer, size_t capacity)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SNAPSHOT_BYTES___512">
+            <a class="permalink" href="#_define_SNAPSHOT_BYTES___512"
+            >#define SNAPSHOT_BYTES 512</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>captions.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SOURCE_FRAME_SAMPLES___(">
+            <a class="permalink" href="#_define_SOURCE_FRAME_SAMPLES___("
+            >#define SOURCE_FRAME_SAMPLES (<b>AUDIO_SAMPLE_RATE</b> * <b
+              >AUDIO_CHANNELS</b> / 50)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>26</b> of file <b>captions.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SOURCE_MAX_PAD_SAMPLES___(">
+            <a class="permalink" href="#_define_SOURCE_MAX_PAD_SAMPLES___("
+            >#define SOURCE_MAX_PAD_SAMPLES (<b>SOURCE_FRAME_SAMPLES</b> *
+              5)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>captions.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>native_captions_submit()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_SOURCE_QUEUE_SAMPLES___(">
+            <a class="permalink" href="#_define_SOURCE_QUEUE_SAMPLES___("
+            >#define SOURCE_QUEUE_SAMPLES (<b>SOURCE_FRAME_SAMPLES</b> *
+              100)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>captions.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>native_captions_submit()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="enum_">
+            <a class="permalink" href="#enum_">enum
+              <b>caption_work_t</b></a>
+          </h2>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="CAPTION_WORK_STOP">
+              <a class="permalink" href="#CAPTION_WORK_STOP"><b><i
+                  >CAPTION_WORK_STOP
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="CAPTION_WORK_LOAD_MODEL">
+              <a class="permalink" href="#CAPTION_WORK_LOAD_MODEL"><b><i
+                  >CAPTION_WORK_LOAD_MODEL
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="CAPTION_WORK_AUDIO">
+              <a class="permalink" href="#CAPTION_WORK_AUDIO"><b><i
+                  >CAPTION_WORK_AUDIO
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="CAPTION_WORK_FINISH">
+              <a class="permalink" href="#CAPTION_WORK_FINISH"><b><i
+                  >CAPTION_WORK_FINISH
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>126</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_native_captions_destroy_(void_)">
+            <a class="permalink" href="#void_native_captions_destroy_(void_)"
+            >void native_captions_destroy (void )</a>
+          </h2>
+          <p class="Pp">
+            Stop and join the worker after the session's audio producers stop.
+          </p>
+          <p class="Pp">
+            Definition at line <b>343</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_native_captions_enabled_(void_)">
+            <a class="permalink" href="#bool_native_captions_enabled_(void_)"
+            >bool native_captions_enabled (void )</a>
+          </h2>
+          <p class="Pp">
+            Read live caption demand without locking the audio producer.
+          </p>
+          <p class="Pp">
+            Definition at line <b>359</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>mirror_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_native_captions_finish_(void_)">
+            <a class="permalink" href="#void_native_captions_finish_(void_)"
+            >void native_captions_finish (void )</a>
+          </h2>
+          <p class="Pp">
+            Finalize pending media speech after its last audio block.
+          </p>
+          <p class="Pp">
+            Definition at line <b>474</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_native_captions_init_(const_char_*_model,_const_char_*_language,_bool_enabled,_bool_prepare_before_audio)"
+          >
+            <a
+              class="permalink"
+              href="#bool_native_captions_init_(const_char_*_model,_const_char_*_language,_bool_enabled,_bool_prepare_before_audio)"
+            >bool native_captions_init (const char * model, const char *
+              language, bool enabled, bool prepare_before_audio)</a>
+          </h2>
+          <p class="Pp">
+            Configure the worker with a local model. The model is loaded on
+            first use.
+          </p>
+          <p class="Pp">
+            Definition at line <b>317</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>enabled</b>, <b>language</b>, <b>model</b>, and
+            <b>SAFE_STRNCPY</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_native_captions_media_text_(const_char_*_cue)"
+          >
+            <a
+              class="permalink"
+              href="#void_native_captions_media_text_(const_char_*_cue)"
+            >void native_captions_media_text (const char * cue)</a>
+          </h2>
+          <p class="Pp">
+            NULL switches the display back to speech recognition.
+          </p>
+          <p class="Pp">
+            Definition at line <b>390</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>SAFE_STRNCPY</b>, and
+            <b>ui_controller_redraw()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_native_captions_reset_(void_)">
+            <a class="permalink" href="#void_native_captions_reset_(void_)"
+            >void native_captions_reset (void )</a>
+          </h2>
+          <p class="Pp">
+            Drop pending work on reconnect, seek, or source change.
+          </p>
+          <p class="Pp">
+            Definition at line <b>380</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ui_controller_redraw()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_native_captions_snapshot_(char_*_buffer,_size_t_capacity)"
+          >
+            <a
+              class="permalink"
+              href="#bool_native_captions_snapshot_(char_*_buffer,_size_t_capacity)"
+            >bool native_captions_snapshot (char * buffer, size_t capacity)</a>
+          </h2>
+          <p class="Pp">
+            Copy a current caption or caption status. Returns false when
+            disabled.
+          </p>
+          <p class="Pp">
+            Definition at line <b>486</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>SAFE_STRNCPY</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_native_captions_submit_(const_float_*_samples,_size_t_count)"
+          >
+            <a
+              class="permalink"
+              href="#void_native_captions_submit_(const_float_*_samples,_size_t_count)"
+            >void native_captions_submit (const float * samples, size_t
+              count)</a>
+          </h2>
+          <p class="Pp">
+            Offer interleaved 48 kHz stereo samples. Called off the device
+            callback.
+          </p>
+          <p class="Pp">
+            Definition at line <b>428</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>AUDIO_CHANNELS</b>, <b>SOURCE_MAX_PAD_SAMPLES</b>, and
+            <b>SOURCE_QUEUE_SAMPLES</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_native_captions_toggle_(void_)">
+            <a class="permalink" href="#bool_native_captions_toggle_(void_)"
+            >bool native_captions_toggle (void )</a>
+          </h2>
+          <p class="Pp">
+            Toggle display and inference. Returns false if a model is
+            unavailable.
+          </p>
+          <p class="Pp">
+            Definition at line <b>363</b> of file <b>captions.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>enabled</b>, and <b>ui_controller_redraw()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

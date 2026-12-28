@@ -41,7 +41,4 @@ foreach(MANPAGE ${MANPAGES})
   endif()
 endforeach()
 
-message(
-  STATUS
-    "Author injection complete: ${PROCESSED_COUNT} manpages updated with ${AUTHOR_NAME} <${AUTHOR_EMAIL}>"
-)
+message(STATUS "Author injection complete: ${PROCESSED_COUNT} manpages updated with ${AUTHOR_NAME} <${AUTHOR_EMAIL}>")

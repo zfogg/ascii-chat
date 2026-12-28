@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>wav_riff_header_t(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          wav_riff_header_t - WAV RIFF header (first 12 bytes of WAV file).
+          wav_riff_header_t - Packed RIFF/WAVE container header written before
+          the format and data chunks.
         </p>
         <p class="Pp"></p>
       </section>
@@ -89,9 +62,22 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">WAV RIFF header (first 12 bytes of WAV file).</p>
         <p class="Pp">
-          Definition at line <b>19</b> of file <b>wav_writer.c</b>.
+          Packed fmt chunk describing PCM/float encoding, channels, rate, and
+          sample width
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Packed data chunk header giving the byte count of the following
+          samples
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          Packed RIFF/WAVE container header written before the format and data
+          chunks.
+        </p>
+        <p class="Pp">
+          Definition at line <b>33</b> of file <b>wav_writer.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -101,9 +87,8 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> wav_riff_header_t::file_size</h2>
-          <p class="Pp">File size - 8 bytes.</p>
           <p class="Pp">
-            Definition at line <b>21</b> of file <b>wav_writer.c</b>.
+            Definition at line <b>35</b> of file <b>wav_writer.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -111,9 +96,8 @@
             <a class="permalink" href="#char_wav_riff_header_t::riff_4_"
             >char wav_riff_header_t::riff[4]</a>
           </h2>
-          <p class="Pp">&quot;RIFF&quot; identifier</p>
           <p class="Pp">
-            Definition at line <b>20</b> of file <b>wav_writer.c</b>.
+            Definition at line <b>34</b> of file <b>wav_writer.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -121,9 +105,8 @@
             <a class="permalink" href="#char_wav_riff_header_t::wave_4_"
             >char wav_riff_header_t::wave[4]</a>
           </h2>
-          <p class="Pp">&quot;WAVE&quot; format identifier</p>
           <p class="Pp">
-            Definition at line <b>22</b> of file <b>wav_writer.c</b>.
+            Definition at line <b>36</b> of file <b>wav_writer.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -137,7 +120,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>digital_rain_column_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">digital_rain_column_t - Digital rain column state.</p>
+        <p class="Pp">
+          digital_rain_column_t - digital rain column keeps the values that move
+          through the subsystem: <b>time_offset</b><b>,
+          </b><b>speed_multiplier</b><b>, </b><b>phase_offset</b><b>. Some
+            members are pointers into caller- or subsystem-owned memory, so
+            lifetime follows the API that populated them rather than the struct
+            copy itself.</b>
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -76,12 +55,18 @@
           <p class="Pp">
             float <b>time_offset</b>
             <br />
-            Random time offset for this column (prevents synchronization). float
-            <b>speed_multiplier</b>
+            float <b>speed_multiplier</b>
             <br />
-            Speed variation multiplier (0.5 to 1.0). float <b>phase_offset</b>
+            Speed variation multiplier. float <b>phase_offset</b>
             <br />
-            Phase offset for wobble variation.
+            Phase offset for subtle organic variation. float <b
+            >length_multiplier</b>
+            <br />
+            Relative trail length. float <b>gap_multiplier</b>
+            <br />
+            Gap relative to trail length (whitespace). float <b>depth</b>
+            <br />
+            Depth layer intensity (distant dim vs near bright).
             <br />
           </p>
         </section>
@@ -91,13 +76,21 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Digital rain column state.</p>
+        <p class="Pp">
+          For digital rain, this is the live record that ties animation,
+          animation_timestamp_ns, columns, num_columns together. The owning code
+          creates it, updates it while work is active, and releases its handles
+          and pointed-to storage before freeing the record.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">Digital rain column state</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Tracks the state of a single column in the digital rain effect. Each
           column has independent timing and speed characteristics.
         </p>
         <p class="Pp">
-          Definition at line <b>60</b> of file <b>digital_rain.h</b>.
+          Definition at line <b>79</b> of file <b>digital_rain.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -106,17 +99,50 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
+          <h2 class="Ss" id="float_digital_rain_column_t::depth">
+            <a class="permalink" href="#float_digital_rain_column_t::depth"
+            >float digital_rain_column_t::depth</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>86</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_digital_rain_column_t::gap_multiplier">
+            <a
+              class="permalink"
+              href="#float_digital_rain_column_t::gap_multiplier"
+            >float digital_rain_column_t::gap_multiplier</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>85</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_digital_rain_column_t::length_multiplier">
+            <a
+              class="permalink"
+              href="#float_digital_rain_column_t::length_multiplier"
+            >float digital_rain_column_t::length_multiplier</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>84</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="float_digital_rain_column_t::phase_offset">
             <a
               class="permalink"
               href="#float_digital_rain_column_t::phase_offset"
             >float digital_rain_column_t::phase_offset</a>
           </h2>
-          <p class="Pp">Phase offset for wobble variation.</p>
           <p class="Pp">
-            Definition at line <b>63</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>83</b> of file <b>digital_rain.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_digital_rain_column_t::speed_multiplier">
@@ -125,11 +151,10 @@
               href="#float_digital_rain_column_t::speed_multiplier"
             >float digital_rain_column_t::speed_multiplier</a>
           </h2>
-          <p class="Pp">Speed variation multiplier (0.5 to 1.0).</p>
           <p class="Pp">
-            Definition at line <b>62</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>82</b> of file <b>digital_rain.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_digital_rain_column_t::time_offset">
@@ -139,12 +164,12 @@
             >float digital_rain_column_t::time_offset</a>
           </h2>
           <p class="Pp">
-            Random time offset for this column (prevents synchronization).
+            Random time offset for this column (prevents synchronization)
           </p>
           <p class="Pp">
-            Definition at line <b>61</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>80</b> of file <b>digital_rain.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+          <p class="Pp">Referenced by <b>digital_rain_render_at()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -157,7 +182,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -14,12 +14,8 @@
 include("${CMAKE_SOURCE_DIR}/cmake/ThirdPartyNotices.cmake")
 
 configure_file(
-  "${CMAKE_CURRENT_LIST_DIR}/CheckPackageVersion.cmake.in"
-  "${CMAKE_BINARY_DIR}/raplace/version/package.cmake"
-  @ONLY)
-install(
-  SCRIPT "${CMAKE_BINARY_DIR}/raplace/version/package.cmake"
-  ALL_COMPONENTS)
+  "${CMAKE_CURRENT_LIST_DIR}/CheckPackageVersion.cmake.in" "${CMAKE_BINARY_DIR}/raplace/version/package.cmake" @ONLY)
+install(SCRIPT "${CMAKE_BINARY_DIR}/raplace/version/package.cmake" ALL_COMPONENTS)
 
 # =============================================================================
 # Install Required System Libraries
@@ -31,16 +27,10 @@ include(InstallRequiredSystemLibraries)
 
 # Warn if trying to use this on Linux Release builds (should be musl static
 # instead)
-if(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$"
-   AND PLATFORM_LINUX AND NOT USE_MUSL)
-  message(
-    WARNING "${BoldYellow}Release build on Linux without USE_MUSL${ColorReset}")
-  message(
-    WARNING "  Linux releases should use musl static builds for portability")
-  message(
-    WARNING
-      "  Use: ${BoldCyan}cmake -B build -DUSE_MUSL=ON -DCMAKE_BUILD_TYPE=Release${ColorReset}"
-  )
+if(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$" AND PLATFORM_LINUX AND NOT USE_MUSL)
+  message(WARNING "${BoldYellow}Release build on Linux without USE_MUSL${ColorReset}")
+  message(WARNING "  Linux releases should use musl static builds for portability")
+  message(WARNING "  Use: ${BoldCyan}cmake -B build -DUSE_MUSL=ON -DCMAKE_BUILD_TYPE=Release${ColorReset}")
 endif()
 
 # Install binary (separate export from library to allow library-only installs)
@@ -64,13 +54,8 @@ endif()
 # Create Start Menu shortcut for the documentation (opens in browser)
 # Only if Doxygen is available to generate the docs
 if(WIN32 AND ASCIICHAT_DOXYGEN_EXECUTABLE)
-  set_property(
-    INSTALL "doc/html/index.html"
-    PROPERTY CPACK_START_MENU_SHORTCUTS "ascii-chat Documentation")
-  message(
-    STATUS
-      "Configured Start Menu shortcut: ${BoldBlue}ascii-chat Documentation${ColorReset}"
-  )
+  set_property(INSTALL "doc/html/index.html" PROPERTY CPACK_START_MENU_SHORTCUTS "ascii-chat Documentation")
+  message(STATUS "Configured Start Menu shortcut: ${BoldBlue}ascii-chat Documentation${ColorReset}")
 endif()
 
 # Build exportable targets list
@@ -106,13 +91,8 @@ endforeach()
 # Install uninstall script (Unix only - not needed on Windows with uninstaller)
 if(UNIX)
   configure_file(
-    "${CMAKE_SOURCE_DIR}/cmake/install/uninstall.sh.in"
-    "${CMAKE_BINARY_DIR}/ascii-chat-uninstall.sh"
-    @ONLY)
-  install(
-    PROGRAMS "${CMAKE_BINARY_DIR}/ascii-chat-uninstall.sh"
-    DESTINATION bin
-    COMPONENT Runtime)
+    "${CMAKE_SOURCE_DIR}/cmake/install/uninstall.sh.in" "${CMAKE_BINARY_DIR}/ascii-chat-uninstall.sh" @ONLY)
+  install(PROGRAMS "${CMAKE_BINARY_DIR}/ascii-chat-uninstall.sh" DESTINATION bin COMPONENT Runtime)
 endif()
 
 # =============================================================================
@@ -139,19 +119,11 @@ if(WIN32)
   # =============================================================================
 
   # Install static library (.a) to lib/ - always available for linking
-  install(
-    FILES "${CMAKE_BINARY_DIR}/lib/libasciichat.a"
-    DESTINATION lib
-    COMPONENT Development
-    OPTIONAL)
+  install(FILES "${CMAKE_BINARY_DIR}/lib/libasciichat.a" DESTINATION lib COMPONENT Development OPTIONAL)
 
   # Install DLL to lib/ for development (all build types)
   # Developers linking against libasciichat.dll need it in lib/
-  install(
-    FILES "${CMAKE_BINARY_DIR}/bin/asciichat.dll"
-    DESTINATION lib
-    COMPONENT Development
-    OPTIONAL)
+  install(FILES "${CMAKE_BINARY_DIR}/bin/asciichat.dll" DESTINATION lib COMPONENT Development OPTIONAL)
 
   if(CMAKE_BUILD_TYPE MATCHES "Release")
     message(
@@ -162,11 +134,7 @@ if(WIN32)
     # For dynamic builds (Debug/Dev), ALSO install asciichat.dll to bin/ for
     # runtime
     # The executable needs to find asciichat.dll at runtime
-    install(
-      FILES "${CMAKE_BINARY_DIR}/bin/asciichat.dll"
-      DESTINATION bin
-      COMPONENT Runtime
-      OPTIONAL)
+    install(FILES "${CMAKE_BINARY_DIR}/bin/asciichat.dll" DESTINATION bin COMPONENT Runtime OPTIONAL)
     message(
       STATUS
         "Configured library installation: ${BoldBlue}asciichat.dll${ColorReset} → lib/ (dev) and bin/ (runtime), ${BoldBlue}libasciichat.a${ColorReset} → lib/ ${Magenta}(dynamic build)${ColorReset}"
@@ -183,11 +151,7 @@ else()
   endif()
 
   # Always install static library if it was generated
-  install(
-    FILES "${_sdk_static_archive}"
-    DESTINATION lib
-    COMPONENT Development
-    OPTIONAL)
+  install(FILES "${_sdk_static_archive}" DESTINATION lib COMPONENT Development OPTIONAL)
 
   # Note: Static library stripping skipped
   # llvm-strip and other strip tools don't reliably handle static archives (.a
@@ -217,9 +181,7 @@ else()
       LIBRARY DESTINATION lib NAMELINK_SKIP COMPONENT Development
       ARCHIVE DESTINATION lib COMPONENT Development OPTIONAL)
 
-    install(
-      TARGETS ascii-chat-shared
-      LIBRARY DESTINATION lib NAMELINK_ONLY COMPONENT Development OPTIONAL)
+    install(TARGETS ascii-chat-shared LIBRARY DESTINATION lib NAMELINK_ONLY COMPONENT Development OPTIONAL)
 
   endif()
 
@@ -232,26 +194,14 @@ endif()
 # Recast materializes only headers it transforms. Install the source headers
 # first, then overlay any transformed versions with the same SDK exclusions.
 if(WIN32)
-  set(_sdk_platform_excludes
-      PATTERN
-      "*/posix/*"
-      EXCLUDE
-      PATTERN
-      "*/linux/*"
-      EXCLUDE
-      PATTERN
-      "*/macos/*"
-      EXCLUDE)
+  set(_sdk_platform_excludes PATTERN "*/posix/*" EXCLUDE PATTERN "*/linux/*" EXCLUDE PATTERN "*/macos/*" EXCLUDE)
 elseif(APPLE)
-  set(_sdk_platform_excludes
-      PATTERN "*/windows/*" EXCLUDE PATTERN "*/linux/*" EXCLUDE)
+  set(_sdk_platform_excludes PATTERN "*/windows/*" EXCLUDE PATTERN "*/linux/*" EXCLUDE)
 else()
-  set(_sdk_platform_excludes
-      PATTERN "*/windows/*" EXCLUDE PATTERN "*/macos/*" EXCLUDE)
+  set(_sdk_platform_excludes PATTERN "*/windows/*" EXCLUDE PATTERN "*/macos/*" EXCLUDE)
 endif()
 set(_sdk_optional_headers)
-foreach(_sdk_header_root IN ITEMS "${CMAKE_SOURCE_DIR}"
-        "${CMAKE_BINARY_DIR}/recast_headers")
+foreach(_sdk_header_root IN ITEMS "${CMAKE_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/recast_headers")
   install(
     DIRECTORY "${_sdk_header_root}/include/ascii-chat/"
     DESTINATION include/ascii-chat
@@ -267,21 +217,16 @@ foreach(_sdk_header_root IN ITEMS "${CMAKE_SOURCE_DIR}"
   set(_sdk_optional_headers OPTIONAL)
 endforeach()
 
-install(
-  FILES "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h"
-  DESTINATION include/ascii-chat
-  COMPONENT Development)
+install(FILES "${CMAKE_BINARY_DIR}/generated/ascii-chat/version.h" DESTINATION include/ascii-chat COMPONENT Development)
 
 install(
-  FILES ${CMAKE_SOURCE_DIR}/src/common/session/capture.h
-  ${CMAKE_SOURCE_DIR}/src/common/session/display.h
+  FILES ${CMAKE_SOURCE_DIR}/src/common/session/capture.h ${CMAKE_SOURCE_DIR}/src/common/session/display.h
   ${CMAKE_SOURCE_DIR}/src/common/session/render.h
   DESTINATION include/ascii-chat/session
   COMPONENT Development)
 
 install(
-  FILES
-  "${CMAKE_BINARY_DIR}/generated/ascii-chat/network/packet/server_dispatch.h"
+  FILES "${CMAKE_BINARY_DIR}/generated/ascii-chat/network/packet/server_dispatch.h"
   DESTINATION include/ascii-chat/network/packet
   COMPONENT Development)
 
@@ -289,32 +234,25 @@ install(
 # through FetchContent, so its own PROJECT_IS_TOP_LEVEL install block is not
 # active; install its public headers explicitly with the SDK.
 install(
-  DIRECTORY
-  "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include/libplatform/"
+  DIRECTORY "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libplatform/include/libplatform/"
   DESTINATION include/libplatform
   COMPONENT Development
   FILES_MATCHING
   PATTERN "*.h")
-if(DEFINED ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H
-   AND EXISTS "${ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H}")
-  install(
-    FILES "${ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H}"
-    DESTINATION include/libplatform
-    COMPONENT Development)
+if(DEFINED ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H AND EXISTS "${ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H}")
+  install(FILES "${ASCIICHAT_LIBPLATFORM_ABI_CONFIG_H}" DESTINATION include/libplatform COMPONENT Development)
 endif()
 
 # The public crypto headers include sodium.h. Self-contained static SDK
 # archives (Windows, macOS static Release, and Linux musl) ship the development
 # headers alongside libasciichat.a so sdk-consumer builds from the SDK root.
 if(WIN32 OR (APPLE AND NOT BUILD_SHARED_LIBS) OR USE_MUSL)
-  get_target_property(_sdk_sodium_includes libsodium
-                      INTERFACE_INCLUDE_DIRECTORIES)
+  get_target_property(_sdk_sodium_includes libsodium INTERFACE_INCLUDE_DIRECTORIES)
   if(NOT _sdk_sodium_includes)
     get_target_property(_sdk_sodium_libs libsodium INTERFACE_LINK_LIBRARIES)
     foreach(_sdk_sodium_lib IN LISTS _sdk_sodium_libs)
       if(TARGET "${_sdk_sodium_lib}")
-        get_target_property(_sdk_sodium_includes "${_sdk_sodium_lib}"
-                            INTERFACE_INCLUDE_DIRECTORIES)
+        get_target_property(_sdk_sodium_includes "${_sdk_sodium_lib}" INTERFACE_INCLUDE_DIRECTORIES)
         if(_sdk_sodium_includes)
           break()
         endif()
@@ -323,10 +261,7 @@ if(WIN32 OR (APPLE AND NOT BUILD_SHARED_LIBS) OR USE_MUSL)
   endif()
   foreach(_sdk_sodium_include IN LISTS _sdk_sodium_includes)
     if(EXISTS "${_sdk_sodium_include}/sodium.h")
-      install(
-        FILES "${_sdk_sodium_include}/sodium.h"
-        DESTINATION include
-        COMPONENT Development)
+      install(FILES "${_sdk_sodium_include}/sodium.h" DESTINATION include COMPONENT Development)
       install(
         DIRECTORY "${_sdk_sodium_include}/sodium"
         DESTINATION include
@@ -359,8 +294,7 @@ install(
 
 # libsodium-bcrypt-pbkdf (SSH key derivation)
 install(
-  DIRECTORY
-  "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/include/"
+  DIRECTORY "${CMAKE_SOURCE_DIR}/deps/ascii-chat-deps/libsodium-bcrypt-pbkdf/include/"
   DESTINATION include/ascii-chat-deps/libsodium-bcrypt-pbkdf/include
   COMPONENT Development
   FILES_MATCHING
@@ -400,8 +334,7 @@ set(ASCIICHAT_SDK_ENABLE_IPO "${ASCIICHAT_ENABLE_IPO}")
 # A static-only SDK needs the same link requirements under either module name.
 if(ASCIICHAT_MACOS_STATIC_SDK)
   if(DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE)
-    set(ASCIICHAT_SDK_ENABLE_IPO "${CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE}"
-    )
+    set(ASCIICHAT_SDK_ENABLE_IPO "${CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE}")
   endif()
   function(_asciichat_sdk_target_is_bundled out_var)
     set(${out_var} FALSE PARENT_SCOPE)
@@ -416,8 +349,7 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
         if(_links)
           foreach(_l IN LISTS _links)
             if(TARGET "${_l}")
-              get_target_property(_l_arch "${_l}"
-                                  INTERFACE_ASCIICHAT_SDK_ARCHIVES)
+              get_target_property(_l_arch "${_l}" INTERFACE_ASCIICHAT_SDK_ARCHIVES)
               if(_l_arch)
                 set(${out_var} TRUE PARENT_SCOPE)
                 return()
@@ -438,74 +370,38 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
   endfunction()
 
   set(ASCIICHAT_MACOS_SDK_MODULES)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libsodium
-                                     libsodium)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libsodium libsodium)
   _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libzstd zstd)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES portaudio-2.0
-                                     portaudio)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES portaudio-2.0 portaudio)
   _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES opus opus)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libpcre2-8
-                                     pcre2)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libpcre2-8 pcre2)
   _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libuv libuv)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES miniupnpc
-                                     miniupnpc)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libwebsockets
-                                     libwebsockets websockets)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES miniupnpc miniupnpc)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libwebsockets libwebsockets websockets)
   _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fftw3 fftw)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fftw3f
-                                     fftw-float fftw3f)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fontconfig
-                                     fontconfig)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES freetype2
-                                     freetype)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES openssl
-                                     OpenSSL::SSL OpenSSL::Crypto)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES zlib zlib
-                                     ZLIB::ZLIB)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libnghttp2
-                                     nghttp2)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES absl_base
-                                     abseil absl::base)
-  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES absl_strings
-                                     abseil absl::strings)
-  get_target_property(_sdk_ffmpeg_archives ffmpeg
-                      INTERFACE_ASCIICHAT_SDK_ARCHIVES)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fftw3f fftw-float fftw3f)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES fontconfig fontconfig)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES freetype2 freetype)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES openssl OpenSSL::SSL OpenSSL::Crypto)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES zlib zlib ZLIB::ZLIB)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES libnghttp2 nghttp2)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES absl_base abseil absl::base)
+  _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES absl_strings abseil absl::strings)
+  get_target_property(_sdk_ffmpeg_archives ffmpeg INTERFACE_ASCIICHAT_SDK_ARCHIVES)
   if(NOT _sdk_ffmpeg_archives)
-    list(
-      APPEND
-      ASCIICHAT_MACOS_SDK_MODULES
-      libavformat
-      libavcodec
-      libavutil
-      libswscale
-      libswresample)
+    list(APPEND ASCIICHAT_MACOS_SDK_MODULES libavformat libavcodec libavutil libswscale libswresample)
   endif()
   if(USE_MIMALLOC)
-    _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES mimalloc
-                                       mimalloc)
+    _asciichat_sdk_append_if_unbundled(ASCIICHAT_MACOS_SDK_MODULES mimalloc mimalloc)
   endif()
-  set(ASCIICHAT_MACOS_SDK_FRAMEWORKS
-      Foundation
-      AppKit
-      AVFoundation
-      CoreFoundation
-      CoreMedia
-      CoreVideo
-      CoreAudio
-      AudioUnit
-      AudioToolbox
-      CoreServices
-      IOKit
-      VideoToolbox
-      Security
-      SystemConfiguration)
+  set(ASCIICHAT_MACOS_SDK_FRAMEWORKS Foundation AppKit AVFoundation CoreFoundation CoreMedia CoreVideo CoreAudio
+      AudioUnit AudioToolbox CoreServices IOKit VideoToolbox Security SystemConfiguration)
   string(JOIN ", " ASCIICHAT_MACOS_SDK_REQUIRES ${ASCIICHAT_MACOS_SDK_MODULES})
   set(ASCIICHAT_MACOS_SDK_SYSTEM_LIBRARIES c++ m bz2 iconv)
   if(ASCIICHAT_FREETYPE_HAS_HVF)
     list(APPEND ASCIICHAT_MACOS_SDK_SYSTEM_LIBRARIES hvf)
   endif()
-  list(TRANSFORM ASCIICHAT_MACOS_SDK_SYSTEM_LIBRARIES PREPEND "-l"
-       OUTPUT_VARIABLE _sdk_pc_system_libraries)
+  list(TRANSFORM ASCIICHAT_MACOS_SDK_SYSTEM_LIBRARIES PREPEND "-l" OUTPUT_VARIABLE _sdk_pc_system_libraries)
   string(JOIN " " ASCIICHAT_MACOS_SDK_PC_LIBS ${_sdk_pc_system_libraries})
   set(ASCIICHAT_SDK_LINKER_FLAG "")
   if(CMAKE_LINKER_TYPE STREQUAL "LLD")
@@ -524,13 +420,9 @@ if(ASCIICHAT_MACOS_STATIC_SDK)
   endforeach()
   foreach(_module IN ITEMS libasciichat libasciichat-static)
     configure_file(
-      "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat-macos.pc.in"
-      "${CMAKE_BINARY_DIR}/lib/pkgconfig/${_module}.pc"
+      "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat-macos.pc.in" "${CMAKE_BINARY_DIR}/lib/pkgconfig/${_module}.pc"
       @ONLY)
-    install(
-      FILES "${CMAKE_BINARY_DIR}/lib/pkgconfig/${_module}.pc"
-      DESTINATION lib/pkgconfig
-      COMPONENT Development)
+    install(FILES "${CMAKE_BINARY_DIR}/lib/pkgconfig/${_module}.pc" DESTINATION lib/pkgconfig COMPONENT Development)
   endforeach()
 elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
   set(ASCIICHAT_SHARED_EXTRA_LIBS "")
@@ -543,13 +435,8 @@ elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
   endif()
   # Configure shared library .pc file (simple - no transitive deps needed)
   configure_file(
-    "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat.pc.in"
-    "${CMAKE_BINARY_DIR}/lib/pkgconfig/libasciichat.pc"
-    @ONLY)
-  install(
-    FILES "${CMAKE_BINARY_DIR}/lib/pkgconfig/libasciichat.pc"
-    DESTINATION lib/pkgconfig
-    COMPONENT Development)
+    "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat.pc.in" "${CMAKE_BINARY_DIR}/lib/pkgconfig/libasciichat.pc" @ONLY)
+  install(FILES "${CMAKE_BINARY_DIR}/lib/pkgconfig/libasciichat.pc" DESTINATION lib/pkgconfig COMPONENT Development)
 
   # Configure static library .pc file (needs all transitive dependencies)
   # mimalloc and fontconfig are conditional
@@ -581,8 +468,7 @@ elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
 
   configure_file(
     "${CMAKE_SOURCE_DIR}/lib/pkgconfig/libasciichat-static.pc.in"
-    "${CMAKE_BINARY_DIR}/lib/pkgconfig/libasciichat-static.pc"
-    @ONLY)
+    "${CMAKE_BINARY_DIR}/lib/pkgconfig/libasciichat-static.pc" @ONLY)
   install(
     FILES "${CMAKE_BINARY_DIR}/lib/pkgconfig/libasciichat-static.pc"
     DESTINATION lib/pkgconfig
@@ -605,11 +491,9 @@ if(NOT DEFINED ASCIICHAT_SDK_LINKER_FLAG)
   endif()
 endif()
 set(ASCIICHAT_SDK_RUNTIME_PATHS "${CMAKE_BUILD_RPATH}")
-list(REMOVE_ITEM ASCIICHAT_SDK_RUNTIME_PATHS "${CMAKE_BINARY_DIR}"
-     "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
+list(REMOVE_ITEM ASCIICHAT_SDK_RUNTIME_PATHS "${CMAKE_BINARY_DIR}" "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}")
 configure_package_config_file(
-  "${CMAKE_SOURCE_DIR}/lib/cmake/ascii-chatConfig.cmake.in"
-  "${CMAKE_BINARY_DIR}/lib/cmake/ascii-chatConfig.cmake"
+  "${CMAKE_SOURCE_DIR}/lib/cmake/ascii-chatConfig.cmake.in" "${CMAKE_BINARY_DIR}/lib/cmake/ascii-chatConfig.cmake"
   INSTALL_DESTINATION lib/cmake/ascii-chat)
 if(ASCIICHAT_LIB_VERSION_MAJOR EQUAL 0)
   set(_sdk_compatibility SameMinorVersion)
@@ -655,16 +539,10 @@ if(TARGET sqlite3)
   get_target_property(_sqlite3_imported sqlite3 IMPORTED)
   if(_sqlite3_imported)
     if(NOT BUILD_SHARED_LIBS)
-      install(
-        FILES "$<TARGET_FILE:sqlite3>"
-        DESTINATION lib
-        COMPONENT Development)
+      install(FILES "$<TARGET_FILE:sqlite3>" DESTINATION lib COMPONENT Development)
     elseif(WIN32)
       install(FILES "$<TARGET_FILE:sqlite3>" DESTINATION bin COMPONENT Runtime)
-      install(
-        FILES "$<TARGET_LINKER_FILE:sqlite3>"
-        DESTINATION lib
-        COMPONENT Development)
+      install(FILES "$<TARGET_LINKER_FILE:sqlite3>" DESTINATION lib COMPONENT Development)
     else()
       install(FILES "$<TARGET_FILE:sqlite3>" DESTINATION lib COMPONENT Runtime)
     endif()
@@ -675,10 +553,7 @@ if(TARGET sqlite3)
       LIBRARY DESTINATION lib COMPONENT Runtime NAMELINK_COMPONENT Development
       RUNTIME DESTINATION bin COMPONENT Runtime)
   endif()
-  install(
-    FILES "${_asciichat_sqlite3_include}/sqlite3.h"
-    DESTINATION include/ascii-chat
-    COMPONENT Development)
+  install(FILES "${_asciichat_sqlite3_include}/sqlite3.h" DESTINATION include/ascii-chat COMPONENT Development)
 endif()
 if(WIN32 AND TARGET ascii-chat-shared)
   install(
@@ -708,10 +583,7 @@ if(WIN32 AND NOT CMAKE_BUILD_TYPE MATCHES "Release")
     FILES_MATCHING
     PATTERN "*.dll"
     PATTERN "*.exe" EXCLUDE)
-  message(
-    STATUS
-      "Configured DLL installation: ${CMAKE_BINARY_DIR}/bin/*.dll → bin/ (runtime)"
-  )
+  message(STATUS "Configured DLL installation: ${CMAKE_BINARY_DIR}/bin/*.dll → bin/ (runtime)")
 endif()
 
 # Platform-specific installation paths (must be set before using
@@ -722,14 +594,12 @@ if(UNIX AND NOT APPLE)
   # Linux: Follow FHS (Filesystem Hierarchy Standard)
   # Binary goes to /usr/local/bin (or user-specified prefix)
   # Documentation goes to /usr/local/share/doc/ascii-chat
-  set(INSTALL_DOC_DIR "share/doc/ascii-chat"
-      CACHE PATH "Documentation install directory")
+  set(INSTALL_DOC_DIR "share/doc/ascii-chat" CACHE PATH "Documentation install directory")
 elseif(APPLE)
   # macOS: Follow macOS conventions
   # Binary goes to /usr/local/bin
   # Documentation goes to /usr/local/share/doc/ascii-chat
-  set(INSTALL_DOC_DIR "share/doc/ascii-chat"
-      CACHE PATH "Documentation install directory")
+  set(INSTALL_DOC_DIR "share/doc/ascii-chat" CACHE PATH "Documentation install directory")
 elseif(WIN32)
   # Windows: Follow Windows conventions
   # Binary goes to Program Files/ascii-chat/bin
@@ -750,26 +620,17 @@ endif()
 # auto-generates option documentation from the options builder.
 if(BUILD_CLI AND NOT WIN32)
   # FILES installation honors CPack's staging prefix and DESTDIR.
-  if(NOT ASCIICHAT_SKIP_RUNTIME_GENERATED_DOCS
-     OR ASCIICHAT_ENFORCE_STATIC_RELEASE)
-    install(
-      FILES "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1"
-      DESTINATION share/man/man1
-      COMPONENT Runtime)
+  if(NOT ASCIICHAT_SKIP_RUNTIME_GENERATED_DOCS OR ASCIICHAT_ENFORCE_STATIC_RELEASE)
+    install(FILES "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1" DESTINATION share/man/man1 COMPONENT Runtime)
   endif()
 
   # Install file format documentation man pages to share/man/man5/ (section 5 =
   # file formats)
   # Process template with CMake variables, then compress at install time
   configure_file(
-    "${CMAKE_SOURCE_DIR}/share/man/man5/ascii-chat.5.in"
-    "${CMAKE_BINARY_DIR}/share/man/man5/ascii-chat.5"
-    @ONLY)
+    "${CMAKE_SOURCE_DIR}/share/man/man5/ascii-chat.5.in" "${CMAKE_BINARY_DIR}/share/man/man5/ascii-chat.5" @ONLY)
 
-  install(
-    FILES "${CMAKE_BINARY_DIR}/share/man/man5/ascii-chat.5"
-    DESTINATION share/man/man5
-    COMPONENT Runtime)
+  install(FILES "${CMAKE_BINARY_DIR}/share/man/man5/ascii-chat.5" DESTINATION share/man/man5 COMPONENT Runtime)
 endif()
 
 # =============================================================================
@@ -789,8 +650,7 @@ endif()
 # Create output directories for generated completions in proper share locations
 file(
   MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/share/bash-completion/completions"
-  "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d"
-  "${CMAKE_BINARY_DIR}/share/zsh/site-functions"
+  "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d" "${CMAKE_BINARY_DIR}/share/zsh/site-functions"
   "${CMAKE_BINARY_DIR}/share/powershell/Completions")
 
 # Generate completions at build time using the binary itself
@@ -805,50 +665,21 @@ file(
 if(BUILD_CLI AND WIN32)
   # Windows: Use PowerShell to run commands and redirect output
   add_custom_command(
-    OUTPUT
-      "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
-      "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
-      "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
-      "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1"
+    OUTPUT "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
+           "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
+           "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
+           "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1"
     COMMAND
-      "${CMAKE_COMMAND}"
-      -E
-      env
-      "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y"
-      powershell
-      -NoProfile
-      -NonInteractive
-      -Command
+      "${CMAKE_COMMAND}" -E env "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y" powershell -NoProfile -NonInteractive -Command
       "& '$<TARGET_FILE:ascii-chat>' --completions bash '${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat'"
     COMMAND
-      "${CMAKE_COMMAND}"
-      -E
-      env
-      "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y"
-      powershell
-      -NoProfile
-      -NonInteractive
-      -Command
+      "${CMAKE_COMMAND}" -E env "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y" powershell -NoProfile -NonInteractive -Command
       "& '$<TARGET_FILE:ascii-chat>' --completions fish '${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish'"
+    COMMAND "${CMAKE_COMMAND}" -E env "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y" powershell -NoProfile -NonInteractive
+            -Command
+            "& '$<TARGET_FILE:ascii-chat>' --completions zsh '${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat'"
     COMMAND
-      "${CMAKE_COMMAND}"
-      -E
-      env
-      "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y"
-      powershell
-      -NoProfile
-      -NonInteractive
-      -Command
-      "& '$<TARGET_FILE:ascii-chat>' --completions zsh '${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat'"
-    COMMAND
-      "${CMAKE_COMMAND}"
-      -E
-      env
-      "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y"
-      powershell
-      -NoProfile
-      -NonInteractive
-      -Command
+      "${CMAKE_COMMAND}" -E env "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y" powershell -NoProfile -NonInteractive -Command
       "& '$<TARGET_FILE:ascii-chat>' --completions powershell '${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1'"
     DEPENDS $<TARGET_FILE:ascii-chat>
     COMMENT "Building shell completions"
@@ -856,11 +687,10 @@ if(BUILD_CLI AND WIN32)
 elseif(BUILD_CLI AND APPLE)
   # macOS does not provide GNU timeout by default.
   add_custom_command(
-    OUTPUT
-      "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
-      "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
-      "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
-      "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1"
+    OUTPUT "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
+           "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
+           "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
+           "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1"
     COMMAND
       bash -c
       "ASCII_CHAT_QUESTION_PROMPT_RESPONSE='y' LSAN_OPTIONS=verbosity=0:halt_on_error=0 ASAN_OPTIONS=verbosity=0:halt_on_error=0 '$<TARGET_FILE:ascii-chat>' --completions bash '${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat' >/dev/null 2>&1 < /dev/null"
@@ -881,11 +711,10 @@ elseif(BUILD_CLI)
   # Suppress ASAN output to prevent exit code 1 from memory leak detection
   # during build
   add_custom_command(
-    OUTPUT
-      "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
-      "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
-      "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
-      "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1"
+    OUTPUT "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
+           "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
+           "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
+           "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1"
     COMMAND
       bash -c
       "ASCII_CHAT_QUESTION_PROMPT_RESPONSE='y' LSAN_OPTIONS=verbosity=0:halt_on_error=0 ASAN_OPTIONS=verbosity=0:halt_on_error=0 timeout -k 1 1.5 '$<TARGET_FILE:ascii-chat>' --completions bash '${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat' >/dev/null 2>&1 < /dev/null"
@@ -906,21 +735,18 @@ endif()
 if(BUILD_CLI)
   if(ASCIICHAT_SKIP_RUNTIME_GENERATED_DOCS)
     add_custom_target(
-      completions
-      DEPENDS
-        "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
-        "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
-        "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
-        "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1")
+      completions DEPENDS "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
+                          "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
+                          "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
+                          "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1")
   else()
     add_custom_target(
       completions
       ALL
-      DEPENDS
-        "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
-        "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
-        "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
-        "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1")
+      DEPENDS "${CMAKE_BINARY_DIR}/share/bash-completion/completions/ascii-chat"
+              "${CMAKE_BINARY_DIR}/share/fish/vendor_completions.d/ascii-chat.fish"
+              "${CMAKE_BINARY_DIR}/share/zsh/site-functions/_ascii_chat"
+              "${CMAKE_BINARY_DIR}/share/powershell/Completions/ascii-chat.ps1")
   endif()
 endif()
 
@@ -1018,8 +844,7 @@ endif()
 if(UNIX AND NOT APPLE)
   configure_file(
     "${CMAKE_SOURCE_DIR}/share/applications/ascii-chat.desktop.in"
-    "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop"
-    @ONLY)
+    "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop" @ONLY)
   install(
     FILES "${CMAKE_BINARY_DIR}/share/applications/ascii-chat.desktop"
     DESTINATION share/applications
@@ -1039,14 +864,9 @@ if(UNIX AND NOT APPLE)
   # Standard icon sizes for hicolor theme
   set(_ICON_SIZES 16 24 32 48 64 128 256 512)
   foreach(_SIZE ${_ICON_SIZES})
-    set(_ICON_PATH
-        "${CMAKE_SOURCE_DIR}/share/icons/hicolor/${_SIZE}x${_SIZE}/apps/ascii-chat.png"
-    )
+    set(_ICON_PATH "${CMAKE_SOURCE_DIR}/share/icons/hicolor/${_SIZE}x${_SIZE}/apps/ascii-chat.png")
     if(EXISTS "${_ICON_PATH}")
-      install(
-        FILES "${_ICON_PATH}"
-        DESTINATION share/icons/hicolor/${_SIZE}x${_SIZE}/apps
-        COMPONENT Runtime)
+      install(FILES "${_ICON_PATH}" DESTINATION share/icons/hicolor/${_SIZE}x${_SIZE}/apps COMPONENT Runtime)
     endif()
   endforeach()
   message(
@@ -1061,12 +881,8 @@ endif()
 # Install AppStream metadata for software centers (GNOME Software, KDE Discover,
 # etc.)
 if(UNIX AND NOT APPLE)
-  set(_metainfo_out
-      "${CMAKE_BINARY_DIR}/share/metainfo/${PROJECT_BUNDLE_ID}.metainfo.xml")
-  configure_file(
-    "${CMAKE_SOURCE_DIR}/share/metainfo/${PROJECT_BUNDLE_ID}.metainfo.xml.in"
-    "${_metainfo_out}"
-    @ONLY)
+  set(_metainfo_out "${CMAKE_BINARY_DIR}/share/metainfo/${PROJECT_BUNDLE_ID}.metainfo.xml")
+  configure_file("${CMAKE_SOURCE_DIR}/share/metainfo/${PROJECT_BUNDLE_ID}.metainfo.xml.in" "${_metainfo_out}" @ONLY)
   install(FILES "${_metainfo_out}" DESTINATION share/metainfo COMPONENT Runtime)
   message(
     STATUS
@@ -1087,22 +903,13 @@ if(UNIX AND NOT APPLE)
   set(ASCII_CHAT_EXECUTABLE "${CMAKE_INSTALL_FULL_BINDIR}/ascii-chat")
   foreach(_systemd_service IN LISTS _systemd_services)
     get_filename_component(_systemd_name "${_systemd_service}" NAME)
-    configure_file(
-      "${_systemd_service}" "${_systemd_install_dir}/${_systemd_name}"
-      @ONLY)
-    install(
-      FILES "${_systemd_install_dir}/${_systemd_name}"
-      DESTINATION lib/systemd/system
-      COMPONENT Runtime)
+    configure_file("${_systemd_service}" "${_systemd_install_dir}/${_systemd_name}" @ONLY)
+    install(FILES "${_systemd_install_dir}/${_systemd_name}" DESTINATION lib/systemd/system COMPONENT Runtime)
   endforeach()
-  install(
-    FILES "${CMAKE_SOURCE_DIR}/share/systemd/ascii-chat.sysusers"
-    DESTINATION lib/sysusers.d
-    COMPONENT Runtime)
+  install(FILES "${CMAKE_SOURCE_DIR}/share/systemd/ascii-chat.sysusers" DESTINATION lib/sysusers.d COMPONENT Runtime)
   message(
     STATUS
-      "${BoldGreen}Configured${ColorReset} ascii-chat systemd services → ${BoldYellow}lib/systemd/system/${ColorReset}"
-  )
+      "${BoldGreen}Configured${ColorReset} ascii-chat systemd services → ${BoldYellow}lib/systemd/system/${ColorReset}")
 endif()
 
 # =============================================================================
@@ -1131,23 +938,12 @@ message(
 )
 
 # Install documentation to share/doc/ascii-chat/
-install(
-  FILES README.md
-  DESTINATION share/doc/ascii-chat
-  COMPONENT Runtime
-  OPTIONAL)
+install(FILES README.md DESTINATION share/doc/ascii-chat COMPONENT Runtime OPTIONAL)
 
 # Install license (if exists)
-install(
-  FILES LICENSE.txt
-  DESTINATION share/doc/ascii-chat
-  COMPONENT Runtime
-  OPTIONAL)
+install(FILES LICENSE.txt DESTINATION share/doc/ascii-chat COMPONENT Runtime OPTIONAL)
 
-install(
-  FILES "${ASCIICHAT_THIRD_PARTY_NOTICE_FILE}"
-  DESTINATION share/doc/ascii-chat
-  COMPONENT Runtime)
+install(FILES "${ASCIICHAT_THIRD_PARTY_NOTICE_FILE}" DESTINATION share/doc/ascii-chat COMPONENT Runtime)
 
 install(
   DIRECTORY "${ASCIICHAT_THIRD_PARTY_LICENSE_DIR}/"
@@ -1241,28 +1037,20 @@ option(USE_CPACK "Enable CPack package generation" ON)
 if(USE_CPACK)
   # Check if CPack is available
   if(CMAKE_VERSION VERSION_LESS "3.16")
-    message(
-      WARNING
-        "CPack requires CMake 3.16+ (current: ${CMAKE_VERSION}). Disabling CPack."
-    )
+    message(WARNING "CPack requires CMake 3.16+ (current: ${CMAKE_VERSION}). Disabling CPack.")
     set(USE_CPACK OFF)
   else()
     set(CPACK_THREADS ${CMAKE_BUILD_PARALLEL_LEVEL})
 
     # Set CPack variables BEFORE including CPack to prevent defaults
     # This ensures CPack uses the correct version and install directory
-    set(CPACK_PACKAGE_INSTALL_DIRECTORY "ascii-chat"
-        CACHE STRING "Installation directory (without version)" FORCE)
+    set(CPACK_PACKAGE_INSTALL_DIRECTORY "ascii-chat" CACHE STRING "Installation directory (without version)" FORCE)
     # Set version from PROJECT_VERSION (should be overridden by Version.cmake if
     # git is available)
-    set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR}
-        CACHE STRING "Package version major" FORCE)
-    set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR}
-        CACHE STRING "Package version minor" FORCE)
-    set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH}
-        CACHE STRING "Package version patch" FORCE)
-    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}"
-        CACHE STRING "Package version" FORCE)
+    set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR} CACHE STRING "Package version major" FORCE)
+    set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR} CACHE STRING "Package version minor" FORCE)
+    set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH} CACHE STRING "Package version patch" FORCE)
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}" CACHE STRING "Package version" FORCE)
     # Set license file BEFORE include(CPack) to prevent CPack from using default
     if(EXISTS "${CMAKE_SOURCE_DIR}/LICENSE.txt")
       set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE.txt"
@@ -1277,8 +1065,7 @@ if(USE_CPACK)
 
 This installer will guide you through installing ascii-chat - the first command line video chat program.
 
-ascii-chat converts webcam video into ASCII art in real-time, enabling video chat right in your terminal."
-      )
+ascii-chat converts webcam video into ASCII art in real-time, enabling video chat right in your terminal.")
 
       file(
         WRITE "${CMAKE_BINARY_DIR}/ProductbuildReadMe.txt"
@@ -1311,11 +1098,9 @@ After installation, run:
 ascii-chat [mode] --help  # Show all options (or for [mode])"
       )
 
-      set(CPACK_RESOURCE_FILE_WELCOME
-          "${CMAKE_BINARY_DIR}/ProductbuildWelcome.txt"
+      set(CPACK_RESOURCE_FILE_WELCOME "${CMAKE_BINARY_DIR}/ProductbuildWelcome.txt"
           CACHE FILEPATH "Welcome file for productbuild" FORCE)
-      set(CPACK_RESOURCE_FILE_README
-          "${CMAKE_BINARY_DIR}/ProductbuildReadMe.txt"
+      set(CPACK_RESOURCE_FILE_README "${CMAKE_BINARY_DIR}/ProductbuildReadMe.txt"
           CACHE FILEPATH "ReadMe file for productbuild" FORCE)
     endif()
 
@@ -1325,8 +1110,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
     # CPack will substitute @CPACK_*@ variables and calculate header length
     # automatically
     if(EXISTS "${CMAKE_SOURCE_DIR}/cmake/install/CPackSTGZHeader.sh.in")
-      set(CPACK_STGZ_HEADER_FILE
-          "${CMAKE_SOURCE_DIR}/cmake/install/CPackSTGZHeader.sh.in"
+      set(CPACK_STGZ_HEADER_FILE "${CMAKE_SOURCE_DIR}/cmake/install/CPackSTGZHeader.sh.in"
           CACHE FILEPATH "Custom STGZ header with /usr/local default" FORCE)
     endif()
 
@@ -1365,26 +1149,20 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
       # section,
       # but we set it here early to ensure CPack respects it
       # Manpages component is Unix-only, so exclude it on Windows
-      set(CPACK_COMPONENTS_ALL Runtime Development Documentation
-          CACHE STRING "CPack components to install" FORCE)
+      set(CPACK_COMPONENTS_ALL Runtime Development Documentation CACHE STRING "CPack components to install" FORCE)
       # Explicitly set packaging install prefix to empty to prevent CPack from
       # creating share/ structure
       # CPack will use CMAKE_INSTALL_PREFIX directly without adding share/
       # subdirectories
       set(CPACK_PACKAGING_INSTALL_PREFIX ""
-          CACHE
-            STRING
-            "Installation prefix for CPack (empty = use CMAKE_INSTALL_PREFIX directly)"
-            FORCE)
+          CACHE STRING "Installation prefix for CPack (empty = use CMAKE_INSTALL_PREFIX directly)" FORCE)
       # Ensure CPack installs only what we explicitly define
-      set(CPACK_INSTALL_CMAKE_PROJECTS
-          "${CMAKE_BINARY_DIR};${PROJECT_NAME};ALL;/"
+      set(CPACK_INSTALL_CMAKE_PROJECTS "${CMAKE_BINARY_DIR};${PROJECT_NAME};ALL;/"
           CACHE STRING "CPack install projects" FORCE)
       # Run cleanup script to remove mimalloc files after install but before
       # packaging
       if(NOT WIN32)
-        set(CPACK_INSTALL_SCRIPT
-            "${CMAKE_SOURCE_DIR}/cmake/install/CPackRemoveMimalloc.cmake"
+        set(CPACK_INSTALL_SCRIPT "${CMAKE_SOURCE_DIR}/cmake/install/CPackRemoveMimalloc.cmake"
             CACHE FILEPATH "Post-install cleanup script" FORCE)
       endif()
     else()
@@ -1400,8 +1178,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
       # This variable is for Windows installers (NSIS/WIX) and productbuild
       # doesn't use it correctly
       if(APPLE)
-        set(CPACK_PACKAGE_INSTALL_DIRECTORY ""
-            CACHE STRING "Installation directory (empty for macOS)" FORCE)
+        set(CPACK_PACKAGE_INSTALL_DIRECTORY "" CACHE STRING "Installation directory (empty for macOS)" FORCE)
         # Note: CPACK_PACKAGING_INSTALL_PREFIX is set per-generator in
         # CPackProjectConfig.cmake
         # This allows different prefixes for productbuild (/usr/local) vs
@@ -1439,30 +1216,22 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
         string(APPEND CPACK_RPM_PACKAGE_REQUIRES ", libicu")
       endif()
       if(USE_MIMALLOC)
-        set(CPACK_DEBIAN_PACKAGE_DEPENDS
-            "${CPACK_DEBIAN_PACKAGE_DEPENDS}, libmimalloc2.0 | libmimalloc-dev")
-        set(CPACK_RPM_PACKAGE_REQUIRES "${CPACK_RPM_PACKAGE_REQUIRES}, mimalloc"
-        )
+        set(CPACK_DEBIAN_PACKAGE_DEPENDS "${CPACK_DEBIAN_PACKAGE_DEPENDS}, libmimalloc2.0 | libmimalloc-dev")
+        set(CPACK_RPM_PACKAGE_REQUIRES "${CPACK_RPM_PACKAGE_REQUIRES}, mimalloc")
       endif()
 
       # RPM-specific metadata (must be set BEFORE include(CPack))
       # Use CACHE FORCE to ensure these values persist through CPack's
       # initialization
-      set(CPACK_RPM_PACKAGE_LICENSE "MIT"
-          CACHE STRING "RPM package license" FORCE)
-      set(CPACK_RPM_PACKAGE_GROUP "Applications/Networking"
-          CACHE STRING "RPM package group" FORCE)
-      set(CPACK_RPM_PACKAGE_DESCRIPTION "${CPACK_PACKAGE_DESCRIPTION}"
-          CACHE STRING "RPM package description" FORCE)
+      set(CPACK_RPM_PACKAGE_LICENSE "MIT" CACHE STRING "RPM package license" FORCE)
+      set(CPACK_RPM_PACKAGE_GROUP "Applications/Networking" CACHE STRING "RPM package group" FORCE)
+      set(CPACK_RPM_PACKAGE_DESCRIPTION "${CPACK_PACKAGE_DESCRIPTION}" CACHE STRING "RPM package description" FORCE)
 
       # DEB-specific metadata (must be set BEFORE include(CPack))
       # Debian packages need proper section, priority, and homepage
-      set(CPACK_DEBIAN_PACKAGE_SECTION "net"
-          CACHE STRING "DEB package section" FORCE)
-      set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional"
-          CACHE STRING "DEB package priority" FORCE)
-      set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "${CPACK_PACKAGE_HOMEPAGE_URL}"
-          CACHE STRING "DEB package homepage" FORCE)
+      set(CPACK_DEBIAN_PACKAGE_SECTION "net" CACHE STRING "DEB package section" FORCE)
+      set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional" CACHE STRING "DEB package priority" FORCE)
+      set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "${CPACK_PACKAGE_HOMEPAGE_URL}" CACHE STRING "DEB package homepage" FORCE)
     endif()
 
     # Set package file name BEFORE include(CPack)
@@ -1476,11 +1245,9 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
     endif()
 
     # Normalize architecture name to lowercase amd64/arm64
-    if(VCPKG_TARGET_TRIPLET MATCHES "^arm64-"
-       OR CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
+    if(VCPKG_TARGET_TRIPLET MATCHES "^arm64-" OR CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
       set(_PACKAGE_ARCH "arm64")
-    elseif(VCPKG_TARGET_TRIPLET MATCHES "^x64-"
-           OR CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
+    elseif(VCPKG_TARGET_TRIPLET MATCHES "^x64-" OR CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
       set(_PACKAGE_ARCH "amd64")
     else()
       set(_PACKAGE_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
@@ -1494,9 +1261,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
     set(CPACK_SYSTEM_NAME "${_PACKAGE_OS}")
     set(CPACK_PACKAGE_ARCHITECTURE "${_PACKAGE_ARCH}")
 
-    set(CPACK_PACKAGE_FILE_NAME
-        "${CPACK_PACKAGE_NAME}-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}"
-    )
+    set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${PROJECT_VERSION}-${_PACKAGE_OS}-${_PACKAGE_ARCH}")
 
     # Set CPack project config file for per-generator settings (e.g., install
     # prefix)
@@ -1505,8 +1270,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
     #   - STGZ/TGZ: "/" for relative paths (Homebrew compatibility)
     #   - productbuild: "/usr/local" for standard macOS .pkg location
     #   - DEB/RPM: "/usr" for Linux FHS compliance
-    set(CPACK_PROJECT_CONFIG_FILE
-        "${CMAKE_SOURCE_DIR}/cmake/install/CPackProjectConfig.cmake")
+    set(CPACK_PROJECT_CONFIG_FILE "${CMAKE_SOURCE_DIR}/cmake/install/CPackProjectConfig.cmake")
 
     # =========================================================================
     # Platform-Specific Package Generators (MUST be before include(CPack))
@@ -1549,10 +1313,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
 
       # Set default message for Windows
       if(WIX_FOUND)
-        message(
-          STATUS
-            "${Yellow}CPack:${ColorReset} Default generator: ${Magenta}WIX${ColorReset} (MSI installer)"
-        )
+        message(STATUS "${Yellow}CPack:${ColorReset} Default generator: ${Magenta}WIX${ColorReset} (MSI installer)")
       else()
         message(
           STATUS
@@ -1565,10 +1326,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
       include("${CMAKE_SOURCE_DIR}/cmake/install/Archive.cmake")
     endif()
 
-    message(
-      STATUS
-        "${Yellow}CPack:${ColorReset} Generators: ${Magenta}${CPACK_GENERATOR}${ColorReset}"
-    )
+    message(STATUS "${Yellow}CPack:${ColorReset} Generators: ${Magenta}${CPACK_GENERATOR}${ColorReset}")
 
     include(CPack)
 
@@ -1579,8 +1337,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
     if(APPLE)
       set(CPACK_BINARY_STGZ ON CACHE BOOL "Enable STGZ generator" FORCE)
       set(CPACK_BINARY_TGZ ON CACHE BOOL "Enable TGZ generator" FORCE)
-      set(CPACK_BINARY_PRODUCTBUILD ON
-          CACHE BOOL "Enable productbuild generator" FORCE)
+      set(CPACK_BINARY_PRODUCTBUILD ON CACHE BOOL "Enable productbuild generator" FORCE)
     elseif(UNIX)
       set(CPACK_BINARY_STGZ ON CACHE BOOL "Enable STGZ generator" FORCE)
       set(CPACK_BINARY_TGZ ON CACHE BOOL "Enable TGZ generator" FORCE)
@@ -1613,14 +1370,10 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
 
   # Version is already set before include(CPack) above
   # Re-set with CACHE FORCE to ensure it's not overridden
-  set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR}
-      CACHE STRING "Package version major" FORCE)
-  set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR}
-      CACHE STRING "Package version minor" FORCE)
-  set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH}
-      CACHE STRING "Package version patch" FORCE)
-  set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}"
-      CACHE STRING "Package version" FORCE)
+  set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR} CACHE STRING "Package version major" FORCE)
+  set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR} CACHE STRING "Package version minor" FORCE)
+  set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH} CACHE STRING "Package version patch" FORCE)
+  set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}" CACHE STRING "Package version" FORCE)
 
   # Log version being used for packages
   message(
@@ -1633,17 +1386,10 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
   if(EXISTS "${CMAKE_SOURCE_DIR}/LICENSE.txt")
     set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE.txt"
         CACHE FILEPATH "License file for installers" FORCE)
-    message(
-      STATUS
-        "${Yellow}CPack:${ColorReset} Using ${BoldBlue}LICENSE.txt${ColorReset} for installers"
-    )
+    message(STATUS "${Yellow}CPack:${ColorReset} Using ${BoldBlue}LICENSE.txt${ColorReset} for installers")
   elseif(EXISTS "${CMAKE_SOURCE_DIR}/LICENSE")
-    set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE"
-        CACHE FILEPATH "License file for installers" FORCE)
-    message(
-      STATUS
-        "${Yellow}CPack:${ColorReset} Using ${BoldBlue}LICENSE${ColorReset} for installers"
-    )
+    set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE" CACHE FILEPATH "License file for installers" FORCE)
+    message(STATUS "${Yellow}CPack:${ColorReset} Using ${BoldBlue}LICENSE${ColorReset} for installers")
   endif()
 
   # Output directory
@@ -1672,9 +1418,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
     # Only include shared library if it was built (musl builds don't support
     # shared libs)
     if(TARGET ascii-chat-shared)
-      list(APPEND CPACK_STRIP_FILES "lib/libasciichat.so") # Shared library
-                                                           # symlink → real
-                                                           # versioned file
+      list(APPEND CPACK_STRIP_FILES "lib/libasciichat.so") # Shared library symlink → real versioned file
     endif()
 
     message(
@@ -1686,9 +1430,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
 
     # Only include shared library if it was built
     if(TARGET ascii-chat-shared)
-      list(APPEND CPACK_STRIP_FILES "lib/libasciichat.dylib") # Shared library
-                                                              # symlink → real
-                                                              # versioned file
+      list(APPEND CPACK_STRIP_FILES "lib/libasciichat.dylib") # Shared library symlink → real versioned file
     endif()
 
     message(
@@ -1700,8 +1442,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
     # Note: MSVC uses different tools, but this project uses Clang
     # Use centralized ASCIICHAT_LLVM_STRIP_EXECUTABLE from FindPrograms.cmake
     if(ASCIICHAT_LLVM_STRIP_EXECUTABLE)
-      set(CMAKE_STRIP "${ASCIICHAT_LLVM_STRIP_EXECUTABLE}"
-          CACHE FILEPATH "Strip tool for CPack" FORCE)
+      set(CMAKE_STRIP "${ASCIICHAT_LLVM_STRIP_EXECUTABLE}" CACHE FILEPATH "Strip tool for CPack" FORCE)
       set(CPACK_STRIP_FILES
           "bin/ascii-chat.exe" # Main executable
           "bin/asciichat.dll" # Shared library (if dynamic build)
@@ -1742,37 +1483,31 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
 
   # Runtime Group
   set(CPACK_COMPONENT_GROUP_RUNTIMEGROUP_DISPLAY_NAME "Runtime")
-  set(CPACK_COMPONENT_GROUP_RUNTIMEGROUP_DESCRIPTION "The ascii-chat executable"
-  )
+  set(CPACK_COMPONENT_GROUP_RUNTIMEGROUP_DESCRIPTION "The ascii-chat executable")
   set(CPACK_COMPONENT_GROUP_RUNTIMEGROUP_EXPANDED ON)
 
   # Development Group
   set(CPACK_COMPONENT_GROUP_DEVELOPMENTGROUP_DISPLAY_NAME "Development")
-  set(CPACK_COMPONENT_GROUP_DEVELOPMENTGROUP_DESCRIPTION
-      "Code with libasciichat")
+  set(CPACK_COMPONENT_GROUP_DEVELOPMENTGROUP_DESCRIPTION "Code with libasciichat")
   set(CPACK_COMPONENT_GROUP_DEVELOPMENTGROUP_EXPANDED OFF)
 
   # Component descriptions
   set(CPACK_COMPONENT_RUNTIME_DISPLAY_NAME "Application")
-  set(CPACK_COMPONENT_RUNTIME_DESCRIPTION
-      "The main ascii-chat executable for video chat")
+  set(CPACK_COMPONENT_RUNTIME_DESCRIPTION "The main ascii-chat executable for video chat")
   set(CPACK_COMPONENT_RUNTIME_REQUIRED ON)
 
   set(CPACK_COMPONENT_DEVELOPMENT_DISPLAY_NAME "Libraries and Headers")
-  set(CPACK_COMPONENT_DEVELOPMENT_DESCRIPTION
-      "ascii-chat's shared library and C header Files for development")
+  set(CPACK_COMPONENT_DEVELOPMENT_DESCRIPTION "ascii-chat's shared library and C header Files for development")
   set(CPACK_COMPONENT_DEVELOPMENT_DISABLED OFF)
 
   set(CPACK_COMPONENT_DOCUMENTATION_DISPLAY_NAME "Developer Documentation")
-  set(CPACK_COMPONENT_DOCUMENTATION_DESCRIPTION
-      "Developer HTML documentation generated with Doxygen")
+  set(CPACK_COMPONENT_DOCUMENTATION_DESCRIPTION "Developer HTML documentation generated with Doxygen")
   set(CPACK_COMPONENT_DOCUMENTATION_DISABLED OFF)
 
   # Manpages component - only on Unix platforms
   if(NOT WIN32)
     set(CPACK_COMPONENT_MANPAGES_DISPLAY_NAME "Manual Pages")
-    set(CPACK_COMPONENT_MANPAGES_DESCRIPTION
-        "Unix man pages generated with Doxygen")
+    set(CPACK_COMPONENT_MANPAGES_DESCRIPTION "Unix man pages generated with Doxygen")
     set(CPACK_COMPONENT_MANPAGES_DISABLED OFF)
   endif()
 
@@ -1798,17 +1533,14 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
   cpack_add_component_group(
     RuntimeGroup
     DISPLAY_NAME "ascii-chat"
-    DESCRIPTION
-      "Terminal video chat application - the ascii-chat executable and user documentation"
+    DESCRIPTION "Terminal video chat application - the ascii-chat executable and user documentation"
     EXPANDED)
 
   # Development group - components needed to develop with ascii-chat
   cpack_add_component_group(
     DevelopmentGroup
     DISPLAY_NAME "libasciichat"
-    DESCRIPTION
-      "Development package - libraries, headers, API documentation, and build system integration files"
-  )
+    DESCRIPTION "Development package - libraries, headers, API documentation, and build system integration files")
 
   # -------------------------------------------------------------------------
   # Installation Types (NSIS only)
@@ -1841,8 +1573,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
     cpack_add_component(
       Manpages
       DISPLAY_NAME "Man Pages"
-      DESCRIPTION
-        "Unix manual pages (man pages) for API documentation and library functions"
+      DESCRIPTION "Unix manual pages (man pages) for API documentation and library functions"
       GROUP DevelopmentGroup
       DEPENDS Runtime
       INSTALL_TYPES Full Developer)
@@ -1851,8 +1582,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
   cpack_add_component(
     Development
     DISPLAY_NAME "Headers and Libraries"
-    DESCRIPTION
-      "C header files and libraries for writing code that uses libasciichat"
+    DESCRIPTION "C header files and libraries for writing code that uses libasciichat"
     GROUP DevelopmentGroup
     INSTALL_TYPES Full Developer)
 
@@ -1865,13 +1595,9 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
 
   message(STATUS "${Yellow}CPack:${ColorReset} Package generation enabled")
   message(
-    STATUS
-      "${Yellow}CPack:${ColorReset} Package will be created in: ${BoldBlue}${CPACK_PACKAGE_DIRECTORY}${ColorReset}"
+    STATUS "${Yellow}CPack:${ColorReset} Package will be created in: ${BoldBlue}${CPACK_PACKAGE_DIRECTORY}${ColorReset}"
   )
-  message(
-    STATUS
-      "${Yellow}CPack:${ColorReset} Generators: ${Magenta}${CPACK_GENERATOR}${ColorReset}"
-  )
+  message(STATUS "${Yellow}CPack:${ColorReset} Generators: ${Magenta}${CPACK_GENERATOR}${ColorReset}")
 
   # =========================================================================
   # Custom Package Generator Targets
@@ -1883,15 +1609,10 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
 
   # All supported CPack generators
   set(ALL_CPACK_GENERATORS
-      ZIP
-      TGZ
-      TBZ2
-      TXZ # Archive formats (cross-platform)
+      ZIP TGZ TBZ2 TXZ # Archive formats (cross-platform)
       STGZ # Self-extracting shell script (Unix)
-      DEB
-      RPM # Linux package managers
-      WIX
-      NSIS # Windows installers
+      DEB RPM # Linux package managers
+      WIX NSIS # Windows installers
       productbuild # macOS installers
       7Z # 7-Zip archive
       IFW # Qt Installer Framework
@@ -1915,8 +1636,7 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
   add_custom_target(
     package-all
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ascii-chat
-    COMMAND
-      ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ascii-chat-shared
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target ascii-chat-shared
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target docs
     COMMAND ${CMAKE_CPACK_COMMAND}
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
@@ -1929,16 +1649,12 @@ ascii-chat [mode] --help  # Show all options (or for [mode])"
   )
 
 else()
-  message(
-    STATUS
-      "${Red}CPack:${ColorReset} Package generation disabled (set USE_CPACK=ON to enable)"
-  )
+  message(STATUS "${Red}CPack:${ColorReset} Package generation disabled (set USE_CPACK=ON to enable)")
 endif()
 
 install(
   FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/value.h"
-  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/service.h"
-  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/default.h"
+  "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/service.h" "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/default.h"
   "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/options/mode.h"
   DESTINATION include/ascii-chat/options
   COMPONENT Development)
@@ -1946,7 +1662,4 @@ install(
   FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/media/codec-values.h"
   DESTINATION include/ascii-chat/media
   COMPONENT Development)
-install(
-  FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/brand.h"
-  DESTINATION include/ascii-chat
-  COMPONENT Development)
+install(FILES "${ASCIICHAT_OPTION_OUTPUT}/ascii-chat/brand.h" DESTINATION include/ascii-chat COMPONENT Development)

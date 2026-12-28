@@ -8,8 +8,8 @@ string(RANDOM LENGTH 12 ALPHABET 0123456789abcdef _id)
 get_filename_component(_work "${WORK_DIR}/sdk-config-${_id}" ABSOLUTE)
 set(_original "${_work}/original")
 set(_relocated "${_work}/relocated")
-file(MAKE_DIRECTORY "${_original}/include/ascii-chat"
-     "${_original}/lib/cmake/ascii-chat" "${_original}/bin" "${_work}/consumer")
+file(MAKE_DIRECTORY "${_original}/include/ascii-chat" "${_original}/lib/cmake/ascii-chat" "${_original}/bin"
+     "${_work}/consumer")
 set(ASCIICHAT_LIB_VERSION 0.3.0)
 set(PROJECT_VERSION 0.13.5)
 set(USE_MIMALLOC OFF)
@@ -26,8 +26,7 @@ else()
 endif()
 file(TOUCH "${_original}/lib/libasciichat.a")
 configure_package_config_file(
-  "${_repo}/lib/cmake/ascii-chatConfig.cmake.in"
-  "${_original}/lib/cmake/ascii-chat/ascii-chatConfig.cmake"
+  "${_repo}/lib/cmake/ascii-chatConfig.cmake.in" "${_original}/lib/cmake/ascii-chat/ascii-chatConfig.cmake"
   INSTALL_DESTINATION lib/cmake/ascii-chat)
 write_basic_package_version_file(
   "${_original}/lib/cmake/ascii-chat/ascii-chatConfigVersion.cmake"
@@ -71,15 +70,6 @@ if(ascii-chat_FOUND)
 endif()
 ]=])
 execute_process(
-  COMMAND
-    "${CMAKE_COMMAND}"
-    -S
-    "${_work}/consumer"
-    -B
-    "${_work}/build"
-    "-DCMAKE_PREFIX_PATH=${_relocated}"
-    "-DSDK_PREFIX=${_relocated}"
-  COMMAND_ERROR_IS_FATAL ANY)
-message(
-  STATUS
-    "SDK discovery, relocation, shared-only dependencies and ABI checks passed")
+  COMMAND "${CMAKE_COMMAND}" -S "${_work}/consumer" -B "${_work}/build" "-DCMAKE_PREFIX_PATH=${_relocated}"
+          "-DSDK_PREFIX=${_relocated}" COMMAND_ERROR_IS_FATAL ANY)
+message(STATUS "SDK discovery, relocation, shared-only dependencies and ABI checks passed")

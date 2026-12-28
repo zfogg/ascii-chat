@@ -80,14 +80,15 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
   char uptime_str[TUI_SESSION_STATUS_UPTIME_BUFFER_SIZE] = "00:00:00";
   format_uptime_hms(uptime_hours, uptime_mins, uptime_secs_rem, uptime_str,
                     sizeof(uptime_str));
-  bool generic_log_header =
-      status->detail && (!status->mode_name || status->mode_name[0] == '\0') &&
-      strstr(status->detail, "keyboard controls") != NULL;
+  bool has_mode = status->mode_name && status->mode_name[0] != '\0';
+  bool is_log_controls =
+      status->detail && strstr(status->detail, "keyboard controls") != NULL;
+  bool generic_log_header = !has_mode && is_log_controls;
   if (generic_log_header)
     snprintf(status_line, sizeof(status_line),
              status_icons ? "ascii-chat | ⏱️ %s" : "ascii-chat | uptime %s",
              uptime_str);
-  else if (status->detail)
+  else if (status->detail && !is_log_controls)
     snprintf(status_line, sizeof(status_line),
              status_icons ? "ascii-chat %s | ⏱️ %s"
                           : "ascii-chat %s | uptime %s",

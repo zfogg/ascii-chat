@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_renderer_process_request_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_renderer_process_request_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_renderer_process_request_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_renderer_process_request_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <p class="Pp">#include &lt;src/common/http_renderer.h&gt;</p>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            char ** <b>argv</b>
+            <br />
+            size_t <b>argc</b>
+            <br />
+            char <b>source_path</b> [PLATFORM_MAX_PATH_LENGTH]
+            <br />
+            char <b>source_url</b> [<b>OPTIONS_BUFF_SIZE</b>]
+            <br />
+            char <b>upload_dir</b> [PLATFORM_MAX_PATH_LENGTH]
+            <br />
+            char <b>stage_dir</b> [PLATFORM_MAX_PATH_LENGTH]
+            <br />
+            char <b>stage_file</b> [PLATFORM_MAX_PATH_LENGTH]
+            <br />
+            char <b>output_path</b> [PLATFORM_MAX_PATH_LENGTH]
+            <br />
+            unsigned <b>timeout_ms</b>
+            <br />
+            size_t <b>max_frames</b>
+            <br />
+            size_t <b>max_output_bytes</b>
+            <br />
+            bool <b>inline_base64</b>
+            <br />
+            char <b>mime_type</b> [128]
+            <br />
+            bool <b>capture_webcam</b>
+            <br />
+            <b>http_render_output_type_t</b> <b>output_type</b>
+            <br />
+            <b>http_render_options_t</b> <b>options</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>109</b> of file <b>http_renderer.h</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_renderer_process_request_t::argc">
+            <a
+              class="permalink"
+              href="#size_t_http_renderer_process_request_t::argc"
+            >size_t http_renderer_process_request_t::argc</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>111</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_request_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char**_http_renderer_process_request_t::argv">
+            <a
+              class="permalink"
+              href="#char**_http_renderer_process_request_t::argv"
+            >char** http_renderer_process_request_t::argv</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>110</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>,
+            <b>mcp_request_destroy()</b>, and <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_http_renderer_process_request_t::capture_webcam"
+          >
+            <a
+              class="permalink"
+              href="#bool_http_renderer_process_request_t::capture_webcam"
+            >bool http_renderer_process_request_t::capture_webcam</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>123</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_http_renderer_process_request_t::inline_base64"
+          >
+            <a
+              class="permalink"
+              href="#bool_http_renderer_process_request_t::inline_base64"
+            >bool http_renderer_process_request_t::inline_base64</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>121</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="size_t_http_renderer_process_request_t::max_frames"
+          >
+            <a
+              class="permalink"
+              href="#size_t_http_renderer_process_request_t::max_frames"
+            >size_t http_renderer_process_request_t::max_frames</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>119</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="size_t_http_renderer_process_request_t::max_output_bytes"
+          >
+            <a
+              class="permalink"
+              href="#size_t_http_renderer_process_request_t::max_output_bytes"
+            >size_t http_renderer_process_request_t::max_output_bytes</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>120</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_http_renderer_process_request_t::mime_type_128_"
+          >
+            <a
+              class="permalink"
+              href="#char_http_renderer_process_request_t::mime_type_128_"
+            >char http_renderer_process_request_t::mime_type[128]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>122</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_render_options_t</b>
+            http_renderer_process_request_t::options
+          </h2>
+          <p class="Pp">
+            Definition at line <b>125</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_request_parse()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_http_renderer_process_request_t::output_path_PLATFORM_MAX_PATH_LENGTH_"
+          >
+            <a
+              class="permalink"
+              href="#char_http_renderer_process_request_t::output_path_PLATFORM_MAX_PATH_LENGTH_"
+            >char
+              http_renderer_process_request_t::output_path[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>117</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_render_output_type_t</b>
+            http_renderer_process_request_t::output_type
+          </h2>
+          <p class="Pp">
+            Definition at line <b>124</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_http_renderer_process_request_t::source_path_PLATFORM_MAX_PATH_LENGTH_"
+          >
+            <a
+              class="permalink"
+              href="#char_http_renderer_process_request_t::source_path_PLATFORM_MAX_PATH_LENGTH_"
+            >char
+              http_renderer_process_request_t::source_path[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>112</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_http_renderer_process_request_t::source_url_">
+            <a
+              class="permalink"
+              href="#char_http_renderer_process_request_t::source_url_"
+            >char http_renderer_process_request_t::source_url[<b
+              >OPTIONS_BUFF_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>113</b> of file <b>http_renderer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_http_renderer_process_request_t::stage_dir_PLATFORM_MAX_PATH_LENGTH_"
+          >
+            <a
+              class="permalink"
+              href="#char_http_renderer_process_request_t::stage_dir_PLATFORM_MAX_PATH_LENGTH_"
+            >char
+              http_renderer_process_request_t::stage_dir[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>115</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>,
+            <b>mcp_request_destroy()</b>, and <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_http_renderer_process_request_t::stage_file_PLATFORM_MAX_PATH_LENGTH_"
+          >
+            <a
+              class="permalink"
+              href="#char_http_renderer_process_request_t::stage_file_PLATFORM_MAX_PATH_LENGTH_"
+            >char
+              http_renderer_process_request_t::stage_file[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>116</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="unsigned_http_renderer_process_request_t::timeout_ms"
+          >
+            <a
+              class="permalink"
+              href="#unsigned_http_renderer_process_request_t::timeout_ms"
+            >unsigned http_renderer_process_request_t::timeout_ms</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>118</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_renderer_process()</b>, and
+            <b>mcp_request_parse()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="char_http_renderer_process_request_t::upload_dir_PLATFORM_MAX_PATH_LENGTH_"
+          >
+            <a
+              class="permalink"
+              href="#char_http_renderer_process_request_t::upload_dir_PLATFORM_MAX_PATH_LENGTH_"
+            >char
+              http_renderer_process_request_t::upload_dir[PLATFORM_MAX_PATH_LENGTH]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>114</b> of file <b>http_renderer.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>mcp_request_destroy()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

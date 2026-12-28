@@ -29,8 +29,7 @@ function(configure_build_type_early)
   # (-DCMAKE_BUILD_TYPE=...)
   # This allows musl detection to work correctly based on build type
   if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE "Release"
-        CACHE STRING "Build type (Debug, Dev, Release, RelWithDebInfo)" FORCE)
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Build type (Debug, Dev, Release, RelWithDebInfo)" FORCE)
     # Also set in parent scope so it's immediately available after function
     # returns
     # (CACHE FORCE only updates the cache, not the current scope's variable)
@@ -39,10 +38,7 @@ function(configure_build_type_early)
   endif()
 
   # Coverage is now an option that can be combined with any build type
-  option(
-    ASCIICHAT_ENABLE_COVERAGE
-    "Enable code coverage instrumentation (can be combined with any build type)"
-    OFF)
+  option(ASCIICHAT_ENABLE_COVERAGE "Enable code coverage instrumentation (can be combined with any build type)" OFF)
 endfunction()
 
 # =============================================================================
@@ -60,12 +56,8 @@ function(configure_build_type_post_project)
     configure_debug_memory(${USE_MIMALLOC} ${USE_MUSL} FALSE)
     configure_debug_build_flags("Debug")
 
-    target_compile_definitions(
-      project-options
-      INTERFACE CMAKE_BUILD_TYPE_DEBUG ASCIICHAT_DIAGNOSTIC_UI)
-    target_compile_definitions(
-      project-options
-      INTERFACE ENABLE_ERRNO_BACKTRACES)
+    target_compile_definitions(project-options INTERFACE CMAKE_BUILD_TYPE_DEBUG ASCIICHAT_DIAGNOSTIC_UI)
+    target_compile_definitions(project-options INTERFACE ENABLE_ERRNO_BACKTRACES)
     target_compile_definitions(project-options INTERFACE DEBUG_LOCKS)
 
     # Configure sanitizers (automatically handles mimalloc conflicts)
@@ -84,12 +76,8 @@ function(configure_build_type_post_project)
     configure_debug_memory(${USE_MIMALLOC} ${USE_MUSL} FALSE)
     configure_debug_build_flags("Dev")
     # No sanitizers in Dev mode
-    target_compile_definitions(
-      project-options
-      INTERFACE CMAKE_BUILD_TYPE_DEBUG ASCIICHAT_DIAGNOSTIC_UI)
-    target_compile_definitions(
-      project-options
-      INTERFACE ENABLE_ERRNO_BACKTRACES ASCIICHAT_DIAGNOSTIC_UI)
+    target_compile_definitions(project-options INTERFACE CMAKE_BUILD_TYPE_DEBUG ASCIICHAT_DIAGNOSTIC_UI)
+    target_compile_definitions(project-options INTERFACE ENABLE_ERRNO_BACKTRACES ASCIICHAT_DIAGNOSTIC_UI)
     target_compile_definitions(project-options INTERFACE DEBUG_LOCKS)
     fix_macos_asan_runtime()
 
@@ -98,29 +86,24 @@ function(configure_build_type_post_project)
 
   elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
     # Optimized release build (no debug symbols)
-    configure_release_flags(
-      "${PLATFORM_DARWIN}" "${PLATFORM_LINUX}" "${IS_ROSETTA}" "${IS_APPLE_SILICON}"
-      "${ASCIICHAT_ENABLE_CRC32_HW}" FALSE)
+    configure_release_flags("${PLATFORM_DARWIN}" "${PLATFORM_LINUX}" "${IS_ROSETTA}" "${IS_APPLE_SILICON}"
+                            "${ASCIICHAT_ENABLE_CRC32_HW}" FALSE)
 
   elseif(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
     # RelWithDebInfo mode - optimized build with debug symbols
     # Like Release but with debug symbols enabled for debugging optimized code
-    configure_release_flags(
-      "${PLATFORM_DARWIN}" "${PLATFORM_LINUX}" "${IS_ROSETTA}" "${IS_APPLE_SILICON}"
-      "${ASCIICHAT_ENABLE_CRC32_HW}" TRUE)
+    configure_release_flags("${PLATFORM_DARWIN}" "${PLATFORM_LINUX}" "${IS_ROSETTA}" "${IS_APPLE_SILICON}"
+                            "${ASCIICHAT_ENABLE_CRC32_HW}" TRUE)
 
     # RelWithDebInfo is an explicitly diagnostic build, including the errno TUI.
-    target_compile_definitions(
-      project-options
-      INTERFACE ENABLE_ERRNO_BACKTRACES ASCIICHAT_DIAGNOSTIC_UI)
+    target_compile_definitions(project-options INTERFACE ENABLE_ERRNO_BACKTRACES ASCIICHAT_DIAGNOSTIC_UI)
     message(STATUS "RelWithDebInfo: Enabled errno backtraces for debugging")
 
     # Windows-specific: Add debug info format for RelWithDebInfo
     if(WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
       target_compile_options(project-options INTERFACE -gcodeview)
       target_link_options(project-options INTERFACE -Wl,/DEBUG:FULL)
-      message(
-        STATUS "RelWithDebInfo: Enabled PDB generation with optimized code")
+      message(STATUS "RelWithDebInfo: Enabled PDB generation with optimized code")
     endif()
 
   elseif(CMAKE_BUILD_TYPE STREQUAL "Sanitize")
@@ -132,9 +115,7 @@ function(configure_build_type_post_project)
 
   elseif(CMAKE_BUILD_TYPE STREQUAL "TSan")
     # Thread Sanitizer mode
-    target_compile_definitions(
-      project-options
-      INTERFACE DEBUG_MEMORY DEBUG_THREADS)
+    target_compile_definitions(project-options INTERFACE DEBUG_MEMORY DEBUG_THREADS)
     configure_sanitizers(${USE_MIMALLOC} "TSan")
   endif()
 

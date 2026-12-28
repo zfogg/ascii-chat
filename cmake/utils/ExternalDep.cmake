@@ -30,8 +30,7 @@ function(asciichat_external_normalize_flags output)
   separate_arguments(_words UNIX_COMMAND "${_flags}")
   foreach(_word IN LISTS _words)
     if(_word MATCHES "[ \t\n]")
-      message(
-        FATAL_ERROR "Autoconf requires whitespace-free flag paths: ${_word}")
+      message(FATAL_ERROR "Autoconf requires whitespace-free flag paths: ${_word}")
     endif()
   endforeach()
   list(JOIN _words " " _normalized)
@@ -42,8 +41,7 @@ endfunction()
 # iOS Cross-Compile Environment Helper
 # =============================================================================
 function(asciichat_ios_prepare_env out_prefix)
-  cmake_parse_arguments(PARSE_ARGV 1 _ios "SINGLE_ARCH"
-                        "MIN_VERSION;AUTOCONF_HOST_ARM" "")
+  cmake_parse_arguments(PARSE_ARGV 1 _ios "SINGLE_ARCH" "MIN_VERSION;AUTOCONF_HOST_ARM" "")
 
   string(TOLOWER "${CMAKE_OSX_SYSROOT}" _sysroot_lower)
   if(BUILD_IOS_SIM OR _sysroot_lower MATCHES "iphonesimulator")
@@ -63,8 +61,7 @@ function(asciichat_ios_prepare_env out_prefix)
       COMMAND xcrun --sdk "${_sdk_name}" --show-sdk-path
       OUTPUT_VARIABLE _sdk_path OUTPUT_STRIP_TRAILING_WHITESPACE
       COMMAND_ERROR_IS_FATAL ANY)
-    set(${_sdk_cache_var} "${_sdk_path}"
-        CACHE INTERNAL "Cached xcrun SDK path for ${_sdk_name}" FORCE)
+    set(${_sdk_cache_var} "${_sdk_path}" CACHE INTERNAL "Cached xcrun SDK path for ${_sdk_name}" FORCE)
   else()
     set(_sdk_path "${${_sdk_cache_var}}")
   endif()
@@ -75,10 +72,7 @@ function(asciichat_ios_prepare_env out_prefix)
   endif()
   list(LENGTH _arches _arch_count)
   if(_ios_SINGLE_ARCH AND NOT _arch_count EQUAL 1)
-    message(
-      FATAL_ERROR
-        "iOS build requires a single target architecture in CMAKE_OSX_ARCHITECTURES (got: ${_arches})"
-    )
+    message(FATAL_ERROR "iOS build requires a single target architecture in CMAKE_OSX_ARCHITECTURES (got: ${_arches})")
   endif()
   list(GET _arches 0 _primary_arch)
 
@@ -108,8 +102,7 @@ function(asciichat_ios_prepare_env out_prefix)
     set(_autoconf_host "${_primary_arch}-apple-darwin")
   endif()
 
-  set(_flags
-      "-isysroot ${_sdk_path} ${_arch_flags} ${_min_flag}=${_min_version}")
+  set(_flags "-isysroot ${_sdk_path} ${_arch_flags} ${_min_flag}=${_min_version}")
 
   set(${out_prefix}_SDK_NAME "${_sdk_name}" PARENT_SCOPE)
   set(${out_prefix}_SDK_PATH "${_sdk_path}" PARENT_SCOPE)
@@ -127,14 +120,12 @@ endfunction()
 # Level 1: Platform-Agnostic Environment & Cache-Key Builder
 # =============================================================================
 function(asciichat_external_prepare_env out_prefix)
-  set(_options
-      "STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;SINGLE_ARCH;ISOLATE_PKG_CONFIG")
+  set(_options "STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;SINGLE_ARCH;ISOLATE_PKG_CONFIG")
   set(_one_value "LANGUAGE;MIN_VERSION;AUTOCONF_HOST_ARM")
   set(_multi_value
       "INCLUDE_DIRS;LIB_DIRS;EXTRA_CFLAGS;EXTRA_CXXFLAGS;EXTRA_CPPFLAGS;EXTRA_LDFLAGS;EXTRA_LIBS;PKG_CONFIG_DIRS;EXTRA_ENV;CACHE_INPUTS"
   )
-  cmake_parse_arguments(PARSE_ARGV 1 _pe "${_options}" "${_one_value}"
-                        "${_multi_value}")
+  cmake_parse_arguments(PARSE_ARGV 1 _pe "${_options}" "${_one_value}" "${_multi_value}")
 
   if(NOT _pe_LANGUAGE)
     set(_pe_LANGUAGE "C")
@@ -166,9 +157,7 @@ function(asciichat_external_prepare_env out_prefix)
     endif()
 
     asciichat_musl_prepare_env(_m ${_m_args})
-    set(_m_out_keys
-        "CC;CXX;AR;RANLIB;CFLAGS;CXXFLAGS;CPPFLAGS;LDFLAGS;LIBS;HOST;LINKER_FLAG;ENV_CMD;CACHE_KEY"
-    )
+    set(_m_out_keys "CC;CXX;AR;RANLIB;CFLAGS;CXXFLAGS;CPPFLAGS;LDFLAGS;LIBS;HOST;LINKER_FLAG;ENV_CMD;CACHE_KEY")
     foreach(_var IN LISTS _m_out_keys)
       set(${out_prefix}_${_var} "${_m_${_var}}" PARENT_SCOPE)
     endforeach()
@@ -222,8 +211,7 @@ function(asciichat_external_prepare_env out_prefix)
         "ios|${_ios_SDK_NAME}|${_ios_SDK_PATH}|${_ios_VARIANT}|${_ios_ARCHES}|${_ios_MIN_VERSION}|${_ios_AUTOCONF_HOST}"
     )
 
-    set(_ios_out_keys
-        "SDK_NAME;SDK_PATH;ARCH;ARCHES;VARIANT;MIN_VERSION;MIN_VERSION_FLAG")
+    set(_ios_out_keys "SDK_NAME;SDK_PATH;ARCH;ARCHES;VARIANT;MIN_VERSION;MIN_VERSION_FLAG")
     foreach(_v IN LISTS _ios_out_keys)
       set(${out_prefix}_${_v} "${_ios_${_v}}" PARENT_SCOPE)
     endforeach()
@@ -232,13 +220,11 @@ function(asciichat_external_prepare_env out_prefix)
   elseif(DEFINED EMSCRIPTEN)
     get_filename_component(_emscripten_bin "${CMAKE_C_COMPILER}" DIRECTORY)
     if(_emscripten_bin)
-      list(APPEND _env_prefix --modify
-           "PATH=path_list_prepend:${_emscripten_bin}")
+      list(APPEND _env_prefix --modify "PATH=path_list_prepend:${_emscripten_bin}")
     endif()
     if(CMAKE_HOST_WIN32)
       include("${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../platform/MSYS2.cmake")
-      list(APPEND _env_prefix --modify
-           "PATH=path_list_prepend:${ASCIICHAT_MSYS2_ROOT}/usr/bin")
+      list(APPEND _env_prefix --modify "PATH=path_list_prepend:${ASCIICHAT_MSYS2_ROOT}/usr/bin")
       if(EXISTS "${_emscripten_bin}/emcc.exe")
         set(_tool_suffix ".exe")
       else()
@@ -268,14 +254,10 @@ function(asciichat_external_prepare_env out_prefix)
   endif()
 
   # Shared flag normalization, `cmake -E env` assembly, and cache-key hashing.
-  asciichat_external_normalize_flags(_cflags "${_base_cflags}" ${_inc_flags}
-                                     ${_pe_EXTRA_CFLAGS})
-  asciichat_external_normalize_flags(_cxxflags "${_base_cflags}" ${_inc_flags}
-                                     ${_pe_EXTRA_CXXFLAGS})
-  asciichat_external_normalize_flags(_cppflags ${_inc_flags}
-                                     ${_pe_EXTRA_CPPFLAGS})
-  asciichat_external_normalize_flags(_ldflags "${_base_ldflags}"
-                                     ${_lib_dir_flags} ${_pe_EXTRA_LDFLAGS})
+  asciichat_external_normalize_flags(_cflags "${_base_cflags}" ${_inc_flags} ${_pe_EXTRA_CFLAGS})
+  asciichat_external_normalize_flags(_cxxflags "${_base_cflags}" ${_inc_flags} ${_pe_EXTRA_CXXFLAGS})
+  asciichat_external_normalize_flags(_cppflags ${_inc_flags} ${_pe_EXTRA_CPPFLAGS})
+  asciichat_external_normalize_flags(_ldflags "${_base_ldflags}" ${_lib_dir_flags} ${_pe_EXTRA_LDFLAGS})
   asciichat_external_normalize_flags(_libs ${_pe_EXTRA_LIBS})
 
   set(_env_cmd "${CMAKE_COMMAND}" -E env ${_env_prefix})
@@ -317,8 +299,7 @@ function(asciichat_external_prepare_env out_prefix)
   elseif(_pe_PKG_CONFIG_DIRS)
     list(JOIN _pe_PKG_CONFIG_DIRS ":" _pc_joined)
     if(DEFINED ENV{PKG_CONFIG_PATH} AND NOT "$ENV{PKG_CONFIG_PATH}" STREQUAL "")
-      list(
-        APPEND _env_cmd "PKG_CONFIG_PATH=${_pc_joined}:$ENV{PKG_CONFIG_PATH}")
+      list(APPEND _env_cmd "PKG_CONFIG_PATH=${_pc_joined}:$ENV{PKG_CONFIG_PATH}")
     else()
       list(APPEND _env_cmd "PKG_CONFIG_PATH=${_pc_joined}")
     endif()
@@ -334,9 +315,7 @@ function(asciichat_external_prepare_env out_prefix)
   )
   string(SUBSTRING "${_cache_key}" 0 16 _cache_key)
 
-  set(_std_out_keys
-      "CC;CXX;AR;RANLIB;CFLAGS;CXXFLAGS;CPPFLAGS;LDFLAGS;LIBS;HOST;ENV_CMD;CACHE_KEY"
-  )
+  set(_std_out_keys "CC;CXX;AR;RANLIB;CFLAGS;CXXFLAGS;CPPFLAGS;LDFLAGS;LIBS;HOST;ENV_CMD;CACHE_KEY")
   foreach(_v IN LISTS _std_out_keys)
     string(TOLOWER "${_v}" _lv)
     set(${out_prefix}_${_v} "${_${_lv}}" PARENT_SCOPE)
@@ -356,8 +335,7 @@ function(asciichat_external_autotools_project name)
   set(_multi_value
       "INCLUDE_DIRS;LIB_DIRS;EXTRA_CFLAGS;EXTRA_CXXFLAGS;EXTRA_CPPFLAGS;EXTRA_LDFLAGS;EXTRA_LIBS;PKG_CONFIG_DIRS;EXTRA_ENV;CACHE_INPUTS;CONFIGURE_ARGS;BUILD_COMMAND;BUILD_ARGS;INSTALL_COMMAND;INSTALL_ARGS;DEPENDS;ARCHIVES;READY_FILES;IMPORTED_LINK_LIBRARIES"
   )
-  cmake_parse_arguments(PARSE_ARGV 1 _ap "${_options}" "${_one_value}"
-                        "${_multi_value}")
+  cmake_parse_arguments(PARSE_ARGV 1 _ap "${_options}" "${_one_value}" "${_multi_value}")
 
   if(NOT _ap_TARGET_NAME)
     set(_ap_TARGET_NAME "${name}-build")
@@ -374,8 +352,7 @@ function(asciichat_external_autotools_project name)
 
   # Prepare platform environment and deterministic cache key.
   set(_env_args)
-  set(_env_opts
-      "STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;SINGLE_ARCH;ISOLATE_PKG_CONFIG")
+  set(_env_opts "STATIC_LINK;OMIT_STD_LIBS_FROM_LDFLAGS;SINGLE_ARCH;ISOLATE_PKG_CONFIG")
   foreach(_opt IN LISTS _env_opts)
     if(_ap_${_opt})
       list(APPEND _env_args ${_opt})
@@ -395,19 +372,9 @@ function(asciichat_external_autotools_project name)
     endif()
   endforeach()
   list(
-    APPEND
-    _env_args
-    CACHE_INPUTS
-    "${_ap_URL}"
-    "${_ap_URL_HASH}"
-    "${_ap_CONFIGURE_SCRIPT}"
-    "${_ap_NO_DEFAULT_AUTOTOOLS_ARGS}"
-    "${_ap_CONFIGURE_ARGS}"
-    "${_ap_BUILD_COMMAND}"
-    "${_ap_BUILD_ARGS}"
-    "${_ap_INSTALL_COMMAND}"
-    "${_ap_INSTALL_ARGS}"
-    ${_ap_CACHE_INPUTS})
+    APPEND _env_args CACHE_INPUTS "${_ap_URL}" "${_ap_URL_HASH}" "${_ap_CONFIGURE_SCRIPT}"
+    "${_ap_NO_DEFAULT_AUTOTOOLS_ARGS}" "${_ap_CONFIGURE_ARGS}" "${_ap_BUILD_COMMAND}" "${_ap_BUILD_ARGS}"
+    "${_ap_INSTALL_COMMAND}" "${_ap_INSTALL_ARGS}" ${_ap_CACHE_INPUTS})
 
   asciichat_external_prepare_env(_ap_env ${_env_args})
 
@@ -422,13 +389,9 @@ function(asciichat_external_autotools_project name)
   if(_ap_PREFIX)
     set(_prefix "${_ap_PREFIX}")
   else()
-    set(_prefix
-        "${DEPENDENCY_CACHE_BUILD_DIR}/${_ap_CACHE_NAME}/${_ap_env_CACHE_KEY}/install"
-    )
+    set(_prefix "${DEPENDENCY_CACHE_BUILD_DIR}/${_ap_CACHE_NAME}/${_ap_env_CACHE_KEY}/install")
   endif()
-  set(_build_dir
-      "${DEPENDENCY_CACHE_BUILD_DIR}/${_ap_CACHE_NAME}/${_ap_env_CACHE_KEY}/build"
-  )
+  set(_build_dir "${DEPENDENCY_CACHE_BUILD_DIR}/${_ap_CACHE_NAME}/${_ap_env_CACHE_KEY}/build")
   file(MAKE_DIRECTORY "${_prefix}/include" "${_prefix}/lib")
 
   # Resolve archive & ready-check paths (relative paths live under ${_prefix}).
@@ -485,8 +448,7 @@ function(asciichat_external_autotools_project name)
     endif()
     message(
       STATUS
-        "  ${BoldGreen}${name}${ColorReset} (${_platform_label}) found in cache: ${BoldMagenta}${_prefix}${ColorReset}"
-    )
+        "  ${BoldGreen}${name}${ColorReset} (${_platform_label}) found in cache: ${BoldMagenta}${_prefix}${ColorReset}")
   else()
     # Guard against empty source dirs left behind by a cancelled download.
     if(_ap_URL AND IS_DIRECTORY "${_ap_SOURCE_DIR}")
@@ -506,32 +468,19 @@ function(asciichat_external_autotools_project name)
     else()
       # CMake strips empty strings when expanding list variables, so use a
       # non-empty no-op command instead of DOWNLOAD_COMMAND "".
-      list(
-        APPEND
-        _download_args
-        DOWNLOAD_COMMAND
-        "${CMAKE_COMMAND}"
-        -E
-        true
-        UPDATE_COMMAND
-        "${CMAKE_COMMAND}"
-        -E
-        true)
+      list(APPEND _download_args DOWNLOAD_COMMAND "${CMAKE_COMMAND}" -E true UPDATE_COMMAND "${CMAKE_COMMAND}" -E true)
     endif()
 
     set(_configure_cmd "${_ap_CONFIGURE_SCRIPT}")
     if(DEFINED EMSCRIPTEN AND CMAKE_HOST_WIN32)
       # Autoconf treats the drive colon in a Windows source path as a VPATH
       # path-list separator; invoke via MSYS2 Bash with a POSIX cygpath.
-      string(REPLACE "<SOURCE_DIR>" "${_ap_SOURCE_DIR}" _win_cfg_script
-             "${_ap_CONFIGURE_SCRIPT}")
+      string(REPLACE "<SOURCE_DIR>" "${_ap_SOURCE_DIR}" _win_cfg_script "${_ap_CONFIGURE_SCRIPT}")
       execute_process(
-        COMMAND
-          "${ASCIICHAT_MSYS2_ROOT}/usr/bin/cygpath.exe" -u "${_win_cfg_script}"
+        COMMAND "${ASCIICHAT_MSYS2_ROOT}/usr/bin/cygpath.exe" -u "${_win_cfg_script}"
         OUTPUT_VARIABLE _msys_cfg_script OUTPUT_STRIP_TRAILING_WHITESPACE
         COMMAND_ERROR_IS_FATAL ANY)
-      set(_configure_cmd "${MSYS2_BASH_EXECUTABLE}" --noprofile --norc
-          "${_msys_cfg_script}")
+      set(_configure_cmd "${MSYS2_BASH_EXECUTABLE}" --noprofile --norc "${_msys_cfg_script}")
     endif()
 
     set(_default_cfg_args)
@@ -539,8 +488,7 @@ function(asciichat_external_autotools_project name)
       if(_ap_env_HOST)
         list(APPEND _default_cfg_args "${_ap_env_HOST}")
       endif()
-      list(APPEND _default_cfg_args "--prefix=${_prefix}"
-           "--libdir=${_prefix}/lib" --enable-static --disable-shared)
+      list(APPEND _default_cfg_args "--prefix=${_prefix}" "--libdir=${_prefix}/lib" --enable-static --disable-shared)
     endif()
 
     set(_resolved_cfg_args)
@@ -578,8 +526,7 @@ function(asciichat_external_autotools_project name)
 
     set(_binary_dir_args)
     if(_ap_BINARY_DIR)
-      string(REPLACE "<BUILD_DIR>" "${_build_dir}" _resolved_binary_dir
-             "${_ap_BINARY_DIR}")
+      string(REPLACE "<BUILD_DIR>" "${_build_dir}" _resolved_binary_dir "${_ap_BINARY_DIR}")
       set(_binary_dir_args BINARY_DIR "${_resolved_binary_dir}")
     endif()
 
@@ -600,14 +547,10 @@ function(asciichat_external_autotools_project name)
       STAMP_DIR "${_build_dir}/stamps"
       UPDATE_DISCONNECTED 1
       BUILD_ALWAYS 0
-      CONFIGURE_COMMAND
-        ${_ap_env_ENV_CMD} ${_configure_cmd} ${_default_cfg_args}
-        ${_resolved_cfg_args}
+      CONFIGURE_COMMAND ${_ap_env_ENV_CMD} ${_configure_cmd} ${_default_cfg_args} ${_resolved_cfg_args}
       BUILD_COMMAND ${_build_cmd}
       INSTALL_COMMAND ${_install_cmd}
-      COMMAND
-        "${CMAKE_COMMAND}" -E touch "${_ready_stamp}" ${_byproduct_args}
-        ${_depends_args}
+      COMMAND "${CMAKE_COMMAND}" -E touch "${_ready_stamp}" ${_byproduct_args} ${_depends_args}
       LOG_DOWNLOAD TRUE
       LOG_CONFIGURE TRUE
       LOG_BUILD TRUE
@@ -617,23 +560,16 @@ function(asciichat_external_autotools_project name)
 
   if(_ap_IMPORTED_TARGET)
     if(NOT _byproducts)
-      message(
-        FATAL_ERROR
-          "asciichat_external_autotools_project(${name}): IMPORTED_TARGET requires ARCHIVES"
-      )
+      message(FATAL_ERROR "asciichat_external_autotools_project(${name}): IMPORTED_TARGET requires ARCHIVES")
     endif()
     list(GET _byproducts 0 _primary_archive)
     if(NOT TARGET ${_ap_IMPORTED_TARGET})
       add_library(${_ap_IMPORTED_TARGET} STATIC IMPORTED GLOBAL)
       set_target_properties(
-        ${_ap_IMPORTED_TARGET}
-        PROPERTIES
-          IMPORTED_LOCATION "${_primary_archive}" INTERFACE_INCLUDE_DIRECTORIES
-          "${_prefix}/include")
+        ${_ap_IMPORTED_TARGET} PROPERTIES IMPORTED_LOCATION "${_primary_archive}" INTERFACE_INCLUDE_DIRECTORIES
+                                          "${_prefix}/include")
       if(_ap_IMPORTED_LINK_LIBRARIES)
-        target_link_libraries(
-          ${_ap_IMPORTED_TARGET}
-          INTERFACE ${_ap_IMPORTED_LINK_LIBRARIES})
+        target_link_libraries(${_ap_IMPORTED_TARGET} INTERFACE ${_ap_IMPORTED_LINK_LIBRARIES})
       endif()
     endif()
     add_dependencies(${_ap_IMPORTED_TARGET} ${_ap_TARGET_NAME})

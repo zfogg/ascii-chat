@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>lws_callback_stats_t(3)</title>
   </head>
@@ -80,17 +52,17 @@
           <p class="Pp">
             <b>uint64_t</b> <b>invocation_count</b>
             <br />
-            Number of times callback was invoked. <b>uint64_t</b>
-            <b>total_time_ns</b>
+            Number of times callback was invoked. <b>uint64_t</b> <b
+            >total_time_ns</b>
             <br />
             Total accumulated execution time in nanoseconds. <b>uint64_t</b>
             <b>min_time_ns</b>
             <br />
-            Minimum single callback execution time. <b>uint64_t</b>
-            <b>max_time_ns</b>
+            Minimum single callback execution time. <b>uint64_t</b> <b
+            >max_time_ns</b>
             <br />
-            Maximum single callback execution time. <b>uint64_t</b>
-            <b>bytes_processed</b>
+            Maximum single callback execution time. <b>uint64_t</b> <b
+            >bytes_processed</b>
             <br />
             Total data processed by this callback. <b>uint64_t</b>
             <b>last_invocation_ns</b>
@@ -106,10 +78,11 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Callback profiling statistics for a single LWS callback reason.
+          Callback profiling statistics for a single LWS callback reason
         </p>
         <p class="Pp">
-          Definition at line <b>27</b> of file <b>callback_profiler.h</b>.
+          Definition at line <b>38</b> of file
+          <b>callback_profiler.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -121,50 +94,50 @@
           <h2 class="Ss">
             <b>uint64_t</b> lws_callback_stats_t::bytes_processed
           </h2>
-          <p class="Pp">Total data processed by this callback.</p>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>callback_profiler.h</b>.
+            Definition at line <b>43</b> of file
+            <b>callback_profiler.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> lws_callback_stats_t::invocation_count
           </h2>
-          <p class="Pp">Number of times callback was invoked.</p>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>callback_profiler.h</b>.
+            Definition at line <b>39</b> of file
+            <b>callback_profiler.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> lws_callback_stats_t::last_invocation_ns
           </h2>
-          <p class="Pp">Timestamp of last invocation (wall clock).</p>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>callback_profiler.h</b>.
+            Definition at line <b>44</b> of file
+            <b>callback_profiler.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> lws_callback_stats_t::max_time_ns</h2>
-          <p class="Pp">Maximum single callback execution time.</p>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>callback_profiler.h</b>.
+            Definition at line <b>42</b> of file
+            <b>callback_profiler.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> lws_callback_stats_t::min_time_ns</h2>
-          <p class="Pp">Minimum single callback execution time.</p>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>callback_profiler.h</b>.
+            Definition at line <b>41</b> of file
+            <b>callback_profiler.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> lws_callback_stats_t::total_time_ns
           </h2>
-          <p class="Pp">Total accumulated execution time in nanoseconds.</p>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>callback_profiler.h</b>.
+            Definition at line <b>40</b> of file
+            <b>callback_profiler.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -178,7 +151,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>video_frame_buffer_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">video_frame_buffer_t - Video frame buffer manager.</p>
+        <p class="Pp">
+          video_frame_buffer_t - One captured, decoded, or rendered video frame
+          and its timing metadata.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -89,10 +64,10 @@
           <p class="Pp">
             <br />
             <br />
-            <b>atomic_t</b> <b>new_frame_available</b>
+            atomic_t <b>new_frame_available</b>
             <br />
-            Atomic flag: true when new frame available. <b>mutex_t</b>
-            <b>swap_mutex</b>
+            Atomic flag: true when new frame available. mutex_t <b
+            >swap_mutex</b>
             <br />
             Brief mutex for pointer swap only.
             <br />
@@ -112,13 +87,13 @@
           <p class="Pp">
             <br />
             <br />
-            <b>atomic_t</b> <b>total_frames_received</b>
+            atomic_t <b>total_frames_received</b>
             <br />
-            Total frames received (atomic counter). <b>atomic_t</b>
-            <b>total_frames_dropped</b>
+            Total frames received (atomic counter). atomic_t <b
+            >total_frames_dropped</b>
             <br />
-            Total frames dropped (atomic counter). <b>atomic_t</b>
-            <b>last_frame_sequence</b>
+            Total frames dropped (atomic counter). atomic_t <b
+            >last_frame_sequence</b>
             <br />
             Last frame sequence number (atomic).
             <br />
@@ -128,9 +103,9 @@
           <p class="Pp">
             <br />
             <br />
-            <b>atomic_t</b> <b>avg_decode_time_ns</b>
+            atomic_t <b>avg_decode_time_ns</b>
             <br />
-            Average decode time in nanoseconds (atomic). <b>atomic_t</b>
+            Average decode time in nanoseconds (atomic). atomic_t
             <b>avg_render_time_ns</b>
             <br />
             Average render time in nanoseconds (atomic).
@@ -143,7 +118,7 @@
             <br />
             const char * <b>client_id</b>
             <br />
-            Client ID (name) this buffer belongs to. <b>bool</b> <b>active</b>
+            Client ID (name) this buffer belongs to. bool <b>active</b>
             <br />
             True if buffer is active (receiving frames).
             <br />
@@ -155,7 +130,7 @@
             <br />
             size_t <b>allocated_buffer_size</b>
             <br />
-            Size of allocated data buffers (for cleanup).
+            Initial size of each data buffer.
             <br />
             <br />
           </p>
@@ -166,7 +141,10 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Video frame buffer manager.</p>
+        <p class="Pp">
+          Double-buffered frame storage shared by a producer and a renderer.
+        </p>
+        <p class="Pp"></p>
         <p class="Pp">
           Implements double-buffered frame management with atomic pointer swaps
           for zero-copy frame transfer. Writer thread writes to back buffer
@@ -206,7 +184,10 @@
           </p>
         </div>
         <p class="Pp">
-          Definition at line <b>177</b> of file <b>video_frame.h</b>.
+          Double-buffered frame storage shared by a producer and a renderer
+        </p>
+        <p class="Pp">
+          Definition at line <b>198</b> of file <b>video_frame.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -215,14 +196,15 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> video_frame_buffer_t::active</h2>
-          <p class="Pp">True if buffer is active (receiving frames).</p>
+          <h2 class="Ss" id="bool_video_frame_buffer_t::active">
+            <a class="permalink" href="#bool_video_frame_buffer_t::active"
+            >bool video_frame_buffer_t::active</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>217</b> of file <b>video_frame.h</b>.
+            Definition at line <b>238</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>video_frame_begin_write()</b>,
-            <b>video_frame_buffer_create()</b>,
             <b>video_frame_buffer_destroy()</b>, <b>video_frame_commit()</b>,
             <b>video_frame_get_latest()</b>, <b>video_frame_get_stats()</b>, and
             <b>video_frame_peek_latest()</b>.
@@ -238,29 +220,31 @@
               href="#size_t_video_frame_buffer_t::allocated_buffer_size"
             >size_t video_frame_buffer_t::allocated_buffer_size</a>
           </h2>
-          <p class="Pp">Size of allocated data buffers (for cleanup).</p>
           <p class="Pp">
-            Definition at line <b>223</b> of file <b>video_frame.h</b>.
+            Definition at line <b>244</b> of file <b>video_frame.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>video_frame_buffer_create()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> video_frame_buffer_t::avg_decode_time_ns
+          <h2 class="Ss" id="atomic_t_video_frame_buffer_t::avg_decode_time_ns">
+            <a
+              class="permalink"
+              href="#atomic_t_video_frame_buffer_t::avg_decode_time_ns"
+            >atomic_t video_frame_buffer_t::avg_decode_time_ns</a>
           </h2>
-          <p class="Pp">Average decode time in nanoseconds (atomic).</p>
           <p class="Pp">
-            Definition at line <b>209</b> of file <b>video_frame.h</b>.
+            Definition at line <b>230</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">Referenced by <b>video_frame_get_stats()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> video_frame_buffer_t::avg_render_time_ns
+          <h2 class="Ss" id="atomic_t_video_frame_buffer_t::avg_render_time_ns">
+            <a
+              class="permalink"
+              href="#atomic_t_video_frame_buffer_t::avg_render_time_ns"
+            >atomic_t video_frame_buffer_t::avg_render_time_ns</a>
           </h2>
-          <p class="Pp">Average render time in nanoseconds (atomic).</p>
           <p class="Pp">
-            Definition at line <b>210</b> of file <b>video_frame.h</b>.
+            Definition at line <b>231</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">Referenced by <b>video_frame_get_stats()</b>.</p>
         </section>
@@ -268,13 +252,12 @@
           <h2 class="Ss">
             <b>video_frame_t</b>* video_frame_buffer_t::back_buffer
           </h2>
-          <p class="Pp">Currently written frame (writer owns).</p>
           <p class="Pp">
-            Definition at line <b>182</b> of file <b>video_frame.h</b>.
+            Definition at line <b>203</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>video_frame_begin_write()</b>,
-            <b>video_frame_buffer_create()</b>, and <b>video_frame_commit()</b>.
+            Referenced by <b>video_frame_begin_write()</b>, and
+            <b>video_frame_commit()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -284,13 +267,11 @@
               href="#const_char*_video_frame_buffer_t::client_id"
             >const char* video_frame_buffer_t::client_id</a>
           </h2>
-          <p class="Pp">Client ID (name) this buffer belongs to.</p>
           <p class="Pp">
-            Definition at line <b>216</b> of file <b>video_frame.h</b>.
+            Definition at line <b>237</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>video_frame_buffer_create()</b>,
-            <b>video_frame_buffer_destroy()</b>, and
+            Referenced by <b>video_frame_buffer_destroy()</b>, and
             <b>video_frame_commit()</b>.
           </p>
         </section>
@@ -298,95 +279,107 @@
           <h2 class="Ss">
             <b>video_frame_t</b> video_frame_buffer_t::frames[2]
           </h2>
-          <p class="Pp">Pre-allocated frame structures (reused forever).</p>
           <p class="Pp">
-            Definition at line <b>195</b> of file <b>video_frame.h</b>.
+            Definition at line <b>216</b> of file <b>video_frame.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>video_frame_buffer_create()</b>, and
-            <b>video_frame_buffer_destroy()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>video_frame_buffer_destroy()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>video_frame_t</b>* video_frame_buffer_t::front_buffer
           </h2>
-          <p class="Pp">Currently displayed frame (reader owns).</p>
           <p class="Pp">
-            Definition at line <b>181</b> of file <b>video_frame.h</b>.
+            Definition at line <b>202</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>video_frame_buffer_create()</b>,
+            Referenced by <b>video_frame_commit()</b>,
+            <b>video_frame_get_latest()</b>, and <b
+            >video_frame_peek_latest()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="atomic_t_video_frame_buffer_t::last_frame_sequence"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_video_frame_buffer_t::last_frame_sequence"
+            >atomic_t video_frame_buffer_t::last_frame_sequence</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>224</b> of file <b>video_frame.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>video_frame_buffer_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="atomic_t_video_frame_buffer_t::new_frame_available"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_video_frame_buffer_t::new_frame_available"
+            >atomic_t video_frame_buffer_t::new_frame_available</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>209</b> of file <b>video_frame.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>video_frame_buffer_destroy()</b>,
+            <b>video_frame_commit()</b>, and <b>video_frame_get_latest()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="mutex_t_video_frame_buffer_t::swap_mutex">
+            <a
+              class="permalink"
+              href="#mutex_t_video_frame_buffer_t::swap_mutex"
+            >mutex_t video_frame_buffer_t::swap_mutex</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>210</b> of file <b>video_frame.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>video_frame_buffer_destroy()</b>,
             <b>video_frame_commit()</b>, <b>video_frame_get_latest()</b>, and
             <b>video_frame_peek_latest()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> video_frame_buffer_t::last_frame_sequence
+          <h2
+            class="Ss"
+            id="atomic_t_video_frame_buffer_t::total_frames_dropped"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_video_frame_buffer_t::total_frames_dropped"
+            >atomic_t video_frame_buffer_t::total_frames_dropped</a>
           </h2>
-          <p class="Pp">Last frame sequence number (atomic).</p>
           <p class="Pp">
-            Definition at line <b>203</b> of file <b>video_frame.h</b>.
+            Definition at line <b>223</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>video_frame_buffer_create()</b>, and
-            <b>video_frame_buffer_destroy()</b>.
+            Referenced by <b>video_frame_buffer_destroy()</b>,
+            <b>video_frame_commit()</b>, and <b>video_frame_get_stats()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> video_frame_buffer_t::new_frame_available
+          <h2
+            class="Ss"
+            id="atomic_t_video_frame_buffer_t::total_frames_received"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_video_frame_buffer_t::total_frames_received"
+            >atomic_t video_frame_buffer_t::total_frames_received</a>
           </h2>
-          <p class="Pp">Atomic flag: true when new frame available.</p>
           <p class="Pp">
-            Definition at line <b>188</b> of file <b>video_frame.h</b>.
+            Definition at line <b>222</b> of file <b>video_frame.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>video_frame_buffer_create()</b>,
-            <b>video_frame_buffer_destroy()</b>, <b>video_frame_commit()</b>,
-            and <b>video_frame_get_latest()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> video_frame_buffer_t::swap_mutex</h2>
-          <p class="Pp">Brief mutex for pointer swap only.</p>
-          <p class="Pp">
-            Definition at line <b>189</b> of file <b>video_frame.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>video_frame_buffer_create()</b>,
-            <b>video_frame_buffer_destroy()</b>, <b>video_frame_commit()</b>,
-            <b>video_frame_get_latest()</b>, and
-            <b>video_frame_peek_latest()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> video_frame_buffer_t::total_frames_dropped
-          </h2>
-          <p class="Pp">Total frames dropped (atomic counter).</p>
-          <p class="Pp">
-            Definition at line <b>202</b> of file <b>video_frame.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>video_frame_buffer_create()</b>,
-            <b>video_frame_buffer_destroy()</b>, <b>video_frame_commit()</b>,
-            and <b>video_frame_get_stats()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> video_frame_buffer_t::total_frames_received
-          </h2>
-          <p class="Pp">Total frames received (atomic counter).</p>
-          <p class="Pp">
-            Definition at line <b>201</b> of file <b>video_frame.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>video_frame_buffer_create()</b>,
-            <b>video_frame_buffer_destroy()</b>, <b>video_frame_commit()</b>,
-            and <b>video_frame_get_stats()</b>.
+            Referenced by <b>video_frame_buffer_destroy()</b>,
+            <b>video_frame_commit()</b>, and <b>video_frame_get_stats()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -400,7 +393,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

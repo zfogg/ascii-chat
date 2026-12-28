@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>limits.h(3)</title>
   </head>
@@ -58,8 +30,7 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">limits.h - Application limits and constraints.</p>
-        <p class="Pp"></p>
+        <p class="Pp">limits.h</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -101,13 +72,12 @@
             <br />
             #define <b>MAX_DISPLAY_NAME_LEN</b> 32
             <br />
-            Maximum display name length in characters. #define
-            <b>MAX_CLIENT_ID_LEN</b> 64
+            Maximum display name length in characters. #define <b
+            >MAX_CLIENT_ID_LEN</b> 64
             <br />
             Maximum client ID length - format:
             <i>noun.N</i>(transport:port)&quot;<i>e.g.,</i>mountain.0
-            (tcp:48036)<i>.</i> #define
-            <b>MAX_CLIENTS</b>
+            (tcp:48036)<i>.</i> #define <b>MAX_CLIENTS</b>
             <b>MAX_SESSION_PARTICIPANTS</b>
             <br />
             Maximum possible clients (static array size) - actual runtime limit
@@ -117,23 +87,13 @@
             <b>FRAME_INTERVAL_MS</b> (1000 / <b>DEFAULT_MAX_FPS</b>)
             <br />
             Frame interval in milliseconds based on default FPS (compile-time
-            constant). #define
-            <b>FRAME_BUFFER_CAPACITY</b> (<b>DEFAULT_MAX_FPS</b> / 4)
+            constant). #define <b>FRAME_BUFFER_CAPACITY</b> (<b
+            >DEFAULT_MAX_FPS</b> / 4)
             <br />
             Frame buffer capacity based on default FPS (compile-time constant).
             <br />
           </p>
         </section>
-      </section>
-      <section class="Sh">
-        <h1 class="Sh" id="Detailed_Description">
-          <a class="permalink" href="#Detailed_Description"
-          >Detailed Description</a>
-        </h1>
-        <p class="Pp">Application limits and constraints.</p>
-        <p class="Pp"></p>
-        <p class="Pp"></p>
-        <p class="Pp">Definition in file <b>common/limits.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Author">
@@ -144,7 +104,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

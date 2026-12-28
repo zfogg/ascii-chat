@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_pipeline_s(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">session_pipeline_s</p>
+        <p class="Pp">
+          session_pipeline_s - For session pipeline, this is the live record
+          that ties <b>capture_tid</b><b>, </b><b>encode_tid</b><b>,
+          </b><b>input_tid</b><b>, </b><b>input_start_status</b><b>
+            together. The owning code creates it, updates it while work is
+            active, and releases its handles and pointed-to storage before
+            freeing the record.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -70,11 +50,11 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>asciichat_thread_t</b> <b>capture_tid</b>
+            platform_thread_t <b>capture_tid</b>
             <br />
-            <b>asciichat_thread_t</b> <b>encode_tid</b>
+            platform_thread_t <b>encode_tid</b>
             <br />
-            <b>asciichat_thread_t</b> <b>input_tid</b>
+            platform_thread_t <b>input_tid</b>
             <br />
             atomic_int <b>input_start_status</b>
             <br />
@@ -86,9 +66,9 @@
             <br />
             <b>frame_slot_t</b> <b>frame_slots</b> [3]
             <br />
-            <b>atomic_ptr_t</b> <b>display_pending</b>
+            atomic_ptr_t <b>display_pending</b>
             <br />
-            <b>platform_wakeup_t</b> * <b>display_ready</b>
+            platform_wakeup_t * <b>display_ready</b>
             <br />
             <b>frame_queue_t</b> * <b>encode_queue</b>
             <br />
@@ -96,11 +76,11 @@
             <br />
             <b>session_display_ctx_t</b> * <b>display</b>
             <br />
-            <b>atomic_t</b> <b>stop</b>
+            atomic_t <b>stop</b>
             <br />
-            <b>atomic_t</b> <b>capture_finished</b>
+            atomic_t <b>capture_finished</b>
             <br />
-            <b>atomic_t</b> <b>first_frame_ns</b>
+            atomic_t <b>first_frame_ns</b>
             <br />
             <b>asciichat_error_context_t</b> <b>capture_failure</b>
             <br />
@@ -108,7 +88,7 @@
             <br />
             <b>uint64_t</b> <b>frames_accepted</b>
             <br />
-            <b>bool</b> <b>has_render_file</b>
+            bool <b>has_render_file</b>
             <br />
             <br />
           </p>
@@ -120,7 +100,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>268</b> of file <b>pipeline.c</b>.
+          Definition at line <b>324</b> of file <b>pipeline.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -133,7 +113,7 @@
             <b>session_capture_ctx_t</b>* session_pipeline_s::capture
           </h2>
           <p class="Pp">
-            Definition at line <b>282</b> of file <b>pipeline.c</b>.
+            Definition at line <b>338</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>, and
@@ -142,19 +122,23 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_context_t</b> session_pipeline_s::capture_failure
+            <b>asciichat_error_context_t</b>
+            session_pipeline_s::capture_failure
           </h2>
           <p class="Pp">
-            Definition at line <b>288</b> of file <b>pipeline.c</b>.
+            Definition at line <b>344</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_pipeline_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> session_pipeline_s::capture_finished
+          <h2 class="Ss" id="atomic_t_session_pipeline_s::capture_finished">
+            <a
+              class="permalink"
+              href="#atomic_t_session_pipeline_s::capture_finished"
+            >atomic_t session_pipeline_s::capture_finished</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>286</b> of file <b>pipeline.c</b>.
+            Definition at line <b>342</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>,
@@ -163,11 +147,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> session_pipeline_s::capture_tid
+          <h2 class="Ss" id="platform_thread_t_session_pipeline_s::capture_tid">
+            <a
+              class="permalink"
+              href="#platform_thread_t_session_pipeline_s::capture_tid"
+            >platform_thread_t session_pipeline_s::capture_tid</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>269</b> of file <b>pipeline.c</b>.
+            Definition at line <b>325</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>, and
@@ -179,7 +166,7 @@
             <b>session_display_ctx_t</b>* session_pipeline_s::display
           </h2>
           <p class="Pp">
-            Definition at line <b>283</b> of file <b>pipeline.c</b>.
+            Definition at line <b>339</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>,
@@ -188,11 +175,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_ptr_t</b> session_pipeline_s::display_pending
+          <h2 class="Ss" id="atomic_ptr_t_session_pipeline_s::display_pending">
+            <a
+              class="permalink"
+              href="#atomic_ptr_t_session_pipeline_s::display_pending"
+            >atomic_ptr_t session_pipeline_s::display_pending</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>278</b> of file <b>pipeline.c</b>.
+            Definition at line <b>334</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>,
@@ -201,11 +191,17 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>platform_wakeup_t</b>* session_pipeline_s::display_ready
+          <h2
+            class="Ss"
+            id="platform_wakeup_t*_session_pipeline_s::display_ready"
+          >
+            <a
+              class="permalink"
+              href="#platform_wakeup_t*_session_pipeline_s::display_ready"
+            >platform_wakeup_t* session_pipeline_s::display_ready</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>279</b> of file <b>pipeline.c</b>.
+            Definition at line <b>335</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>,
@@ -218,7 +214,7 @@
             <b>asciichat_error_t</b> session_pipeline_s::encode_error
           </h2>
           <p class="Pp">
-            Definition at line <b>289</b> of file <b>pipeline.c</b>.
+            Definition at line <b>346</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_pipeline_destroy()</b>.</p>
         </section>
@@ -227,7 +223,7 @@
             <b>frame_queue_t</b>* session_pipeline_s::encode_queue
           </h2>
           <p class="Pp">
-            Definition at line <b>280</b> of file <b>pipeline.c</b>.
+            Definition at line <b>336</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>, and
@@ -235,11 +231,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> session_pipeline_s::encode_tid
+          <h2 class="Ss" id="platform_thread_t_session_pipeline_s::encode_tid">
+            <a
+              class="permalink"
+              href="#platform_thread_t_session_pipeline_s::encode_tid"
+            >platform_thread_t session_pipeline_s::encode_tid</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>270</b> of file <b>pipeline.c</b>.
+            Definition at line <b>326</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>, and
@@ -247,9 +246,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_pipeline_s::first_frame_ns</h2>
+          <h2 class="Ss" id="atomic_t_session_pipeline_s::first_frame_ns">
+            <a
+              class="permalink"
+              href="#atomic_t_session_pipeline_s::first_frame_ns"
+            >atomic_t session_pipeline_s::first_frame_ns</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>287</b> of file <b>pipeline.c</b>.
+            Definition at line <b>343</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_pipeline_create()</b>.</p>
         </section>
@@ -258,7 +262,7 @@
             <b>frame_slot_t</b> session_pipeline_s::frame_slots[3]
           </h2>
           <p class="Pp">
-            Definition at line <b>277</b> of file <b>pipeline.c</b>.
+            Definition at line <b>333</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>, and
@@ -270,16 +274,24 @@
             <b>uint64_t</b> session_pipeline_s::frames_accepted
           </h2>
           <p class="Pp">
-            Definition at line <b>290</b> of file <b>pipeline.c</b>.
+            Definition at line <b>347</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_pipeline_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_pipeline_s::has_render_file</h2>
+          <h2 class="Ss" id="bool_session_pipeline_s::has_render_file">
+            <a
+              class="permalink"
+              href="#bool_session_pipeline_s::has_render_file"
+            >bool session_pipeline_s::has_render_file</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>291</b> of file <b>pipeline.c</b>.
+            Definition at line <b>348</b> of file <b>pipeline.c</b>.
           </p>
-          <p class="Pp">Referenced by <b>session_pipeline_create()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>session_pipeline_create()</b>, and
+            <b>session_pipeline_run_main()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="void*_session_pipeline_s::input_data">
@@ -287,7 +299,7 @@
             >void* session_pipeline_s::input_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>275</b> of file <b>pipeline.c</b>.
+            Definition at line <b>331</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_pipeline_run_main()</b>.</p>
         </section>
@@ -299,16 +311,19 @@
             >atomic_int session_pipeline_s::input_start_status</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>272</b> of file <b>pipeline.c</b>.
+            Definition at line <b>328</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_pipeline_run_main()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> session_pipeline_s::input_tid
+          <h2 class="Ss" id="platform_thread_t_session_pipeline_s::input_tid">
+            <a
+              class="permalink"
+              href="#platform_thread_t_session_pipeline_s::input_tid"
+            >platform_thread_t session_pipeline_s::input_tid</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>271</b> of file <b>pipeline.c</b>.
+            Definition at line <b>327</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_destroy()</b>, and
@@ -321,23 +336,27 @@
             session_pipeline_s::keyboard_handler
           </h2>
           <p class="Pp">
-            Definition at line <b>273</b> of file <b>pipeline.c</b>.
+            Definition at line <b>329</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_pipeline_run_main()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>session_should_exit_fn</b> session_pipeline_s::should_exit
+            <b>session_should_exit_fn</b>
+            session_pipeline_s::should_exit
           </h2>
           <p class="Pp">
-            Definition at line <b>274</b> of file <b>pipeline.c</b>.
+            Definition at line <b>330</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_pipeline_run_main()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_pipeline_s::stop</h2>
+          <h2 class="Ss" id="atomic_t_session_pipeline_s::stop">
+            <a class="permalink" href="#atomic_t_session_pipeline_s::stop"
+            >atomic_t session_pipeline_s::stop</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>285</b> of file <b>pipeline.c</b>.
+            Definition at line <b>341</b> of file <b>pipeline.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_pipeline_create()</b>,
@@ -356,7 +375,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

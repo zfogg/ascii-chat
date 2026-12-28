@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>http_server(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">http_server(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">http_server(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">http_server</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>http_server_config_t</b> <b>config</b>
+            <br />
+            uv_loop_t <b>loop</b>
+            <br />
+            uv_tcp_t <b>listener</b>
+            <br />
+            uv_tcp_t <b>listener6</b>
+            <br />
+            uv_async_t <b>stop_async</b>
+            <br />
+            uv_async_t <b>wake_async</b>
+            <br />
+            bool <b>running</b>
+            <br />
+            bool <b>adopted_socket</b>
+            <br />
+            bool <b>thread_started</b>
+            <br />
+            bool <b>foreground_running</b>
+            <br />
+            bool <b>http3_attached</b>
+            <br />
+            bool <b>listener_initialized</b>
+            <br />
+            bool <b>listener6_initialized</b>
+            <br />
+            bool <b>stop_async_initialized</b>
+            <br />
+            bool <b>wake_async_initialized</b>
+            <br />
+            platform_thread_t <b>thread</b>
+            <br />
+            size_t <b>connections</b>
+            <br />
+            atomic_t <b>inflight_requests</b>
+            <br />
+            <b>http_server_client_t</b> * <b>clients</b>
+            <br />
+            <b>rate_limiter_t</b> * <b>rate_limiter</b>
+            <br />
+            <b>rate_limit_config_t</b> <b>request_rate_limit</b>
+            <br />
+            mutex_t <b>response_mutex</b>
+            <br />
+            <b>http_response_t</b> * <b>retained_responses</b>
+            <br />
+            <b>SSL_CTX</b> * <b>tls_context</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>63</b> of file
+          <b>lib/network/http/server/server.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server::adopted_socket">
+            <a class="permalink" href="#bool_http_server::adopted_socket"
+            >bool http_server::adopted_socket</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>71</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_adopt_socket()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_server_client_t</b>* http_server::clients</h2>
+          <p class="Pp">
+            Definition at line <b>82</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>http_server_config_t</b> http_server::config</h2>
+          <p class="Pp">
+            Definition at line <b>64</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_dispatch_http3()</b>,
+            <b>http_server_init()</b>, and <b
+            >http_server_max_request_body()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_http_server::connections">
+            <a class="permalink" href="#size_t_http_server::connections"
+            >size_t http_server::connections</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>80</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server::foreground_running">
+            <a class="permalink" href="#bool_http_server::foreground_running"
+            >bool http_server::foreground_running</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>73</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_destroy()</b>,
+            <b>http_server_run()</b>, and <b>http_server_stop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server::http3_attached">
+            <a class="permalink" href="#bool_http_server::http3_attached"
+            >bool http_server::http3_attached</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>74</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_http_server::inflight_requests">
+            <a class="permalink" href="#atomic_t_http_server::inflight_requests"
+            >atomic_t http_server::inflight_requests</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>81</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="uv_tcp_t_http_server::listener">
+            <a class="permalink" href="#uv_tcp_t_http_server::listener"
+            >uv_tcp_t http_server::listener</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>66</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_adopt_socket()</b>, and
+            <b>http_server_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="uv_tcp_t_http_server::listener6">
+            <a class="permalink" href="#uv_tcp_t_http_server::listener6"
+            >uv_tcp_t http_server::listener6</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>67</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server::listener6_initialized">
+            <a class="permalink" href="#bool_http_server::listener6_initialized"
+            >bool http_server::listener6_initialized</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>76</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server::listener_initialized">
+            <a class="permalink" href="#bool_http_server::listener_initialized"
+            >bool http_server::listener_initialized</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>75</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="uv_loop_t_http_server::loop">
+            <a class="permalink" href="#uv_loop_t_http_server::loop"
+            >uv_loop_t http_server::loop</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>65</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_destroy()</b>,
+            <b>http_server_init()</b>, <b>http_server_run()</b>, and
+            <b>http_server_stop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>rate_limiter_t</b>* http_server::rate_limiter</h2>
+          <p class="Pp">
+            Definition at line <b>83</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_destroy()</b>,
+            <b>http_server_dispatch_http3()</b>, and <b>http_server_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>rate_limit_config_t</b> http_server::request_rate_limit
+          </h2>
+          <p class="Pp">
+            Definition at line <b>84</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_dispatch_http3()</b>, and
+            <b>http_server_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="mutex_t_http_server::response_mutex">
+            <a class="permalink" href="#mutex_t_http_server::response_mutex"
+            >mutex_t http_server::response_mutex</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>85</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_release()</b>,
+            <b>http_response_retain()</b>, <b>http_server_destroy()</b>,
+            <b>http_server_init()</b>, and
+            <b>http_server_invalidate_http3_context()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>http_response_t</b>* http_server::retained_responses
+          </h2>
+          <p class="Pp">
+            Definition at line <b>86</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_response_release()</b>,
+            <b>http_response_retain()</b>, and
+            <b>http_server_invalidate_http3_context()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server::running">
+            <a class="permalink" href="#bool_http_server::running"
+            >bool http_server::running</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>70</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_adopt_socket()</b>,
+            <b>http_server_run()</b>, <b>http_server_start()</b>,
+            <b>http_server_stop()</b>, and <b>http_server_wakeup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="uv_async_t_http_server::stop_async">
+            <a class="permalink" href="#uv_async_t_http_server::stop_async"
+            >uv_async_t http_server::stop_async</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>68</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_destroy()</b>,
+            <b>http_server_init()</b>, and <b>http_server_stop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server::stop_async_initialized">
+            <a
+              class="permalink"
+              href="#bool_http_server::stop_async_initialized"
+            >bool http_server::stop_async_initialized</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>77</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="platform_thread_t_http_server::thread">
+            <a class="permalink" href="#platform_thread_t_http_server::thread"
+            >platform_thread_t http_server::thread</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>79</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_start()</b>, and
+            <b>http_server_stop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server::thread_started">
+            <a class="permalink" href="#bool_http_server::thread_started"
+            >bool http_server::thread_started</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>72</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_run()</b>,
+            <b>http_server_start()</b>, and <b>http_server_stop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>SSL_CTX</b>* http_server::tls_context</h2>
+          <p class="Pp">
+            Definition at line <b>87</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_destroy()</b>, and
+            <b>http_server_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="uv_async_t_http_server::wake_async">
+            <a class="permalink" href="#uv_async_t_http_server::wake_async"
+            >uv_async_t http_server::wake_async</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>69</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>http_server_init()</b>, and
+            <b>http_server_wakeup()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_http_server::wake_async_initialized">
+            <a
+              class="permalink"
+              href="#bool_http_server::wake_async_initialized"
+            >bool http_server::wake_async_initialized</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>78</b> of file
+            <b>lib/network/http/server/server.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>http_server_init()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

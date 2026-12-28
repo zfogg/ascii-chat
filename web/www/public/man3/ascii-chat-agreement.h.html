@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>agreement.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">agreement.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">agreement.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          agreement.h - Agreement between consecutive live speech recognition
+          hypotheses.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>caption_unit_t</b>
+            <br />
+            struct <b>caption_agreement_t</b>
+            <br />
+            struct <b>caption_range_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CAPTION_MAX_UNITS</b> 96
+            <br />
+            #define <b>CAPTION_UNIT_BYTES</b> 96
+            <br />
+            #define <b>CAPTION_COMMITTED_TAIL</b> 3
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>caption_range_t</b> <b>caption_agreement_update</b>
+            (<b>caption_agreement_t</b> *state, const <b>caption_unit_t</b>
+            *units, size_t count, <b>uint64_t</b> audio_end_ms, bool final)
+            <br />
+            Submit a decoder window and return the newly committed input range.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_COMMITTED_TAIL___3">
+            <a class="permalink" href="#_define_CAPTION_COMMITTED_TAIL___3"
+            >#define CAPTION_COMMITTED_TAIL 3</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>20</b> of file <b>agreement.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_agreement_update()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_MAX_UNITS___96">
+            <a class="permalink" href="#_define_CAPTION_MAX_UNITS___96"
+            >#define CAPTION_MAX_UNITS 96</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>18</b> of file <b>agreement.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>caption_agreement_update()</b>,
+            <b>caption_whisper_decode()</b>, and
+            <b>caption_whisper_decode_live()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_UNIT_BYTES___96">
+            <a class="permalink" href="#_define_CAPTION_UNIT_BYTES___96"
+            >#define CAPTION_UNIT_BYTES 96</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>19</b> of file <b>agreement.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>caption_range_t</b> caption_agreement_update (<b
+            >caption_agreement_t</b> * state, const <b>caption_unit_t</b> *
+            units, size_t count, <b>uint64_t</b> audio_end_ms, bool final)
+          </h2>
+          <p class="Pp">
+            Pass at most CAPTION_MAX_UNITS complete, NUL-terminated units in
+            chronological order. Times are absolute within one source
+            generation. A nonfinal update requires newer audio than the previous
+            accepted window. A final decode may reuse the latest audio endpoint
+            to publish the remaining suffix. Reset the state after seeks,
+            discontinuities, or replacing a source. The returned indices refer
+            to the caller's units and are consumed before the next update.
+          </p>
+          <p class="Pp">
+            Definition at line <b>112</b> of file <b>agreement.c</b>.
+          </p>
+          <pre>115                                                      {
+116   caption_range_t committed = {0};
+117   if (count &gt; CAPTION_MAX_UNITS ||
+118       (state-&gt;received &amp;&amp; (audio_end_ms &lt; state-&gt;audio_end_ms ||
+119                            (!final &amp;&amp; audio_end_ms == state-&gt;audio_end_ms))))
+120     return committed;
+121
+122   if (state-&gt;committed_count &gt; 0)
+123     committed.first = first_uncommitted(state, units, count);
+124
+125   const size_t remaining = count - committed.first;
+126   if (final) {
+127     committed.count = remaining;
+128   } else {
+129     while (committed.count &lt; remaining &amp;&amp;
+130            committed.count &lt; state-&gt;pending_count &amp;&amp;
+131            same_unit(&amp;state-&gt;pending[committed.count],
+132                      &amp;units[committed.first + committed.count]))
+133       ++committed.count;
+134   }
+135
+136   const size_t next = committed.first + committed.count;
+137   if (committed.count &gt; 0) {
+138     const size_t added = committed.count &lt; CAPTION_COMMITTED_TAIL
+139                              ? committed.count
+140                              : CAPTION_COMMITTED_TAIL;
+141     const size_t space = CAPTION_COMMITTED_TAIL - added;
+142     const size_t retained =
+143         state-&gt;committed_count &lt; space ? state-&gt;committed_count : space;
+144     memmove(state-&gt;committed_tail,
+145             state-&gt;committed_tail + state-&gt;committed_count - retained,
+146             retained * sizeof(caption_unit_t));
+147     memcpy(state-&gt;committed_tail + retained, units + next - added,
+148            added * sizeof(caption_unit_t));
+149     state-&gt;committed_count = retained + added;
+150   }
+151   state-&gt;pending_count = count - next;
+152   if (state-&gt;pending_count &gt; 0)
+153     memcpy(state-&gt;pending, &amp;units[next], state-&gt;pending_count * sizeof(*units));
+154   state-&gt;audio_end_ms = audio_end_ms;
+155   state-&gt;received = true;
+156   return committed;
+157 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>caption_agreement_t::audio_end_ms</b>,
+            <b>CAPTION_COMMITTED_TAIL</b>, <b>CAPTION_MAX_UNITS</b>,
+            <b>caption_agreement_t::committed_count</b>,
+            <b>caption_agreement_t::committed_tail</b>, <b
+            >caption_range_t::count</b>,
+            <b>caption_range_t::first</b>, <b>caption_agreement_t::pending</b>,
+            <b>caption_agreement_t::pending_count</b>, and
+            <b>caption_agreement_t::received</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>terminal_fd(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">terminal_fd(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">terminal_fd(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">terminal_fd - Terminal File Descriptors</p>
+        <p class="Pp">
+          <br />
+          - Terminal stream handles and file-descriptor adapters.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>reader.c</b>
+            <br />
+            For terminal fd reader, this is the live record that ties fp,
+            frame_height, frame_width, <b>line_buffer</b><b>
+              together. The owning code creates it, updates it while work is
+              active, and releases its handles and pointed-to storage before
+              freeing the record.
+            </b> file <b>writer.c</b>
+            <br />
+            terminal fd writer keeps the values that move through the subsystem:
+            fp. Some members are pointers into caller- or subsystem-owned
+            memory, so lifetime follows the API that populated them rather than
+            the struct copy itself. file
+            <b>reader.h</b>
+            <br />
+            Read ANSI ASCII frames from file descriptor, chunked by height. file
+            <b>writer.h</b>
+            <br />
+            Write ANSI ASCII frames to file descriptor.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>terminal_fd_reader_s</b>
+            <br />
+            struct <b>terminal_fd_writer_s</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>LINE_BUFFER_SIZE</b> 16384
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>terminal_fd_reader_s</b>
+            <b>terminal_fd_reader_t</b>
+            <br />
+            typedef struct <b>terminal_fd_writer_s</b> <b
+            >terminal_fd_writer_t</b>
+            <br />
+            typedef struct <b>terminal_fd_reader_s</b> <b
+            >terminal_fd_reader_t</b>
+            <br />
+            typedef struct <b>terminal_fd_writer_s</b> <b
+            >terminal_fd_writer_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>asciichat_error_t</b> <b>terminal_fd_reader_create</b> (int fd,
+            int frame_height, <b>terminal_fd_reader_t</b> **out)
+            <br />
+            Create a terminal FD reader from a file descriptor. <b
+            >asciichat_error_t</b>
+            <b>terminal_fd_reader_next</b> (<b>terminal_fd_reader_t</b> *reader,
+            char **out_frame)
+            <br />
+            Read next frame from file descriptor. void <b
+            >terminal_fd_reader_destroy</b>
+            (<b>terminal_fd_reader_t</b> *reader)
+            <br />
+            Destroy terminal FD reader. <b>asciichat_error_t</b>
+            <b>terminal_fd_writer_create</b> (int fd, <b
+            >terminal_fd_writer_t</b> **out)
+            <br />
+            Create a terminal FD writer to a file descriptor. <b
+            >asciichat_error_t</b>
+            <b>terminal_fd_writer_write</b> (<b>terminal_fd_writer_t</b> *<b
+            >writer</b>, const char *frame)
+            <br />
+            Write a frame to the file descriptor. void <b
+            >terminal_fd_writer_destroy</b>
+            (<b>terminal_fd_writer_t</b> *<b>writer</b>)
+            <br />
+            Destroy terminal FD writer.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_LINE_BUFFER_SIZE___16384">
+            <a class="permalink" href="#_define_LINE_BUFFER_SIZE___16384"
+            >#define LINE_BUFFER_SIZE 16384</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/terminal/fd/reader.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>reader.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>terminal_fd_reader_create()</b>, and
+            <b>terminal_fd_reader_next()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>terminal_fd_reader_s</b>
+            <b>terminal_fd_reader_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/terminal/fd/reader.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>reader.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>terminal_fd_reader_s</b>
+            <b>terminal_fd_reader_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/terminal/fd/reader.c</b>&gt;<b></b>
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>terminal_fd_writer_s</b>
+            <b>terminal_fd_writer_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/terminal/fd/writer.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>writer.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>terminal_fd_writer_s</b>
+            <b>terminal_fd_writer_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/terminal/fd/writer.c</b>&gt;<b></b>
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> terminal_fd_reader_create (int fd, int
+            frame_height, <b>terminal_fd_reader_t</b> ** out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/terminal/fd/reader.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>fd</i> File descriptor to read from (e.g., STDIN_FILENO, open
+            file)
+            <br />
+            <i>frame_height</i> Number of lines per frame (required - used for
+            frame boundaries)
+            <br />
+            <i>out</i> Pointer to store reader context
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">ASCIICHAT_OK on success</div>
+          <p class="Pp">
+            Width is auto-detected from the first frame's line length.
+          </p>
+          <p class="Pp">
+            Definition at line <b>39</b> of file <b>reader.c</b>.
+          </p>
+          <pre>40                                                                         {
+41   if (fd &lt; 0 || frame_height &lt;= 0 || !out) {
+42     return SET_ERRNO(ERROR_INVALID_PARAM,
+43                      &quot;Invalid reader parameters: fd=%d, height=%d, output=%p&quot;,
+44                      fd, frame_height, (void *)out);
+45   }
+46
+47   FILE *fp = platform_fdopen(&quot;terminal_fd_reader&quot;, fd, &quot;r&quot;);
+48   if (!fp) {
+49     return SET_ERRNO_SYS(ERROR_INVALID_PARAM, &quot;fdopen failed for FD %d&quot;, fd);
+50   }
+51
+52   terminal_fd_reader_t *reader =
+53       SAFE_CALLOC(1, sizeof(*reader), terminal_fd_reader_t *);
+54   reader-&gt;fp = fp;
+55   reader-&gt;frame_height = frame_height;
+56   reader-&gt;frame_width = 0; // Will be detected from first frame
+57   reader-&gt;line_buffer = SAFE_MALLOC(LINE_BUFFER_SIZE, char *);
+58   reader-&gt;line_buffer_size = LINE_BUFFER_SIZE;
+59   reader-&gt;eof_reached = false;
+60   reader-&gt;first_frame_processed = false;
+61
+62   log_debug(&quot;created with fd=%d, frame height %d (width auto-detect)&quot;, fd,
+63             frame_height);
+64   *out = reader;
+65   return ASCIICHAT_OK;
+66 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>terminal_fd_reader_s::eof_reached</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>terminal_fd_reader_s::first_frame_processed</b>,
+            <b>terminal_fd_reader_s::fp</b>, <b
+            >terminal_fd_reader_s::frame_height</b>,
+            <b>terminal_fd_reader_s::frame_width</b>,
+            <b>terminal_fd_reader_s::line_buffer</b>, <b>LINE_BUFFER_SIZE</b>,
+            <b>terminal_fd_reader_s::line_buffer_size</b>, <b>log_debug</b>,
+            <b>SAFE_CALLOC</b>, <b>SAFE_MALLOC</b>, <b>SET_ERRNO</b>, and
+            <b>SET_ERRNO_SYS</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_terminal_fd_reader_destroy_(">
+            <a class="permalink" href="#void_terminal_fd_reader_destroy_("
+            >void terminal_fd_reader_destroy (<b>terminal_fd_reader_t</b> *
+              reader)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/terminal/fd/reader.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>reader</i> Reader context to destroy</div>
+          <p class="Pp">
+            Definition at line <b>162</b> of file <b>reader.c</b>.
+          </p>
+          <pre>162                                                               {
+163   if (!reader)
+164     return;
+165   if (reader-&gt;fp) {
+166     fclose(reader-&gt;fp);
+167     reader-&gt;fp = NULL;
+168   }
+169   SAFE_FREE(reader-&gt;line_buffer);
+170   SAFE_FREE(reader);
+171 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>terminal_fd_reader_s::fp</b>,
+            <b>terminal_fd_reader_s::line_buffer</b>, and <b>SAFE_FREE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> terminal_fd_reader_next (<b
+            >terminal_fd_reader_t</b> * reader, char ** out_frame)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/terminal/fd/reader.c</b>&gt;<b>Reads
+            </b>frame_height<b>
+              lines from the FD and returns them as a single frame string.
+              Returns NULL in out_frame when EOF is reached.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>reader</i> Reader context
+            <br />
+            <i>out_frame</i> Pointer to store frame data (NULL when EOF, must
+            free with SAFE_FREE)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">ASCIICHAT_OK on success (including EOF)</div>
+          <p class="Pp">
+            Definition at line <b>68</b> of file <b>reader.c</b>.
+          </p>
+          <pre>69                                                             {
+70   if (!reader || !out_frame) {
+71     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid parameters&quot;);
+72   }
+73
+74   if (reader-&gt;eof_reached) {
+75     *out_frame = NULL;
+76     return ASCIICHAT_OK; // EOF, but no error
+77   }
+78
+79   // Allocate buffer for complete frame (frame_height lines)
+80   // Estimate: 16KB per line should be enough for ANSI + ASCII
+81   size_t frame_capacity = reader-&gt;frame_height * LINE_BUFFER_SIZE;
+82   char *frame_data = SAFE_MALLOC(frame_capacity, char *);
+83   size_t frame_pos = 0;
+84
+85   // Read exactly frame_height lines from FD
+86   for (int line_num = 0; line_num &lt; reader-&gt;frame_height; line_num++) {
+87     // Read one line from FD
+88     char *line =
+89         fgets(reader-&gt;line_buffer, (int)reader-&gt;line_buffer_size, reader-&gt;fp);
+90
+91     if (!line) {
+92       // EOF reached
+93       reader-&gt;eof_reached = true;
+94
+95       // If we read some lines but not a complete frame, that's ok - return
+96       // partial
+97       if (frame_pos &gt; 0) {
+98         log_debug(&quot;EOF reached after %d/%d lines, returning partial frame&quot;,
+99                   line_num, reader-&gt;frame_height);
+100         // Remove trailing newline from last line if present
+101         if (frame_pos &gt; 0 &amp;&amp; frame_data[frame_pos - 1] == '\n') {
+102           frame_pos--;
+103         }
+104         frame_data[frame_pos] = '\0';
+105         *out_frame = frame_data;
+106         return ASCIICHAT_OK;
+107       }
+108
+109       SAFE_FREE(frame_data);
+110       *out_frame = NULL;
+111       return ASCIICHAT_OK; // EOF
+112     }
+113
+114     // Append line to frame
+115     size_t line_len = strlen(line);
+116     if (frame_pos + line_len &gt;= frame_capacity) {
+117       log_warn(&quot;frame buffer overflow, line %d too large&quot;, line_num);
+118       // Realloc and continue
+119       frame_capacity *= 2;
+120       char *new_frame = SAFE_MALLOC(frame_capacity, char *);
+121       memcpy(new_frame, frame_data, frame_pos);
+122       SAFE_FREE(frame_data);
+123       frame_data = new_frame;
+124     }
+125
+126     memcpy(frame_data + frame_pos, line, line_len);
+127     frame_pos += line_len;
+128   }
+129
+130   // Remove trailing newline from last line (we'll add it back in display)
+131   if (frame_pos &gt; 0 &amp;&amp; frame_data[frame_pos - 1] == '\n') {
+132     frame_pos--;
+133   }
+134   frame_data[frame_pos] = '\0';
+135
+136   // Detect frame width from first frame (count visible chars in first line)
+137   if (!reader-&gt;first_frame_processed &amp;&amp; frame_pos &gt; 0) {
+138     reader-&gt;first_frame_processed = true;
+139
+140     // Find first line by looking for newline
+141     char *first_newline = strchr(frame_data, '\n');
+142     if (first_newline) {
+143       // Null-terminate first line temporarily for width calculation
+144       char saved_char = *first_newline;
+145       *first_newline = '\0';
+146       reader-&gt;frame_width = display_width(frame_data);
+147       *first_newline = saved_char; // Restore
+148     } else {
+149       // Only one line in frame, use it for width
+150       reader-&gt;frame_width = display_width(frame_data);
+151     }
+152
+153     log_info(&quot;detected frame width %d from first frame&quot;, reader-&gt;frame_width);
+154   }
+155
+156   *out_frame = frame_data;
+157   log_debug_every(NS_PER_SEC_INT, &quot;read frame (%zu bytes, %dx%d)&quot;, frame_pos,
+158                   reader-&gt;frame_width, reader-&gt;frame_height);
+159   return ASCIICHAT_OK;
+160 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>display_width()</b>,
+            <b>terminal_fd_reader_s::eof_reached</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>terminal_fd_reader_s::first_frame_processed</b>,
+            <b>terminal_fd_reader_s::fp</b>, <b
+            >terminal_fd_reader_s::frame_height</b>,
+            <b>terminal_fd_reader_s::frame_width</b>,
+            <b>terminal_fd_reader_s::line_buffer</b>, <b>LINE_BUFFER_SIZE</b>,
+            <b>terminal_fd_reader_s::line_buffer_size</b>, <b>log_debug</b>,
+            <b>log_debug_every</b>, <b>log_info</b>, <b>log_warn</b>,
+            <b>NS_PER_SEC_INT</b>, <b>SAFE_FREE</b>, <b>SAFE_MALLOC</b>, and
+            <b>SET_ERRNO</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> terminal_fd_writer_create (int fd,
+            <b>terminal_fd_writer_t</b> ** out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/terminal/fd/writer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>fd</i> File descriptor to write to (e.g., STDOUT_FILENO, open
+            file)
+            <br />
+            <i>out</i> Pointer to store writer context
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">ASCIICHAT_OK on success</div>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>writer.c</b>.
+          </p>
+          <pre>32                                                                         {
+33   if (fd &lt; 0 || !out) {
+34     return SET_ERRNO(ERROR_INVALID_PARAM,
+35                      &quot;Invalid writer parameters: fd=%d, output=%p&quot;, fd,
+36                      (void *)out);
+37   }
+38
+39   FILE *fp = platform_fdopen(&quot;terminal_fd_writer&quot;, fd, &quot;w&quot;);
+40   if (!fp) {
+41     return SET_ERRNO_SYS(ERROR_INVALID_PARAM, &quot;fdopen failed for FD %d&quot;, fd);
+42   }
+43
+44   terminal_fd_writer_t *writer =
+45       SAFE_CALLOC(1, sizeof(*writer), terminal_fd_writer_t *);
+46   writer-&gt;fp = fp;
+47
+48   log_debug(&quot;created with fd=%d&quot;, fd);
+49   *out = writer;
+50   return ASCIICHAT_OK;
+51 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>log_debug</b>, <b>SAFE_CALLOC</b>, <b>SET_ERRNO</b>,
+            <b>SET_ERRNO_SYS</b>, and <b>writer</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_terminal_fd_writer_destroy_(">
+            <a class="permalink" href="#void_terminal_fd_writer_destroy_("
+            >void terminal_fd_writer_destroy (<b>terminal_fd_writer_t</b> *
+              writer)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/terminal/fd/writer.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent"><i>writer</i> Writer context to destroy</div>
+          <p class="Pp">
+            Definition at line <b>75</b> of file <b>writer.c</b>.
+          </p>
+          <pre>75                                                               {
+76   if (!writer)
+77     return;
+78   if (writer-&gt;fp) {
+79     fclose(writer-&gt;fp);
+80     writer-&gt;fp = NULL;
+81   }
+82   SAFE_FREE(writer);
+83 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>SAFE_FREE</b>, and <b>writer</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> terminal_fd_writer_write (<b
+            >terminal_fd_writer_t</b> * writer, const char * frame)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/terminal/fd/writer.c</b>&gt;<b>Writes the frame
+              data followed by a newline. Frame should contain ANSI-colored
+              ASCII art, typically from rendering output.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>Parameters</b></p>
+          <div class="Bd-indent">
+            <i>writer</i> Writer context
+            <br />
+            <i>frame</i> Frame data to write (NULL is no-op)
+          </div>
+          <p class="Pp"><b>Returns</b></p>
+          <div class="Bd-indent">ASCIICHAT_OK on success</div>
+          <p class="Pp">
+            Definition at line <b>53</b> of file <b>writer.c</b>.
+          </p>
+          <pre>54                                                               {
+55   if (!writer) {
+56     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid writer context&quot;);
+57   }
+58
+59   if (!frame) {
+60     return ASCIICHAT_OK; // No-op for NULL frame
+61   }
+62
+63   // Write frame and newline
+64   asciichat_error_t err = stdout_writer_write(writer-&gt;fp, frame, strlen(frame));
+65   if (err != ASCIICHAT_OK)
+66     return err;
+67   err = stdout_writer_write(writer-&gt;fp, &quot;\n&quot;, 1);
+68   if (err != ASCIICHAT_OK)
+69     return err;
+70
+71   log_debug_every(NS_PER_SEC_INT, &quot;wrote frame (%zu bytes)&quot;, strlen(frame));
+72   return ASCIICHAT_OK;
+73 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>log_debug_every</b>, <b>NS_PER_SEC_INT</b>, <b>SET_ERRNO</b>,
+            <b>stdout_writer_write()</b>, and <b>writer</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

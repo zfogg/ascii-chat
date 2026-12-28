@@ -17,6 +17,8 @@ export function useUrlState<T>(
   });
   const current = useRef(value);
   const wasEnabled = useRef(enabled);
+  const migrateRef = useRef(migrateInitial);
+  migrateRef.current = migrateInitial;
   const update = useCallback(
     (action: SetStateAction<T>) => {
       const next = action instanceof Function ? action(current.current) : action;
@@ -34,7 +36,7 @@ export function useUrlState<T>(
     if (migrateLegacy) migrateLegacyUrlState();
     if (!wasEnabled.current) {
       const restored = readUrlValue(key, fallback, fragment, flat);
-      current.current = migrateInitial ? migrateInitial(restored) : restored;
+      current.current = migrateRef.current ? migrateRef.current(restored) : restored;
       setValue(current.current);
     }
     wasEnabled.current = true;
@@ -50,6 +52,6 @@ export function useUrlState<T>(
       window.removeEventListener("popstate", restore);
       window.removeEventListener("hashchange", restore);
     };
-  }, [key, fragment, fallback, enabled, migrateInitial, migrateLegacy, flat]);
+  }, [key, fragment, fallback, enabled, migrateLegacy, flat]);
   return [value, update] as const;
 }

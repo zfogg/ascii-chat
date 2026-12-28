@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>digital_rain(3)</title>
   </head>
@@ -76,7 +48,16 @@
           <p class="Pp">
             <b>animation_t</b> <b>animation</b>
             <br />
-            Producer-owned animation clock. <b>uint64_t</b>
+            Producer-owned animation clock. <b>uint64_t</b> <b
+            >animation_frame</b>
+            <br />
+            Frame ordinal used with an explicit seed. <b>uint64_t</b> <b
+            >column_stream</b>
+            <br />
+            Repeatable per-column parameter stream. <b>uint64_t</b> <b
+            >glyph_stream</b>
+            <br />
+            Repeatable per-cell glyph changes. <b>uint64_t</b>
             <b>animation_timestamp_ns</b>
             <br />
             <b>digital_rain_column_t</b> * <b>columns</b>
@@ -103,14 +84,44 @@
             <br />
             Matrix green B component. float <b>cursor_brightness</b>
             <br />
-            Cursor brightness multiplier. <b>bool</b> <b>rainbow_mode</b>
+            Cursor brightness multiplier. bool <b>rainbow_mode</b>
             <br />
-            True if rainbow color cycling is enabled. <b>bool</b>
-            <b>first_frame</b>
+            True if rainbow color cycling is enabled. bool <b>first_frame</b>
             <br />
             True if this is the first frame. float * <b>previous_brightness</b>
             <br />
-            Previous frame brightness (for smoothing).
+            Previous frame brightness (for smoothing). bool <b
+            >has_subject_masks</b>
+            <br />
+            True when RGB subject/face masks are populated. bool <b
+            >bg_initialized</b>
+            <br />
+            True after background RGB model is seeded. float * <b>bg_r</b>
+            <br />
+            Background model R channel (num_columns * num_rows). float * <b
+            >bg_g</b>
+            <br />
+            Background model G channel (num_columns * num_rows). float * <b
+            >bg_b</b>
+            <br />
+            Background model B channel (num_columns * num_rows). float * <b
+            >cell_luma</b>
+            <br />
+            Per-cell luminance workspace. float * <b>subject_mask</b>
+            <br />
+            Smoothed foreground/body mask [0..1]. float * <b>face_mask</b>
+            <br />
+            Smoothed face clarity mask [0..1]. float * <b>edge_mask</b>
+            <br />
+            Per-cell Sobel edge magnitude [0..1]. float * <b>mask_scratch</b>
+            <br />
+            Separable blur scratch workspace. <b>face_follow_rect_t</b>
+            <b>tracked_face</b>
+            <br />
+            Smoothed primary tracked face box. float <b
+            >tracked_face_strength</b>
+            <br />
+            Decaying confidence [0..1] for tracked face.
             <br />
           </p>
         </section>
@@ -120,13 +131,12 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Digital rain effect context.</p>
         <p class="Pp">
           Maintains state for the entire digital rain effect across frames.
           Tracks column states and effect parameters.
         </p>
         <p class="Pp">
-          Definition at line <b>72</b> of file <b>digital_rain.h</b>.
+          Definition at line <b>95</b> of file <b>digital_rain.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -136,9 +146,8 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>animation_t</b> digital_rain::animation</h2>
-          <p class="Pp">Producer-owned animation clock.</p>
           <p class="Pp">
-            Definition at line <b>73</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>96</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_apply()</b>,
@@ -147,13 +156,22 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> digital_rain::animation_frame</h2>
+          <p class="Pp">
+            Definition at line <b>97</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>digital_rain_apply()</b>, and
+            <b>digital_rain_reset()</b>.
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="float_digital_rain::animation_speed">
             <a class="permalink" href="#float_digital_rain::animation_speed"
             >float digital_rain::animation_speed</a>
           </h2>
-          <p class="Pp">Overall animation speed multiplier.</p>
           <p class="Pp">
-            Definition at line <b>84</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>110</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_apply()</b>, and
@@ -165,7 +183,7 @@
             <b>uint64_t</b> digital_rain::animation_timestamp_ns
           </h2>
           <p class="Pp">
-            Definition at line <b>74</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>100</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_apply()</b>, and
@@ -173,13 +191,52 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="float*_digital_rain::bg_b">
+            <a class="permalink" href="#float*_digital_rain::bg_b"
+            >float* digital_rain::bg_b</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>128</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float*_digital_rain::bg_g">
+            <a class="permalink" href="#float*_digital_rain::bg_g"
+            >float* digital_rain::bg_g</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>127</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_digital_rain::bg_initialized">
+            <a class="permalink" href="#bool_digital_rain::bg_initialized"
+            >bool digital_rain::bg_initialized</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>125</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float*_digital_rain::bg_r">
+            <a class="permalink" href="#float*_digital_rain::bg_r"
+            >float* digital_rain::bg_r</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>126</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="float_digital_rain::brightness_decay">
             <a class="permalink" href="#float_digital_rain::brightness_decay"
             >float digital_rain::brightness_decay</a>
           </h2>
-          <p class="Pp">Brightness smoothing factor (0-1).</p>
           <p class="Pp">
-            Definition at line <b>83</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>109</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>, and
@@ -187,52 +244,69 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>uint8_t</b> digital_rain::color_b</h2>
-          <p class="Pp">Matrix green B component.</p>
+          <h2 class="Ss" id="float*_digital_rain::cell_luma">
+            <a class="permalink" href="#float*_digital_rain::cell_luma"
+            >float* digital_rain::cell_luma</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>89</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>129</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> digital_rain::color_b</h2>
+          <p class="Pp">
+            Definition at line <b>115</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>,
-            <b>digital_rain_render_at()</b>, and
-            <b>digital_rain_set_color()</b>.
+            <b>digital_rain_render_at()</b>, and <b
+            >digital_rain_set_color()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> digital_rain::color_g</h2>
-          <p class="Pp">Matrix green G component.</p>
           <p class="Pp">
-            Definition at line <b>88</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>114</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>,
-            <b>digital_rain_render_at()</b>, and
-            <b>digital_rain_set_color()</b>.
+            <b>digital_rain_render_at()</b>, and <b
+            >digital_rain_set_color()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> digital_rain::color_r</h2>
-          <p class="Pp">Matrix green R component.</p>
           <p class="Pp">
-            Definition at line <b>87</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>113</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>,
-            <b>digital_rain_render_at()</b>, and
-            <b>digital_rain_set_color()</b>.
+            <b>digital_rain_render_at()</b>, and <b
+            >digital_rain_set_color()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> digital_rain::column_stream</h2>
+          <p class="Pp">
+            Definition at line <b>98</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>digital_rain_init()</b>, and
+            <b>digital_rain_resize()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>digital_rain_column_t</b>* digital_rain::columns
           </h2>
-          <p class="Pp">Per-column state array.</p>
           <p class="Pp">
-            Definition at line <b>75</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>101</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>digital_rain_destroy()</b>, and
-            <b>digital_rain_init()</b>.
+            Referenced by <b>digital_rain_destroy()</b>,
+            <b>digital_rain_init()</b>, <b>digital_rain_render_at()</b>, and
+            <b>digital_rain_resize()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -240,49 +314,102 @@
             <a class="permalink" href="#float_digital_rain::cursor_brightness"
             >float digital_rain::cursor_brightness</a>
           </h2>
-          <p class="Pp">Cursor brightness multiplier.</p>
           <p class="Pp">
-            Definition at line <b>90</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>116</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float*_digital_rain::edge_mask">
+            <a class="permalink" href="#float*_digital_rain::edge_mask"
+            >float* digital_rain::edge_mask</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>132</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float*_digital_rain::face_mask">
+            <a class="permalink" href="#float*_digital_rain::face_mask"
+            >float* digital_rain::face_mask</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>131</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_digital_rain::fall_speed">
             <a class="permalink" href="#float_digital_rain::fall_speed"
             >float digital_rain::fall_speed</a>
           </h2>
-          <p class="Pp">Base fall speed multiplier.</p>
           <p class="Pp">
-            Definition at line <b>81</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>107</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>digital_rain_init()</b>, and
+            Referenced by <b>digital_rain_init()</b>,
+            <b>digital_rain_render_at()</b>, and
             <b>digital_rain_set_fall_speed()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> digital_rain::first_frame</h2>
-          <p class="Pp">True if this is the first frame.</p>
+          <h2 class="Ss" id="bool_digital_rain::first_frame">
+            <a class="permalink" href="#bool_digital_rain::first_frame"
+            >bool digital_rain::first_frame</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>94</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>120</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>,
             <b>digital_rain_render_at()</b>, and <b>digital_rain_reset()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> digital_rain::glyph_stream</h2>
+          <p class="Pp">
+            Definition at line <b>99</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_init()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_digital_rain::has_subject_masks">
+            <a class="permalink" href="#bool_digital_rain::has_subject_masks"
+            >bool digital_rain::has_subject_masks</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>124</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>digital_rain_render_at()</b>, and
+            <b>digital_rain_update_subject()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float*_digital_rain::mask_scratch">
+            <a class="permalink" href="#float*_digital_rain::mask_scratch"
+            >float* digital_rain::mask_scratch</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>133</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="int_digital_rain::num_columns">
             <a class="permalink" href="#int_digital_rain::num_columns"
             >int digital_rain::num_columns</a>
           </h2>
-          <p class="Pp">Number of columns in grid.</p>
           <p class="Pp">
-            Definition at line <b>76</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>102</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>,
-            <b>digital_rain_render_at()</b>, and <b>digital_rain_reset()</b>.
+            <b>digital_rain_render_at()</b>, <b>digital_rain_reset()</b>,
+            <b>digital_rain_resize()</b>, <b>digital_rain_update_subject()</b>,
+            and
+            <b>mirror_convert_frame()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -290,13 +417,15 @@
             <a class="permalink" href="#int_digital_rain::num_rows"
             >int digital_rain::num_rows</a>
           </h2>
-          <p class="Pp">Number of rows in grid.</p>
           <p class="Pp">
-            Definition at line <b>77</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>103</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>digital_rain_init()</b>, and
-            <b>digital_rain_reset()</b>.
+            Referenced by <b>digital_rain_init()</b>,
+            <b>digital_rain_render_at()</b>, <b>digital_rain_reset()</b>,
+            <b>digital_rain_resize()</b>, <b>digital_rain_update_subject()</b>,
+            and
+            <b>mirror_convert_frame()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -306,21 +435,22 @@
               href="#float*_digital_rain::previous_brightness"
             >float* digital_rain::previous_brightness</a>
           </h2>
-          <p class="Pp">Previous frame brightness (for smoothing).</p>
           <p class="Pp">
-            Definition at line <b>95</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>121</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_destroy()</b>,
-            <b>digital_rain_init()</b>, <b>digital_rain_render_at()</b>, and
-            <b>digital_rain_reset()</b>.
+            <b>digital_rain_init()</b>, <b>digital_rain_reset()</b>, and
+            <b>digital_rain_resize()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> digital_rain::rainbow_mode</h2>
-          <p class="Pp">True if rainbow color cycling is enabled.</p>
+          <h2 class="Ss" id="bool_digital_rain::rainbow_mode">
+            <a class="permalink" href="#bool_digital_rain::rainbow_mode"
+            >bool digital_rain::rainbow_mode</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>91</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>117</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>,
@@ -333,28 +463,58 @@
             <a class="permalink" href="#float_digital_rain::raindrop_length"
             >float digital_rain::raindrop_length</a>
           </h2>
-          <p class="Pp">Length of each raindrop (in cells).</p>
           <p class="Pp">
-            Definition at line <b>82</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>108</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>digital_rain_init()</b>, and
+            Referenced by <b>digital_rain_init()</b>,
+            <b>digital_rain_render_at()</b>, and
             <b>digital_rain_set_raindrop_length()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float*_digital_rain::subject_mask">
+            <a class="permalink" href="#float*_digital_rain::subject_mask"
+            >float* digital_rain::subject_mask</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>130</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="float_digital_rain::time">
             <a class="permalink" href="#float_digital_rain::time"
             >float digital_rain::time</a>
           </h2>
-          <p class="Pp">Current simulation time (accumulated).</p>
           <p class="Pp">
-            Definition at line <b>80</b> of file <b>digital_rain.h</b>.
+            Definition at line <b>106</b> of file <b>digital_rain.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>digital_rain_init()</b>,
             <b>digital_rain_render_at()</b>, and <b>digital_rain_reset()</b>.
           </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>face_follow_rect_t</b> digital_rain::tracked_face
+          </h2>
+          <p class="Pp">
+            Definition at line <b>134</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="float_digital_rain::tracked_face_strength">
+            <a
+              class="permalink"
+              href="#float_digital_rain::tracked_face_strength"
+            >float digital_rain::tracked_face_strength</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>135</b> of file <b>digital_rain.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>digital_rain_update_subject()</b>.</p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -367,7 +527,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

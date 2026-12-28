@@ -4,43 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ascii-chat(5)</title>
   </head>
@@ -81,19 +53,19 @@
           <dl class="Bl-tag">
             <dt><b>~/.config/ascii-chat/config.toml</b></dt>
             <dd>
-              Main configuration file in TOML format. See
-              <b>CONFIG.TOML FORMAT</b>
-              below for details. Default location on Linux/macOS is
-              <b>$XDG_CONFIG_HOME/ascii-chat/config.toml</b> (usually
+              Main configuration file in TOML format. JSON and YAML are also
+              supported. See <b>CONFIGURATION FILE FORMAT</b> below for details.
+              Default location on Linux/macOS is <b
+              >$XDG_CONFIG_HOME/ascii-chat/config.toml</b> (usually
               ~/.config/ascii-chat/config.toml). On Windows:
               %APPDATA%\ascii-chat\config.toml
             </dd>
             <dt><b>~/.config/ascii-chat/colors.toml</b></dt>
             <dd>
-              Color scheme configuration in TOML format. See
-              <b>COLORS.TOML FORMAT</b> below for details. Built-in color
-              schemes are available and can be selected with the
-              <b>--color-scheme</b> option.
+              Color scheme configuration in TOML format. See <b>COLORS.TOML
+                FORMAT</b>
+              below for details. Built-in color schemes are available and can be
+              selected with the <b>--color-scheme</b> option.
             </dd>
           </dl>
         </section>
@@ -105,15 +77,16 @@
           <dl class="Bl-tag">
             <dt><b>~/.ascii-chat/known_hosts</b></dt>
             <dd>
-              SSH-style host verification file. See
-              <b>KNOWN_HOSTS FORMAT</b> below for details. Stores server public
-              keys for TOFU (Trust On First Use) verification.
+              SSH-style host verification file. See <b>KNOWN_HOSTS FORMAT</b>
+              below for details. Stores server public keys for TOFU (Trust On
+              First Use) verification.
             </dd>
             <dt><b>/path/to/authorized_keys</b></dt>
             <dd>
               Client public key whitelist for server-side authentication. See
               <b>AUTHORIZED_KEYS FORMAT</b> below for details. Can be specified
-              with the <b>--client-keys</b> option on the server.
+              with the
+              <b>--client-keys</b> option on the server.
             </dd>
           </dl>
         </section>
@@ -124,15 +97,15 @@
           <dl class="Bl-tag">
             <dt><b>~/.ssh/id_ed25519</b></dt>
             <dd>
-              SSH Ed25519 private key. See
-              <b>SSH ED25519 PRIVATE KEY FORMAT</b> below for details. Used with
-              <b>--key</b> option for server identity.
+              SSH Ed25519 private key. See <b>SSH ED25519 PRIVATE KEY FORMAT</b>
+              below for details. Used with <b>--key</b> option for server
+              identity.
             </dd>
             <dt><b>~/.ssh/id_ed25519.pub</b></dt>
             <dd>
-              SSH Ed25519 public key. See
-              <b>SSH ED25519 PUBLIC KEY FORMAT</b> below for details. Used with
-              <b>--server-key</b> option for client-side server verification.
+              SSH Ed25519 public key. See <b>SSH ED25519 PUBLIC KEY FORMAT</b>
+              below for details. Used with <b>--server-key</b> option for
+              client-side server verification.
             </dd>
           </dl>
         </section>
@@ -150,14 +123,25 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="CONFIG.TOML_FORMAT">
-          <a class="permalink" href="#CONFIG.TOML_FORMAT">CONFIG.TOML FORMAT</a>
+        <h1 class="Sh" id="CONFIGURATION_FILE_FORMAT">
+          <a class="permalink" href="#CONFIGURATION_FILE_FORMAT"
+          >CONFIGURATION FILE FORMAT</a>
         </h1>
         <p class="Pp">
-          The main configuration file uses TOML (Tom's Obvious, Minimal
-          Language) syntax. Configuration files are searched in order and merged
-          together (cascade semantics). This means multiple config files can be
-          used, with user config taking precedence over system defaults.
+          The main configuration file supports TOML, JSON, and YAML. Automatic
+          discovery looks for <b>config.toml</b>, <b>config.json</b>,
+          <b>config.yaml</b>, or <b>config.yml</b>. Discovered files with the
+          same extension are merged, with user settings taking precedence over
+          system settings.
+        </p>
+        <p class="Pp">
+          Automatic discovery requires the same extension across all
+          configuration directories. Startup fails if it finds different
+          extensions, even in separate directories. For example, <b
+          >config.toml</b> in a user directory conflicts with <b>config.json</b>
+          in a system directory.
+          <b>config.yaml</b> and <b>config.yml</b> also conflict with each
+          other.
         </p>
         <section class="Ss">
           <h2 class="Ss" id="Search_Order">
@@ -239,24 +223,81 @@
           </dl>
         </section>
         <section class="Ss">
+          <h2 class="Ss" id="Mode-Specific_Settings">
+            <a class="permalink" href="#Mode-Specific_Settings"
+            >Mode-Specific Settings</a>
+          </h2>
+          <p class="Pp">
+            Prefix a section with a mode name to apply its settings in that
+            mode. Supported names are <b>server</b>, <b>client</b>, <b
+            >mirror</b>,
+            <b>discovery</b>, <b>discovery-service</b>, <b>mcp-server</b>, and
+            <b>api-server</b>. Use <b>discovery</b> for the mode selected when
+            no explicit mode is given.
+          </p>
+          <p class="Pp">
+            Within each file, a mode-specific setting overrides the same setting
+            in the shared section. Other settings still come from the shared
+            section when present. A mode-specific section can also stand alone.
+            Settings absent from all applicable sections in all loaded files use
+            the program defaults, subject to environment and command-line
+            overrides.
+          </p>
+          <p class="Pp">
+            In this TOML example, server mode uses port 28224 and client mode
+            uses the shared port 27224. Both use compression level 3.
+          </p>
+          <pre>[network]
+port = 27224
+compression_level = 3
+[server.network]
+port = 28224
+</pre>
+          <p class="Pp">
+            Use nested objects in JSON or nested mappings in YAML:
+          </p>
+          <pre>{
+<br/>
+  &quot;network&quot;: {&quot;port&quot;: 27224, &quot;compression_level&quot;: 3},
+<br/>
+  &quot;server&quot;: {&quot;network&quot;: {&quot;port&quot;: 28224}}
+}
+</pre>
+          <pre>network:
+<br/>
+  port: 27224
+<br/>
+  compression_level: 3
+server:
+<br/>
+  network:
+<br/>
+    port: 28224
+</pre>
+          <p class="Pp">
+            The usual precedence between files still applies. A shared value in
+            a higher-priority file can override a mode-specific value from a
+            lower-priority file. Environment variables override file settings,
+            and command-line options take highest precedence.
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss" id="Common_Options">
             <a class="permalink" href="#Common_Options">Common Options</a>
           </h2>
           <p class="Pp">
             Options in config.toml are case-sensitive and use underscores for
-            word separation (e.g.,
-            <b>compression_level</b> not <b>compressionLevel</b> ). Boolean
-            values are <b>true</b> or <b>false</b> (lowercase). Lists are TOML
-            arrays:
-            <b>[item1, item2, item3]</b>
+            word separation (e.g., <b>compression_level</b> not <b
+            >compressionLevel</b>
+            ). Boolean values are <b>true</b> or <b>false</b> (lowercase). Lists
+            are TOML arrays: <b>[item1, item2, item3]</b>
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Example_Section">
             <a class="permalink" href="#Example_Section">Example Section</a>
           </h2>
-          <pre>
-[network]
+          <pre>[network]
 compression_level = 3                 # zstd level (1-9)
 discovery = false                     # Enable discovery session registration
 [terminal]
@@ -278,9 +319,9 @@ encrypt = true                        # Enable end-to-end encryption</pre>
           only the first matching color scheme file in the search path is loaded
           (user schemes take precedence over system-wide defaults). This file is
           optional; ascii-chat includes several built-in color schemes that can
-          be selected with the
-          <b>--color-scheme</b> command-line option. Custom color schemes are
-          stored alongside config.toml using the same search path.
+          be selected with the <b>--color-scheme</b> command-line option. Custom
+          color schemes are stored alongside config.toml using the same search
+          path.
         </p>
         <section class="Ss">
           <h2 class="Ss" id="Structure~2">
@@ -301,21 +342,15 @@ encrypt = true                        # Enable end-to-end encryption</pre>
           </h2>
           <p class="Pp">Eight color slots are supported:</p>
           <dl class="Bl-tag">
-            <dt id="dev">
-              <a class="permalink" href="#dev"><b>dev</b></a>
-            </dt>
+            <dt id="dev"><a class="permalink" href="#dev"><b>dev</b></a></dt>
             <dd>Development/trace level messages (lowest severity)</dd>
             <dt id="debug">
               <a class="permalink" href="#debug"><b>debug</b></a>
             </dt>
             <dd>Debug level messages</dd>
-            <dt id="warn">
-              <a class="permalink" href="#warn"><b>warn</b></a>
-            </dt>
+            <dt id="warn"><a class="permalink" href="#warn"><b>warn</b></a></dt>
             <dd>Warning level messages</dd>
-            <dt id="info">
-              <a class="permalink" href="#info"><b>info</b></a>
-            </dt>
+            <dt id="info"><a class="permalink" href="#info"><b>info</b></a></dt>
             <dd>Information level messages</dd>
             <dt id="error">
               <a class="permalink" href="#error"><b>error</b></a>
@@ -325,9 +360,7 @@ encrypt = true                        # Enable end-to-end encryption</pre>
               <a class="permalink" href="#fatal"><b>fatal</b></a>
             </dt>
             <dd>Fatal error messages (highest severity)</dd>
-            <dt id="grey">
-              <a class="permalink" href="#grey"><b>grey</b></a>
-            </dt>
+            <dt id="grey"><a class="permalink" href="#grey"><b>grey</b></a></dt>
             <dd>Auxiliary and metadata text</dd>
             <dt id="reset">
               <a class="permalink" href="#reset"><b>reset</b></a>
@@ -349,8 +382,7 @@ encrypt = true                        # Enable end-to-end encryption</pre>
           <h2 class="Ss" id="Example_Structure">
             <a class="permalink" href="#Example_Structure">Example Structure</a>
           </h2>
-          <pre>
-[scheme]
+          <pre>[scheme]
 name = &quot;custom&quot;
 description = &quot;My custom color scheme&quot;
 [colors.dark]
@@ -388,9 +420,7 @@ reset  = &quot;#000000&quot;</pre>
               Soft pastel colors (default) - auto-adapts to dark/light
               backgrounds
             </dd>
-            <dt id="nord">
-              <a class="permalink" href="#nord"><b>nord</b></a>
-            </dt>
+            <dt id="nord"><a class="permalink" href="#nord"><b>nord</b></a></dt>
             <dd>
               Arctic, muted Nord theme - auto-adapts to dark/light backgrounds
             </dd>
@@ -436,9 +466,10 @@ reset  = &quot;#000000&quot;</pre>
           in TOFU (Trust On First Use) identity verification. The known_hosts
           file is searched across multiple standard locations using append
           semantics, meaning entries from all matching files are combined
-          together. The file uses the same search paths as config.toml (see
-          <b>CONFIG.TOML FORMAT</b> above for details). On Unix/macOS, this
-          includes ~/.config/ascii-chat/known_hosts,
+          together. The file uses the same search paths as config.toml (see <b
+          >CONFIGURATION FILE FORMAT</b>
+          above for details). On Unix/macOS, this includes
+          ~/.config/ascii-chat/known_hosts,
           /opt/homebrew/etc/ascii-chat/known_hosts,
           /usr/local/etc/ascii-chat/known_hosts, and
           /etc/ascii-chat/known_hosts. On Windows,
@@ -452,8 +483,7 @@ reset  = &quot;#000000&quot;</pre>
           <p class="Pp">
             Each line represents a single identity entry with the format:
           </p>
-          <pre>
-&lt;address&gt; &lt;key-type&gt; &lt;public-key&gt; [comment]</pre>
+          <pre>&lt;address&gt; &lt;key-type&gt; &lt;public-key&gt; [comment]</pre>
           <p class="Pp">Where:</p>
           <dl class="Bl-tag">
             <dt><b>&lt;address&gt;</b></dt>
@@ -487,8 +517,7 @@ reset  = &quot;#000000&quot;</pre>
         </section>
         <section class="Ss">
           <h2 class="Ss">Example File</h2>
-          <pre>
-192.0.2.1:27224 x25519 a1b2c3d4e5f6g7h8 ascii-chat-server
+          <pre>192.0.2.1:27224 x25519 a1b2c3d4e5f6g7h8 ascii-chat-server
 example.com:27224 x25519 f8e7d6c5b4a39291 example-prod-server
 [2001:db8::1]:27224 x25519 1a2b3c4d5e6f7g8h ipv6-server
 10.0.0.5:8080 no-identity temp-test-server</pre>
@@ -536,8 +565,7 @@ example.com:27224 x25519 f8e7d6c5b4a39291 example-prod-server
         </section>
         <section class="Ss">
           <h2 class="Ss">Example File</h2>
-          <pre>
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIzTVYwABZIE2mOEZzzV3 alice@workstation
+          <pre>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIzTVYwABZIE2mOEZzzV3 alice@workstation
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIa0HxPmBfLjp3WkNXx bob@laptop
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIsK4L9NjTqZWF2bxVp charlie@device</pre>
         </section>
@@ -597,8 +625,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIsK4L9NjTqZWF2bxVp charlie@device</pre>
           <h2 class="Ss" id="Example">
             <a class="permalink" href="#Example">Example</a>
           </h2>
-          <pre>
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIzTVYwABZIE2mOEZzzV3 user@example.com</pre>
+          <pre>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIzTVYwABZIE2mOEZzzV3 user@example.com</pre>
         </section>
       </section>
       <section class="Sh">
@@ -614,8 +641,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIzTVYwABZIE2mOEZzzV3 user@example.com</pre>
           <h2 class="Ss" id="File_Structure">
             <a class="permalink" href="#File_Structure">File Structure</a>
           </h2>
-          <pre>
------BEGIN OPENSSH PRIVATE KEY-----
+          <pre>-----BEGIN OPENSSH PRIVATE KEY-----
 &lt;base64-encoded-data&gt;
 -----END OPENSSH PRIVATE KEY-----</pre>
         </section>
@@ -626,9 +652,9 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIzTVYwABZIE2mOEZzzV3 user@example.com</pre>
           <p class="Pp">
             Private keys can be optionally encrypted with a passphrase.
             ascii-chat will prompt for the passphrase if the key is encrypted.
-            Use the passphrase parameter or environment variable
-            <b>ASCII_CHAT_KEY_PASSWORD</b> (not recommended - use
-            <b>ssh-agent</b> instead).
+            Use the passphrase parameter or environment variable <b
+            >ASCII_CHAT_KEY_PASSWORD</b>
+            (not recommended - use <b>ssh-agent</b> instead).
           </p>
         </section>
         <section class="Ss">
@@ -642,8 +668,9 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIzTVYwABZIE2mOEZzzV3 user@example.com</pre>
           <p class="Pp">
             ascii-chat requires SSH key files to have restrictive permissions
             (0600 or 0400). If permissions are more permissive, ascii-chat will
-            refuse to use the key and return an error. Run
-            <b>chmod 600 ~/.ssh/id_ed25519</b> to fix the permissions.
+            refuse to use the key and return an error. Run <b>chmod 600
+              ~/.ssh/id_ed25519</b>
+            to fix the permissions.
           </p>
         </section>
         <section class="Ss">
@@ -651,9 +678,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIzTVYwABZIE2mOEZzzV3 user@example.com</pre>
             <a class="permalink" href="#Usage~3">Usage</a>
           </h2>
           <dl class="Bl-tag">
-            <dt id="key">
-              <a class="permalink" href="#key"><b>--key</b></a>
-            </dt>
+            <dt id="key"><a class="permalink" href="#key"><b>--key</b></a></dt>
             <dd>Server identity key (specifies private key path)</dd>
           </dl>
         </section>
@@ -670,8 +695,7 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIzTVYwABZIE2mOEZzzV3 user@example.com</pre>
           <h2 class="Ss" id="Format~2">
             <a class="permalink" href="#Format~2">Format</a>
           </h2>
-          <pre>
------BEGIN PGP PUBLIC KEY BLOCK-----
+          <pre>-----BEGIN PGP PUBLIC KEY BLOCK-----
 Version: GnuPG v2.X
 &lt;base64-encoded-key-data&gt;
 -----END PGP PUBLIC KEY BLOCK-----</pre>
@@ -730,8 +754,7 @@ Version: GnuPG v2.X
           <h2 class="Ss" id="Example~2">
             <a class="permalink" href="#Example~2">Example</a>
           </h2>
-          <pre>
---server-key gpg:ABCD1234
+          <pre>--server-key gpg:ABCD1234
 --server-key gpg:ABCD1234567890EF</pre>
         </section>
       </section>
@@ -745,7 +768,6 @@ Version: GnuPG v2.X
         <h1 class="Sh" id="AUTHOR">
           <a class="permalink" href="#AUTHOR">AUTHOR</a>
         </h1>
-        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SEE_ALSO">
@@ -767,7 +789,7 @@ Version: GnuPG v2.X
           <a class="permalink" href="#LICENSE">LICENSE</a>
         </h1>
         <p class="Pp"><b>ascii-chat</b> is licensed under the MIT License.</p>
-        <p class="Pp">Copyright (c) 2013-@COPYRIGHT_YEAR_END@ Zachary Fogg</p>
+        <p class="Pp">Copyright (c) 2013-2026 Zachary Fogg</p>
         <p class="Pp">
           Permission is hereby granted, free of charge, to any person obtaining
           a copy of this software and associated documentation files (the
@@ -794,8 +816,8 @@ Version: GnuPG v2.X
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">2026-10-03</td>
-        <td class="foot-os">ascii-chat 0.11.33</td>
+        <td class="foot-date">2026-12-27</td>
+        <td class="foot-os">ascii-chat 0.17.49</td>
       </tr>
     </table>
   </body>

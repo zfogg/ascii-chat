@@ -71,6 +71,8 @@ ASCIICHAT_API asciichat_error_t term_renderer_set_zalgo(terminal_renderer_t *r,
 ASCIICHAT_API asciichat_error_t term_renderer_feed(terminal_renderer_t *r,
                                                    const char *ansi_frame,
                                                    size_t len);
+ASCIICHAT_API void term_renderer_set_plain_text(terminal_renderer_t *r,
+                                                bool plain_text);
 ASCIICHAT_API const uint8_t *term_renderer_pixels(terminal_renderer_t *r);
 ASCIICHAT_API int term_renderer_width_px(terminal_renderer_t *r);
 ASCIICHAT_API int term_renderer_height_px(terminal_renderer_t *r);

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>log_buffer_entry_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">log_buffer_entry_t - A single buffered log entry.</p>
+        <p class="Pp">
+          log_buffer_entry_t - Heap-backed message waiting for the logging
+          output thread.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -72,7 +47,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>use_stderr</b>
+            bool <b>use_stderr</b>
             <br />
             char * <b>message</b>
             <br />
@@ -85,9 +60,19 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">A single buffered log entry.</p>
         <p class="Pp">
-          Definition at line <b>123</b> of file <b>log/log.h</b>.
+          Heap-backed message waiting for the logging output thread
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          <b>message</b><b>
+            contains the formatted line and
+          </b><b>use_stderr</b><b>
+            preserves whether it should be written to stderr or stdout. The
+            entry owns the message pointer until it is consumed and freed.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>136</b> of file <b>log/log.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -101,13 +86,16 @@
             >char* log_buffer_entry_t::message</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>125</b> of file <b>log/log.h</b>.
+            Definition at line <b>138</b> of file <b>log/log.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> log_buffer_entry_t::use_stderr</h2>
+          <h2 class="Ss" id="bool_log_buffer_entry_t::use_stderr">
+            <a class="permalink" href="#bool_log_buffer_entry_t::use_stderr"
+            >bool log_buffer_entry_t::use_stderr</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>124</b> of file <b>log/log.h</b>.
+            Definition at line <b>137</b> of file <b>log/log.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -121,7 +109,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

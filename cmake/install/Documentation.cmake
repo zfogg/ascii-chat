@@ -26,7 +26,7 @@ set(DOXYLAYOUTFILE_OUT "${CMAKE_BINARY_DIR}/DoxygenLayout.xml")
 # =============================================================================
 # Only generate man pages if executable is built (not for iOS library-only
 # builds)
-if(BUILD_CLI)
+if(BUILD_EXECUTABLES)
   file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/share/man/man1")
 
   # Determine the executable path (handles Windows .exe extension)
@@ -52,39 +52,22 @@ if(BUILD_CLI)
 
   # Configure man1 template first
   configure_file(
-    "${CMAKE_SOURCE_DIR}/share/man/man1/ascii-chat.1.in"
-    "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1.in"
-    @ONLY)
+    "${CMAKE_SOURCE_DIR}/share/man/man1/ascii-chat.1.in" "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1.in" @ONLY)
 
   add_custom_command(
     OUTPUT "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1"
-    COMMAND
-      ${CMAKE_COMMAND} -E rm -f
-      "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1"
-    COMMAND
-      ${CMAKE_COMMAND}
-      -E
-      env
-      "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y"
-      "ASCIICHAT_RESOURCE_DIR=${CMAKE_BINARY_DIR}"
-      "LSAN_OPTIONS=verbosity=0:halt_on_error=0"
-      "ASAN_OPTIONS=verbosity=0:halt_on_error=0"
-      "${ASCII_CHAT_EXECUTABLE}"
-      --man-page-create
-      "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1"
-    DEPENDS
-      $<TARGET_FILE:ascii-chat>
-      "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1.in"
+    COMMAND ${CMAKE_COMMAND} -E rm -f "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1"
+    COMMAND ${CMAKE_COMMAND} -E env "ASCII_CHAT_QUESTION_PROMPT_RESPONSE=y" "ASCIICHAT_RESOURCE_DIR=${CMAKE_BINARY_DIR}"
+            "LSAN_OPTIONS=verbosity=0:halt_on_error=0" "ASAN_OPTIONS=verbosity=0:halt_on_error=0"
+            "${ASCII_CHAT_EXECUTABLE}" --man-page-create "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1"
+    DEPENDS $<TARGET_FILE:ascii-chat> "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1.in"
     COMMENT "Building man page"
     VERBATIM)
 
   # Build man pages as part of the default build unless a target platform
   # cannot execute its freshly built binary during packaging.
   if(ASCIICHAT_SKIP_RUNTIME_GENERATED_DOCS OR WIN32)
-    add_custom_target(
-      man1
-      DEPENDS "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1"
-      COMMENT "Man pages build complete")
+    add_custom_target(man1 DEPENDS "${CMAKE_BINARY_DIR}/share/man/man1/ascii-chat.1" COMMENT "Man pages build complete")
   else()
     add_custom_target(
       man1
@@ -99,6 +82,12 @@ if(BUILD_CLI)
   )
 endif()
 
+# Runtime-only source trees, such as the Docker build context, still build
+# the CLI manual. The API documentation requires the standalone docs project.
+if(NOT EXISTS "${CMAKE_SOURCE_DIR}/docs/CMakeLists.txt")
+  return()
+endif()
+
 # =============================================================================
 # Man3 Target (API Reference - Doxygen-generated man pages only)
 # =============================================================================
@@ -108,10 +97,8 @@ if(ASCIICHAT_DOXYGEN_EXECUTABLE)
   if(WIN32 OR APPLE)
     set(ASCIICHAT_DOXYGEN_COMMAND "${ASCIICHAT_DOXYGEN_EXECUTABLE}")
   else()
-    set(ASCIICHAT_DOXYGEN_TIMEOUT 600
-        CACHE STRING "Maximum seconds for each Doxygen generation step")
-    set(ASCIICHAT_DOXYGEN_COMMAND timeout "${ASCIICHAT_DOXYGEN_TIMEOUT}"
-        "${ASCIICHAT_DOXYGEN_EXECUTABLE}")
+    set(ASCIICHAT_DOXYGEN_TIMEOUT 600 CACHE STRING "Maximum seconds for each Doxygen generation step")
+    set(ASCIICHAT_DOXYGEN_COMMAND timeout "${ASCIICHAT_DOXYGEN_TIMEOUT}" "${ASCIICHAT_DOXYGEN_EXECUTABLE}")
   endif()
 
   # Create man3 directory
@@ -188,18 +175,14 @@ message(STATUS \"Manpage processing: \${RENAMED_COUNT} renamed, \${SKIPPED_COUNT
       # Doxygen leaves pages for removed symbols behind in an existing output
       # directory.
     COMMAND ${CMAKE_COMMAND} -E rm -rf "${CMAKE_BINARY_DIR}/share/man/man3"
-    COMMAND
-      ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/share/man/man3"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/share/man/man3"
     COMMAND ${ASCIICHAT_DOXYGEN_COMMAND} ${DOXYFILE_MAN3_OUT}
     COMMAND ${CMAKE_COMMAND} -E echo "Adding ascii-chat- prefix to manpages..."
-    COMMAND
-      ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3 -P
-      ${CMAKE_BINARY_DIR}/RenameManpages.cmake
-    COMMAND
-      ${CMAKE_COMMAND} -E echo "Injecting author information into manpages..."
-    COMMAND
-      ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3 -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/InjectAuthorInfo.cmake
+    COMMAND ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3 -P ${CMAKE_BINARY_DIR}/RenameManpages.cmake
+    COMMAND ${CMAKE_COMMAND} -E echo "Injecting author information into manpages..."
+    COMMAND ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3
+            "-DBRAND_FILE=${ASCIICHAT_OPTION_OUTPUT}/brand.cmake" -P
+            ${CMAKE_SOURCE_DIR}/cmake/utils/InjectAuthorInfo.cmake
     COMMAND ${CMAKE_COMMAND} -E touch "${CMAKE_BINARY_DIR}/.man3.done"
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     COMMENT "Generating man(3) API reference pages"
@@ -224,16 +207,11 @@ if(ASCIICHAT_DOXYGEN_EXECUTABLE)
   if(UNIX)
     list(APPEND DOCS_TARGET_DEPENDENCIES man5)
   endif()
-  add_custom_target(
-    docs
-    DEPENDS ${DOCS_TARGET_DEPENDENCIES}
-    COMMENT "All documentation targets complete")
+  add_custom_target(docs DEPENDS ${DOCS_TARGET_DEPENDENCIES} COMMENT "All documentation targets complete")
 endif()
 
 if(FALSE AND ASCIICHAT_DOXYGEN_EXECUTABLE)
-  message(
-    STATUS
-      "Found ${BoldGreen}Doxygen${ColorReset}: ${ASCIICHAT_DOXYGEN_EXECUTABLE}")
+  message(STATUS "Found ${BoldGreen}Doxygen${ColorReset}: ${ASCIICHAT_DOXYGEN_EXECUTABLE}")
 
   set(AWESOME_CSS_DIR "${CMAKE_SOURCE_DIR}/deps/doxygen-awesome-css")
 
@@ -274,14 +252,11 @@ if(FALSE AND ASCIICHAT_DOXYGEN_EXECUTABLE)
     docs-man3
     COMMAND ${ASCIICHAT_DOXYGEN_COMMAND} ${DOXYFILE_MAN}
     COMMAND ${CMAKE_COMMAND} -E echo "Adding ascii-chat- prefix to manpages..."
-    COMMAND
-      ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3 -P
-      ${CMAKE_BINARY_DIR}/RenameManpages.cmake
-    COMMAND
-      ${CMAKE_COMMAND} -E echo "Injecting author information into manpages..."
-    COMMAND
-      ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3 -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/InjectAuthorInfo.cmake
+    COMMAND ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3 -P ${CMAKE_BINARY_DIR}/RenameManpages.cmake
+    COMMAND ${CMAKE_COMMAND} -E echo "Injecting author information into manpages..."
+    COMMAND ${CMAKE_COMMAND} -DMAN_DIR=${CMAKE_BINARY_DIR}/share/man/man3
+            "-DBRAND_FILE=${ASCIICHAT_OPTION_OUTPUT}/brand.cmake" -P
+            ${CMAKE_SOURCE_DIR}/cmake/utils/InjectAuthorInfo.cmake
     WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     COMMENT "Generating man(3) API reference pages"
     VERBATIM)
@@ -292,10 +267,7 @@ if(FALSE AND ASCIICHAT_DOXYGEN_EXECUTABLE)
     list(APPEND DOCS_TARGET_DEPENDENCIES man5)
   endif()
 
-  add_custom_target(
-    docs
-    DEPENDS ${DOCS_TARGET_DEPENDENCIES}
-    COMMENT "All documentation targets complete")
+  add_custom_target(docs DEPENDS ${DOCS_TARGET_DEPENDENCIES} COMMENT "All documentation targets complete")
 
   # Create a target to open documentation in browser (cross-platform)
   if(WIN32)
@@ -303,9 +275,7 @@ if(FALSE AND ASCIICHAT_DOXYGEN_EXECUTABLE)
     add_custom_target(
       docs-open
       COMMAND ${CMAKE_COMMAND} -E echo "Opening documentation in browser..."
-      COMMAND
-        powershell -Command
-        "Start-Process \"${CMAKE_BINARY_DIR}/share/doc/html/index.html\""
+      COMMAND powershell -Command "Start-Process \"${CMAKE_BINARY_DIR}/share/doc/html/index.html\""
       DEPENDS docs
       COMMENT "Opening documentation in default browser"
       VERBATIM)
@@ -337,28 +307,18 @@ if(FALSE AND ASCIICHAT_DOXYGEN_EXECUTABLE)
       "Documentation target ${BoldCyan}'docs'${ColorReset} is available. Build with: ${BoldYellow}cmake --build build --target docs${ColorReset}"
   )
 elseif(FALSE)
-  message(
-    WARNING
-      "${BoldRed}Doxygen${ColorReset} not found. Documentation target will not be available."
-  )
+  message(WARNING "${BoldRed}Doxygen${ColorReset} not found. Documentation target will not be available.")
   message(WARNING "Install Doxygen to generate API documentation:")
   message(WARNING "  - macOS: brew install doxygen")
   message(WARNING "  - Ubuntu/Debian: sudo apt-get install doxygen")
-  message(
-    WARNING "  - Windows: Download from https://www.doxygen.nl/download.html")
+  message(WARNING "  - Windows: Download from https://www.doxygen.nl/download.html")
 
   # Create a dummy target that prints a message
   add_custom_target(
-    docs
-    COMMAND
-      ${CMAKE_COMMAND} -E echo
-      "Doxygen not found. Please install Doxygen to generate documentation.")
+    docs COMMAND ${CMAKE_COMMAND} -E echo "Doxygen not found. Please install Doxygen to generate documentation.")
 
   add_custom_target(
-    docs-open
-    COMMAND
-      ${CMAKE_COMMAND} -E echo
-      "Doxygen not found. Please install Doxygen to generate documentation.")
+    docs-open COMMAND ${CMAKE_COMMAND} -E echo "Doxygen not found. Please install Doxygen to generate documentation.")
 endif()
 
 # =============================================================================
@@ -377,14 +337,9 @@ if(UNIX)
   # Create custom target that generates man5 page
   add_custom_target(
     man5
-    COMMAND
-      ${CMAKE_COMMAND}
-      -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
-      -DBINARY_DIR=${CMAKE_BINARY_DIR}
-      -DPROJECT_VERSION=${PROJECT_VERSION}
-      -DPROJECT_VERSION_DATE=${PROJECT_VERSION_DATE}
-      -P
-      ${CMAKE_SOURCE_DIR}/cmake/utils/ConfigureMan5Template.cmake
+    COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -DBINARY_DIR=${CMAKE_BINARY_DIR}
+            -DPROJECT_VERSION=${PROJECT_VERSION} -DPROJECT_VERSION_DATE=${PROJECT_VERSION_DATE} -P
+            ${CMAKE_SOURCE_DIR}/cmake/utils/ConfigureMan5Template.cmake
     COMMENT "Generating man5 page: ${BoldBlue}ascii-chat.5${ColorReset}"
     VERBATIM)
   message(

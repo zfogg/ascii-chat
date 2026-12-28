@@ -328,10 +328,9 @@ asciichat_error_t mcp_http_run(mcp_server_t *s) {
     ui_status_log_init();
   ui_status_t status = {.port = (uint16_t)s->policy.port,
                         .start_time = time(NULL),
-                        .mode_name = "MCP Server",
-                        .detail = "/mcp · media rendering"};
-  status.ipv4_bound = s->policy.address[0] != '\0';
-  status.ipv6_bound = s->policy.address6[0] != '\0';
+                        .mode_name = "MCP Server"};
+  status.ipv4_bound = s->policy.address && *s->policy.address;
+  status.ipv6_bound = s->policy.address6 && *s->policy.address6;
   if (status.ipv4_bound)
     SAFE_SNPRINTF(status.ipv4_address, sizeof(status.ipv4_address), "%s:%d",
                   s->policy.address, s->policy.port);

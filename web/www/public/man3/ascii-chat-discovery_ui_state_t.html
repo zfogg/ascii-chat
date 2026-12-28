@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>discovery_ui_state_t(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">discovery_ui_state_t</p>
+        <p class="Pp">
+          discovery_ui_state_t - This is the handoff point for discovery host
+          audio capture. Callers fill host, <b>audio</b><b>,
+          </b><b>participant_id</b><b>, </b>running<b>
+            before passing it on; consumers read the values during the operation
+            and return ownership only where the member contract explicitly says
+            they do.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -70,7 +50,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>mutex_t</b> <b>mutex</b>
+            mutex_t <b>mutex</b>
             <br />
             char <b>error</b> [512]
             <br />
@@ -86,7 +66,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>364</b> of file <b>discovery/main.c</b>.
+          Definition at line <b>453</b> of file <b>discovery/main.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -100,7 +80,7 @@
             >char discovery_ui_state_t::error[512]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>366</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>455</b> of file <b>discovery/main.c</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_main()</b>.</p>
         </section>
@@ -109,14 +89,17 @@
             <b>asciichat_error_t</b> discovery_ui_state_t::error_code
           </h2>
           <p class="Pp">
-            Definition at line <b>367</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>456</b> of file <b>discovery/main.c</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_main()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> discovery_ui_state_t::mutex</h2>
+          <h2 class="Ss" id="mutex_t_discovery_ui_state_t::mutex">
+            <a class="permalink" href="#mutex_t_discovery_ui_state_t::mutex"
+            >mutex_t discovery_ui_state_t::mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>365</b> of file <b>discovery/main.c</b>.
+            Definition at line <b>454</b> of file <b>discovery/main.c</b>.
           </p>
           <p class="Pp">Referenced by <b>discovery_main()</b>.</p>
           <p class="Pp"></p>
@@ -131,7 +114,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

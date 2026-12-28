@@ -35,7 +35,7 @@ dependencies = [
 [project.optional-dependencies]
 audio = ["scipy", "matplotlib", "sounddevice", "soundfile"]
 telemetry = [
-  "gotel @ git+https://github.com/zfogg/gotel.git@v0.14.0#subdirectory=python",
+  "gotel @ git+https://github.com/zfogg/gotel.git@e67a20fd825596b49535a35fec1e11be93139155#subdirectory=python",
 ]
 
 [dependency-groups]

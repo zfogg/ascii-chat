@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>glyph_cell_t(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">glyph_cell_t(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">glyph_cell_t(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">glyph_cell_t</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            int16_t <b>samples</b> [3][16]
+            <br />
+            int16_t <b>centered_samples</b> [16]
+            <br />
+            int16_t <b>chroma</b> [2][16]
+            <br />
+            int16_t <b>fine_samples</b> [64]
+            <br />
+            int <b>sums</b> [3]
+            <br />
+            int <b>sample_mean</b>
+            <br />
+            int <b>sample_energy</b>
+            <br />
+            int <b>chroma_energy</b>
+            <br />
+            <b>uint8_t</b> <b>patch</b> [16]
+            <br />
+            <b>uint64_t</b> <b>hash</b>
+            <br />
+            bool <b>uniform_rows</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>267</b> of file <b>glyph.c</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="int16_t_glyph_cell_t::centered_samples_16_">
+            <a
+              class="permalink"
+              href="#int16_t_glyph_cell_t::centered_samples_16_"
+            >int16_t glyph_cell_t::centered_samples[16]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>268</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int16_t_glyph_cell_t::chroma_2__16_">
+            <a class="permalink" href="#int16_t_glyph_cell_t::chroma_2__16_"
+            >int16_t glyph_cell_t::chroma[2][16]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>268</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_glyph_cell_t::chroma_energy">
+            <a class="permalink" href="#int_glyph_cell_t::chroma_energy"
+            >int glyph_cell_t::chroma_energy</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>269</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int16_t_glyph_cell_t::fine_samples_64_">
+            <a class="permalink" href="#int16_t_glyph_cell_t::fine_samples_64_"
+            >int16_t glyph_cell_t::fine_samples[64]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>268</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint64_t</b> glyph_cell_t::hash</h2>
+          <p class="Pp">
+            Definition at line <b>271</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> glyph_cell_t::patch[16]</h2>
+          <p class="Pp">
+            Definition at line <b>270</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_glyph_cell_t::sample_energy">
+            <a class="permalink" href="#int_glyph_cell_t::sample_energy"
+            >int glyph_cell_t::sample_energy</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>269</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_glyph_cell_t::sample_mean">
+            <a class="permalink" href="#int_glyph_cell_t::sample_mean"
+            >int glyph_cell_t::sample_mean</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>269</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int16_t_glyph_cell_t::samples_3__16_">
+            <a class="permalink" href="#int16_t_glyph_cell_t::samples_3__16_"
+            >int16_t glyph_cell_t::samples[3][16]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>268</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_glyph_cell_t::sums_3_">
+            <a class="permalink" href="#int_glyph_cell_t::sums_3_"
+            >int glyph_cell_t::sums[3]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>269</b> of file <b>glyph.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_glyph_cell_t::uniform_rows">
+            <a class="permalink" href="#bool_glyph_cell_t::uniform_rows"
+            >bool glyph_cell_t::uniform_rows</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>272</b> of file <b>glyph.c</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

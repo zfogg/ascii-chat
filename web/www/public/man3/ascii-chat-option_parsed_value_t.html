@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>option_parsed_value_t(3)</title>
   </head>
@@ -59,8 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          option_parsed_value_t - Union holding all possible parsed option
-          values.
+          option_parsed_value_t - Scratch storage for the scalar value produced
+          while parsing one option.
         </p>
         <p class="Pp"></p>
       </section>
@@ -78,7 +50,7 @@
             <br />
             int <b>int_value</b>
             <br />
-            <b>bool</b> <b>bool_value</b>
+            bool <b>bool_value</b>
             <br />
             float <b>float_value</b>
             <br />
@@ -93,8 +65,20 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Union holding all possible parsed option values.</p>
-        <p class="Pp">Definition at line <b>133</b> of file <b>config.c</b>.</p>
+        <p class="Pp">
+          The active member is selected by the option type: strings use the
+          bounded <b>str_value</b><b>
+            array, numeric options use an integer or floating-point member, and
+            boolean flags use
+          </b><b>bool_value</b><b>. The config parser copies the selected value
+            into
+          </b><b>options_t</b><b>; this union is never retained after that
+            write.</b>
+        </p>
+        <p class="Pp">
+          Definition at line <b>152</b> of file
+          <b>options/config/config.c</b>.
+        </p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -102,9 +86,13 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> option_parsed_value_t::bool_value</h2>
+          <h2 class="Ss" id="bool_option_parsed_value_t::bool_value">
+            <a class="permalink" href="#bool_option_parsed_value_t::bool_value"
+            >bool option_parsed_value_t::bool_value</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>136</b> of file <b>config.c</b>.
+            Definition at line <b>155</b> of file
+            <b>options/config/config.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -115,7 +103,8 @@
             >double option_parsed_value_t::double_value</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>138</b> of file <b>config.c</b>.
+            Definition at line <b>157</b> of file
+            <b>options/config/config.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -126,7 +115,8 @@
             >float option_parsed_value_t::float_value</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>137</b> of file <b>config.c</b>.
+            Definition at line <b>156</b> of file
+            <b>options/config/config.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -135,7 +125,8 @@
             >int option_parsed_value_t::int_value</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>135</b> of file <b>config.c</b>.
+            Definition at line <b>154</b> of file
+            <b>options/config/config.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -146,7 +137,8 @@
             >char option_parsed_value_t::str_value[256]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>134</b> of file <b>config.c</b>.
+            Definition at line <b>153</b> of file
+            <b>options/config/config.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -160,7 +152,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

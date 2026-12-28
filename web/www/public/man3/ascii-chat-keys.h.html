@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>keys.h(3)</title>
   </head>
@@ -89,8 +61,8 @@
             <br />
             Parse SSH/GPG public key from any format (returns first key only).
             <b>asciichat_error_t</b> <b>parse_public_keys</b> (const char
-            *input, <b>public_key_t</b> *keys_out, size_t *num_keys, size_t
-            max_keys)
+            *input,
+            <b>public_key_t</b> *keys_out, size_t *num_keys, size_t max_keys)
             <br />
             Parse all SSH/GPG public keys from any format (returns all keys).
             <br />
@@ -103,7 +75,12 @@
             <b>asciichat_error_t</b> <b>parse_private_key</b> (const char *path,
             <b>private_key_t</b> *key_out)
             <br />
-            Parse SSH private key from file.
+            Parse SSH private key from file. bool <b>private_key_is_inline</b>
+            (const char *<b>source</b>)
+            <br />
+            <b>asciichat_error_t</b> <b>validate_private_key_input</b> (const
+            char *<b>source</b>)
+            <br />
             <br />
             <br />
           </p>
@@ -112,32 +89,15 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>public_key_to_x25519</b> (const
-            <b>public_key_t</b> *key, <b>uint8_t</b> x25519_pk[32])
+            <b>public_key_t</b> *key, <b>uint8_t</b> x25519_pk[<b
+            >X25519_KEY_SIZE</b>])
             <br />
             Convert public key to X25519 for Diffie-Hellman key exchange.
             <b>asciichat_error_t</b> <b>private_key_to_x25519</b> (const
-            <b>private_key_t</b> *key, <b>uint8_t</b> x25519_sk[32])
+            <b>private_key_t</b> *key, <b>uint8_t</b> x25519_sk[<b
+            >X25519_KEY_SIZE</b>])
             <br />
             Convert private key to X25519 for Diffie-Hellman key exchange.
-            <br />
-            <br />
-          </p>
-          <p class="Pp"><b>Ed25519 Signing and Verification</b></p>
-          <p class="Pp">
-            <br />
-            <br />
-            <b>asciichat_error_t</b> <b>ed25519_sign_message</b> (const
-            <b>private_key_t</b> *key, const <b>uint8_t</b> *message, size_t
-            message_len, <b>uint8_t</b> signature[64])
-            <br />
-            Sign a message with Ed25519 (uses SSH agent if available, otherwise
-            in-memory key).
-            <b>asciichat_error_t</b> <b>ed25519_verify_signature</b> (const
-            <b>uint8_t</b> public_key[32], const <b>uint8_t</b> *message, size_t
-            message_len, const <b>uint8_t</b> signature[64], const char
-            *gpg_key_id)
-            <br />
-            Verify an Ed25519 signature.
             <br />
             <br />
           </p>
@@ -151,11 +111,12 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>fetch_github_keys</b> (const char
-            *username, char ***keys_out, size_t *num_keys, <b>bool</b> use_gpg)
+            *username, char ***keys_out, size_t *num_keys, bool use_gpg)
             <br />
-            Fetch SSH/GPG keys from GitHub using BearSSL.
-            <b>asciichat_error_t</b> <b>fetch_gitlab_keys</b> (const char
-            *username, char ***keys_out, size_t *num_keys, <b>bool</b> use_gpg)
+            Fetch SSH/GPG keys from GitHub using BearSSL. <b
+            >asciichat_error_t</b>
+            <b>fetch_gitlab_keys</b> (const char *username, char ***keys_out,
+            size_t *num_keys, bool use_gpg)
             <br />
             Fetch SSH/GPG keys from GitLab using BearSSL.
             <br />
@@ -186,9 +147,10 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>parse_gpg_key</b> (const char
-            *gpg_key_text, <b>public_key_t</b> *key_out)
+            *gpg_key_id,
+            <b>public_key_t</b> *key_out)
             <br />
-            Parse GPG key from armored text format.
+            Resolve an Ed25519 signing key from the local OpenPGP store.
             <br />
             <br />
           </p>
@@ -197,7 +159,8 @@
             <br />
             <br />
             <b>asciichat_error_t</b> <b>parse_keys_from_file</b> (const char
-            *path, <b>public_key_t</b> *keys, size_t *num_keys, size_t max_keys)
+            *path,
+            <b>public_key_t</b> *keys, size_t *num_keys, size_t max_keys)
             <br />
             Parse SSH keys from file (supports authorized_keys and known_hosts
             formats).
@@ -212,8 +175,8 @@
             *output, size_t output_size)
             <br />
             Convert public key to display format (ssh-ed25519 or x25519 hex).
-            <b>asciichat_error_t</b> <b>hex_decode</b> (const char *hex,
-            <b>uint8_t</b>
+            <b>asciichat_error_t</b> <b>hex_decode</b> (const char *hex, <b
+            >uint8_t</b>
             *output, size_t output_len)
             <br />
             Decode hex string to binary (utility function for testing).
@@ -235,7 +198,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

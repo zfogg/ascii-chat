@@ -2,18 +2,14 @@
 # Catch2 v3 test framework
 # =============================================================================
 
-set(ASCIICHAT_TEST_FRAMEWORKS "catch2"
-    CACHE STRING "Semicolon-separated native test frameworks to enable")
+set(ASCIICHAT_TEST_FRAMEWORKS "catch2" CACHE STRING "Semicolon-separated native test frameworks to enable")
 
 if(NOT BUILD_TESTS AND NOT ASCIICHAT_TEST_FFMPEG_HTTPS)
   return()
 endif()
 
 if(NOT "catch2" IN_LIST ASCIICHAT_TEST_FRAMEWORKS)
-  message(
-    STATUS
-      "Catch2 adapter disabled by ASCIICHAT_TEST_FRAMEWORKS=${ASCIICHAT_TEST_FRAMEWORKS}"
-  )
+  message(STATUS "Catch2 adapter disabled by ASCIICHAT_TEST_FRAMEWORKS=${ASCIICHAT_TEST_FRAMEWORKS}")
   return()
 endif()
 
@@ -37,15 +33,8 @@ if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
     set(CATCH_BUILD_TESTING OFF CACHE BOOL "" FORCE)
     set(CATCH_INSTALL_DOCS OFF CACHE BOOL "" FORCE)
     set(CATCH_INSTALL_HELPERS OFF CACHE BOOL "" FORCE)
-    dependency_cache_declare(
-      catch2
-      GIT_REPOSITORY
-      https://github.com/catchorg/Catch2.git
-      GIT_TAG
-      v3.12.0
-      GIT_SHALLOW
-      TRUE
-      EXCLUDE_FROM_ALL)
+    dependency_cache_declare(catch2 GIT_REPOSITORY https://github.com/catchorg/Catch2.git GIT_TAG v3.12.0 GIT_SHALLOW
+                             TRUE EXCLUDE_FROM_ALL)
     fetchcontent_getproperties(catch2)
     if(NOT catch2_POPULATED)
       dependency_cache_populate(catch2)
@@ -54,15 +43,8 @@ if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
     set(CATCH2_CACHE_SHARED "${BUILD_SHARED_LIBS}")
     include("${CMAKE_CURRENT_LIST_DIR}/../utils/CachedChildLibrary.cmake")
     set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
-    asciichat_cached_child_library(
-      catch2
-      "${CMAKE_CURRENT_LIST_DIR}/catch2"
-      "${catch2_SOURCE_DIR}"
-      CATCH2_SOURCE_DIR
-      catch2-cache
-      catch2-artifact
-      catch2
-      _catch2_child_binary)
+    asciichat_cached_child_library(catch2 "${CMAKE_CURRENT_LIST_DIR}/catch2" "${catch2_SOURCE_DIR}" CATCH2_SOURCE_DIR
+                                   catch2-cache catch2-artifact catch2 _catch2_child_binary)
     unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
     include("${_catch2_child_binary}/catch2-targets.cmake")
     foreach(_catch2_target Catch2::Catch2 Catch2::Catch2WithMain)
@@ -86,9 +68,7 @@ if(BUILD_TESTS OR ASCIICHAT_TEST_FFMPEG_HTTPS)
           TARGET catch2-build
           POST_BUILD
           COMMAND "${CMAKE_COMMAND}" -E make_directory "${_catch2_runtime_dir}"
-          COMMAND
-            "${CMAKE_COMMAND}" -E copy_if_different "${_artifact}"
-            "${_catch2_runtime_dir}"
+          COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${_artifact}" "${_catch2_runtime_dir}"
           VERBATIM)
       endforeach()
     endif()

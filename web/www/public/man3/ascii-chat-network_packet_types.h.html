@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>types.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">types.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">types.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">
+          types.h - Packet wire identifiers and receive routes by protocol role.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>ASCIICHAT_PACKET_ROUTES</b>(X)
+            <br />
+            #define <b>ASCIICHAT_DECLARE_PACKET</b>(name, value, legacy, client,
+            server, discovery)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>packet_type_t</b> { <b>PACKET_TYPE_PROTOCOL_VERSION</b> = 1,
+            <b>PACKET_TYPE_CRYPTO_CLIENT_HELLO</b> = 1000,
+            <b>PACKET_TYPE_CRYPTO_CAPABILITIES</b> = 1100,
+            <b>PACKET_TYPE_CRYPTO_PARAMETERS</b> = 1101,
+            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT</b> = 1102,
+            <b>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP</b> = 1103,
+            <b>PACKET_TYPE_CRYPTO_AUTH_CHALLENGE</b> = 1104,
+            <b>PACKET_TYPE_CRYPTO_AUTH_RESPONSE</b> = 1105,
+            <b>PACKET_TYPE_CRYPTO_AUTH_FAILED</b> = 1106,
+            <b>PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP</b> = 1107,
+            <b>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE</b> = 1108,
+            <b>PACKET_TYPE_CRYPTO_NO_ENCRYPTION</b> = 1109,
+            <b>PACKET_TYPE_QUIC_READY</b> = 1110,
+            <b>PACKET_TYPE_QUIC_KEYFRAME_REQUEST</b> = 1111,
+            <b>PACKET_TYPE_CRYPTO_EPOCH_MARKER</b> = 1112,
+            <b>PACKET_TYPE_CRYPTO_REKEY_NEEDED</b> = 1113,
+            <b>PACKET_TYPE_CRYPTO_EPOCH_ACK</b> = 1114, <b
+            >PACKET_TYPE_ENCRYPTED</b> = 1200, <b
+            >PACKET_TYPE_CRYPTO_REKEY_REQUEST</b> = 1201,
+            <b>PACKET_TYPE_CRYPTO_REKEY_RESPONSE</b> = 1202,
+            <b>PACKET_TYPE_CRYPTO_REKEY_COMPLETE</b> = 1203,
+            <b>PACKET_TYPE_SIZE_MESSAGE</b> = 2000, <b
+            >PACKET_TYPE_AUDIO_MESSAGE</b> = 2001, <b
+            >PACKET_TYPE_TEXT_MESSAGE</b> = 2002,
+            <b>PACKET_TYPE_ERROR_MESSAGE</b> = 2003, <b
+            >PACKET_TYPE_REMOTE_LOG</b> = 2004, <b>PACKET_TYPE_ASCII_FRAME</b> =
+            3000, <b>PACKET_TYPE_IMAGE_FRAME</b>
+            = 3001, <b>PACKET_TYPE_IMAGE_FRAME_H265</b> = 3002,
+            <b>PACKET_TYPE_IMAGE_FRAME_H264</b> = 3003, <b
+            >PACKET_TYPE_AUDIO_BATCH</b> = 4000, <b
+            >PACKET_TYPE_AUDIO_OPUS_BATCH</b> = 4001,
+            <b>PACKET_TYPE_CLIENT_CAPABILITIES</b> = 5000, <b
+            >PACKET_TYPE_PING</b> = 5001, <b>PACKET_TYPE_PONG</b> = 5002, <b
+            >PACKET_TYPE_CLIENT_JOIN</b> = 5003,
+            <b>PACKET_TYPE_CLIENT_LEAVE</b> = 5004, <b
+            >PACKET_TYPE_STREAM_START</b> = 5005, <b>PACKET_TYPE_STREAM_STOP</b>
+            = 5006,
+            <b>PACKET_TYPE_CLEAR_CONSOLE</b> = 5007, <b
+            >PACKET_TYPE_SERVER_STATE</b> = 5008, <b
+            >PACKET_TYPE_VIDEO_UPLOAD_TARGET</b> = 5009,
+            <b>PACKET_TYPE_RENDER_DIMENSIONS</b> = 5010,
+            <b>PACKET_TYPE_ACIP_SESSION_CREATE</b> = 6000,
+            <b>PACKET_TYPE_ACIP_SESSION_CREATED</b> = 6001,
+            <b>PACKET_TYPE_ACIP_SESSION_LOOKUP</b> = 6002,
+            <b>PACKET_TYPE_ACIP_SESSION_INFO</b> = 6003,
+            <b>PACKET_TYPE_ACIP_SESSION_JOIN</b> = 6004,
+            <b>PACKET_TYPE_ACIP_SESSION_JOINED</b> = 6005,
+            <b>PACKET_TYPE_ACIP_SESSION_LEAVE</b> = 6006,
+            <b>PACKET_TYPE_ACIP_SESSION_END</b> = 6007,
+            <b>PACKET_TYPE_ACIP_SESSION_RECONNECT</b> = 6008,
+            <b>PACKET_TYPE_ACIP_WEBRTC_SDP</b> = 6009,
+            <b>PACKET_TYPE_ACIP_WEBRTC_ICE</b> = 6010,
+            <b>PACKET_TYPE_ACIP_STRING_RESERVE</b> = 6020,
+            <b>PACKET_TYPE_ACIP_STRING_RESERVED</b> = 6021,
+            <b>PACKET_TYPE_ACIP_STRING_RENEW</b> = 6022,
+            <b>PACKET_TYPE_ACIP_STRING_RELEASE</b> = 6023,
+            <b>PACKET_TYPE_ACIP_PARTICIPANT_LIST</b> = 6050,
+            <b>PACKET_TYPE_ACIP_RING_COLLECT</b> = 6051,
+            <b>PACKET_TYPE_ACIP_NETWORK_QUALITY</b> = 6060,
+            <b>PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT</b> = 6061,
+            <b>PACKET_TYPE_ACIP_HOST_DESIGNATED</b> = 6062,
+            <b>PACKET_TYPE_ACIP_SETTINGS_SYNC</b> = 6063,
+            <b>PACKET_TYPE_ACIP_SETTINGS_ACK</b> = 6064,
+            <b>PACKET_TYPE_ACIP_HOST_LOST</b> = 6065,
+            <b>PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED</b> = 6066,
+            <b>PACKET_TYPE_ACIP_PARTICIPANT_JOINED</b> = 6067,
+            <b>PACKET_TYPE_ACIP_PARTICIPANT_LEFT</b> = 6068,
+            <b>PACKET_TYPE_ACIP_BANDWIDTH_TEST</b> = 6070,
+            <b>PACKET_TYPE_ACIP_BANDWIDTH_RESULT</b> = 6071,
+            <b>PACKET_TYPE_ACIP_BROADCAST_ACK</b> = 6075,
+            <b>PACKET_TYPE_CONSENSUS_HANDOFF</b> = 6090, <b
+            >PACKET_TYPE_RING_MEMBERS</b>
+            = 6100, <b>PACKET_TYPE_STATS_COLLECTION_START</b> = 6101,
+            <b>PACKET_TYPE_STATS_UPDATE</b> = 6102,
+            <b>PACKET_TYPE_RING_ELECTION_RESULT</b> = 6103, <b
+            >PACKET_TYPE_STATS_ACK</b>
+            = 6104, <b>PACKET_TYPE_ACIP_DISCOVERY_PING</b> = 6190,
+            <b>PACKET_TYPE_ACIP_ERROR</b> = 6199 }
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_ASCIICHAT_DECLARE_PACKET(_name,__value,__legacy,__client,__server,__discovery)"
+          >
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_DECLARE_PACKET(_name,__value,__legacy,__client,__server,__discovery)"
+            >#define ASCIICHAT_DECLARE_PACKET( name, value, legacy, client,
+              server, discovery)</a>
+          </h2>
+          <p class="Pp"><b>Value:</b></p>
+          <pre>
+<br/>
+  name = value,</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Definition at line <b>266</b> of file
+            <b>network/packet/types.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_ASCIICHAT_PACKET_ROUTES(_X)">
+            <a class="permalink" href="#_define_ASCIICHAT_PACKET_ROUTES(_X)"
+            >#define ASCIICHAT_PACKET_ROUTES( X)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>11</b> of file
+            <b>network/packet/types.h</b>.
+          </p>
+          <pre>11 #define ASCIICHAT_PACKET_ROUTES(X)                                             \
+12                   \
+13   X(PACKET_TYPE_PROTOCOL_VERSION, 1, handle_protocol_version_packet,           \
+14     CLIENT_UNHANDLED, handle_server_protocol_version, NULL)                    \
+15   /* Cryptographic Operations (Types 1000-1999) */                             \
+16   /* Cryptographic Client Hello (Types 1000-1099) */                           \
+17                                                                                \
+18                                                 \
+20   X(PACKET_TYPE_CRYPTO_CLIENT_HELLO, 1000, NULL, CLIENT_UNHANDLED, NULL, NULL) \
+21   /* Cryptographic Handshake (Types 1100-1199) */                              \
+22   /* ALWAYS UNENCRYPTED (except ENCRYPTED which wraps encrypted data) */       \
+23                                                                                \
+24     \
+25   X(PACKET_TYPE_CRYPTO_CAPABILITIES, 1100, NULL, CLIENT_UNHANDLED, NULL, NULL) \
+26  \
+27   X(PACKET_TYPE_CRYPTO_PARAMETERS, 1101, NULL,                                 \
+28     CLIENT_HANDLER(handle_client_crypto_parameters), NULL, NULL)               \
+29             \
+30   X(PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT, 1102, NULL,                          \
+31     CLIENT_HANDLER(handle_client_crypto_key_exchange_init), NULL, NULL)        \
+32             \
+33   X(PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP, 1103, NULL, CLIENT_UNHANDLED,        \
+34     handle_server_crypto_key_exchange_resp, NULL)                              \
+35                     \
+36   X(PACKET_TYPE_CRYPTO_AUTH_CHALLENGE, 1104, NULL,                             \
+37     CLIENT_HANDLER(handle_client_crypto_auth_challenge), NULL, NULL)           \
+38                      \
+39   X(PACKET_TYPE_CRYPTO_AUTH_RESPONSE, 1105, NULL, CLIENT_UNHANDLED,            \
+40     handle_server_crypto_auth_response, NULL)                                  \
+41         \
+42   X(PACKET_TYPE_CRYPTO_AUTH_FAILED, 1106, NULL,                                \
+43     CLIENT_HANDLER(handle_client_crypto_auth_failed), NULL, NULL)              \
+44                                                                           \
+47   X(PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP, 1107, NULL,                           \
+48     CLIENT_HANDLER(handle_client_crypto_server_auth_resp), NULL, NULL)         \
+49              \
+50   X(PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE, 1108, NULL,                         \
+51     CLIENT_HANDLER(handle_client_crypto_handshake_complete), NULL, NULL)       \
+52                                                           \
+54   X(PACKET_TYPE_CRYPTO_NO_ENCRYPTION, 1109, NULL, CLIENT_UNHANDLED,            \
+55     handle_server_crypto_no_encryption, NULL)                                  \
+56     \
+57   X(PACKET_TYPE_QUIC_READY, 1110, NULL, CLIENT_UNHANDLED, NULL, NULL)          \
+58                                                                           \
+60   X(PACKET_TYPE_QUIC_KEYFRAME_REQUEST, 1111, NULL, CLIENT_UNHANDLED, NULL,     \
+61     NULL)                                                                      \
+62   X(PACKET_TYPE_CRYPTO_EPOCH_MARKER, 1112, NULL, CLIENT_UNHANDLED, NULL, NULL) \
+63   X(PACKET_TYPE_CRYPTO_REKEY_NEEDED, 1113, NULL, CLIENT_UNHANDLED, NULL, NULL) \
+64   X(PACKET_TYPE_CRYPTO_EPOCH_ACK, 1114, NULL, CLIENT_UNHANDLED, NULL, NULL)    \
+65   /* Cryptographic Rekeying (Types 1200-1299) */                               \
+66   /* Rekey messages are carried inside authenticated records. */               \
+67                                                                                \
+68                      \
+69   X(PACKET_TYPE_ENCRYPTED, 1200, NULL, CLIENT_UNHANDLED, NULL, NULL)           \
+70                                          \
+72   X(PACKET_TYPE_CRYPTO_REKEY_REQUEST, 1201, NULL, CLIENT_UNHANDLED, NULL,      \
+73     NULL)                                                                      \
+74                                          \
+76   X(PACKET_TYPE_CRYPTO_REKEY_RESPONSE, 1202, NULL, CLIENT_UNHANDLED, NULL,     \
+77     NULL)                                                                      \
+78                                                                   \
+80   X(PACKET_TYPE_CRYPTO_REKEY_COMPLETE, 1203, NULL, CLIENT_UNHANDLED, NULL,     \
+81     NULL)                                                                      \
+82   /* Message Packets (Types 2000-2999) */                                      \
+83                                                                                \
+84                                           \
+85   X(PACKET_TYPE_SIZE_MESSAGE, 2000, NULL, CLIENT_UNHANDLED, NULL, NULL)        \
+86                                                   \
+87   X(PACKET_TYPE_AUDIO_MESSAGE, 2001, NULL, CLIENT_UNHANDLED, NULL, NULL)       \
+88                                                    \
+89   X(PACKET_TYPE_TEXT_MESSAGE, 2002, NULL, CLIENT_UNHANDLED, NULL, NULL)        \
+90                                                                           \
+93   X(PACKET_TYPE_ERROR_MESSAGE, 2003, NULL,                                     \
+94     CLIENT_HANDLER(handle_client_error_message), handle_server_error_message,  \
+95     NULL)                                                                      \
+96                             \
+97   X(PACKET_TYPE_REMOTE_LOG, 2004, handle_remote_log_packet_from_client,        \
+98     CLIENT_HANDLER(handle_client_remote_log), handle_server_remote_log, NULL)  \
+99   /* Media Frames (Types 3000-3999) */                                         \
+100                                                                                \
+101                          \
+102   X(PACKET_TYPE_ASCII_FRAME, 3000, NULL,                                       \
+103     CLIENT_HANDLER(handle_client_ascii_frame), NULL, NULL)                     \
+104                              \
+105   X(PACKET_TYPE_IMAGE_FRAME, 3001, handle_image_frame_packet,                  \
+106     CLIENT_UNHANDLED, handle_server_image_frame, NULL)                         \
+107              \
+108   X(PACKET_TYPE_IMAGE_FRAME_H265, 3002, handle_image_frame_h265_packet,        \
+109     CLIENT_UNHANDLED, handle_server_image_frame_h265, NULL)                    \
+110  \
+111   X(PACKET_TYPE_IMAGE_FRAME_H264, 3003, handle_image_frame_h264_packet,        \
+112     CLIENT_UNHANDLED, handle_server_image_frame_h264, NULL)                    \
+113   /* Audio Packets (Types 4000-4999) */                                        \
+114                                                                                \
+115                            \
+116   X(PACKET_TYPE_AUDIO_BATCH, 4000, handle_audio_batch_packet,                  \
+117     CLIENT_HANDLER(handle_client_audio_batch), handle_server_audio_batch,      \
+118     NULL)                                                                      \
+119                               \
+120   X(PACKET_TYPE_AUDIO_OPUS_BATCH, 4001, handle_audio_opus_batch_packet,        \
+121     CLIENT_HANDLER(handle_client_audio_opus_batch),                            \
+122     handle_server_audio_opus_batch, NULL)                                      \
+123   /* Control/State Packets (Types 5000-5999) */                                \
+124                                                                                \
+125                            \
+126   X(PACKET_TYPE_CLIENT_CAPABILITIES, 5000, handle_client_capabilities_packet,  \
+127     CLIENT_UNHANDLED, handle_server_capabilities, NULL)                        \
+128                                           \
+129   X(PACKET_TYPE_PING, 5001, handle_ping_packet,                                \
+130     CLIENT_HANDLER(handle_client_ping), handle_server_ping, handle_acds_ping)  \
+131                                         \
+132   X(PACKET_TYPE_PONG, 5002, handle_pong_packet,                                \
+133     CLIENT_HANDLER(handle_client_pong), handle_server_pong, handle_acds_pong)  \
+134                       \
+135   X(PACKET_TYPE_CLIENT_JOIN, 5003, handle_client_join_packet,                  \
+136     CLIENT_UNHANDLED, handle_server_client_join, NULL)                         \
+137                                   \
+138   X(PACKET_TYPE_CLIENT_LEAVE, 5004, handle_client_leave_packet,                \
+139     CLIENT_UNHANDLED, handle_server_client_leave, NULL)                        \
+140                    \
+141   X(PACKET_TYPE_STREAM_START, 5005, handle_stream_start_packet,                \
+142     CLIENT_UNHANDLED, handle_server_stream_start, NULL)                        \
+143                                      \
+144   X(PACKET_TYPE_STREAM_STOP, 5006, handle_stream_stop_packet,                  \
+145     CLIENT_UNHANDLED, handle_server_stream_stop, NULL)                         \
+146                            \
+147   X(PACKET_TYPE_CLEAR_CONSOLE, 5007, NULL,                                     \
+148     CLIENT_HANDLER(handle_client_clear_console), NULL, NULL)                   \
+149                           \
+150   X(PACKET_TYPE_SERVER_STATE, 5008, NULL,                                      \
+151     CLIENT_HANDLER(handle_client_server_state), NULL, NULL)                    \
+152    \
+153   X(PACKET_TYPE_VIDEO_UPLOAD_TARGET, 5009, NULL,                               \
+154     CLIENT_TRANSPORT_HANDLER(handle_client_video_upload_target), NULL, NULL)   \
+155                    \
+156   X(PACKET_TYPE_RENDER_DIMENSIONS, 5010, NULL, CLIENT_UNHANDLED, NULL, NULL)   \
+157   /* Discovery Service Protocol (ACDS) (Types 6000+) */                        \
+158   /* ACIP packets use range 6000+ for discovery mode operations */             \
+159   /* See network/acip/protocol.h for protocol overview and utility functions   \
+160    */                                                                          \
+161   /* See network/acip/acds.h for ACDS message structures and detailed */       \
+162   /* documentation */                                                          \
+163                                                                                \
+164                 \
+165   X(PACKET_TYPE_ACIP_SESSION_CREATE, 6000, NULL, CLIENT_UNHANDLED, NULL,       \
+166     handle_acds_session_create)                                                \
+167           \
+168   X(PACKET_TYPE_ACIP_SESSION_CREATED, 6001, NULL, CLIENT_UNHANDLED, NULL,      \
+169     NULL)                                                                      \
+170           \
+171   X(PACKET_TYPE_ACIP_SESSION_LOOKUP, 6002, NULL, CLIENT_UNHANDLED, NULL,       \
+172     handle_acds_session_lookup)                                                \
+173              \
+174   X(PACKET_TYPE_ACIP_SESSION_INFO, 6003, NULL, CLIENT_UNHANDLED, NULL, NULL)   \
+175              \
+176   X(PACKET_TYPE_ACIP_SESSION_JOIN, 6004, NULL, CLIENT_UNHANDLED, NULL,         \
+177     handle_acds_session_join)                                                  \
+178            \
+179   X(PACKET_TYPE_ACIP_SESSION_JOINED, 6005, NULL,                               \
+180     CLIENT_HANDLER(handle_client_session_joined), NULL, NULL)                  \
+181                      \
+182   X(PACKET_TYPE_ACIP_SESSION_LEAVE, 6006, NULL, CLIENT_UNHANDLED, NULL,        \
+183     handle_acds_session_leave)                                                 \
+184                          \
+185   X(PACKET_TYPE_ACIP_SESSION_END, 6007, NULL, CLIENT_UNHANDLED, NULL, NULL)    \
+186               \
+187   X(PACKET_TYPE_ACIP_SESSION_RECONNECT, 6008, NULL, CLIENT_UNHANDLED, NULL,    \
+188     NULL)                                                                      \
+189                                                                                \
+190                         \
+191   X(PACKET_TYPE_ACIP_WEBRTC_SDP, 6009, NULL,                                   \
+192     CLIENT_HANDLER(handle_client_webrtc_sdp), NULL, handle_acds_webrtc_sdp)    \
+193                            \
+194   X(PACKET_TYPE_ACIP_WEBRTC_ICE, 6010, NULL,                                   \
+195     CLIENT_HANDLER(handle_client_webrtc_ice), NULL, handle_acds_webrtc_ice)    \
+196                                                                                \
+197             \
+198   X(PACKET_TYPE_ACIP_STRING_RESERVE, 6020, NULL, CLIENT_UNHANDLED, NULL, NULL) \
+199           \
+200   X(PACKET_TYPE_ACIP_STRING_RESERVED, 6021, NULL, CLIENT_UNHANDLED, NULL,      \
+201     NULL)                                                                      \
+202           \
+203   X(PACKET_TYPE_ACIP_STRING_RENEW, 6022, NULL, CLIENT_UNHANDLED, NULL, NULL)   \
+204         \
+205   X(PACKET_TYPE_ACIP_STRING_RELEASE, 6023, NULL, CLIENT_UNHANDLED, NULL, NULL) \
+206   /* Ring Consensus Protocol (6050-6051) */                                    \
+207   /* Used for proactive future host election every 5 minutes */                \
+208                                                                                \
+209         \
+210   X(PACKET_TYPE_ACIP_PARTICIPANT_LIST, 6050, NULL, CLIENT_UNHANDLED, NULL,     \
+211     NULL)                                                                      \
+212          \
+213   X(PACKET_TYPE_ACIP_RING_COLLECT, 6051, NULL, CLIENT_UNHANDLED, NULL, NULL)   \
+214   /* Host Negotiation &amp; Migration Protocol (6060-6069) */                      \
+215   /* Used by discovery mode for dynamic host selection and failover */         \
+216                                                                                \
+217                                                                           \
+219   X(PACKET_TYPE_ACIP_NETWORK_QUALITY, 6060, NULL, CLIENT_UNHANDLED, NULL,      \
+220     handle_acds_network_quality)                                               \
+221    \
+222   X(PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT, 6061, NULL, CLIENT_UNHANDLED, NULL,    \
+223     handle_acds_host_announcement)                                             \
+224                      \
+225   X(PACKET_TYPE_ACIP_HOST_DESIGNATED, 6062, NULL, CLIENT_UNHANDLED, NULL,      \
+226     NULL)                                                                      \
+227           \
+228   X(PACKET_TYPE_ACIP_SETTINGS_SYNC, 6063, NULL, CLIENT_UNHANDLED, NULL, NULL)  \
+229              \
+230   X(PACKET_TYPE_ACIP_SETTINGS_ACK, 6064, NULL, CLIENT_UNHANDLED, NULL, NULL)   \
+231      \
+232   X(PACKET_TYPE_ACIP_HOST_LOST, 6065, NULL, CLIENT_UNHANDLED, NULL,            \
+233     handle_acds_host_lost)                                                     \
+234                                                           \
+236   X(PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED, 6066, NULL, CLIENT_UNHANDLED, NULL,  \
+237     NULL)                                                                      \
+238                                                                           \
+240   X(PACKET_TYPE_ACIP_PARTICIPANT_JOINED, 6067, NULL, CLIENT_IGNORE, NULL,      \
+241     NULL)                                                                      \
+242  \
+243   X(PACKET_TYPE_ACIP_PARTICIPANT_LEFT, 6068, NULL, CLIENT_IGNORE, NULL, NULL)  \
+244   /* Bandwidth Testing (6070-6071) */                                          \
+245   /* Used for measuring network bandwidth during NAT quality detection */      \
+246                                                                                \
+247                         \
+248   X(PACKET_TYPE_ACIP_BANDWIDTH_TEST, 6070, NULL, CLIENT_UNHANDLED, NULL, NULL) \
+249                         \
+250   X(PACKET_TYPE_ACIP_BANDWIDTH_RESULT, 6071, NULL, CLIENT_UNHANDLED, NULL,     \
+251     NULL)                                                                      \
+252                                                                                \
+253                  \
+254   X(PACKET_TYPE_ACIP_BROADCAST_ACK, 6075, NULL, CLIENT_UNHANDLED, NULL, NULL)  \
+255          \
+256   X(PACKET_TYPE_CONSENSUS_HANDOFF, 6090, NULL, CLIENT_UNHANDLED, NULL,         \
+257     handle_acds_handoff)                                                       \
+258   /* Ring Consensus Protocol (6100-6104) */                                    \
+259   /* Used for collecting statistics and coordinating ring-based consensus */   \
+260                                                                                \
+261        \
+262   X(PACKET_TYPE_RING_MEMBERS, 6100, NULL, CLIENT_UNHANDLED, NULL, NULL)        \
+263 .PP</pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>acip_handle_client_packet()</b>,
+            <b>acip_packet_type_name()</b>, and
+            <b>ClientSessionBinding::protocolInfo()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="enum_">
+            <a class="permalink" href="#enum_">enum
+              <b>packet_type_t</b></a>
+          </h2>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="PACKET_TYPE_PROTOCOL_VERSION">
+              <a class="permalink" href="#PACKET_TYPE_PROTOCOL_VERSION"><b><i
+                  >PACKET_TYPE_PROTOCOL_VERSION
+                  </i></b></a>
+            </dt>
+            <dd>Protocol version and capabilities negotiation.</dd>
+            <dt id="PACKET_TYPE_CRYPTO_CLIENT_HELLO">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_CLIENT_HELLO"><b><i
+                  >PACKET_TYPE_CRYPTO_CLIENT_HELLO
+                  </i></b></a>
+            </dt>
+            <dd>
+              Client -&gt; Server: Expected server key fingerprint for multi-key
+              selection (UNENCRYPTED).
+            </dd>
+            <dt id="PACKET_TYPE_CRYPTO_CAPABILITIES">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_CAPABILITIES"><b><i
+                  >PACKET_TYPE_CRYPTO_CAPABILITIES
+                  </i></b></a>
+            </dt>
+            <dd>
+              Client -&gt; Server: Supported crypto algorithms (UNENCRYPTED).
+            </dd>
+            <dt id="PACKET_TYPE_CRYPTO_PARAMETERS">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_PARAMETERS"><b><i
+                  >PACKET_TYPE_CRYPTO_PARAMETERS
+                  </i></b></a>
+            </dt>
+            <dd>
+              Server -&gt; Client: Chosen algorithms + data sizes (UNENCRYPTED).
+            </dd>
+            <dt id="PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT">
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT"
+              ><b><i>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_INIT
+                  </i></b></a>
+            </dt>
+            <dd>Server -&gt; Client: {server_pubkey[32]} (UNENCRYPTED).</dd>
+            <dt id="PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP">
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP"
+              ><b><i>PACKET_TYPE_CRYPTO_KEY_EXCHANGE_RESP
+                  </i></b></a>
+            </dt>
+            <dd>Client -&gt; Server: {client_pubkey[32]} (UNENCRYPTED).</dd>
+            <dt id="PACKET_TYPE_CRYPTO_AUTH_CHALLENGE">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_AUTH_CHALLENGE"><b
+                ><i>PACKET_TYPE_CRYPTO_AUTH_CHALLENGE
+                  </i></b></a>
+            </dt>
+            <dd>Server -&gt; Client: {nonce[32]} (UNENCRYPTED).</dd>
+            <dt id="PACKET_TYPE_CRYPTO_AUTH_RESPONSE">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_AUTH_RESPONSE"><b
+                ><i>PACKET_TYPE_CRYPTO_AUTH_RESPONSE
+                  </i></b></a>
+            </dt>
+            <dd>Client -&gt; Server: {HMAC[32]} (UNENCRYPTED).</dd>
+            <dt id="PACKET_TYPE_CRYPTO_AUTH_FAILED">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_AUTH_FAILED"><b><i
+                  >PACKET_TYPE_CRYPTO_AUTH_FAILED
+                  </i></b></a>
+            </dt>
+            <dd>
+              Server -&gt; Client: &quot;authentication failed&quot;
+              (UNENCRYPTED).
+            </dd>
+            <dt id="PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP">
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP"
+              ><b><i>PACKET_TYPE_CRYPTO_SERVER_AUTH_RESP
+                  </i></b></a>
+            </dt>
+            <dd>
+              Server -&gt; Client: {HMAC[32]} server proves knowledge *
+              (UNENCRYPTED).
+            </dd>
+            <dt id="PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE">
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE"
+              ><b><i>PACKET_TYPE_CRYPTO_HANDSHAKE_COMPLETE
+                  </i></b></a>
+            </dt>
+            <dd>
+              Server -&gt; Client: &quot;encryption ready&quot; (UNENCRYPTED).
+            </dd>
+            <dt id="PACKET_TYPE_CRYPTO_NO_ENCRYPTION">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_NO_ENCRYPTION"><b
+                ><i>PACKET_TYPE_CRYPTO_NO_ENCRYPTION
+                  </i></b></a>
+            </dt>
+            <dd>
+              Client -&gt; Server: &quot;I want to proceed without
+              encryption&quot; (UNENCRYPTED).
+            </dd>
+            <dt id="PACKET_TYPE_QUIC_READY">
+              <a class="permalink" href="#PACKET_TYPE_QUIC_READY"><b><i
+                  >PACKET_TYPE_QUIC_READY
+                  </i></b></a>
+            </dt>
+            <dd>
+              Internal authenticated readiness barrier for ACIP over QUIC.
+            </dd>
+            <dt id="PACKET_TYPE_QUIC_KEYFRAME_REQUEST">
+              <a class="permalink" href="#PACKET_TYPE_QUIC_KEYFRAME_REQUEST"><b
+                ><i>PACKET_TYPE_QUIC_KEYFRAME_REQUEST
+                  </i></b></a>
+            </dt>
+            <dd>
+              Internal authenticated request for a QUIC encoded-video keyframe.
+            </dd>
+            <dt id="PACKET_TYPE_CRYPTO_EPOCH_MARKER">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_EPOCH_MARKER"><b><i
+                  >PACKET_TYPE_CRYPTO_EPOCH_MARKER
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="PACKET_TYPE_CRYPTO_REKEY_NEEDED">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_NEEDED"><b><i
+                  >PACKET_TYPE_CRYPTO_REKEY_NEEDED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="PACKET_TYPE_CRYPTO_EPOCH_ACK">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_EPOCH_ACK"><b><i
+                  >PACKET_TYPE_CRYPTO_EPOCH_ACK
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="PACKET_TYPE_ENCRYPTED">
+              <a class="permalink" href="#PACKET_TYPE_ENCRYPTED"><b><i
+                  >PACKET_TYPE_ENCRYPTED
+                  </i></b></a>
+            </dt>
+            <dd>ACIP v3 authenticated ACR3 record envelope.</dd>
+            <dt id="PACKET_TYPE_CRYPTO_REKEY_REQUEST">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_REQUEST"><b
+                ><i>PACKET_TYPE_CRYPTO_REKEY_REQUEST
+                  </i></b></a>
+            </dt>
+            <dd>
+              Initiator -&gt; Responder: new ephemeral key (32 bytes), sealed
+              under the current epoch.
+            </dd>
+            <dt id="PACKET_TYPE_CRYPTO_REKEY_RESPONSE">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_RESPONSE"><b
+                ><i>PACKET_TYPE_CRYPTO_REKEY_RESPONSE
+                  </i></b></a>
+            </dt>
+            <dd>
+              Responder -&gt; Initiator: new ephemeral key (32 bytes), sealed
+              under the current epoch.
+            </dd>
+            <dt id="PACKET_TYPE_CRYPTO_REKEY_COMPLETE">
+              <a class="permalink" href="#PACKET_TYPE_CRYPTO_REKEY_COMPLETE"><b
+                ><i>PACKET_TYPE_CRYPTO_REKEY_COMPLETE
+                  </i></b></a>
+            </dt>
+            <dd>
+              Initiator -&gt; Responder: a zero byte sealed under the new epoch.
+            </dd>
+            <dt id="PACKET_TYPE_SIZE_MESSAGE">
+              <a class="permalink" href="#PACKET_TYPE_SIZE_MESSAGE"><b><i
+                  >PACKET_TYPE_SIZE_MESSAGE
+                  </i></b></a>
+            </dt>
+            <dd>Terminal size message.</dd>
+            <dt id="PACKET_TYPE_AUDIO_MESSAGE">
+              <a class="permalink" href="#PACKET_TYPE_AUDIO_MESSAGE"><b><i
+                  >PACKET_TYPE_AUDIO_MESSAGE
+                  </i></b></a>
+            </dt>
+            <dd>Audio message.</dd>
+            <dt id="PACKET_TYPE_TEXT_MESSAGE">
+              <a class="permalink" href="#PACKET_TYPE_TEXT_MESSAGE"><b><i
+                  >PACKET_TYPE_TEXT_MESSAGE
+                  </i></b></a>
+            </dt>
+            <dd>Text message.</dd>
+            <dt id="PACKET_TYPE_ERROR_MESSAGE">
+              <a class="permalink" href="#PACKET_TYPE_ERROR_MESSAGE"><b><i
+                  >PACKET_TYPE_ERROR_MESSAGE
+                  </i></b></a>
+            </dt>
+            <dd>
+              Error packet with <b>asciichat_error_t</b> code and human-readable
+              * message.
+            </dd>
+            <dt id="PACKET_TYPE_REMOTE_LOG">
+              <a class="permalink" href="#PACKET_TYPE_REMOTE_LOG"><b><i
+                  >PACKET_TYPE_REMOTE_LOG
+                  </i></b></a>
+            </dt>
+            <dd>Bidirectional remote logging packet.</dd>
+            <dt id="PACKET_TYPE_ASCII_FRAME">
+              <a class="permalink" href="#PACKET_TYPE_ASCII_FRAME"><b><i
+                  >PACKET_TYPE_ASCII_FRAME
+                  </i></b></a>
+            </dt>
+            <dd>Complete ASCII frame with all metadata.</dd>
+            <dt id="PACKET_TYPE_IMAGE_FRAME">
+              <a class="permalink" href="#PACKET_TYPE_IMAGE_FRAME"><b><i
+                  >PACKET_TYPE_IMAGE_FRAME
+                  </i></b></a>
+            </dt>
+            <dd>Complete RGB image with dimensions.</dd>
+            <dt id="PACKET_TYPE_IMAGE_FRAME_H265">
+              <a class="permalink" href="#PACKET_TYPE_IMAGE_FRAME_H265"><b><i
+                  >PACKET_TYPE_IMAGE_FRAME_H265
+                  </i></b></a>
+            </dt>
+            <dd>H.265-encoded frame from client (HEVC/H.265 codec).</dd>
+            <dt id="PACKET_TYPE_IMAGE_FRAME_H264">
+              <a class="permalink" href="#PACKET_TYPE_IMAGE_FRAME_H264"><b><i
+                  >PACKET_TYPE_IMAGE_FRAME_H264
+                  </i></b></a>
+            </dt>
+            <dd>
+              H.264 Annex B access unit: flags:u8, width:u16be, height:u16be,
+              data.
+            </dd>
+            <dt id="PACKET_TYPE_AUDIO_BATCH">
+              <a class="permalink" href="#PACKET_TYPE_AUDIO_BATCH"><b><i
+                  >PACKET_TYPE_AUDIO_BATCH
+                  </i></b></a>
+            </dt>
+            <dd>Batched audio packets for efficiency.</dd>
+            <dt id="PACKET_TYPE_AUDIO_OPUS_BATCH">
+              <a class="permalink" href="#PACKET_TYPE_AUDIO_OPUS_BATCH"><b><i
+                  >PACKET_TYPE_AUDIO_OPUS_BATCH
+                  </i></b></a>
+            </dt>
+            <dd>Batched Opus-encoded audio frames.</dd>
+            <dt id="PACKET_TYPE_CLIENT_CAPABILITIES">
+              <a class="permalink" href="#PACKET_TYPE_CLIENT_CAPABILITIES"><b><i
+                  >PACKET_TYPE_CLIENT_CAPABILITIES
+                  </i></b></a>
+            </dt>
+            <dd>Client reports terminal capabilities.</dd>
+            <dt id="PACKET_TYPE_PING">
+              <a class="permalink" href="#PACKET_TYPE_PING"><b><i
+                  >PACKET_TYPE_PING
+                  </i></b></a>
+            </dt>
+            <dd>Keepalive ping packet.</dd>
+            <dt id="PACKET_TYPE_PONG">
+              <a class="permalink" href="#PACKET_TYPE_PONG"><b><i
+                  >PACKET_TYPE_PONG
+                  </i></b></a>
+            </dt>
+            <dd>Keepalive pong response.</dd>
+            <dt id="PACKET_TYPE_CLIENT_JOIN">
+              <a class="permalink" href="#PACKET_TYPE_CLIENT_JOIN"><b><i
+                  >PACKET_TYPE_CLIENT_JOIN
+                  </i></b></a>
+            </dt>
+            <dd>Client announces capability to send media.</dd>
+            <dt id="PACKET_TYPE_CLIENT_LEAVE">
+              <a class="permalink" href="#PACKET_TYPE_CLIENT_LEAVE"><b><i
+                  >PACKET_TYPE_CLIENT_LEAVE
+                  </i></b></a>
+            </dt>
+            <dd>Clean disconnect notification.</dd>
+            <dt id="PACKET_TYPE_STREAM_START">
+              <a class="permalink" href="#PACKET_TYPE_STREAM_START"><b><i
+                  >PACKET_TYPE_STREAM_START
+                  </i></b></a>
+            </dt>
+            <dd>Client requests to start sending video/audio.</dd>
+            <dt id="PACKET_TYPE_STREAM_STOP">
+              <a class="permalink" href="#PACKET_TYPE_STREAM_STOP"><b><i
+                  >PACKET_TYPE_STREAM_STOP
+                  </i></b></a>
+            </dt>
+            <dd>Client stops sending media.</dd>
+            <dt id="PACKET_TYPE_CLEAR_CONSOLE">
+              <a class="permalink" href="#PACKET_TYPE_CLEAR_CONSOLE"><b><i
+                  >PACKET_TYPE_CLEAR_CONSOLE
+                  </i></b></a>
+            </dt>
+            <dd>Server tells client to clear console.</dd>
+            <dt id="PACKET_TYPE_SERVER_STATE">
+              <a class="permalink" href="#PACKET_TYPE_SERVER_STATE"><b><i
+                  >PACKET_TYPE_SERVER_STATE
+                  </i></b></a>
+            </dt>
+            <dd>Server sends current state to clients.</dd>
+            <dt id="PACKET_TYPE_VIDEO_UPLOAD_TARGET">
+              <a class="permalink" href="#PACKET_TYPE_VIDEO_UPLOAD_TARGET"><b><i
+                  >PACKET_TYPE_VIDEO_UPLOAD_TARGET
+                  </i></b></a>
+            </dt>
+            <dd>
+              Server advises a sender of the required upload sampling size.
+            </dd>
+            <dt id="PACKET_TYPE_RENDER_DIMENSIONS">
+              <a class="permalink" href="#PACKET_TYPE_RENDER_DIMENSIONS"><b><i
+                  >PACKET_TYPE_RENDER_DIMENSIONS
+                  </i></b></a>
+            </dt>
+            <dd>Geometry for the immediately following ASCII frame.</dd>
+            <dt id="PACKET_TYPE_ACIP_SESSION_CREATE">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_CREATE"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_CREATE
+                  </i></b></a>
+            </dt>
+            <dd>Create new session (Client -&gt; Discovery Server).</dd>
+            <dt id="PACKET_TYPE_ACIP_SESSION_CREATED">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_CREATED"><b
+                ><i>PACKET_TYPE_ACIP_SESSION_CREATED
+                  </i></b></a>
+            </dt>
+            <dd>Session created response (Discovery Server -&gt; Client).</dd>
+            <dt id="PACKET_TYPE_ACIP_SESSION_LOOKUP">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_LOOKUP"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_LOOKUP
+                  </i></b></a>
+            </dt>
+            <dd>Lookup session by string (Client -&gt; Discovery Server).</dd>
+            <dt id="PACKET_TYPE_ACIP_SESSION_INFO">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_INFO"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_INFO
+                  </i></b></a>
+            </dt>
+            <dd>Session info response (Discovery Server -&gt; Client).</dd>
+            <dt id="PACKET_TYPE_ACIP_SESSION_JOIN">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_JOIN"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_JOIN
+                  </i></b></a>
+            </dt>
+            <dd>Join existing session (Client -&gt; Discovery Server).</dd>
+            <dt id="PACKET_TYPE_ACIP_SESSION_JOINED">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_JOINED"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_JOINED
+                  </i></b></a>
+            </dt>
+            <dd>Session joined response (Discovery Server -&gt; Client).</dd>
+            <dt id="PACKET_TYPE_ACIP_SESSION_LEAVE">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_LEAVE"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_LEAVE
+                  </i></b></a>
+            </dt>
+            <dd>Leave session (Client -&gt; Discovery Server).</dd>
+            <dt id="PACKET_TYPE_ACIP_SESSION_END">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_END"><b><i
+                  >PACKET_TYPE_ACIP_SESSION_END
+                  </i></b></a>
+            </dt>
+            <dd>End session (Host -&gt; Discovery Server).</dd>
+            <dt id="PACKET_TYPE_ACIP_SESSION_RECONNECT">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SESSION_RECONNECT"><b
+                ><i>PACKET_TYPE_ACIP_SESSION_RECONNECT
+                  </i></b></a>
+            </dt>
+            <dd>Reconnect to session (Client -&gt; Discovery Server).</dd>
+            <dt id="PACKET_TYPE_ACIP_WEBRTC_SDP">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_WEBRTC_SDP"><b><i
+                  >PACKET_TYPE_ACIP_WEBRTC_SDP
+                  </i></b></a>
+            </dt>
+            <dd>WebRTC SDP offer/answer (bidirectional).</dd>
+            <dt id="PACKET_TYPE_ACIP_WEBRTC_ICE">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_WEBRTC_ICE"><b><i
+                  >PACKET_TYPE_ACIP_WEBRTC_ICE
+                  </i></b></a>
+            </dt>
+            <dd>WebRTC ICE candidate (bidirectional).</dd>
+            <dt id="PACKET_TYPE_ACIP_STRING_RESERVE">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RESERVE"><b><i
+                  >PACKET_TYPE_ACIP_STRING_RESERVE
+                  </i></b></a>
+            </dt>
+            <dd>Reserve session string (Client -&gt; Discovery Server).</dd>
+            <dt id="PACKET_TYPE_ACIP_STRING_RESERVED">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RESERVED"><b
+                ><i>PACKET_TYPE_ACIP_STRING_RESERVED
+                  </i></b></a>
+            </dt>
+            <dd>String reserved response (Discovery Server -&gt; Client).</dd>
+            <dt id="PACKET_TYPE_ACIP_STRING_RENEW">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RENEW"><b><i
+                  >PACKET_TYPE_ACIP_STRING_RENEW
+                  </i></b></a>
+            </dt>
+            <dd>Renew string reservation (Client -&gt; Discovery Server).</dd>
+            <dt id="PACKET_TYPE_ACIP_STRING_RELEASE">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_STRING_RELEASE"><b><i
+                  >PACKET_TYPE_ACIP_STRING_RELEASE
+                  </i></b></a>
+            </dt>
+            <dd>Release string reservation (Client -&gt; Discovery Server).</dd>
+            <dt id="PACKET_TYPE_ACIP_PARTICIPANT_LIST">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_PARTICIPANT_LIST"><b
+                ><i>PACKET_TYPE_ACIP_PARTICIPANT_LIST
+                  </i></b></a>
+            </dt>
+            <dd>Participant list with ring order (ACDS -&gt; Participants).</dd>
+            <dt id="PACKET_TYPE_ACIP_RING_COLLECT">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_RING_COLLECT"><b><i
+                  >PACKET_TYPE_ACIP_RING_COLLECT
+                  </i></b></a>
+            </dt>
+            <dd>Ring collect request (Participant -&gt; Next Participant).</dd>
+            <dt id="PACKET_TYPE_ACIP_NETWORK_QUALITY">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_NETWORK_QUALITY"><b
+                ><i>PACKET_TYPE_ACIP_NETWORK_QUALITY
+                  </i></b></a>
+            </dt>
+            <dd>
+              NETWORK_QUALITY exchange (unified packet for all quality metrics).
+            </dd>
+            <dt id="PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT"><b
+                ><i>PACKET_TYPE_ACIP_HOST_ANNOUNCEMENT
+                  </i></b></a>
+            </dt>
+            <dd>
+              Host announcement (Participant -&gt; ACDS, &quot;I won
+              negotiation&quot;).
+            </dd>
+            <dt id="PACKET_TYPE_ACIP_HOST_DESIGNATED">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_HOST_DESIGNATED"><b
+                ><i>PACKET_TYPE_ACIP_HOST_DESIGNATED
+                  </i></b></a>
+            </dt>
+            <dd>Host designated (ACDS -&gt; All Participants).</dd>
+            <dt id="PACKET_TYPE_ACIP_SETTINGS_SYNC">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SETTINGS_SYNC"><b><i
+                  >PACKET_TYPE_ACIP_SETTINGS_SYNC
+                  </i></b></a>
+            </dt>
+            <dd>
+              Settings sync (Initiator -&gt; Host -&gt; All Participants).
+            </dd>
+            <dt id="PACKET_TYPE_ACIP_SETTINGS_ACK">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_SETTINGS_ACK"><b><i
+                  >PACKET_TYPE_ACIP_SETTINGS_ACK
+                  </i></b></a>
+            </dt>
+            <dd>Settings acknowledgment (Participant -&gt; Initiator).</dd>
+            <dt id="PACKET_TYPE_ACIP_HOST_LOST">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_HOST_LOST"><b><i
+                  >PACKET_TYPE_ACIP_HOST_LOST
+                  </i></b></a>
+            </dt>
+            <dd>
+              Host lost notification - lightweight (Participant -&gt; ACDS).
+            </dd>
+            <dt id="PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED">
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED"
+              ><b><i>PACKET_TYPE_ACIP_FUTURE_HOST_ELECTED
+                  </i></b></a>
+            </dt>
+            <dd>
+              Future host elected announcement (Quorum Leader -&gt; ACDS -&gt;
+              All Participants).
+            </dd>
+            <dt id="PACKET_TYPE_ACIP_PARTICIPANT_JOINED">
+              <a
+                class="permalink"
+                href="#PACKET_TYPE_ACIP_PARTICIPANT_JOINED"
+              ><b><i>PACKET_TYPE_ACIP_PARTICIPANT_JOINED
+                  </i></b></a>
+            </dt>
+            <dd>
+              Participant joined notification (ACDS -&gt; Existing
+              Participants).
+            </dd>
+            <dt id="PACKET_TYPE_ACIP_PARTICIPANT_LEFT">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_PARTICIPANT_LEFT"><b
+                ><i>PACKET_TYPE_ACIP_PARTICIPANT_LEFT
+                  </i></b></a>
+            </dt>
+            <dd>
+              Participant left notification (ACDS -&gt; Remaining Participants).
+            </dd>
+            <dt id="PACKET_TYPE_ACIP_BANDWIDTH_TEST">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_BANDWIDTH_TEST"><b><i
+                  >PACKET_TYPE_ACIP_BANDWIDTH_TEST
+                  </i></b></a>
+            </dt>
+            <dd>Bandwidth test request (Client -&gt; ACDS).</dd>
+            <dt id="PACKET_TYPE_ACIP_BANDWIDTH_RESULT">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_BANDWIDTH_RESULT"><b
+                ><i>PACKET_TYPE_ACIP_BANDWIDTH_RESULT
+                  </i></b></a>
+            </dt>
+            <dd>Bandwidth test results (ACDS -&gt; Client).</dd>
+            <dt id="PACKET_TYPE_ACIP_BROADCAST_ACK">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_BROADCAST_ACK"><b><i
+                  >PACKET_TYPE_ACIP_BROADCAST_ACK
+                  </i></b></a>
+            </dt>
+            <dd>Broadcast acknowledgment for reliable delivery.</dd>
+            <dt id="PACKET_TYPE_CONSENSUS_HANDOFF">
+              <a class="permalink" href="#PACKET_TYPE_CONSENSUS_HANDOFF"><b><i
+                  >PACKET_TYPE_CONSENSUS_HANDOFF
+                  </i></b></a>
+            </dt>
+            <dd>Consensus handoff between discovery and session hosts.</dd>
+            <dt id="PACKET_TYPE_RING_MEMBERS">
+              <a class="permalink" href="#PACKET_TYPE_RING_MEMBERS"><b><i
+                  >PACKET_TYPE_RING_MEMBERS
+                  </i></b></a>
+            </dt>
+            <dd>
+              Ring member list announcement (ACDS -&gt; All Participants).
+            </dd>
+            <dt id="PACKET_TYPE_STATS_COLLECTION_START">
+              <a class="permalink" href="#PACKET_TYPE_STATS_COLLECTION_START"><b
+                ><i>PACKET_TYPE_STATS_COLLECTION_START
+                  </i></b></a>
+            </dt>
+            <dd>
+              Start statistics collection phase (Coordinator -&gt; All *
+              Participants).
+            </dd>
+            <dt id="PACKET_TYPE_STATS_UPDATE">
+              <a class="permalink" href="#PACKET_TYPE_STATS_UPDATE"><b><i
+                  >PACKET_TYPE_STATS_UPDATE
+                  </i></b></a>
+            </dt>
+            <dd>
+              Statistics update during collection phase (Participant -&gt; Next
+              Participant).
+            </dd>
+            <dt id="PACKET_TYPE_RING_ELECTION_RESULT">
+              <a class="permalink" href="#PACKET_TYPE_RING_ELECTION_RESULT"><b
+                ><i>PACKET_TYPE_RING_ELECTION_RESULT
+                  </i></b></a>
+            </dt>
+            <dd>
+              Final election result (Quorum Leader -&gt; All Participants).
+            </dd>
+            <dt id="PACKET_TYPE_STATS_ACK">
+              <a class="permalink" href="#PACKET_TYPE_STATS_ACK"><b><i
+                  >PACKET_TYPE_STATS_ACK
+                  </i></b></a>
+            </dt>
+            <dd>
+              Acknowledgment of statistics update (Participant -&gt; Sender).
+            </dd>
+            <dt id="PACKET_TYPE_ACIP_DISCOVERY_PING">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_DISCOVERY_PING"><b><i
+                  >PACKET_TYPE_ACIP_DISCOVERY_PING
+                  </i></b></a>
+            </dt>
+            <dd>Discovery server ping (keepalive).</dd>
+            <dt id="PACKET_TYPE_ACIP_ERROR">
+              <a class="permalink" href="#PACKET_TYPE_ACIP_ERROR"><b><i
+                  >PACKET_TYPE_ACIP_ERROR
+                  </i></b></a>
+            </dt>
+            <dd>Generic error response (Discovery Server -&gt; Client).</dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>269</b> of file
+            <b>network/packet/types.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

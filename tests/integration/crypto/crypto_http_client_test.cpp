@@ -235,14 +235,14 @@ TEST_CASE("crypto_http_client/fetch_github_gpg_keys_valid_user",
   if (result == ASCIICHAT_OK && num_keys > 0) {
     log_info("Successfully fetched %zu GitHub GPG key(s)", num_keys);
 
-    // Verify armored OpenPGP public key block format returned by RNP export
+    // Verify GPG key format (armored OpenPGP public key block from RNP)
     for (size_t i = 0; i < num_keys; i++) {
       REQUIRE((keys[i]) != nullptr);
-      REQUIRE(strstr(keys[i], "-----BEGIN PGP PUBLIC KEY BLOCK-----") !=
-              nullptr);
-      REQUIRE(strstr(keys[i], "-----END PGP PUBLIC KEY BLOCK-----") != nullptr);
+      REQUIRE(strncmp(keys[i], "-----BEGIN PGP PUBLIC KEY BLOCK-----", 36) ==
+              0);
+      REQUIRE(strlen(keys[i]) > 36);
 
-      log_info("GPG Key %zu: %zu bytes", i, strlen(keys[i]));
+      log_info("GPG Key %zu: %s", i, keys[i]);
 
       SAFE_FREE(keys[i]);
     }

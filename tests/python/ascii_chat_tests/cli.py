@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 import shutil
 import socket
-import sys
 import tempfile
 from itertools import count
 
@@ -190,39 +189,35 @@ def clean_environment():
 
 def native_test_environment(directory, environment=None):
     """Return an environment isolated from the developer's ascii-chat state."""
-    env = dict(os.environ if environment is None else environment)
     root = str(directory)
-    defaults = {
-        "HOME": root,
-        "USERPROFILE": root,
-        "APPDATA": root,
-        "LOCALAPPDATA": root,
-        "XDG_CONFIG_HOME": root,
-        "XDG_DATA_HOME": root,
-        "XDG_CACHE_HOME": root,
-        "ASCII_CHAT_TEST_HOME": root,
-    }
     if environment is None:
-        env.update(defaults)
-    else:
-        for key, value in defaults.items():
-            if key not in environment or environment.get(key) == os.environ.get(key):
-                env[key] = value
-    env.setdefault("ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK", "1")
-    if sys.platform == "darwin":
-        asan_runtime = env.get("ASCIICHAT_ASAN_RUNTIME_LIBRARY") or os.environ.get(
-            "ASCIICHAT_ASAN_RUNTIME_LIBRARY"
+        env = dict(os.environ)
+        env.update(
+            HOME=root,
+            USERPROFILE=root,
+            APPDATA=root,
+            LOCALAPPDATA=root,
+            XDG_CONFIG_HOME=root,
+            XDG_DATA_HOME=root,
+            XDG_CACHE_HOME=root,
+            ASCII_CHAT_TEST_HOME=root,
+            ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK="1",
         )
-        if asan_runtime and Path(asan_runtime).is_file():
-            env.setdefault("DYLD_INSERT_LIBRARIES", asan_runtime)
-            env.setdefault("PYTHONMALLOC", "malloc")
-            env.setdefault("ASAN_OPTIONS", "detect_leaks=0")
-        llvm_cxx_dir = "/usr/local/opt/llvm/lib/c++"
-        if Path(llvm_cxx_dir).is_dir():
-            existing = env.get("DYLD_FALLBACK_LIBRARY_PATH", "")
-            parts = [part for part in existing.split(":") if part]
-            if llvm_cxx_dir not in parts:
-                env["DYLD_FALLBACK_LIBRARY_PATH"] = ":".join([llvm_cxx_dir, *parts])
+        return env
+    # Preserve explicit per-test overrides (e.g., XDG_DATA_HOME, or unsetting
+    # ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK to test unknown-host prompts).
+    env = dict(environment)
+    for key in (
+        "HOME",
+        "USERPROFILE",
+        "APPDATA",
+        "LOCALAPPDATA",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "XDG_CACHE_HOME",
+        "ASCII_CHAT_TEST_HOME",
+    ):
+        env.setdefault(key, root)
     return env
 
 

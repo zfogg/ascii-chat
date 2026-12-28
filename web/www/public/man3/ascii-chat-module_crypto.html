@@ -47,7 +47,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>Crypto Module</b>
+            Crypto Module
             <br />
             &#x1F510; Core cryptographic operations for ascii-chat
             <br />
@@ -785,8 +785,16 @@ If key changed: Warn &quot;Server key changed! Possible MITM!&quot;
           <p class="Pp"><b>Submodules:</b></p>
           <ul class="Bl-bullet">
             <li>
-              <b></b><b>agent.h</b><b></b><b>
-                - GPG agent communication protocol</b>
+              <b></b><b>agent.h</b><b> / </b><b>agent.c</b><b></b><b>
+                - GPG agent Assuan IPC client built on
+              </b>libassuan<b> + </b>libgpg-error<b>
+                (with on-demand
+              </b>gpg-agent<b> launch via </b>gpgconf<b>)</b>
+            </li>
+            <li>
+              <b></b><b>sexp.cpp</b><b></b><b> - </b>rnp-sexpp<b>
+                parser for
+              </b>PKSIGN<b> Ed25519 S-expression responses</b>
             </li>
             <li>
               <b></b><b>export.h</b><b></b><b>
@@ -1441,9 +1449,17 @@ target_link_libraries(ascii-chat-lib-crypto libsodium BearSSL)
             libsodium - Modern cryptography (X25519, XChaCha20-Poly1305,
             XSalsa20-Poly1305, Argon2id, Ed25519)
           </li>
-          <li>BearSSL - TLS for HTTPS key fetching</li>
-          <li>OpenSSL - System integration (gpg-agent communication)</li>
-          <li>libgpgme (optional) - GPG operations</li>
+          <li>OpenSSL - Crypto backend for RNP, libssh, and TLS transports</li>
+          <li>
+            RNP (rnp, rnp-json-c, rnp-sexpp) - Embedded OpenPGP keyring/packet
+            operations and PKSIGN S-expression parsing
+          </li>
+          <li>libassuan + libgpg-error - Native Assuan IPC with gpg-agent</li>
+          <li>libssh - OpenSSH Ed25519 key parsing and decryption</li>
+          <li>
+            BearSSL + libsodium-bcrypt-pbkdf - HTTPS key fetching (with
+            in-memory TTL caching) and AEAD OpenSSH key decryption
+          </li>
         </ul>
         <p class="Pp"><b>Testing:</b></p>
         <p class="Pp"></p>
@@ -1469,7 +1485,10 @@ ctest --test-dir build -R known_hosts
               - ~100&#x03BC;s (libsodium init + key generation)</b>
           </li>
           <li>ssh_keys_parse() - ~50&#x03BC;s (format detection + parsing)</li>
-          <li>gpg_export_public_key() - ~500ms (calls external gpg process)</li>
+          <li>
+            gpg_export_public_key() - Embedded RNP/SQLite keyring lookup (no
+            external gpg process required)
+          </li>
         </ul>
         <p class="Pp"><b>Handshake:</b></p>
         <ul class="Bl-bullet">
@@ -1591,7 +1610,7 @@ ctest --test-dir build -R known_hosts
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.16.125</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

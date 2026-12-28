@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>BrowserHostBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">BrowserHostBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">BrowserHostBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">BrowserHostBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>BrowserHostBinding</b> ()
+            <br />
+            <b>~BrowserHostBinding</b> ()
+            <br />
+            <b>BrowserHostBinding</b> (const <b>BrowserHostBinding</b>
+            &amp;)=delete
+            <br />
+            <b>BrowserHostBinding</b> &amp; <b>operator=</b> (const
+            <b>BrowserHostBinding</b> &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            int <b>error</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            void <b>setVideoDecodeCapabilities</b> (<b>uint32_t</b> mask)
+            <br />
+            <b>uint32_t</b> <b>addClient</b> ()
+            <br />
+            void <b>removeClient</b> (<b>uint32_t</b> id)
+            <br />
+            int <b>setLocalClient</b> (<b>uint32_t</b> id)
+            <br />
+            int <b>render</b> ()
+            <br />
+            int <b>renderAudio</b> ()
+            <br />
+            int <b>receive</b> (<b>uint32_t</b> id, <b>uint32_t</b> type,
+            ProtocolBytes packet)
+            <br />
+            emscripten::val <b>drainPackets</b> ()
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>44</b> of file <b>session_host.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="BrowserHostBinding::BrowserHostBinding_()">
+            <a
+              class="permalink"
+              href="#BrowserHostBinding::BrowserHostBinding_()"
+            >BrowserHostBinding::BrowserHostBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>session_host.cpp</b>.
+          </p>
+          <pre>46 { create(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>BrowserHostBinding()</b>, and
+            <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="BrowserHostBinding::_BrowserHostBinding_()">
+            <a
+              class="permalink"
+              href="#BrowserHostBinding::_BrowserHostBinding_()"
+            >BrowserHostBinding::~BrowserHostBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>47</b> of file <b>session_host.cpp</b>.
+          </p>
+          <pre>47 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="BrowserHostBinding::BrowserHostBinding_(const_">
+            <a
+              class="permalink"
+              href="#BrowserHostBinding::BrowserHostBinding_(const_"
+            >BrowserHostBinding::BrowserHostBinding (const <b
+              >BrowserHostBinding</b> &amp; ) [delete]</a>
+          </h2>
+          <p class="Pp">References <b>BrowserHostBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_BrowserHostBinding::close_()">
+            <a class="permalink" href="#void_BrowserHostBinding::close_()"
+            >void BrowserHostBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>55</b> of file <b>session_host.cpp</b>.
+          </p>
+          <pre>55                {
+56     session_host_destroy(host_);
+57     host_ = nullptr;
+58     packets_.clear();
+59     for (auto &amp;client : clients_)
+60       client.reset();
+61   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_host_destroy()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~BrowserHostBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_BrowserHostBinding::error_()_const">
+            <a class="permalink" href="#int_BrowserHostBinding::error_()_const"
+            >int BrowserHostBinding::error () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>52</b> of file <b>session_host.cpp</b>.
+          </p>
+          <pre>52                     {
+53     return host_ ? 0 : static_cast&lt;int&gt;(ERROR_INVALID_STATE);
+54   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>ERROR_INVALID_STATE</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>BrowserHostBinding</b> &amp; BrowserHostBinding::operator= (const
+            <b>BrowserHostBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>BrowserHostBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_BrowserHostBinding::render_()">
+            <a class="permalink" href="#int_BrowserHostBinding::render_()"
+            >int BrowserHostBinding::render () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>68</b> of file <b>session_host.cpp</b>.
+          </p>
+          <pre>68                {
+69     return host_ ? static_cast&lt;int&gt;(session_host_render_video(host_))
+70                  : invalidState();
+71   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_host_render_video()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="int_BrowserHostBinding::renderAudio_()">
+            <a class="permalink" href="#int_BrowserHostBinding::renderAudio_()"
+            >int BrowserHostBinding::renderAudio () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>72</b> of file <b>session_host.cpp</b>.
+          </p>
+          <pre>72                     {
+73     return host_ ? static_cast&lt;int&gt;(session_host_render_audio(host_))
+74                  : invalidState();
+75   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_host_render_audio()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_BrowserHostBinding::setVideoDecodeCapabilities_("
+          >
+            <a
+              class="permalink"
+              href="#void_BrowserHostBinding::setVideoDecodeCapabilities_("
+            >void BrowserHostBinding::setVideoDecodeCapabilities (<b
+              >uint32_t</b> mask) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>62</b> of file <b>session_host.cpp</b>.
+          </p>
+          <pre>62                                                  {
+63     session_host_set_video_decode_capabilities(host_, mask);
+64   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References
+            <b>session_host_set_video_decode_capabilities()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_BrowserHostBinding::valid_()_const">
+            <a class="permalink" href="#bool_BrowserHostBinding::valid_()_const"
+            >bool BrowserHostBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>session_host.cpp</b>.
+          </p>
+          <pre>51 { return host_ != nullptr; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

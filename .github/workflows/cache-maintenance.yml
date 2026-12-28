@@ -1,0 +1,236 @@
+name: Cache Maintenance
+
+on:
+  schedule:
+    # Run daily off-peak to keep total cache usage comfortably below GitHub's 10 GB quota.
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Report what would be pruned without deleting caches"
+        type: boolean
+        default: false
+      purge_legacy:
+        description: "Delete obsolete legacy cache schemas (sccache/*, v7/v8/v10 build caches, etc.)"
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: cache-maintenance-${{ github.repository }}
+  cancel-in-progress: true
+
+jobs:
+  prune-caches:
+    name: Audit and prune GitHub Actions caches
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prune obsolete, closed-PR, and superseded caches
+        uses: actions/github-script@v8
+        env:
+          DRY_RUN: ${{ inputs.dry_run == true }}
+          PURGE_LEGACY: ${{ github.event_name != 'workflow_dispatch' || inputs.purge_legacy == true }}
+        with:
+          script: |
+            const dryRun = process.env.DRY_RUN === 'true';
+            const purgeLegacy = process.env.PURGE_LEGACY === 'true';
+            const BUDGET_BYTES = 8.5 * 1024 * 1024 * 1024; // Keep 1.5 GB headroom below 10 GB limit
+
+            const fmtMb = (bytes) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+            const fmtGb = (bytes) => `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+
+            const caches = await github.paginate(github.rest.actions.getActionsCacheList, {
+              ...context.repo,
+              per_page: 100,
+              sort: 'last_accessed_at',
+              direction: 'desc',
+            });
+
+            const branches = await github.paginate(github.rest.repos.listBranches, {
+              ...context.repo,
+              per_page: 100,
+            });
+            const activeBranches = new Set(branches.map((b) => `refs/heads/${b.name}`));
+
+            const openPrs = await github.paginate(github.rest.pulls.list, {
+              ...context.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            const activePrRefs = new Set(openPrs.map((p) => `refs/pull/${p.number}/merge`));
+
+            const legacyPatterns = [
+              /^sccache\//,
+              /^sccache-v2-/,
+              /^v(7|8|10)-/,
+              /^memory-(asan|valgrind)-v2-/,
+              /^(deps-v20|vcpkg-v3|apt-v6|homebrew-v4|llvm-static-v1)-/,
+              /-(cmake-deps-v19|build-v10|sccache-v1)(?:-|$)/,
+              /-(apt-v5|homebrew-v3|vcpkg-v2|llvm-dev-23\.1\.3-v2)(?:-|$)/,
+            ];
+
+            // Group prefix extractors and max retained entries per (group, ref).
+            function classifyRollingGroup(key) {
+              // sccache-v3-<OS>-<Arch>-<debug|release>-YYYY-Www-<hash>
+              let m = key.match(/^(sccache-v3-.+)-\d{4}-W\d{2}-[0-9a-f]+$/);
+              if (m) return { group: m[1], keep: 1 };
+
+              // turbo-web-v1-<OS>-<Arch>-<sha>
+              m = key.match(/^(turbo-web-v1-[^-]+-[^-]+)-/);
+              if (m) return { group: m[1], keep: 1 };
+
+              // deps-<OS>-<Arch>-<profile>-v<N> (keep only latest epoch per profile)
+              m = key.match(/^(deps-.+)-v\d+$/);
+              if (m) return { group: m[1], keep: 1 };
+
+              // vcpkg-<OS>-<Arch>-530d2d2-v<N> (keep only latest epoch per arch)
+              m = key.match(/^(vcpkg-.+)-v\d+$/);
+              if (m) return { group: m[1], keep: 1 };
+
+              // apt / homebrew: <kind>-<OS>-<Arch>-v<N>-<install-hash>
+              m = key.match(/^((?:apt|homebrew)-[^-]+-[^-]+)-v\d+-[^-]+$/);
+              if (m) return { group: m[1], keep: 1 };
+
+              // raplace-v1 / playwright-v1 / valgrind-portaudio-v1 / llvm-static-v2
+              m = key.match(/^((?:raplace-v1|playwright-v1|valgrind-portaudio-v1|llvm-static-v2)-[^-]+-[^-]+)-/);
+              if (m) return { group: m[1], keep: 1 };
+
+              // setup-uv / vite-plus / node-cache
+              m = key.match(/^((?:setup-uv|vite-plus|node-cache)-[^-]+-[^-]+-[^-]+)-/);
+              if (m) return { group: m[1], keep: 1 };
+
+              return null;
+            }
+
+            const toDelete = new Map(); // id -> { cache, reason }
+            const reasonsCount = {};
+            const reasonsBytes = {};
+
+            function markDelete(cache, reason) {
+              if (toDelete.has(cache.id)) return;
+              toDelete.set(cache.id, { cache, reason });
+              reasonsCount[reason] = (reasonsCount[reason] || 0) + 1;
+              reasonsBytes[reason] = (reasonsBytes[reason] || 0) + (cache.size_in_bytes || 0);
+            }
+
+            const initialBytes = caches.reduce((sum, c) => sum + (c.size_in_bytes || 0), 0);
+
+            // Pass 1: Legacy keys, closed PRs, and deleted branches
+            for (const cache of caches) {
+              if (purgeLegacy && legacyPatterns.some((re) => re.test(cache.key))) {
+                markDelete(cache, 'legacy-schema');
+                continue;
+              }
+              if (cache.ref && cache.ref.startsWith('refs/pull/') && !activePrRefs.has(cache.ref)) {
+                markDelete(cache, 'closed-pr');
+                continue;
+              }
+              if (cache.ref && cache.ref.startsWith('refs/heads/') && !activeBranches.has(cache.ref)) {
+                markDelete(cache, 'deleted-branch');
+                continue;
+              }
+            }
+
+            // Pass 2: Prune superseded entries within each (rolling group, ref)
+            const grouped = new Map();
+            for (const cache of caches) {
+              if (toDelete.has(cache.id)) continue;
+              const info = classifyRollingGroup(cache.key);
+              if (!info) continue;
+              const bucketKey = `${cache.ref || ''}::${info.group}`;
+              if (!grouped.has(bucketKey)) {
+                grouped.set(bucketKey, { keep: info.keep, items: [] });
+              }
+              grouped.get(bucketKey).items.push(cache);
+            }
+
+            for (const { keep, items } of grouped.values()) {
+              items.sort((a, b) => new Date(b.last_accessed_at) - new Date(a.last_accessed_at));
+              for (let i = keep; i < items.length; i++) {
+                markDelete(items[i], 'superseded');
+              }
+            }
+
+            // Pass 3: Quota safety guard - if remaining exceeds BUDGET_BYTES, evict oldest non-essential entries
+            let remaining = caches.filter((c) => !toDelete.has(c.id));
+            let remainingBytes = remaining.reduce((sum, c) => sum + (c.size_in_bytes || 0), 0);
+            if (remainingBytes > BUDGET_BYTES) {
+              const priority = (c) => {
+                const isDefault = c.ref === 'refs/heads/master' || c.ref === 'refs/heads/main';
+                const isSccacheOrTurbo = /^(sccache-v[23]-|turbo-web-v1-)/.test(c.key);
+                return (isDefault ? 2 : 0) + (isSccacheOrTurbo ? 0 : 1);
+              };
+              const candidates = [...remaining].sort((a, b) => {
+                const p = priority(a) - priority(b);
+                if (p !== 0) return p;
+                return new Date(a.last_accessed_at) - new Date(b.last_accessed_at);
+              });
+              for (const cache of candidates) {
+                if (remainingBytes <= BUDGET_BYTES) break;
+                markDelete(cache, 'quota-guard');
+                remainingBytes -= (cache.size_in_bytes || 0);
+              }
+            }
+
+            let deletedCount = 0;
+            let reclaimedBytes = 0;
+            if (!dryRun) {
+              for (const { cache } of toDelete.values()) {
+                try {
+                  await github.rest.actions.deleteActionsCacheById({
+                    ...context.repo,
+                    cache_id: cache.id,
+                  });
+                  deletedCount += 1;
+                  reclaimedBytes += cache.size_in_bytes || 0;
+                } catch (error) {
+                  if (error.status !== 404) {
+                    core.warning(`Failed to delete cache ${cache.id} (${cache.key}): ${error.message}`);
+                  }
+                }
+              }
+            } else {
+              deletedCount = toDelete.size;
+              reclaimedBytes = [...toDelete.values()].reduce((s, x) => s + (x.cache.size_in_bytes || 0), 0);
+            }
+
+            const finalBytes = Math.max(0, initialBytes - reclaimedBytes);
+            const finalCount = caches.length - deletedCount;
+
+            await core.summary
+              .addHeading(`GitHub Actions Cache Maintenance${dryRun ? ' (Dry Run)' : ''}`)
+              .addTable([
+                [
+                  { data: 'Metric', header: true },
+                  { data: 'Before', header: true },
+                  { data: dryRun ? 'Would Reclaim' : 'Reclaimed', header: true },
+                  { data: dryRun ? 'Projected After' : 'After', header: true },
+                ],
+                ['Cache entries', String(caches.length), String(deletedCount), String(finalCount)],
+                ['Total size', fmtGb(initialBytes), fmtGb(reclaimedBytes), fmtGb(finalBytes)],
+              ])
+              .addHeading('Breakdown by Reason', 3)
+              .addTable([
+                [
+                  { data: 'Reason', header: true },
+                  { data: 'Entries', header: true },
+                  { data: 'Size', header: true },
+                ],
+                ...Object.keys(reasonsCount).sort().map((r) => [
+                  r,
+                  String(reasonsCount[r]),
+                  fmtMb(reasonsBytes[r] || 0),
+                ]),
+              ])
+              .write();
+
+            core.info(
+              `Cache maintenance complete (dryRun=${dryRun}): ` +
+              `${caches.length} -> ${finalCount} entries, ` +
+              `${fmtGb(initialBytes)} -> ${fmtGb(finalBytes)} ` +
+              `(${dryRun ? 'would reclaim' : 'reclaimed'} ${fmtGb(reclaimedBytes)}).`
+            );

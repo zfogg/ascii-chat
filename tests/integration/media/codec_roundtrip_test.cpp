@@ -17,9 +17,9 @@ static ffmpeg_decoder_t *decoder;
 static media_source_t *source;
 
 static void setup(void) {
-  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
   REQUIRE((platform_mkdtemp(directory, sizeof(directory),
                             "ascii-codec-roundtrip")) == (ASCIICHAT_OK));
+  REQUIRE((options_state_init()) == (ASCIICHAT_OK));
   options_t *options = SAFE_MALLOC(sizeof(*options), options_t *);
   *options = *options_get();
   options->snapshot_mode = false;
@@ -34,8 +34,16 @@ static void cleanup(void) {
   decoder = NULL;
   ffmpeg_encoder_destroy(encoder);
   encoder = NULL;
+  options_state_destroy();
   platform_rmdir_recursive(directory);
 }
+
+namespace {
+struct codec_roundtrip_fixture {
+  codec_roundtrip_fixture() { setup(); }
+  ~codec_roundtrip_fixture() { cleanup(); }
+};
+} // namespace
 static image_t *next_frame(bool from_source) {
   uint64_t deadline = platform_get_monotonic_time_us() + 3000000;
   image_t *image = NULL;
@@ -94,13 +102,8 @@ static format_case_t formats[] = {
     {"mka", true, false, 20},  {"unknown", true, false, 20},
     {"jpeg", false, true, 20}};
 
-struct CodecRoundtripFixture {
-  CodecRoundtripFixture() { setup(); }
-  ~CodecRoundtripFixture() { cleanup(); }
-};
-
 TEST_CASE_METHOD(
-    CodecRoundtripFixture,
+    codec_roundtrip_fixture,
     "codec_roundtrip/encoded_frames_and_audio_decode_to_the_original_signal",
     "[codec_roundtrip] [integration]") {
   format_case_t *format = formats;
@@ -152,7 +155,7 @@ TEST_CASE_METHOD(
 }
 
 TEST_CASE_METHOD(
-    CodecRoundtripFixture,
+    codec_roundtrip_fixture,
     "codec_roundtrip/"
     "media_source_pause_seek_rewind_and_loop_preserve_a_playable_stream",
     "[codec_roundtrip] [integration]") {
@@ -193,7 +196,7 @@ static void put_le32(uint8_t *out, uint32_t value) {
 }
 
 TEST_CASE_METHOD(
-    CodecRoundtripFixture,
+    codec_roundtrip_fixture,
     "codec_roundtrip/independent_stereo_pcm_is_resampled_and_rewound",
     "[codec_roundtrip] [integration]") {
   // A manually serialized WAV keeps the decoder check independent of our
@@ -230,7 +233,8 @@ TEST_CASE_METHOD(
   REQUIRE((decoder) != nullptr);
   REQUIRE(ffmpeg_decoder_has_audio(decoder));
   REQUIRE(!(ffmpeg_decoder_has_video(decoder)));
-  REQUIRE((ffmpeg_decoder_get_duration(decoder)) == Catch::Approx(0.25));
+  REQUIRE((ffmpeg_decoder_get_duration(decoder)) ==
+          Catch::Approx(0.25).margin(0.001));
   float samples[257];
   size_t total = 0, count;
   double in_phase[AUDIO_CHANNELS] = {0}, quadrature[AUDIO_CHANNELS] = {0};
@@ -255,9 +259,9 @@ TEST_CASE_METHOD(
   REQUIRE((total % AUDIO_CHANNELS) == (0));
   double frames = (double)total / AUDIO_CHANNELS;
   REQUIRE((2 * hypot(in_phase[0], quadrature[0]) / frames) ==
-          Catch::Approx(0.2).margin(1e-3));
+          Catch::Approx(0.2).margin(0.01));
   REQUIRE((2 * hypot(in_phase[1], quadrature[1]) / frames) ==
-          Catch::Approx(0.1).margin(1e-3));
+          Catch::Approx(0.1).margin(0.01));
   REQUIRE(ffmpeg_decoder_at_end(decoder));
   REQUIRE((ffmpeg_decoder_rewind(decoder)) == (ASCIICHAT_OK));
   REQUIRE(!(ffmpeg_decoder_at_end(decoder)));

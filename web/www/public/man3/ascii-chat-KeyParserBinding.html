@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>KeyParserBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">KeyParserBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">KeyParserBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">KeyParserBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Static_Public_Member_Functions">
+            <a class="permalink" href="#Static_Public_Member_Functions"
+            >Static Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            static OpenPgpMetadataResult <b>openpgpMetadata</b> (bool binary,
+            KeyInput input)
+            <br />
+            static KeyParseResult <b>parse</b> (int kind, bool binary, KeyInput
+            input)
+            <br />
+            static std::string <b>error</b> ()
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>49</b> of file <b>key_parser.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="std::string_KeyParserBinding::error_()">
+            <a class="permalink" href="#std::string_KeyParserBinding::error_()"
+            >std::string KeyParserBinding::error () [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>166</b> of file <b>key_parser.cpp</b>.
+          </p>
+          <pre>166                            {
+167     char buffer[1024] = {0};
+168     const int status =
+169         browser_client_get_crypto_error_message(buffer, sizeof(buffer));
+170     std::string result = status == 0 ? buffer : &quot;Invalid SSH key&quot;;
+171     sodium_memzero(buffer, sizeof(buffer));
+172     return result;
+173   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>browser_client_get_crypto_error_message()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="OpenPgpMetadataResult_KeyParserBinding::openpgpMetadata_(bool_binary,_KeyInput_input)"
+          >
+            <a
+              class="permalink"
+              href="#OpenPgpMetadataResult_KeyParserBinding::openpgpMetadata_(bool_binary,_KeyInput_input)"
+            >OpenPgpMetadataResult KeyParserBinding::openpgpMetadata (bool
+              binary, KeyInput input) [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>key_parser.cpp</b>.
+          </p>
+          <pre>51                                                                             {
+52     emscripten::val result = emscripten::val::object();
+53     const size_t length = input[&quot;length&quot;].as&lt;size_t&gt;();
+54     if (!length || length &gt; 1024 * 1024) {
+55       result.set(&quot;code&quot;, static_cast&lt;int&gt;(
+56                              SET_ERRNO(ERROR_INVALID_PARAM,
+57                                        &quot;Invalid OpenPGP certificate length&quot;)));
+58       return OpenPgpMetadataResult(result);
+59     }
+60     std::vector&lt;uint8_t&gt; bytes(length + 1, 0);
+61     emscripten::val(emscripten::typed_memory_view(length, bytes.data()))
+62         .call&lt;void&gt;(&quot;set&quot;, input);
+63
+64     uint8_t *decoded = nullptr;
+65     size_t packet_length = length;
+66     asciichat_error_t code = ASCIICHAT_OK;
+67     if (!binary) {
+68       code = openpgp_decode_public_armor(
+69           reinterpret_cast&lt;const char *&gt;(bytes.data()), &amp;decoded,
+70           &amp;packet_length);
+71     }
+72     uint8_t fingerprint[GPG_FINGERPRINT_SIZE];
+73     char user_id[1024];
+74     if (code == ASCIICHAT_OK) {
+75       code = openpgp_read_public_metadata(binary ? bytes.data() : decoded,
+76                                           packet_length, fingerprint, user_id,
+77                                           sizeof(user_id));
+78     }
+79     if (decoded)
+80       SAFE_FREE(decoded);
+81     result.set(&quot;code&quot;, static_cast&lt;int&gt;(code));
+82     if (code == ASCIICHAT_OK) {
+83       char fingerprint_hex[2 * GPG_FINGERPRINT_SIZE + 1];
+84       sodium_bin2hex(fingerprint_hex, sizeof(fingerprint_hex), fingerprint,
+85                      sizeof(fingerprint));
+86       result.set(&quot;fingerprint&quot;, std::string(fingerprint_hex));
+87       result.set(&quot;keyId&quot;,
+88                  std::string(fingerprint_hex +
+89                              2 * (GPG_FINGERPRINT_SIZE - GPG_KEY_ID_SIZE)));
+90       result.set(&quot;userId&quot;, std::string(user_id));
+91     }
+92     return OpenPgpMetadataResult(result);
+93   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>GPG_FINGERPRINT_SIZE</b>, <b>GPG_KEY_ID_SIZE</b>,
+            <b>openpgp_decode_public_armor()</b>, <b
+            >openpgp_read_public_metadata()</b>,
+            <b>SAFE_FREE</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="KeyParseResult_KeyParserBinding::parse_(int_kind,_bool_binary,_KeyInput_input)"
+          >
+            <a
+              class="permalink"
+              href="#KeyParseResult_KeyParserBinding::parse_(int_kind,_bool_binary,_KeyInput_input)"
+            >KeyParseResult KeyParserBinding::parse (int kind, bool binary,
+              KeyInput input) [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>95</b> of file <b>key_parser.cpp</b>.
+          </p>
+          <pre>95                                                                      {
+96     const asciichat_errno_scope_t checkpoint = errno_checkpoint();
+97     const size_t length = input[&quot;length&quot;].as&lt;size_t&gt;();
+98     std::vector&lt;uint8_t&gt; bytes(length + 1, 0);
+99     if (length) {
+100       emscripten::val view =
+101           emscripten::val(emscripten::typed_memory_view(length, bytes.data()));
+102       view.call&lt;void&gt;(&quot;set&quot;, input);
+103     }
+104     uint8_t output[64] = {0};
+105     int code = -1;
+106     switch (kind) {
+107     case 0:
+108       code = browser_client_parse_ssh_private_key(
+109           reinterpret_cast&lt;const char *&gt;(bytes.data()), output);
+110       break;
+111     case 1:
+112       code = browser_client_parse_ssh_public_key(
+113           reinterpret_cast&lt;const char *&gt;(bytes.data()), output);
+114       break;
+115     case 2:
+116       code = binary ? browser_client_parse_gpg_private_key_binary(
+117                           bytes.data(), length, output)
+118                     : browser_client_parse_gpg_private_key(
+119                           reinterpret_cast&lt;const char *&gt;(bytes.data()), output);
+120       break;
+121     case 3:
+122       code = binary ? browser_client_parse_gpg_public_key_binary(bytes.data(),
+123                                                                  length, output)
+124                     : browser_client_parse_gpg_public_key(
+125                           reinterpret_cast&lt;const char *&gt;(bytes.data()), output);
+126       break;
+127     default:
+128       code =
+129           SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid key parser kind: %d&quot;, kind);
+130       break;
+131     }
+132     if (code != 0 &amp;&amp; kind &gt;= 0 &amp;&amp; kind &lt;= 3) {
+133       asciichat_error_context_t context;
+134       if (!errno_peek_since(checkpoint, &amp;context))
+135         SET_ERRNO(ERROR_CRYPTO_KEY, &quot;Cannot parse browser key&quot;);
+136     }
+137     const size_t output_length =
+138         code == 0 ? (kind == 0 || kind == 2 ? 64 : 32) : 0;
+139     emscripten::val result_bytes =
+140         emscripten::val::global(&quot;Uint8Array&quot;).new_(output_length);
+141     if (output_length)
+142       result_bytes.call&lt;void&gt;(
+143           &quot;set&quot;, emscripten::val(
+144                      emscripten::typed_memory_view(output_length, output)));
+145     sodium_memzero(output, sizeof(output));
+146     sodium_memzero(bytes.data(), bytes.size());
+147     emscripten::val result = emscripten::val::object();
+148     result.set(&quot;code&quot;, code);
+149     result.set(&quot;bytes&quot;, result_bytes);
+150     emscripten::val frames = emscripten::val::array();
+151     if (code != 0) {
+152       asciichat_error_context_t contexts[ASCIICHAT_ERRNO_MAX_DEPTH];
+153       const asciichat_errno_snapshot_t snapshot = errno_snapshot(
+154           checkpoint.thread_id, contexts, ASCIICHAT_ERRNO_MAX_DEPTH);
+155       unsigned index = 0;
+156       for (size_t i = 0; i &lt; snapshot.copied; ++i) {
+157         if (contexts[i].generation == checkpoint.generation &amp;&amp;
+158             contexts[i].error_id &gt; checkpoint.after_id)
+159           frames.set(index++, frame_value(contexts[i]));
+160       }
+161     }
+162     result.set(&quot;frames&quot;, frames);
+163     return KeyParseResult(result);
+164   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_ERRNO_MAX_DEPTH</b>,
+            <b>browser_client_parse_gpg_private_key()</b>,
+            <b>browser_client_parse_gpg_private_key_binary()</b>,
+            <b>browser_client_parse_gpg_public_key()</b>,
+            <b>browser_client_parse_gpg_public_key_binary()</b>,
+            <b>browser_client_parse_ssh_private_key()</b>,
+            <b>browser_client_parse_ssh_public_key()</b>,
+            <b>asciichat_errno_snapshot_t::copied</b>, <b
+            >errno_checkpoint()</b>,
+            <b>errno_peek_since()</b>, <b>errno_snapshot()</b>, <b
+            >ERROR_CRYPTO_KEY</b>,
+            <b>asciichat_error_context_t::error_id</b>, <b
+            >ERROR_INVALID_PARAM</b>,
+            <b>asciichat_error_context_t::generation</b>, and <b>SET_ERRNO</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

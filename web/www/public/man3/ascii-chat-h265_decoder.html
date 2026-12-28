@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>h265_decoder(3)</title>
   </head>
@@ -96,7 +68,8 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>21</b> of file <b>video/h265/decoder.c</b>.
+          Definition at line <b>34</b> of file
+          <b>video/h265/decoder.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -110,7 +83,8 @@
             >AVCodecContext* h265_decoder::codec_ctx</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>22</b> of file <b>video/h265/decoder.c</b>.
+            Definition at line <b>35</b> of file
+            <b>video/h265/decoder.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>h265_decode()</b>, <b>h265_decoder_create()</b>,
@@ -123,7 +97,8 @@
             >AVFrame* h265_decoder::frame</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>23</b> of file <b>video/h265/decoder.c</b>.
+            Definition at line <b>36</b> of file
+            <b>video/h265/decoder.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>h265_decode()</b>, <b>h265_decoder_create()</b>,
@@ -133,7 +108,8 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> h265_decoder::keyframes</h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>video/h265/decoder.c</b>.
+            Definition at line <b>44</b> of file
+            <b>video/h265/decoder.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>h265_decode()</b>, and
@@ -143,7 +119,8 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> h265_decoder::last_height</h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>video/h265/decoder.c</b>.
+            Definition at line <b>41</b> of file
+            <b>video/h265/decoder.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>h265_decode()</b>, and
@@ -153,7 +130,8 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> h265_decoder::last_width</h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>video/h265/decoder.c</b>.
+            Definition at line <b>40</b> of file
+            <b>video/h265/decoder.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>h265_decode()</b>, and
@@ -166,7 +144,8 @@
             >AVPacket* h265_decoder::packet</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>24</b> of file <b>video/h265/decoder.c</b>.
+            Definition at line <b>37</b> of file
+            <b>video/h265/decoder.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>h265_decode()</b>, <b>h265_decoder_create()</b>,
@@ -181,7 +160,8 @@
             >AVCodecParserContext* h265_decoder::parser</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file <b>video/h265/decoder.c</b>.
+            Definition at line <b>38</b> of file
+            <b>video/h265/decoder.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>h265_decoder_create()</b>, and
@@ -191,7 +171,8 @@
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> h265_decoder::total_frames</h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>video/h265/decoder.c</b>.
+            Definition at line <b>43</b> of file
+            <b>video/h265/decoder.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>h265_decode()</b>, and
@@ -209,7 +190,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

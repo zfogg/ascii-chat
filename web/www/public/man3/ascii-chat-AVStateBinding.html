@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>AVStateBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">AVStateBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">AVStateBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">AVStateBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Public_Member_Functions">
+            <a class="permalink" href="#Public_Member_Functions"
+            >Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>AVStateBinding</b> ()
+            <br />
+            <b>~AVStateBinding</b> ()
+            <br />
+            <b>AVStateBinding</b> (const <b>AVStateBinding</b> &amp;)=delete
+            <br />
+            <b>AVStateBinding</b> &amp; <b>operator=</b> (const <b
+            >AVStateBinding</b>
+            &amp;)=delete
+            <br />
+            bool <b>valid</b> () const
+            <br />
+            void <b>close</b> ()
+            <br />
+            unsigned <b>generation</b> () const
+            <br />
+            unsigned <b>begin</b> ()
+            <br />
+            bool <b>complete</b> (unsigned <b>generation</b>)
+            <br />
+            bool <b>current</b> (unsigned <b>generation</b>)
+            <br />
+            bool <b>active</b> ()
+            <br />
+            void <b>beginStop</b> ()
+            <br />
+            void <b>finishStop</b> ()
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>16</b> of file <b>av_state.cpp</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Constructor_&amp;_Destructor_Documentation">
+          <a
+            class="permalink"
+            href="#Constructor_&amp;_Destructor_Documentation"
+          >Constructor &amp; Destructor Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="AVStateBinding::AVStateBinding_()">
+            <a class="permalink" href="#AVStateBinding::AVStateBinding_()"
+            >AVStateBinding::AVStateBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>18</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>18 : state_(session_av_state_create()) {}</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_av_state_create()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>AVStateBinding()</b>, and <b>operator=()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="AVStateBinding::_AVStateBinding_()">
+            <a class="permalink" href="#AVStateBinding::_AVStateBinding_()"
+            >AVStateBinding::~AVStateBinding () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>19</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>19 { close(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>close()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="AVStateBinding::AVStateBinding_(const_">
+            <a class="permalink" href="#AVStateBinding::AVStateBinding_(const_"
+            >AVStateBinding::AVStateBinding (const <b>AVStateBinding</b> &amp; )
+              [delete]</a>
+          </h2>
+          <p class="Pp">References <b>AVStateBinding()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_AVStateBinding::active_()">
+            <a class="permalink" href="#bool_AVStateBinding::active_()"
+            >bool AVStateBinding::active () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>37</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>37 { return session_av_state_is_active(state_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_av_state_is_active()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_AVStateBinding::begin_()">
+            <a class="permalink" href="#unsigned_AVStateBinding::begin_()"
+            >unsigned AVStateBinding::begin () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>30</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>30 { return session_av_state_begin(state_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_av_state_begin()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_AVStateBinding::beginStop_()">
+            <a class="permalink" href="#void_AVStateBinding::beginStop_()"
+            >void AVStateBinding::beginStop () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>38</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>38 { session_av_state_begin_stop(state_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_av_state_begin_stop()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_AVStateBinding::close_()">
+            <a class="permalink" href="#void_AVStateBinding::close_()"
+            >void AVStateBinding::close () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>23</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>23                {
+24     if (!state_)
+25       return;
+26     session_av_state_destroy(state_);
+27     state_ = nullptr;
+28   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_av_state_destroy()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>EMSCRIPTEN_BINDINGS()</b>, and
+            <b>~AVStateBinding()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_AVStateBinding::complete_(unsigned_generation)"
+          >
+            <a
+              class="permalink"
+              href="#bool_AVStateBinding::complete_(unsigned_generation)"
+            >bool AVStateBinding::complete (unsigned generation) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>31</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>31                                      {
+32     return session_av_state_complete(state_, generation);
+33   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>generation()</b>, and
+            <b>session_av_state_complete()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_AVStateBinding::current_(unsigned_generation)"
+          >
+            <a
+              class="permalink"
+              href="#bool_AVStateBinding::current_(unsigned_generation)"
+            >bool AVStateBinding::current (unsigned generation) [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>34</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>34                                     {
+35     return session_av_state_is_current(state_, generation);
+36   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>generation()</b>, and
+            <b>session_av_state_is_current()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_AVStateBinding::finishStop_()">
+            <a class="permalink" href="#void_AVStateBinding::finishStop_()"
+            >void AVStateBinding::finishStop () [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>39</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>39 { session_av_state_finish_stop(state_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_av_state_finish_stop()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="unsigned_AVStateBinding::generation_()_const">
+            <a
+              class="permalink"
+              href="#unsigned_AVStateBinding::generation_()_const"
+            >unsigned AVStateBinding::generation () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>29</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>29 { return session_av_state_generation(state_); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>session_av_state_generation()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>complete()</b>, <b>current()</b>, and
+            <b>EMSCRIPTEN_BINDINGS()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>AVStateBinding</b> &amp; AVStateBinding::operator= (const
+            <b>AVStateBinding</b> &amp; ) [delete]
+          </h2>
+          <p class="Pp">References <b>AVStateBinding()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_AVStateBinding::valid_()_const">
+            <a class="permalink" href="#bool_AVStateBinding::valid_()_const"
+            >bool AVStateBinding::valid () const [inline]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>22</b> of file <b>av_state.cpp</b>.
+          </p>
+          <pre>22 { return state_ != nullptr; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

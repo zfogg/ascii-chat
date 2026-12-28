@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ui_selectable_list_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">ui_selectable_list_t</p>
+        <p class="Pp">
+          ui_selectable_list_t - ui selectable list keeps the values that move
+          through the subsystem: <b>selected</b><b>, </b><b>first_visible</b><b
+          >. Some members are pointers into caller- or subsystem-owned memory,
+            so lifetime follows the API that populated them rather than the
+            struct copy itself.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -90,7 +69,7 @@
           Shared cursor and viewport state for selectable terminal lists.
         </p>
         <p class="Pp">
-          Definition at line <b>6</b> of file <b>selectable_list.h</b>.
+          Definition at line <b>27</b> of file <b>selectable_list.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -104,7 +83,7 @@
             >int ui_selectable_list_t::first_visible</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>8</b> of file <b>selectable_list.h</b>.
+            Definition at line <b>29</b> of file <b>selectable_list.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_selectable_list_keep_visible()</b>.
@@ -116,7 +95,7 @@
             >int ui_selectable_list_t::selected</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>7</b> of file <b>selectable_list.h</b>.
+            Definition at line <b>28</b> of file <b>selectable_list.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_selectable_list_keep_visible()</b>, and
@@ -134,7 +113,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>asciichat_error_stats_t(3)</title>
   </head>
@@ -97,7 +69,8 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>95</b> of file <b>asciichat_errno.h</b>.
+          Definition at line <b>125</b> of file
+          <b>asciichat_errno.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -110,7 +83,8 @@
             <b>uint64_t</b> asciichat_error_stats_t::dropped_errors
           </h2>
           <p class="Pp">
-            Definition at line <b>100</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>130</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_error_stats_print()</b>.</p>
         </section>
@@ -119,16 +93,19 @@
             <b>uint64_t</b> asciichat_error_stats_t::error_counts[256]
           </h2>
           <p class="Pp">
-            Definition at line <b>96</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>126</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_error_stats_print()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>asciichat_error_t</b> asciichat_error_stats_t::last_error_code
+            <b>asciichat_error_t</b>
+            asciichat_error_stats_t::last_error_code
           </h2>
           <p class="Pp">
-            Definition at line <b>99</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>129</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -136,7 +113,8 @@
             <b>uint64_t</b> asciichat_error_stats_t::last_error_time
           </h2>
           <p class="Pp">
-            Definition at line <b>98</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>128</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -144,7 +122,8 @@
             <b>uint64_t</b> asciichat_error_stats_t::overwritten_history
           </h2>
           <p class="Pp">
-            Definition at line <b>101</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>131</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_error_stats_print()</b>.</p>
         </section>
@@ -156,12 +135,10 @@
             >size_t asciichat_error_stats_t::pending_errors</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>102</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>132</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>asciichat_error_stats_print()</b>,
-            <b>asciichat_error_stats_reset()</b>, and <b>errno_shutdown()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>asciichat_error_stats_print()</b>.</p>
         </section>
         <section class="Ss">
           <h2
@@ -174,20 +151,18 @@
             >size_t asciichat_error_stats_t::registered_threads</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>103</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>133</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>asciichat_error_stats_print()</b>,
-            <b>asciichat_error_stats_reset()</b>,
-            <b>errno_print_hash_stats()</b>, and <b>errno_shutdown()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>asciichat_error_stats_print()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint64_t</b> asciichat_error_stats_t::total_errors
           </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file <b>asciichat_errno.h</b>.
+            Definition at line <b>127</b> of file
+            <b>asciichat_errno.h</b>.
           </p>
           <p class="Pp">Referenced by <b>asciichat_error_stats_print()</b>.</p>
           <p class="Pp"></p>
@@ -202,7 +177,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

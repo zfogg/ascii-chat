@@ -75,12 +75,9 @@ if(BUILD_CLI)
     asciichat_add_bundled_whisper()
   endif()
   target_sources(
-    ascii-chat
-    PRIVATE
-      "${CMAKE_CURRENT_SOURCE_DIR}/captions.c"
-      "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
-      "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
-      "${PROJECT_SOURCE_DIR}/lib/audio/captions/whisper.c")
+    ascii-chat PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/captions.c" "${CMAKE_CURRENT_SOURCE_DIR}/caption_model.c"
+                       "${CMAKE_CURRENT_SOURCE_DIR}/caption_export.c"
+                       "${PROJECT_SOURCE_DIR}/lib/audio/captions/whisper.c")
   target_link_libraries(ascii-chat PRIVATE whisper utf8proc libuv)
 
   # Prefer the distribution ABI for system shared libraries at build/run time.
@@ -93,26 +90,15 @@ if(BUILD_CLI)
     if(_asciichat_gotel_cache_dir)
       list(APPEND _dependency_rpaths "${_asciichat_gotel_cache_dir}/lib")
     endif()
-    if(
-      BUILD_SHARED_LIBS
-      AND
-      NOT
-      CMAKE_BUILD_TYPE
-      MATCHES
-      "^(Release|RelWithDebInfo)$"
-      AND
-      TARGET
-      rnp)
+    if(BUILD_SHARED_LIBS AND NOT CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$" AND TARGET rnp)
       get_target_property(_rnp_imported rnp IMPORTED)
       if(_rnp_imported)
         list(APPEND _dependency_rpaths "$<TARGET_FILE_DIR:rnp>")
       endif()
     endif()
     if(ASCIICHAT_NGTCP2_BUILD_DIR AND ASCIICHAT_NGHTTP3_BUILD_DIR)
-      list(
-        APPEND _dependency_rpaths "${ASCIICHAT_NGTCP2_BUILD_DIR}/lib"
-        "${ASCIICHAT_NGTCP2_BUILD_DIR}/crypto/ossl"
-        "${ASCIICHAT_NGHTTP3_BUILD_DIR}/lib")
+      list(APPEND _dependency_rpaths "${ASCIICHAT_NGTCP2_BUILD_DIR}/lib" "${ASCIICHAT_NGTCP2_BUILD_DIR}/crypto/ossl"
+           "${ASCIICHAT_NGHTTP3_BUILD_DIR}/lib")
     endif()
     set_target_properties(
       ascii-chat
@@ -121,11 +107,8 @@ if(BUILD_CLI)
         "$ORIGIN/../lib;/usr/local/ffmpeg-9.0.2/lib;/usr/lib/x86_64-linux-gnu;/usr/local/openssl-4.1.0/lib64;${_dependency_rpaths}"
     )
     target_link_options(
-      ascii-chat
-      PRIVATE
-        "-Wl,-rpath,/usr/local/ffmpeg-9.0.2/lib"
-        "-Wl,-rpath,/usr/local/openssl-4.1.0/lib64"
-        "-Wl,-rpath,/usr/lib/x86_64-linux-gnu")
+      ascii-chat PRIVATE "-Wl,-rpath,/usr/local/ffmpeg-9.0.2/lib" "-Wl,-rpath,/usr/local/openssl-4.1.0/lib64"
+                         "-Wl,-rpath,/usr/lib/x86_64-linux-gnu")
     foreach(_dependency_rpath IN LISTS _dependency_rpaths)
       target_link_options(ascii-chat PRIVATE "-Wl,-rpath,${_dependency_rpath}")
     endforeach()
@@ -134,28 +117,14 @@ if(BUILD_CLI)
   # PortAudio's static WDM-KS backend and the Windows SDK strmiids library both
   # provide the same COM GUID constants. Keep strmiids because FFmpeg requires
   # IID_ICodecAPI, and let lld resolve the equivalent duplicate definitions.
-  if(
-    WIN32
-    AND
-    NOT
-    BUILD_SHARED_LIBS
-    AND
-    CMAKE_C_COMPILER_FRONTEND_VARIANT
-    STREQUAL
-    "MSVC")
+  if(WIN32 AND NOT BUILD_SHARED_LIBS AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
     target_link_options(ascii-chat PRIVATE "LINKER:/force:multiple")
   endif()
   if(WIN32)
     set(ASCIICHAT_WINDOWS_ICON_PATH "${CMAKE_SOURCE_DIR}/images/ascii-chat.ico")
-    configure_file(
-      "${CMAKE_CURRENT_SOURCE_DIR}/ascii-chat.rc.in"
-      "${CMAKE_CURRENT_BINARY_DIR}/ascii-chat.rc"
-      @ONLY)
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/ascii-chat.rc.in" "${CMAKE_CURRENT_BINARY_DIR}/ascii-chat.rc" @ONLY)
     target_sources(
-      ascii-chat
-      PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/windows_service.c
-        ${CMAKE_CURRENT_BINARY_DIR}/ascii-chat.rc)
+      ascii-chat PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/windows_service.c ${CMAKE_CURRENT_BINARY_DIR}/ascii-chat.rc)
     target_link_libraries(ascii-chat PRIVATE shell32 advapi32)
   endif()
   target_link_libraries(ascii-chat PRIVATE core-dependencies)
@@ -215,9 +184,7 @@ if(BUILD_CLI)
 
     if(WIN32)
       # Windows static release: link all dependencies directly
-      target_link_libraries(
-        ascii-chat
-        PRIVATE libsodium opus sqlite3 pcre2 yyjson portaudio)
+      target_link_libraries(ascii-chat PRIVATE libsodium opus sqlite3 pcre2 yyjson portaudio)
       # zstd
       target_link_libraries(ascii-chat PRIVATE zstd::libzstd)
       # WebRTC audio processing (safe to link directly in Release - no ASan
@@ -249,57 +216,29 @@ if(BUILD_CLI)
       endif()
       # Windows system libraries
       target_link_libraries(
-        ascii-chat
-        PRIVATE
-          ${WS2_32_LIB}
-          ${USER32_LIB}
-          ${ADVAPI32_LIB}
-          ${DBGHELP_LIB}
-          ${MF_LIB}
-          ${MFPLAT_LIB}
-          ${MFREADWRITE_LIB}
-          ${MFUUID_LIB}
-          ${OLE32_LIB}
-          crypt32
-          Winmm
-          iphlpapi)
+        ascii-chat PRIVATE ${WS2_32_LIB} ${USER32_LIB} ${ADVAPI32_LIB} ${DBGHELP_LIB} ${MF_LIB} ${MFPLAT_LIB}
+                           ${MFREADWRITE_LIB} ${MFUUID_LIB} ${OLE32_LIB} crypt32 Winmm iphlpapi)
     endif()
 
     set_property(TARGET ascii-chat PROPERTY LINKER_LANGUAGE CXX)
   elseif(BUILD_SHARED_LIBS AND NOT USE_MUSL)
-    add_dependencies(ascii-chat ascii-chat-exports ascii-chat-shared
-                     generate_version)
+    add_dependencies(ascii-chat ascii-chat-exports ascii-chat-shared generate_version)
     target_link_libraries(
-      ascii-chat
-      PRIVATE
-        ascii-chat-shared ${ASCIICHAT_LIBPLATFORM_TARGET}
-        ${ASCIICHAT_LIBFLAGS_TARGET})
+      ascii-chat PRIVATE ascii-chat-shared ${ASCIICHAT_LIBPLATFORM_TARGET} ${ASCIICHAT_LIBFLAGS_TARGET})
 
     # Explicitly add system libraries when using shared library
     # The executable needs to link against the same dependencies as the shared
     # library
     if(WIN32)
       # Import library is in bin directory with the DLL
-      target_link_directories(
-        ascii-chat
-        PRIVATE ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+      target_link_directories(ascii-chat PRIVATE ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
       set(CORE_LIBS core-dependencies)
       target_link_libraries(
         ascii-chat
         PRIVATE
-          ${WS2_32_LIB}
-          ${USER32_LIB}
-          ${ADVAPI32_LIB}
-          ${DBGHELP_LIB}
-          ${MF_LIB}
-          ${MFPLAT_LIB}
-          ${MFREADWRITE_LIB}
-          ${MFUUID_LIB}
-          ${OLE32_LIB}
-          crypt32
-          Winmm # For timeBeginPeriod/timeEndPeriod
-          iphlpapi
-          ${CORE_LIBS})
+          ${WS2_32_LIB} ${USER32_LIB} ${ADVAPI32_LIB} ${DBGHELP_LIB} ${MF_LIB} ${MFPLAT_LIB} ${MFREADWRITE_LIB}
+          ${MFUUID_LIB} ${OLE32_LIB} crypt32 Winmm # For timeBeginPeriod/timeEndPeriod
+          iphlpapi ${CORE_LIBS})
       # Link BearSSL (required)
       target_link_libraries(ascii-chat PRIVATE bearssl)
       # Link FFmpeg libraries
@@ -324,9 +263,7 @@ if(BUILD_CLI)
       # global variables (g_argc, g_argv) defined in the DLL, and delay-loading
       # only works for function calls, not variable access.
       if(CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-        target_link_options(
-          ascii-chat
-          PRIVATE "LINKER:/DELAYLOAD:datachannel.dll")
+        target_link_options(ascii-chat PRIVATE "LINKER:/DELAYLOAD:datachannel.dll")
         target_link_libraries(ascii-chat PRIVATE delayimp)
       endif()
     else()
@@ -335,9 +272,7 @@ if(BUILD_CLI)
       set(CORE_LIBS core-dependencies)
       target_link_libraries(ascii-chat PRIVATE ${CORE_LIBS})
       if(APPLE)
-        target_link_libraries(
-          ascii-chat
-          PRIVATE "-framework SystemConfiguration")
+        target_link_libraries(ascii-chat PRIVATE "-framework SystemConfiguration")
       endif()
       # Link BearSSL (required)
       target_link_libraries(ascii-chat PRIVATE bearssl)
@@ -373,8 +308,7 @@ if(BUILD_CLI)
   # developer paths
   # EXCEPTION: BUILD_SHARED_LIBS builds need rpath to find Homebrew LLVM's
   # libc++ and libunwind
-  if((APPLE OR UNIX)
-     AND NOT CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
+  if((APPLE OR UNIX) AND NOT CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
     # Put our build/lib directory FIRST in the RPATH so it's searched before
     # system paths
     # Use $ORIGIN for relative paths to maintain portability
@@ -394,12 +328,8 @@ if(BUILD_CLI)
     endif()
 
     set_target_properties(
-      ascii-chat
-      PROPERTIES
-        BUILD_RPATH "${_rpath_list}" SKIP_BUILD_RPATH FALSE
-        BUILD_WITH_INSTALL_RPATH FALSE)
-  elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$"
-         AND BUILD_SHARED_LIBS)
+      ascii-chat PROPERTIES BUILD_RPATH "${_rpath_list}" SKIP_BUILD_RPATH FALSE BUILD_WITH_INSTALL_RPATH FALSE)
+  elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$" AND BUILD_SHARED_LIBS)
     # Release builds with shared libraries (Homebrew) need rpath for dynamic
     # linking
     # Include:
@@ -407,19 +337,14 @@ if(BUILD_CLI)
     #   - CMAKE_BUILD_RPATH for LLVM library paths (libc++, libunwind)
     #   - ${HOMEBREW_PREFIX}/lib for Homebrew-installed libraries on macOS
     if(APPLE)
-      set(_install_rpath
-          "@loader_path/../lib;${CMAKE_BUILD_RPATH};${HOMEBREW_PREFIX}/lib")
+      set(_install_rpath "@loader_path/../lib;${CMAKE_BUILD_RPATH};${HOMEBREW_PREFIX}/lib")
     else()
       set(_install_rpath "$ORIGIN/../lib;${CMAKE_BUILD_RPATH}")
     endif()
     set_target_properties(
-      ascii-chat
-      PROPERTIES
-        BUILD_RPATH "${_install_rpath}" INSTALL_RPATH "${_install_rpath}"
-        INSTALL_RPATH_USE_LINK_PATH FALSE)
-    message(
-      STATUS
-        "ascii-chat using rpath for shared-library build: ${_install_rpath}")
+      ascii-chat PROPERTIES BUILD_RPATH "${_install_rpath}" INSTALL_RPATH "${_install_rpath}"
+                            INSTALL_RPATH_USE_LINK_PATH FALSE)
+    message(STATUS "ascii-chat using rpath for shared-library build: ${_install_rpath}")
   elseif(CMAKE_BUILD_TYPE MATCHES "^(Release|RelWithDebInfo)$")
     # Release builds now use shared library (after OBJECT library
     # simplification)
@@ -427,27 +352,17 @@ if(BUILD_CLI)
     # This satisfies the ValidatePaths.cmake security check
     if(APPLE)
       if(BUILD_SHARED_LIBS)
-        set(_release_rpath
-            "@loader_path/../lib;/usr/local/lib;${HOMEBREW_PREFIX}/lib")
+        set(_release_rpath "@loader_path/../lib;/usr/local/lib;${HOMEBREW_PREFIX}/lib")
       else()
         set(_release_rpath "@loader_path/../lib")
       endif()
-      if(BUILD_SHARED_LIBS
-         AND EXISTS "${HOMEBREW_PREFIX}/opt/llvm/lib/c++/libc++.1.dylib")
+      if(BUILD_SHARED_LIBS AND EXISTS "${HOMEBREW_PREFIX}/opt/llvm/lib/c++/libc++.1.dylib")
         list(APPEND _release_rpath "${HOMEBREW_PREFIX}/opt/llvm/lib/c++")
       endif()
 
       set_target_properties(
-        ascii-chat
-        PROPERTIES
-          BUILD_RPATH
-          "${_release_rpath}"
-          INSTALL_RPATH
-          "${_release_rpath}"
-          INSTALL_RPATH_USE_LINK_PATH
-          FALSE
-          SKIP_RPATH
-          FALSE)
+        ascii-chat PROPERTIES BUILD_RPATH "${_release_rpath}" INSTALL_RPATH "${_release_rpath}"
+                              INSTALL_RPATH_USE_LINK_PATH FALSE SKIP_RPATH FALSE)
       # Post-build: Remove any build-directory RPATH entries that CMake added
       # automatically
       # This handles the case where CMAKE_LIBRARY_OUTPUT_DIRECTORY gets added to
@@ -465,15 +380,12 @@ if(BUILD_CLI)
       # This allows relative RPATH ($ORIGIN/../lib) to find our custom FFmpeg
       # while passing security validation (no absolute developer paths in
       # binary)
-      file(GLOB _ffmpeg_libs
-           "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/ffmpeg-opus/install/lib/*.so*")
+      file(GLOB _ffmpeg_libs "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/ffmpeg-opus/install/lib/*.so*")
       foreach(_lib ${_ffmpeg_libs})
         add_custom_command(
           TARGET ascii-chat
           PRE_LINK
-          COMMAND
-            ${CMAKE_COMMAND} -E copy_if_different "${_lib}"
-            "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/")
+          COMMAND ${CMAKE_COMMAND} -E copy_if_different "${_lib}" "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/")
       endforeach()
 
       # Set RPATH to use relative path which will find our copied FFmpeg
@@ -482,27 +394,18 @@ if(BUILD_CLI)
       # We need to escape the dollar sign as \$ORIGIN so CMake doesn't interpret
       # it
       set_target_properties(
-        ascii-chat
-        PROPERTIES
-          BUILD_RPATH "\$ORIGIN/../lib" INSTALL_RPATH "\$ORIGIN/../lib"
-          SKIP_BUILD_RPATH FALSE)
+        ascii-chat PROPERTIES BUILD_RPATH "\$ORIGIN/../lib" INSTALL_RPATH "\$ORIGIN/../lib" SKIP_BUILD_RPATH FALSE)
       message(
-        STATUS
-          "Release build: Copying FFmpeg libraries to ${CMAKE_LIBRARY_OUTPUT_DIRECTORY} and using relative RPATH"
-      )
+        STATUS "Release build: Copying FFmpeg libraries to ${CMAKE_LIBRARY_OUTPUT_DIRECTORY} and using relative RPATH")
     endif()
   endif()
 
   # Include directories for executable (needed for version.h and other generated
   # headers)
-  target_include_directories(
-    ascii-chat
-    PRIVATE $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/generated>)
+  target_include_directories(ascii-chat PRIVATE $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/generated>)
   # Add src/common for session headers (allows #include "session/display.h"
   # style)
-  target_include_directories(
-    ascii-chat
-    PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_SOURCE_DIR}/lib)
+  target_include_directories(ascii-chat PRIVATE ${CMAKE_SOURCE_DIR}/src/common ${CMAKE_SOURCE_DIR}/lib)
 
   # Add mimalloc include directory for executable (needed for SAFE_MALLOC macros
   # in src/)
@@ -513,10 +416,7 @@ if(BUILD_CLI)
   # macOS Info.plist embedding (for client mode webcam access)
   if(PLATFORM_DARWIN AND EXISTS "${CMAKE_SOURCE_DIR}/Info.plist")
     set_target_properties(
-      ascii-chat
-      PROPERTIES
-        LINK_FLAGS
-        "-sectcreate __TEXT __info_plist ${CMAKE_SOURCE_DIR}/Info.plist")
+      ascii-chat PROPERTIES LINK_FLAGS "-sectcreate __TEXT __info_plist ${CMAKE_SOURCE_DIR}/Info.plist")
     # Note: WebRTC library is cleaned by CMake to remove build tool objects with
     # duplicate
     # main() symbols. Any remaining undefined symbols (like CACurrentMediaTime
@@ -542,10 +442,7 @@ if(BUILD_CLI)
     link_alpine_libcxx(ascii-chat)
     # CPack fails when trying to rewrite RPATH on static-PIE binaries.
     set_target_properties(
-      ascii-chat
-      PROPERTIES
-        SKIP_BUILD_RPATH TRUE INSTALL_RPATH "" INSTALL_RPATH_USE_LINK_PATH FALSE
-    )
+      ascii-chat PROPERTIES SKIP_BUILD_RPATH TRUE INSTALL_RPATH "" INSTALL_RPATH_USE_LINK_PATH FALSE)
   endif()
 
   # Preserve custom .ascii_chat_version section during linking
@@ -568,8 +465,7 @@ if(BUILD_CLI)
   # Note: -pie is added here per-target, not globally, to avoid affecting shared
   # libraries
   if(NOT WIN32 AND CMAKE_C_LINK_PIE_SUPPORTED)
-    if(CMAKE_BUILD_TYPE STREQUAL "Release"
-       OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+    if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
       if(APPLE)
         target_link_options(ascii-chat PRIVATE -Wl,-pie)
       elseif(PLATFORM_LINUX)
@@ -583,9 +479,7 @@ if(BUILD_CLI)
   if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
     target_compile_options(ascii-chat PRIVATE /Gy /Gw)
   else()
-    target_compile_options(
-      ascii-chat
-      PRIVATE -ffunction-sections -fdata-sections)
+    target_compile_options(ascii-chat PRIVATE -ffunction-sections -fdata-sections)
   endif()
 
   # Release-specific optimizations for executable
@@ -628,28 +522,18 @@ if(BUILD_CLI)
   # =============================================================================
   # Generate dSYM bundle for debug symbol resolution with atos
   # This enables backtraces with function names and line numbers
-  if(APPLE
-     AND (CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "Dev"))
+  if(APPLE AND (CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "Dev"))
     find_program(DSYMUTIL_EXECUTABLE dsymutil)
     if(DSYMUTIL_EXECUTABLE)
       add_custom_command(
         TARGET ascii-chat
         POST_BUILD
-        COMMAND
-          ${DSYMUTIL_EXECUTABLE} $<TARGET_FILE:ascii-chat> -o
-          $<TARGET_FILE:ascii-chat>.dSYM
-        COMMENT
-          "Generating dSYM for ascii-chat (enables atos backtraces with line numbers)"
+        COMMAND ${DSYMUTIL_EXECUTABLE} $<TARGET_FILE:ascii-chat> -o $<TARGET_FILE:ascii-chat>.dSYM
+        COMMENT "Generating dSYM for ascii-chat (enables atos backtraces with line numbers)"
         VERBATIM)
-      message(
-        STATUS
-          "dSYM generation: ${BoldGreen}enabled${ColorReset} (Debug/Dev builds)"
-      )
+      message(STATUS "dSYM generation: ${BoldGreen}enabled${ColorReset} (Debug/Dev builds)")
     else()
-      message(
-        STATUS
-          "dSYM generation: ${BoldYellow}disabled${ColorReset} (dsymutil not found)"
-      )
+      message(STATUS "dSYM generation: ${BoldYellow}disabled${ColorReset} (dsymutil not found)")
     endif()
   endif()
 
@@ -665,11 +549,7 @@ if(BUILD_CLI)
     list(APPEND BUILD_ALL_DEPS static-lib)
   endif()
 
-  add_custom_target(
-    build-all
-    DEPENDS ${BUILD_ALL_DEPS}
-    COMMENT "Building all native targets"
-    VERBATIM)
+  add_custom_target(build-all DEPENDS ${BUILD_ALL_DEPS} COMMENT "Building all native targets" VERBATIM)
 
   # =============================================================================
   # Release Binary Validation (Linux ELF only)
@@ -683,10 +563,9 @@ if(BUILD_CLI)
         add_custom_command(
           TARGET ascii-chat
           POST_BUILD
-          COMMAND
-            ${CMAKE_COMMAND} -DMODE=hardening -DBINARY=$<TARGET_FILE:ascii-chat>
-            -DLLVM_READELF=${ASCIICHAT_LLVM_READELF_EXECUTABLE} -P
-            ${CMAKE_SOURCE_DIR}/cmake/utils/ValidateBinary.cmake
+          COMMAND ${CMAKE_COMMAND} -DMODE=hardening -DBINARY=$<TARGET_FILE:ascii-chat>
+                  -DLLVM_READELF=${ASCIICHAT_LLVM_READELF_EXECUTABLE} -P
+                  ${CMAKE_SOURCE_DIR}/cmake/utils/ValidateBinary.cmake
           COMMENT "Validating security hardening"
           VERBATIM)
       endif()
@@ -699,10 +578,9 @@ if(BUILD_CLI)
         add_custom_command(
           TARGET ascii-chat
           POST_BUILD
-          COMMAND
-            ${CMAKE_COMMAND} -DMODE=static -DBINARY=$<TARGET_FILE:ascii-chat>
-            -DLLVM_READELF=${ASCIICHAT_LLVM_READELF_EXECUTABLE} -P
-            ${CMAKE_SOURCE_DIR}/cmake/utils/ValidateBinary.cmake
+          COMMAND ${CMAKE_COMMAND} -DMODE=static -DBINARY=$<TARGET_FILE:ascii-chat>
+                  -DLLVM_READELF=${ASCIICHAT_LLVM_READELF_EXECUTABLE} -P
+                  ${CMAKE_SOURCE_DIR}/cmake/utils/ValidateBinary.cmake
           COMMENT "Validating static linking"
           VERBATIM)
       endif()
@@ -720,27 +598,18 @@ if(BUILD_CLI)
         add_custom_command(
           TARGET ascii-chat
           POST_BUILD
-          COMMAND
-            ${CMAKE_COMMAND}
-            -DMODE=architecture
-            -DBINARY=$<TARGET_FILE:ascii-chat>
-            -DLLVM_READELF=${ASCIICHAT_LLVM_READELF_EXECUTABLE}
-            -DEXPECTED_ARCH=${EXPECTED_ARCH}
-            -P
-            ${CMAKE_SOURCE_DIR}/cmake/utils/ValidateBinary.cmake
+          COMMAND ${CMAKE_COMMAND} -DMODE=architecture -DBINARY=$<TARGET_FILE:ascii-chat>
+                  -DLLVM_READELF=${ASCIICHAT_LLVM_READELF_EXECUTABLE} -DEXPECTED_ARCH=${EXPECTED_ARCH} -P
+                  ${CMAKE_SOURCE_DIR}/cmake/utils/ValidateBinary.cmake
           COMMENT "Validating architecture (${EXPECTED_ARCH})"
           VERBATIM)
       endif()
 
       message(
-        STATUS
-          "Release binary validation: ${BoldGreen}enabled${ColorReset} (hardening, no_debug, static, architecture)"
+        STATUS "Release binary validation: ${BoldGreen}enabled${ColorReset} (hardening, no_debug, static, architecture)"
       )
     else()
-      message(
-        STATUS
-          "Release binary validation: ${BoldYellow}disabled${ColorReset} (llvm-readelf not found)"
-      )
+      message(STATUS "Release binary validation: ${BoldYellow}disabled${ColorReset} (llvm-readelf not found)")
     endif()
   endif()
 
@@ -755,8 +624,7 @@ if(BUILD_CLI)
   endif()
   # Check static linking for Release builds
   check_static_linking(ascii-chat)
-  if((WIN32 OR APPLE)
-     AND BUILD_SHARED_LIBS AND NOT USE_MUSL AND TARGET ascii-chat-shared)
+  if((WIN32 OR APPLE) AND BUILD_SHARED_LIBS AND NOT USE_MUSL AND TARGET ascii-chat-shared)
     # The shared ABI library is shipped for developers; its third-party
     # dependencies must still be linked statically in a Release package.
     check_static_linking(ascii-chat-shared)
@@ -766,9 +634,7 @@ if(BUILD_CLI)
     get_target_property(_ascii_chat_build_rpath ascii-chat BUILD_RPATH)
     if(_ascii_chat_build_rpath)
       list(FILTER _ascii_chat_build_rpath EXCLUDE REGEX "/home/linuxbrew/")
-      set_property(
-        TARGET ascii-chat
-        PROPERTY BUILD_RPATH "${_ascii_chat_build_rpath}")
+      set_property(TARGET ascii-chat PROPERTY BUILD_RPATH "${_ascii_chat_build_rpath}")
     endif()
   endif()
 
@@ -780,9 +646,7 @@ endif() # BUILD_CLI - close ascii-chat executable block
 
 if(BUILD_WASM AND BUILD_CLI)
   # Minimal standalone executable: just adjectives, nouns, and main
-  set(_strings_srcs
-      ${CMAKE_CURRENT_SOURCE_DIR}/strings/main.c
-      ${CMAKE_SOURCE_DIR}/lib/discovery/adjectives.c
+  set(_strings_srcs ${CMAKE_CURRENT_SOURCE_DIR}/strings/main.c ${CMAKE_SOURCE_DIR}/lib/discovery/adjectives.c
       ${CMAKE_SOURCE_DIR}/lib/discovery/nouns.c)
   if(USE_MUSL)
     list(APPEND _strings_srcs ${CMAKE_SOURCE_DIR}/lib/musl_c23_compat.c)
@@ -790,17 +654,13 @@ if(BUILD_WASM AND BUILD_CLI)
   add_executable(ascii-chat-strings ${_strings_srcs})
 
   if(ASCIICHAT_ENABLE_IPO)
-    set_property(
-      TARGET ascii-chat-strings
-      PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+    set_property(TARGET ascii-chat-strings PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
   endif()
 
   add_dependencies(ascii-chat-strings generate_version)
 
   # Include paths
-  target_include_directories(
-    ascii-chat-strings
-    PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
+  target_include_directories(ascii-chat-strings PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_BINARY_DIR}/generated)
 
   # Add mimalloc include directory (needed for SAFE_MALLOC macros)
 
@@ -812,9 +672,7 @@ if(BUILD_WASM AND BUILD_CLI)
   # For dynamic builds, it points to .so/.dylib
   target_link_libraries(ascii-chat-strings PRIVATE libsodium)
   if(WIN32)
-    target_link_libraries(
-      ascii-chat-strings
-      PRIVATE ${ASCIICHAT_LIBPLATFORM_TARGET})
+    target_link_libraries(ascii-chat-strings PRIVATE ${ASCIICHAT_LIBPLATFORM_TARGET})
   endif()
 
   # Follow the selected Linux static-link policy for the strings utility.
@@ -823,8 +681,7 @@ if(BUILD_WASM AND BUILD_CLI)
     set_target_properties(ascii-chat-strings PROPERTIES LINK_FLAGS "-static")
     # Link musl libc explicitly
     target_link_options(ascii-chat-strings PRIVATE -static-libgcc)
-  elseif(CMAKE_BUILD_TYPE STREQUAL "Release"
-         AND ASCIICHAT_ENFORCE_STATIC_RELEASE AND UNIX AND NOT APPLE)
+  elseif(CMAKE_BUILD_TYPE STREQUAL "Release" AND ASCIICHAT_ENFORCE_STATIC_RELEASE AND UNIX AND NOT APPLE)
     set_target_properties(ascii-chat-strings PROPERTIES LINK_FLAGS "-static")
   endif()
 

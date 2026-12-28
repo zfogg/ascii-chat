@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>session_capture_ctx(3)</title>
   </head>
@@ -59,7 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          session_capture_ctx - Internal session capture context structure.
+          session_capture_ctx - Runtime state for media loading, frame timing,
+          and source switching.
         </p>
         <p class="Pp"></p>
       </section>
@@ -75,10 +48,10 @@
           <p class="Pp">
             <b>media_source_t</b> * <b>source</b>
             <br />
-            Underlying media source (webcam, file, stdin, test). <b>mutex_t</b>
+            Underlying media source (webcam, file, stdin, test). mutex_t
             <b>source_mutex</b>
             <br />
-            <b>mutex_t</b> <b>load_mutex</b>
+            mutex_t <b>load_mutex</b>
             <br />
             <b>session_capture_audio_update_fn</b> <b>audio_update</b>
             <br />
@@ -88,31 +61,31 @@
             <br />
             void * <b>callback_data</b>
             <br />
-            <b>bool</b> <b>media_locks_ready</b>
+            bool <b>media_locks_ready</b>
             <br />
-            _Atomic <b>bool</b> <b>loader_created</b>
+            _Atomic bool <b>loader_created</b>
             <br />
-            _Atomic <b>bool</b> <b>loader_done</b>
+            _Atomic bool <b>loader_done</b>
             <br />
-            <b>asciichat_thread_t</b> <b>loader</b>
+            platform_thread_t <b>loader</b>
             <br />
-            <b>atomic_t</b> <b>load_cancel</b>
+            atomic_t <b>load_cancel</b>
             <br />
-            <b>atomic_t</b> <b>playlist_skip</b>
+            atomic_t <b>playlist_skip</b>
             <br />
             <b>media_playlist_t</b> <b>playlist</b>
             <br />
             <b>media_playlist_t</b> <b>load_playlist</b>
             <br />
-            <b>bool</b> <b>advance_failed</b>
+            bool <b>advance_failed</b>
             <br />
-            <b>bool</b> <b>load_is_advance</b>
+            bool <b>load_is_advance</b>
             <br />
-            <b>atomic_t</b> <b>source_epoch</b>
+            atomic_t <b>source_epoch</b>
             <br />
-            <b>atomic_t</b> <b>frame_serial</b>
+            atomic_t <b>frame_serial</b>
             <br />
-            <b>atomic_t</b> <b>awaiting_presentation</b>
+            atomic_t <b>awaiting_presentation</b>
             <br />
             <b>media_source_t</b> * <b>loaded_source</b>
             <br />
@@ -120,7 +93,7 @@
             <br />
             <b>image_t</b> * <b>initial_frame</b>
             <br />
-            <b>bool</b> <b>initial_frame_pending</b>
+            bool <b>initial_frame_pending</b>
             <br />
             char <b>load_path</b> [8192]
             <br />
@@ -132,7 +105,7 @@
             <br />
             double <b>face_media_tick</b>
             <br />
-            <b>bool</b> <b>face_media_valid</b>
+            bool <b>face_media_valid</b>
             <br />
             <b>media_source_t</b> * <b>webcam_source</b>
             <br />
@@ -140,65 +113,80 @@
             <br />
             <b>image_t</b> * <b>empty_frame</b>
             <br />
-            <b>bool</b> <b>webcam_attempted</b>
+            bool <b>webcam_attempted</b>
             <br />
-            <b>atomic_t</b> <b>toggle_media</b>
+            atomic_t <b>toggle_media</b>
             <br />
-            <b>atomic_t</b> <b>redraw_media</b>
+            atomic_t <b>redraw_media</b>
             <br />
-            <b>bool</b> <b>retained_frame_shown</b>
+            bool <b>retained_frame_shown</b>
             <br />
-            <b>atomic_t</b> <b>non_media_active</b>
+            atomic_t <b>non_media_active</b>
             <br />
-            <b>bool</b> <b>media_was_paused</b>
+            bool <b>media_was_paused</b>
             <br />
-            <b>bool</b> <b>saved_matrix</b>
+            bool <b>saved_matrix</b>
             <br />
-            <b>bool</b> <b>saved_waveform</b>
+            bool <b>saved_waveform</b>
             <br />
-            <b>bool</b> <b>saved_fft</b>
+            bool <b>saved_fft</b>
             <br />
-            <b>bool</b> <b>non_media_requested</b>
+            bool <b>non_media_requested</b>
             <br />
             <b>media_source_t</b> * <b>saved_audio_source</b>
             <br />
-            <b>bool</b> <b>saved_playback_only</b>
+            bool <b>saved_playback_only</b>
             <br />
-            <b>bool</b> <b>saved_monitor_media</b>
+            bool <b>saved_monitor_media</b>
             <br />
             <b>fps_t</b> <b>fps_tracker</b>
             <br />
-            FPS tracker for monitoring capture rate. <b>uint32_t</b>
-            <b>target_fps</b>
+            FPS tracker for monitoring capture rate. <b>uint32_t</b> <b
+            >target_fps</b>
             <br />
-            Target frames per second. <b>bool</b> <b>resize_for_network</b>
+            Target frames per second. bool <b>resize_for_network</b>
             <br />
-            Whether to resize frames for network transmission. <b>bool</b>
-            <b>initialized</b>
+            Whether to resize frames for network transmission. bool <b
+            >initialized</b>
             <br />
-            Context has been successfully initialized. <b>uint64_t</b>
-            <b>frame_count</b>
+            Context has been successfully initialized. <b>uint64_t</b> <b
+            >frame_count</b>
             <br />
-            Frame count for FPS calculation. <b>uint64_t</b>
-            <b>start_time_ns</b>
+            Frame count for FPS calculation. <b>uint64_t</b> <b
+            >observed_rate_start_ns</b>
+            <br />
+            <b>uint64_t</b> <b>observed_rate_frames</b>
+            <br />
+            <b>uint64_t</b> <b>start_time_ns</b>
             <br />
             Start time for FPS calculation (nanoseconds). <b>uint64_t</b>
             <b>next_frame_deadline_ns</b>
             <br />
             Next capture deadline on the monotonic clock (nanoseconds). _Atomic
-            <b>bool</b> <b>audio_enabled</b>
+            bool
+            <b>audio_enabled</b>
             <br />
-            Audio is enabled for capture. <b>bool</b> <b>file_has_audio</b>
+            Audio is enabled for capture. bool <b>file_has_audio</b>
             <br />
-            File has audio stream available. <b>bool</b> <b>using_file_audio</b>
+            File has audio stream available. bool <b>using_file_audio</b>
             <br />
-            Using file audio (true) or microphone fallback (false). <b>bool</b>
+            Using file audio (true) or microphone fallback (false). bool
             <b>audio_fallback_enabled</b>
             <br />
-            Fall back to microphone if file has no audio. void *
-            <b>mic_audio_ctx</b>
+            Fall back to microphone if file has no audio. void * <b
+            >mic_audio_ctx</b>
             <br />
             Microphone audio context for fallback (borrowed, not owned).
+            atomic_ptr_t
+            <b>audio_ctx</b>
+            <br />
+            Main audio context for playback (borrowed, not owned). bool
+            <b>should_pause_after_first_frame</b>
+            <br />
+            Pause media source after first frame is read (--pause flag). bool
+            <b>paused_after_first_frame</b>
+            <br />
+            Whether we've already paused after the first frame.
             <br />
           </p>
         </section>
@@ -208,13 +196,20 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Internal session capture context structure.</p>
         <p class="Pp">
-          Contains all state for media capture including source, timing, and FPS
-          tracking.
+          Runtime state for media loading, frame timing, and source switching.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The context owns the active and pending media sources, loader
+          synchronization, frame workspaces, playlist state, pause/toggle flags,
+          and FPS deadlines. It also retains the cancellation callback and
+          borrowed audio source used during transitions; destruction stops the
+          loader before releasing those resources.
         </p>
         <p class="Pp">
-          Definition at line <b>75</b> of file <b>common/session/capture.c</b>.
+          Definition at line <b>139</b> of file
+          <b>common/session/capture.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -223,20 +218,43 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::advance_failed</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::advance_failed">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::advance_failed"
+            >bool session_capture_ctx::advance_failed</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>89</b> of file
+            Definition at line <b>153</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_at_end()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            _Atomic <b>bool</b> session_capture_ctx::audio_enabled
+          <h2 class="Ss" id="atomic_ptr_t_session_capture_ctx::audio_ctx">
+            <a
+              class="permalink"
+              href="#atomic_ptr_t_session_capture_ctx::audio_ctx"
+            >atomic_ptr_t session_capture_ctx::audio_ctx</a>
           </h2>
-          <p class="Pp">Audio is enabled for capture.</p>
           <p class="Pp">
-            Definition at line <b>135</b> of file
+            Definition at line <b>217</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_capture_get_audio_context()</b>, and
+            <b>session_capture_set_audio_context()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_Atomic_bool_session_capture_ctx::audio_enabled">
+            <a
+              class="permalink"
+              href="#_Atomic_bool_session_capture_ctx::audio_enabled"
+            >_Atomic bool session_capture_ctx::audio_enabled</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>202</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -246,12 +264,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_capture_ctx::audio_fallback_enabled
+          <h2 class="Ss" id="bool_session_capture_ctx::audio_fallback_enabled">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::audio_fallback_enabled"
+            >bool session_capture_ctx::audio_fallback_enabled</a>
           </h2>
-          <p class="Pp">Fall back to microphone if file has no audio.</p>
           <p class="Pp">
-            Definition at line <b>144</b> of file
+            Definition at line <b>211</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_create()</b>.</p>
@@ -262,7 +282,7 @@
             session_capture_ctx::audio_update
           </h2>
           <p class="Pp">
-            Definition at line <b>79</b> of file
+            Definition at line <b>143</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -277,7 +297,7 @@
             >void* session_capture_ctx::audio_update_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>80</b> of file
+            Definition at line <b>144</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -285,11 +305,17 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> session_capture_ctx::awaiting_presentation
+          <h2
+            class="Ss"
+            id="atomic_t_session_capture_ctx::awaiting_presentation"
+          >
+            <a
+              class="permalink"
+              href="#atomic_t_session_capture_ctx::awaiting_presentation"
+            >atomic_t session_capture_ctx::awaiting_presentation</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>90</b> of file
+            Definition at line <b>154</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -304,7 +330,7 @@
             >void* session_capture_ctx::callback_data</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>82</b> of file
+            Definition at line <b>146</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_create()</b>.</p>
@@ -312,7 +338,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>image_t</b>* session_capture_ctx::empty_frame</h2>
           <p class="Pp">
-            Definition at line <b>101</b> of file
+            Definition at line <b>166</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_destroy()</b>.</p>
@@ -322,7 +348,7 @@
             <b>face_follow_image_t</b>* session_capture_ctx::face_follow
           </h2>
           <p class="Pp">
-            Definition at line <b>96</b> of file
+            Definition at line <b>161</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_destroy()</b>.</p>
@@ -335,7 +361,7 @@
             >double session_capture_ctx::face_media_position</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file
+            Definition at line <b>162</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
@@ -347,31 +373,39 @@
             >double session_capture_ctx::face_media_tick</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>97</b> of file
+            Definition at line <b>162</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::face_media_valid</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::face_media_valid">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::face_media_valid"
+            >bool session_capture_ctx::face_media_valid</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>98</b> of file
+            Definition at line <b>163</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::file_has_audio</h2>
-          <p class="Pp">File has audio stream available.</p>
+          <h2 class="Ss" id="bool_session_capture_ctx::file_has_audio">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::file_has_audio"
+            >bool session_capture_ctx::file_has_audio</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>138</b> of file
+            Definition at line <b>205</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_create()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>fps_t</b> session_capture_ctx::fps_tracker</h2>
-          <p class="Pp">FPS tracker for monitoring capture rate.</p>
           <p class="Pp">
-            Definition at line <b>114</b> of file
+            Definition at line <b>179</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -382,9 +416,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> session_capture_ctx::frame_count</h2>
-          <p class="Pp">Frame count for FPS calculation.</p>
           <p class="Pp">
-            Definition at line <b>126</b> of file
+            Definition at line <b>191</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -393,9 +426,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_capture_ctx::frame_serial</h2>
+          <h2 class="Ss" id="atomic_t_session_capture_ctx::frame_serial">
+            <a
+              class="permalink"
+              href="#atomic_t_session_capture_ctx::frame_serial"
+            >atomic_t session_capture_ctx::frame_serial</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>90</b> of file
+            Definition at line <b>154</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_frame_serial()</b>.</p>
@@ -405,25 +443,30 @@
             <b>image_t</b> * session_capture_ctx::initial_frame
           </h2>
           <p class="Pp">
-            Definition at line <b>92</b> of file
+            Definition at line <b>156</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_capture_ctx::initial_frame_pending
+          <h2 class="Ss" id="bool_session_capture_ctx::initial_frame_pending">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::initial_frame_pending"
+            >bool session_capture_ctx::initial_frame_pending</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>93</b> of file
+            Definition at line <b>157</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::initialized</h2>
-          <p class="Pp">Context has been successfully initialized.</p>
+          <h2 class="Ss" id="bool_session_capture_ctx::initialized">
+            <a class="permalink" href="#bool_session_capture_ctx::initialized"
+            >bool session_capture_ctx::initialized</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>123</b> of file
+            Definition at line <b>188</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -432,8 +475,8 @@
             <b>session_capture_get_audio_context()</b>,
             <b>session_capture_get_current_fps()</b>,
             <b>session_capture_get_media_source()</b>,
-            <b>session_capture_has_audio()</b>,
-            <b>session_capture_is_valid()</b>,
+            <b>session_capture_has_audio()</b>, <b
+            >session_capture_is_valid()</b>,
             <b>session_capture_sleep_for_fps()</b>,
             <b>session_capture_using_file_audio()</b>, and
             <b>session_network_capture_create()</b>.
@@ -444,15 +487,20 @@
             <b>image_t</b>* session_capture_ctx::last_media_frame
           </h2>
           <p class="Pp">
-            Definition at line <b>100</b> of file
+            Definition at line <b>165</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_capture_ctx::load_cancel</h2>
+          <h2 class="Ss" id="atomic_t_session_capture_ctx::load_cancel">
+            <a
+              class="permalink"
+              href="#atomic_t_session_capture_ctx::load_cancel"
+            >atomic_t session_capture_ctx::load_cancel</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>86</b> of file
+            Definition at line <b>150</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -468,27 +516,35 @@
             >char session_capture_ctx::load_error[512]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>94</b> of file
+            Definition at line <b>159</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::load_is_advance</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::load_is_advance">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::load_is_advance"
+            >bool session_capture_ctx::load_is_advance</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>89</b> of file
+            Definition at line <b>153</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> session_capture_ctx::load_mutex</h2>
+          <h2 class="Ss" id="mutex_t_session_capture_ctx::load_mutex">
+            <a class="permalink" href="#mutex_t_session_capture_ctx::load_mutex"
+            >mutex_t session_capture_ctx::load_mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>78</b> of file
+            Definition at line <b>142</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_capture_cancel_open()</b>,
-            <b>session_capture_complete_open()</b>,
-            <b>session_capture_create()</b>, and
+            <b>session_capture_complete_open()</b>, <b
+            >session_capture_create()</b>, and
             <b>session_capture_destroy()</b>.
           </p>
         </section>
@@ -500,7 +556,7 @@
             >char session_capture_ctx::load_path[8192]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>94</b> of file
+            Definition at line <b>158</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
@@ -509,14 +565,15 @@
             <b>media_playlist_t</b> session_capture_ctx::load_playlist
           </h2>
           <p class="Pp">
-            Definition at line <b>88</b> of file
+            Definition at line <b>152</b> of file
             <b>common/session/capture.c</b>.
           </p>
+          <p class="Pp">Referenced by <b>session_capture_destroy()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>image_t</b>* session_capture_ctx::loaded_frame</h2>
           <p class="Pp">
-            Definition at line <b>92</b> of file
+            Definition at line <b>156</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_destroy()</b>.</p>
@@ -526,27 +583,33 @@
             <b>media_source_t</b>* session_capture_ctx::loaded_source
           </h2>
           <p class="Pp">
-            Definition at line <b>91</b> of file
+            Definition at line <b>155</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_thread_t</b> session_capture_ctx::loader
+          <h2 class="Ss" id="platform_thread_t_session_capture_ctx::loader">
+            <a
+              class="permalink"
+              href="#platform_thread_t_session_capture_ctx::loader"
+            >platform_thread_t session_capture_ctx::loader</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>85</b> of file
+            Definition at line <b>149</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_destroy()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            _Atomic <b>bool</b> session_capture_ctx::loader_created
+          <h2 class="Ss" id="_Atomic_bool_session_capture_ctx::loader_created">
+            <a
+              class="permalink"
+              href="#_Atomic_bool_session_capture_ctx::loader_created"
+            >_Atomic bool session_capture_ctx::loader_created</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>84</b> of file
+            Definition at line <b>148</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -556,18 +619,26 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            _Atomic <b>bool</b> session_capture_ctx::loader_done
+          <h2 class="Ss" id="_Atomic_bool_session_capture_ctx::loader_done">
+            <a
+              class="permalink"
+              href="#_Atomic_bool_session_capture_ctx::loader_done"
+            >_Atomic bool session_capture_ctx::loader_done</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>84</b> of file
+            Definition at line <b>148</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::media_locks_ready</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::media_locks_ready">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::media_locks_ready"
+            >bool session_capture_ctx::media_locks_ready</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>83</b> of file
+            Definition at line <b>147</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -578,9 +649,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::media_was_paused</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::media_was_paused">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::media_was_paused"
+            >bool session_capture_ctx::media_was_paused</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>107</b> of file
+            Definition at line <b>172</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
@@ -592,10 +668,7 @@
             >void* session_capture_ctx::mic_audio_ctx</a>
           </h2>
           <p class="Pp">
-            Microphone audio context for fallback (borrowed, not owned).
-          </p>
-          <p class="Pp">
-            Definition at line <b>147</b> of file
+            Definition at line <b>214</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_create()</b>.</p>
@@ -605,10 +678,7 @@
             <b>uint64_t</b> session_capture_ctx::next_frame_deadline_ns
           </h2>
           <p class="Pp">
-            Next capture deadline on the monotonic clock (nanoseconds).
-          </p>
-          <p class="Pp">
-            Definition at line <b>132</b> of file
+            Definition at line <b>199</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -616,61 +686,113 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>atomic_t</b> session_capture_ctx::non_media_active
+          <h2 class="Ss" id="atomic_t_session_capture_ctx::non_media_active">
+            <a
+              class="permalink"
+              href="#atomic_t_session_capture_ctx::non_media_active"
+            >atomic_t session_capture_ctx::non_media_active</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>106</b> of file
+            Definition at line <b>171</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_media_active()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_capture_ctx::non_media_requested
+          <h2 class="Ss" id="bool_session_capture_ctx::non_media_requested">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::non_media_requested"
+            >bool session_capture_ctx::non_media_requested</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>109</b> of file
+            Definition at line <b>174</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_toggle_media()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>media_playlist_t</b> session_capture_ctx::playlist
+            <b>uint64_t</b> session_capture_ctx::observed_rate_frames
           </h2>
           <p class="Pp">
-            Definition at line <b>88</b> of file
+            Definition at line <b>193</b> of file
             <b>common/session/capture.c</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>session_capture_at_end()</b>, and
-            <b>session_capture_create()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_capture_ctx::playlist_skip</h2>
+          <h2 class="Ss">
+            <b>uint64_t</b> session_capture_ctx::observed_rate_start_ns
+          </h2>
           <p class="Pp">
-            Definition at line <b>87</b> of file
+            Definition at line <b>192</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_session_capture_ctx::paused_after_first_frame"
+          >
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::paused_after_first_frame"
+            >bool session_capture_ctx::paused_after_first_frame</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>223</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>media_playlist_t</b> session_capture_ctx::playlist
+          </h2>
+          <p class="Pp">
+            Definition at line <b>152</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>session_capture_at_end()</b>,
+            <b>session_capture_create()</b>, and <b
+            >session_capture_destroy()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="atomic_t_session_capture_ctx::playlist_skip">
+            <a
+              class="permalink"
+              href="#atomic_t_session_capture_ctx::playlist_skip"
+            >atomic_t session_capture_ctx::playlist_skip</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>151</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_skip_media()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_capture_ctx::redraw_media</h2>
+          <h2 class="Ss" id="atomic_t_session_capture_ctx::redraw_media">
+            <a
+              class="permalink"
+              href="#atomic_t_session_capture_ctx::redraw_media"
+            >atomic_t session_capture_ctx::redraw_media</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>104</b> of file
+            Definition at line <b>169</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_redraw_media()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_capture_ctx::resize_for_network
+          <h2 class="Ss" id="bool_session_capture_ctx::resize_for_network">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::resize_for_network"
+            >bool session_capture_ctx::resize_for_network</a>
           </h2>
-          <p class="Pp">Whether to resize frames for network transmission.</p>
           <p class="Pp">
-            Definition at line <b>120</b> of file
+            Definition at line <b>185</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -680,11 +802,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_capture_ctx::retained_frame_shown
+          <h2 class="Ss" id="bool_session_capture_ctx::retained_frame_shown">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::retained_frame_shown"
+            >bool session_capture_ctx::retained_frame_shown</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>105</b> of file
+            Definition at line <b>170</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
@@ -693,14 +818,17 @@
             <b>media_source_t</b>* session_capture_ctx::saved_audio_source
           </h2>
           <p class="Pp">
-            Definition at line <b>110</b> of file
+            Definition at line <b>175</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::saved_fft</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::saved_fft">
+            <a class="permalink" href="#bool_session_capture_ctx::saved_fft"
+            >bool session_capture_ctx::saved_fft</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>108</b> of file
+            Definition at line <b>173</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -709,9 +837,12 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::saved_matrix</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::saved_matrix">
+            <a class="permalink" href="#bool_session_capture_ctx::saved_matrix"
+            >bool session_capture_ctx::saved_matrix</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>108</b> of file
+            Definition at line <b>173</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -720,27 +851,38 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_capture_ctx::saved_monitor_media
+          <h2 class="Ss" id="bool_session_capture_ctx::saved_monitor_media">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::saved_monitor_media"
+            >bool session_capture_ctx::saved_monitor_media</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>111</b> of file
+            Definition at line <b>176</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> session_capture_ctx::saved_playback_only
+          <h2 class="Ss" id="bool_session_capture_ctx::saved_playback_only">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::saved_playback_only"
+            >bool session_capture_ctx::saved_playback_only</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>111</b> of file
+            Definition at line <b>176</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::saved_waveform</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::saved_waveform">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::saved_waveform"
+            >bool session_capture_ctx::saved_waveform</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>108</b> of file
+            Definition at line <b>173</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -754,54 +896,78 @@
             session_capture_ctx::should_exit_callback
           </h2>
           <p class="Pp">
-            Definition at line <b>81</b> of file
+            Definition at line <b>145</b> of file
+            <b>common/session/capture.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>session_capture_create()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="bool_session_capture_ctx::should_pause_after_first_frame"
+          >
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::should_pause_after_first_frame"
+            >bool session_capture_ctx::should_pause_after_first_frame</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>220</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_create()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>media_source_t</b>* session_capture_ctx::source</h2>
-          <p class="Pp">Underlying media source (webcam, file, stdin, test).</p>
           <p class="Pp">
-            Definition at line <b>77</b> of file
+            Definition at line <b>141</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_capture_at_end()</b>,
             <b>session_capture_create()</b>, <b>session_capture_destroy()</b>,
             <b>session_capture_get_media_source()</b>,
-            <b>session_capture_is_valid()</b>,
-            <b>session_capture_sleep_for_fps()</b>,
+            <b>session_capture_is_valid()</b>, <b
+            >session_capture_sleep_for_fps()</b>,
             <b>session_capture_toggle_media()</b>, and
             <b>session_network_capture_create()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_capture_ctx::source_epoch</h2>
+          <h2 class="Ss" id="atomic_t_session_capture_ctx::source_epoch">
+            <a
+              class="permalink"
+              href="#atomic_t_session_capture_ctx::source_epoch"
+            >atomic_t session_capture_ctx::source_epoch</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>90</b> of file
+            Definition at line <b>154</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_source_epoch()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>mutex_t</b> session_capture_ctx::source_mutex</h2>
+          <h2 class="Ss" id="mutex_t_session_capture_ctx::source_mutex">
+            <a
+              class="permalink"
+              href="#mutex_t_session_capture_ctx::source_mutex"
+            >mutex_t session_capture_ctx::source_mutex</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>78</b> of file
+            Definition at line <b>142</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>session_capture_create()</b>,
-            <b>session_capture_destroy()</b>,
-            <b>session_capture_lock_source()</b>, and
+            <b>session_capture_destroy()</b>, <b
+            >session_capture_lock_source()</b>, and
             <b>session_capture_unlock_source()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> session_capture_ctx::start_time_ns</h2>
-          <p class="Pp">Start time for FPS calculation (nanoseconds).</p>
           <p class="Pp">
-            Definition at line <b>129</b> of file
+            Definition at line <b>196</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -812,9 +978,8 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> session_capture_ctx::target_fps</h2>
-          <p class="Pp">Target frames per second.</p>
           <p class="Pp">
-            Definition at line <b>117</b> of file
+            Definition at line <b>182</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -825,20 +990,27 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>atomic_t</b> session_capture_ctx::toggle_media</h2>
+          <h2 class="Ss" id="atomic_t_session_capture_ctx::toggle_media">
+            <a
+              class="permalink"
+              href="#atomic_t_session_capture_ctx::toggle_media"
+            >atomic_t session_capture_ctx::toggle_media</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>103</b> of file
+            Definition at line <b>168</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_toggle_media()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::using_file_audio</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::using_file_audio">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::using_file_audio"
+            >bool session_capture_ctx::using_file_audio</a>
+          </h2>
           <p class="Pp">
-            Using file audio (true) or microphone fallback (false).
-          </p>
-          <p class="Pp">
-            Definition at line <b>141</b> of file
+            Definition at line <b>208</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">
@@ -847,9 +1019,14 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> session_capture_ctx::webcam_attempted</h2>
+          <h2 class="Ss" id="bool_session_capture_ctx::webcam_attempted">
+            <a
+              class="permalink"
+              href="#bool_session_capture_ctx::webcam_attempted"
+            >bool session_capture_ctx::webcam_attempted</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>102</b> of file
+            Definition at line <b>167</b> of file
             <b>common/session/capture.c</b>.
           </p>
         </section>
@@ -858,7 +1035,7 @@
             <b>media_source_t</b>* session_capture_ctx::webcam_source
           </h2>
           <p class="Pp">
-            Definition at line <b>99</b> of file
+            Definition at line <b>164</b> of file
             <b>common/session/capture.c</b>.
           </p>
           <p class="Pp">Referenced by <b>session_capture_destroy()</b>.</p>
@@ -874,7 +1051,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

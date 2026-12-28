@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>audio.h(3)</title>
   </head>
@@ -73,56 +45,51 @@
           </h2>
           <br />
           <p class="Pp">
-            void <b>audio_process_received_samples</b> (<b
-            >client_connection_t</b>
-            *connection, const float *samples, int num_samples)
+            void <b>audio_process_received_samples</b>
+            (<b>client_connection_t</b> *connection, const float *samples, int
+            num_samples)
             <br />
-            Process received audio samples from server. int
-            <b>audio_client_init</b>
+            Process received audio samples from server. int <b
+            >audio_client_init</b>
             (void)
             <br />
-            Initialize audio subsystem. <b>asciichat_error_t</b>
-            <b>audio_sender_init</b> (<b>client_connection_t</b>
-            *connection)
+            Initialize audio subsystem. <b>asciichat_error_t</b> <b
+            >audio_sender_init</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Initialize audio sender thread. void <b>audio_sender_cleanup</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Initialize async audio sender queue and thread. void
+            <b>audio_sender_cleanup</b> (<b>client_connection_t</b> *connection)
             <br />
-            Cleanup async audio sender. void <b>audio_sender_finalize</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Cleanup async audio sender. void <b>audio_sender_finalize</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             int <b>audio_start_thread</b> (<b>client_connection_t</b>
             *connection)
             <br />
-            Start audio capture thread. void <b>audio_stop_thread</b> (<b
-            >client_connection_t</b>
-            *connection)
+            Start audio capture thread. void <b>audio_stop_thread</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Stop audio capture thread. <b>bool</b>
-            <b>audio_thread_exited</b> (<b>client_connection_t</b>
-            *connection)
+            Stop audio capture thread. bool <b>audio_thread_exited</b>
+            (<b>client_connection_t</b> *connection)
             <br />
-            Check if audio capture thread has exited. void
-            <b>audio_cleanup</b> (void)
+            Check if audio capture thread has exited. void <b>audio_cleanup</b>
+            (void)
             <br />
             Cleanup audio subsystem. <b>client_audio_pipeline_t</b> *
-            <b>audio_get_pipeline</b> (<b>client_connection_t</b>
-            *connection)
+            <b>audio_get_pipeline</b> (<b>client_connection_t</b> *connection)
             <br />
-            Get the audio pipeline (for advanced usage). int
-            <b>audio_decode_opus</b> (<b>client_connection_t</b> *connection,
-            const <b>uint8_t</b> *opus_data, size_t opus_len, float *output, int
-            max_samples)
+            Get the audio pipeline (for advanced usage). int <b
+            >audio_decode_opus</b>
+            (<b>client_connection_t</b> *connection, const <b>uint8_t</b>
+            *opus_data, size_t opus_len, float *output, int max_samples)
             <br />
-            Decode Opus packet using the audio pipeline.
-            <b>audio_context_t</b> * <b>audio_get_context</b> (void)
+            Decode Opus packet using the audio pipeline. <b>audio_context_t</b>
+            *
+            <b>audio_get_context</b> (void)
             <br />
             Get the global audio context for use by other subsystems.
-            <b>asciichat_error_t</b> <b>audio_connection_init</b> (<b
-            >client_connection_t</b>
-            *connection)
+            <b>asciichat_error_t</b> <b>audio_connection_init</b>
+            (<b>client_connection_t</b> *connection)
             <br />
             <br />
           </p>
@@ -133,9 +100,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          ascii-chat Client Audio Processing Management Interface
-        </p>
         <p class="Pp">
           Defines the interface for audio system initialization, capture thread
           management, and audio sample processing in the ascii-chat client.
@@ -168,7 +132,7 @@
           </h2>
           <p class="Pp"><b>Options</b>:</p>
           <ul class="Bl-bullet">
-            <li>--<b>Audio</b><b>: Enable audio (disabled by default)</b></li>
+            <li>--<b>audio</b><b>: Enable audio (disabled by default)</b></li>
             <li>
               --audio-device &lt;index&gt;: Select audio input/output device
             </li>
@@ -194,187 +158,6 @@
         </section>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss">
-            <b>asciichat_error_t</b> audio_connection_init (<b
-            >client_connection_t</b>
-            * connection)
-          </h2>
-          <p class="Pp">
-            Definition at line <b>952</b> of file <b>src/client/audio.c</b>.
-          </p>
-          <pre>
-952                                                                          {
-953   if (!connection-&gt;audio_context || !connection-&gt;audio_context-&gt;initialized)
-954     return ASCIICHAT_OK;
-955   // Create unified audio pipeline (handles AEC, AGC, noise suppression, Opus)
-956   bool has_media_audio = media_source_has_audio(session_capture_get_media_source(connection-&gt;capture_context));
-957   client_audio_pipeline_config_t pipeline_config = client_audio_pipeline_config_for_source(has_media_audio);
-958
-959   // Enable echo cancellation, AGC, and essential processing for clear audio
-960   // Noise suppression and VAD can destroy music quality, so keep them disabled
-961   pipeline_config.flags.echo_cancel = true;     // ENABLE: removes echo
-962   pipeline_config.flags.jitter_buffer = true;   // ENABLE: needed for AEC sync
-963   pipeline_config.flags.noise_suppress = false; // DISABLED: destroys music quality
-964   pipeline_config.flags.agc = true;             // ENABLE: boost quiet microphones (35 dB gain)
-965   pipeline_config.flags.vad = false;            // DISABLED: destroys music quality
-966   pipeline_config.flags.compressor = true;      // ENABLE: prevent clipping from AGC boost
-967   pipeline_config.flags.noise_gate = false;     // DISABLED: would cut quiet music passages
-968   pipeline_config.flags.highpass = true;        // ENABLE: remove rumble and low-frequency feedback
-969   pipeline_config.flags.lowpass = false;        // DISABLED: preserve high-frequency content
-970
-971   // Applied before streams start; actual underflows increase this bounded target.
-972   audio_ring_buffer_set_jitter_target(connection-&gt;audio_context-&gt;playback_buffer,
-973                                       (uint32_t)pipeline_config.jitter_margin_ms * 48 * AUDIO_CHANNELS);
-974
-975   log_debug(&quot;About to create audio pipeline...&quot;);
-976   connection-&gt;audio_pipeline = client_audio_pipeline_create(&amp;pipeline_config);
-977   log_debug(&quot;client_audio_pipeline_create() returned&quot;);
-978   if (!connection-&gt;audio_pipeline) {
-979     return SET_ERRNO(ERROR_AUDIO, &quot;Failed to create connection audio pipeline&quot;);
-980   }
-981
-982   log_debug(&quot;Audio pipeline created: %d Hz sample rate, %d bps bitrate&quot;, pipeline_config.sample_rate,
-983             pipeline_config.opus_bitrate);
-984
-985   // Associate pipeline with audio context for echo cancellation
-986   // The audio output callback will feed playback samples directly to AEC3 from the speaker output,
-987   // ensuring proper timing synchronization (not from the decode path 50-100ms earlier)
-988   audio_set_pipeline(connection-&gt;audio_context, (void *)connection-&gt;audio_pipeline);
-989
-990   // Audio streams start from protocol_start_connection() after the network
-991   // connection succeeds, so local media playback does not advance while dialing.
-992
-993   return 0;
-994 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>client_audio_pipeline_flags_t::agc</b>,
-            <b>ASCIICHAT_OK</b>, <b>AUDIO_CHANNELS</b>,
-            <b>audio_connection_init()</b>,
-            <b>client_connection::audio_context</b>,
-            <b>client_connection::audio_pipeline</b>,
-            <b>audio_ring_buffer_set_jitter_target()</b>,
-            <b>audio_set_pipeline()</b>,
-            <b>client_connection::capture_context</b>,
-            <b>client_audio_pipeline_config_for_source()</b>,
-            <b>client_audio_pipeline_create()</b>,
-            <b>client_audio_pipeline_flags_t::compressor</b>,
-            <b>client_audio_pipeline_flags_t::echo_cancel</b>,
-            <b>ERROR_AUDIO</b>, <b>client_audio_pipeline_config_t::flags</b>,
-            <b>client_audio_pipeline_flags_t::highpass</b>,
-            <b>audio_context_t::initialized</b>,
-            <b>client_audio_pipeline_flags_t::jitter_buffer</b>,
-            <b>client_audio_pipeline_config_t::jitter_margin_ms</b>,
-            <b>log_debug</b>, <b>client_audio_pipeline_flags_t::lowpass</b>,
-            <b>media_source_has_audio()</b>,
-            <b>client_audio_pipeline_flags_t::noise_gate</b>,
-            <b>client_audio_pipeline_flags_t::noise_suppress</b>,
-            <b>client_audio_pipeline_config_t::opus_bitrate</b>,
-            <b>audio_context_t::playback_buffer</b>,
-            <b>client_audio_pipeline_config_t::sample_rate</b>,
-            <b>session_capture_get_media_source()</b>, <b>SET_ERRNO</b>, and
-            <b>client_audio_pipeline_flags_t::vad</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>audio_connection_init()</b>, and
-            <b>client_protocol_start()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_audio_sender_cleanup_(">
-            <a class="permalink" href="#void_audio_sender_cleanup_("
-            >void audio_sender_cleanup (<b>client_connection_t</b> *
-              connection)</a>
-          </h2>
-          <p class="Pp">
-            Cleanup async audio sender. Signal the asynchronous audio sender to
-            stop before worker threads are joined.
-          </p>
-          <p class="Pp">
-            Definition at line <b>337</b> of file <b>src/client/audio.c</b>.
-          </p>
-          <pre>
-337                                                            {
-338   if (!connection)
-339     return;
-340   // Signal thread to exit
-341   if (lifecycle_is_initialized(&amp;connection-&gt;audio_send_queue_lc)) {
-342     atomic_store_bool(&amp;connection-&gt;audio_sender_should_exit, true);
-343     mutex_lock(&amp;connection-&gt;audio_send_queue_mutex);
-344     cond_signal(&amp;connection-&gt;audio_send_queue_cond);
-345     mutex_unlock(&amp;connection-&gt;audio_send_queue_mutex);
-346   }
-347
-348   // The worker is joined by thread_pool_stop_all() in client_connection_stop().
-349   // Keep the queue synchronization objects alive until that join completes.
-350   if (THREAD_IS_CREATED(connection-&gt;audio_sender_thread_created)) {
-351     log_debug(&quot;Audio sender thread will be joined by thread pool&quot;);
-352   }
-353 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>atomic_store_bool()</b>,
-            <b>client_connection::audio_send_queue_cond</b>,
-            <b>client_connection::audio_send_queue_lc</b>,
-            <b>client_connection::audio_send_queue_mutex</b>,
-            <b>audio_sender_cleanup()</b>,
-            <b>client_connection::audio_sender_should_exit</b>,
-            <b>client_connection::audio_sender_thread_created</b>,
-            <b>cond_signal()</b>, <b>lifecycle_is_initialized()</b>,
-            <b>log_debug</b>, <b>mutex_lock</b>, <b>mutex_unlock</b>, and
-            <b>THREAD_IS_CREATED</b>.
-          </p>
-          <p class="Pp">Referenced by <b>audio_sender_cleanup()</b>.</p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void_audio_sender_finalize_(">
-            <a class="permalink" href="#void_audio_sender_finalize_("
-            >void audio_sender_finalize (<b>client_connection_t</b> *
-              connection)</a>
-          </h2>
-          <p class="Pp">
-            Release asynchronous audio sender resources after its worker has
-            been joined.
-          </p>
-          <p class="Pp">
-            Definition at line <b>355</b> of file <b>src/client/audio.c</b>.
-          </p>
-          <pre>
-355                                                             {
-356   if (!connection)
-357     return;
-358   if (connection-&gt;audio_queue_cond_initialized) {
-359     cond_destroy(&amp;connection-&gt;audio_send_queue_cond);
-360     connection-&gt;audio_queue_cond_initialized = false;
-361   }
-362   if (connection-&gt;audio_queue_mutex_initialized) {
-363     mutex_destroy(&amp;connection-&gt;audio_send_queue_mutex);
-364     connection-&gt;audio_queue_mutex_initialized = false;
-365   }
-366   lifecycle_shutdown(&amp;connection-&gt;audio_send_queue_lc);
-367 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>client_connection::audio_queue_cond_initialized</b>,
-            <b>client_connection::audio_queue_mutex_initialized</b>,
-            <b>client_connection::audio_send_queue_cond</b>,
-            <b>client_connection::audio_send_queue_lc</b>,
-            <b>client_connection::audio_send_queue_mutex</b>,
-            <b>audio_sender_finalize()</b>, <b>cond_destroy()</b>,
-            <b>lifecycle_shutdown()</b>, and <b>mutex_destroy()</b>.
-          </p>
-          <p class="Pp">Referenced by <b>audio_sender_finalize()</b>.</p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -383,7 +166,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

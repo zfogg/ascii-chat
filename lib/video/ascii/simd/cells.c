@@ -10,13 +10,27 @@
 
 #include <ascii-chat/video/ascii/simd/cells.h>
 #include <ascii-chat/video/terminal/ansi.h>
+#if defined(__wasm_simd128__)
+#include <wasm_simd128.h>
+#endif
 
 int glyph_shape_correlation_scalar(const int16_t samples[16],
                                    const int16_t mask[16]) {
+#if defined(__wasm_simd128__)
+  v128_t a0 = wasm_v128_load(samples);
+  v128_t b0 = wasm_v128_load(mask);
+  v128_t a1 = wasm_v128_load(samples + 8);
+  v128_t b1 = wasm_v128_load(mask + 8);
+  v128_t sum = wasm_i32x4_add(wasm_i32x4_dot_i16x8(a0, b0),
+                              wasm_i32x4_dot_i16x8(a1, b1));
+  return wasm_i32x4_extract_lane(sum, 0) + wasm_i32x4_extract_lane(sum, 1) +
+         wasm_i32x4_extract_lane(sum, 2) + wasm_i32x4_extract_lane(sum, 3);
+#else
   int dot = 0;
   for (int i = 0; i < 16; ++i)
     dot += samples[i] * mask[i];
   return dot;
+#endif
 }
 void simd_pack_scalar(const uint8_t *rgb, uint32_t *out, size_t count) {
   for (size_t i = 0; i < count; ++i)

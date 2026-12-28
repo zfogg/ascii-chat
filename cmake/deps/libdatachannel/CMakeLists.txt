@@ -19,10 +19,8 @@ set(PREFER_SYSTEM_LIB OFF)
 set(WARNINGS_AS_ERRORS OFF)
 set(sctp_werror OFF)
 if(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY AND LIBDATACHANNEL_CACHE_ZLIB_INCLUDE)
-  set(ZLIB_LIBRARY "${LIBDATACHANNEL_CACHE_ZLIB_LIBRARY}"
-      CACHE FILEPATH "" FORCE)
-  set(ZLIB_INCLUDE_DIR "${LIBDATACHANNEL_CACHE_ZLIB_INCLUDE}"
-      CACHE PATH "" FORCE)
+  set(ZLIB_LIBRARY "${LIBDATACHANNEL_CACHE_ZLIB_LIBRARY}" CACHE FILEPATH "" FORCE)
+  set(ZLIB_INCLUDE_DIR "${LIBDATACHANNEL_CACHE_ZLIB_INCLUDE}" CACHE PATH "" FORCE)
   find_package(ZLIB REQUIRED)
 elseif(NOT LIBDATACHANNEL_CACHE_CROSS)
   find_package(ZLIB QUIET)
@@ -32,31 +30,16 @@ if(WIN32)
   target_compile_definitions(datachannel PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 endif()
 foreach(_target IN ITEMS datachannel juice usrsctp)
-  set_target_properties(
-    ${_target}
-    PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+  set_target_properties(${_target} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
   foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
-    set_target_properties(
-      ${_target}
-      PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-    )
+    set_target_properties(${_target} PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib")
   endforeach()
 endforeach()
 set_target_properties(
-  datachannel
-  PROPERTIES
-    OUTPUT_NAME
-    datachannel
-    DEBUG_POSTFIX
-    ""
-    LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/bin")
+  datachannel PROPERTIES OUTPUT_NAME datachannel DEBUG_POSTFIX "" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    datachannel
-    PROPERTIES
-      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
+    datachannel PROPERTIES "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                           "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
 endforeach()

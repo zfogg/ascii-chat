@@ -13,8 +13,7 @@ include_guard(GLOBAL)
 # Build the query tool as an external project to avoid inheriting musl/static
 # flags
 
-set(ASCIICHAT_QUERY_TOOL ""
-    CACHE FILEPATH "Path to pre-built ascii-query-server tool (optional)")
+set(ASCIICHAT_QUERY_TOOL "" CACHE FILEPATH "Path to pre-built ascii-query-server tool (optional)")
 
 option(ASCIICHAT_BUILD_WITH_QUERY "Build query debug tool (requires LLDB)" OFF)
 
@@ -28,30 +27,16 @@ function(ascii_query_prepare)
   endif()
 
   # Query tool only makes sense in Debug builds (needs debug symbols)
-  if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug"
-     AND NOT CMAKE_BUILD_TYPE STREQUAL "Dev")
-    message(
-      STATUS
-        "Query tool disabled (requires Debug or Dev build type, got ${CMAKE_BUILD_TYPE})"
-    )
+  if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT CMAKE_BUILD_TYPE STREQUAL "Dev")
+    message(STATUS "Query tool disabled (requires Debug or Dev build type, got ${CMAKE_BUILD_TYPE})")
     set(ASCII_QUERY_ENABLED FALSE PARENT_SCOPE)
     return()
   endif()
 
   # Build/find the query tool using the common utility
   build_llvm_tool(
-    NAME
-    query
-    SOURCE_DIR
-    "${CMAKE_SOURCE_DIR}/src/tooling/query"
-    CACHE_DIR_NAME
-    "query-tool"
-    OUTPUT_EXECUTABLE
-    "ascii-query-server"
-    PREBUILT_VAR
-    ASCIICHAT_QUERY_TOOL
-    CLEAN_INCOMPLETE_CACHE
-    EXTRA_CMAKE_ARGS
+    NAME query SOURCE_DIR "${CMAKE_SOURCE_DIR}/src/tooling/query" CACHE_DIR_NAME "query-tool" OUTPUT_EXECUTABLE
+    "ascii-query-server" PREBUILT_VAR ASCIICHAT_QUERY_TOOL CLEAN_INCOMPLETE_CACHE EXTRA_CMAKE_ARGS
     "-DASCIICHAT_INCLUDE_DIR=${CMAKE_SOURCE_DIR}/include")
 
   # Store the tool path for later use
@@ -60,8 +45,7 @@ function(ascii_query_prepare)
   set(ASCII_QUERY_ENABLED TRUE PARENT_SCOPE)
 
   # Build the runtime library (for QUERY_INIT/SHUTDOWN macros)
-  add_subdirectory(${CMAKE_SOURCE_DIR}/lib/tooling/query
-                   ${CMAKE_BINARY_DIR}/lib/tooling/query)
+  add_subdirectory(${CMAKE_SOURCE_DIR}/lib/tooling/query ${CMAKE_BINARY_DIR}/lib/tooling/query)
 
   message(STATUS "Query tool enabled")
   message(STATUS "  Controller: ${_query_tool_exe}")
@@ -95,9 +79,7 @@ function(ascii_query_finalize)
   # Note: ascii-chat-shared uses keyword signature (PRIVATE), unlike ascii-chat
   if(TARGET ascii-chat-shared)
     target_link_libraries(ascii-chat-shared PRIVATE ascii-query-runtime)
-    target_compile_definitions(
-      ascii-chat-shared
-      PRIVATE ASCIICHAT_QUERY_ENABLED=1)
+    target_compile_definitions(ascii-chat-shared PRIVATE ASCIICHAT_QUERY_ENABLED=1)
     if(ASCII_QUERY_TOOL_DEPENDS)
       add_dependencies(ascii-chat-shared ${ASCII_QUERY_TOOL_DEPENDS})
     endif()
@@ -105,13 +87,10 @@ function(ascii_query_finalize)
 
   # Copy query tool to bin directory for convenience
   if(ASCII_QUERY_TOOL_EXE)
-    set(_query_bin_dest
-        "${CMAKE_BINARY_DIR}/bin/ascii-query-server${CMAKE_EXECUTABLE_SUFFIX}")
+    set(_query_bin_dest "${CMAKE_BINARY_DIR}/bin/ascii-query-server${CMAKE_EXECUTABLE_SUFFIX}")
     add_custom_command(
       OUTPUT "${_query_bin_dest}"
-      COMMAND
-        ${CMAKE_COMMAND} -E copy_if_different "${ASCII_QUERY_TOOL_EXE}"
-        "${_query_bin_dest}"
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different "${ASCII_QUERY_TOOL_EXE}" "${_query_bin_dest}"
       DEPENDS ${ASCII_QUERY_TOOL_DEPENDS} "${ASCII_QUERY_TOOL_EXE}"
       COMMENT "Copying ascii-query-server to bin/"
       VERBATIM)
@@ -125,68 +104,31 @@ function(ascii_query_finalize)
       # truth)
       if(LLVM_ROOT_PREFIX)
         set(_llvm_bindir "${LLVM_ROOT_PREFIX}/bin")
-        message(
-          STATUS
-            "Query tool: Using LLVM bindir from LLVM_ROOT_PREFIX: ${_llvm_bindir}"
-        )
+        message(STATUS "Query tool: Using LLVM bindir from LLVM_ROOT_PREFIX: ${_llvm_bindir}")
       else()
-        message(
-          WARNING
-            "Query tool: LLVM_ROOT_PREFIX not set, cannot find liblldb.dll")
+        message(WARNING "Query tool: LLVM_ROOT_PREFIX not set, cannot find liblldb.dll")
         set(_llvm_bindir "")
       endif()
 
       if(_llvm_bindir)
         # liblldb.dll from LLVM install
-        copy_dll(
-          NAME
-          liblldb.dll
-          HINTS
-          "${_llvm_bindir}"
-          DEST
-          "${CMAKE_BINARY_DIR}/bin"
-          COMMENT
-          "for query tool"
-          DEPENDS_TARGET
-          ascii-query-server-copy)
+        copy_dll(NAME liblldb.dll HINTS "${_llvm_bindir}" DEST "${CMAKE_BINARY_DIR}/bin" COMMENT "for query tool"
+                 DEPENDS_TARGET ascii-query-server-copy)
 
         # LLDB dependency DLLs from vcpkg
         if(DEFINED VCPKG_INSTALLED_DIR)
           set(_vcpkg_bin "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin")
-          copy_dlls(
-            NAMES
-            liblzma.dll
-            libxml2.dll
-            zlib1.dll
-            zstd.dll
-            iconv-2.dll
-            HINTS
-            "${_vcpkg_bin}"
-            DEST
-            "${CMAKE_BINARY_DIR}/bin"
-            COMMENT
-            "for query tool"
-            DEPENDS_TARGET
-            ascii-query-server-copy)
+          copy_dlls(NAMES liblzma.dll libxml2.dll zlib1.dll zstd.dll iconv-2.dll HINTS "${_vcpkg_bin}" DEST
+                    "${CMAKE_BINARY_DIR}/bin" COMMENT "for query tool" DEPENDS_TARGET ascii-query-server-copy)
         endif()
 
         # Python DLL
         find_package(Python3 COMPONENTS Interpreter)
         if(Python3_FOUND AND Python3_EXECUTABLE)
           get_filename_component(_python_dir "${Python3_EXECUTABLE}" DIRECTORY)
-          string(REPLACE "." "" _python_ver
-                 "${Python3_VERSION_MAJOR}${Python3_VERSION_MINOR}")
-          copy_dll(
-            NAME
-            "python${_python_ver}.dll"
-            HINTS
-            "${_python_dir}"
-            DEST
-            "${CMAKE_BINARY_DIR}/bin"
-            COMMENT
-            "for query tool"
-            DEPENDS_TARGET
-            ascii-query-server-copy)
+          string(REPLACE "." "" _python_ver "${Python3_VERSION_MAJOR}${Python3_VERSION_MINOR}")
+          copy_dll(NAME "python${_python_ver}.dll" HINTS "${_python_dir}" DEST "${CMAKE_BINARY_DIR}/bin" COMMENT
+                   "for query tool" DEPENDS_TARGET ascii-query-server-copy)
         endif()
       endif()
     endif()

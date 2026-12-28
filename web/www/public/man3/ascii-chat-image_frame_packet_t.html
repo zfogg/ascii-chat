@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>image_frame_packet_t(3)</title>
   </head>
@@ -59,7 +31,18 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          image_frame_packet_t - Image frame packet structure (Packet Type 3).
+          image_frame_packet_t - Describes one compressed image sent through
+          ACIP. <b>width</b><b>, </b><b>height</b><b>, and </b><b
+          >pixel_format</b><b>
+            tell the decoder how to interpret the payload;
+          </b><b>compressed_size</b><b>
+            bounds the following bytes, and
+          </b><b>checksum</b><b>
+            plus
+          </b><b>timestamp</b><b>
+            support validation and frame ordering. The packet header is
+            fixed-size, but the image bytes are variable-length and owned by the
+            packet buffer.</b>
         </p>
         <p class="Pp"></p>
       </section>
@@ -82,17 +65,18 @@
             <br />
             Image height in pixels. <b>uint32_t</b> <b>pixel_format</b>
             <br />
-            Pixel format enum (1=RGB24, 2=RGBA32, 3=BGR24, 4=BGRA32).
-            <b>uint32_t</b>
+            Pixel format enum (1=RGB24, 2=RGBA32, 3=BGR24, 4=BGRA32). <b
+            >uint32_t</b>
             <b>compressed_size</b>
             <br />
-            Compressed data size (0 = not compressed, &gt;0 = compressed).
-            <b>uint32_t</b>
+            Compressed data size (0 = not compressed, &gt;0 = compressed). <b
+            >uint32_t</b>
             <b>checksum</b>
             <br />
             CRC32 checksum of pixel data. <b>uint32_t</b> <b>timestamp</b>
             <br />
-            Timestamp when frame was captured (milliseconds since epoch).
+            Capture timestamp, or target generation when upload sizing was
+            negotiated.
             <br />
           </p>
         </section>
@@ -102,7 +86,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Image frame packet structure (Packet Type 3).</p>
+        <p class="Pp">Image frame packet structure (Packet Type 3)</p>
+        <p class="Pp"></p>
         <p class="Pp">
           Contains raw RGB image with dimensions from camera/webcam. Used when
           client sends camera frames to server for ASCII conversion.
@@ -118,7 +103,7 @@
           <p class="Pp"></p>
           <p class="Pp">Pixel formats are defined in common.h</p>
         </div>
-        <p class="Pp">Definition at line <b>887</b> of file <b>packet.h</b>.</p>
+        <p class="Pp">Definition at line <b>784</b> of file <b>packet.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -127,78 +112,54 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> image_frame_packet_t::checksum</h2>
-          <p class="Pp">CRC32 checksum of pixel data.</p>
           <p class="Pp">
-            Definition at line <b>897</b> of file <b>packet.h</b>.
+            Definition at line <b>794</b> of file <b>packet.h</b>.
           </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_image_frame()</b>, and
-            <b>send_image_frame_packet()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>send_image_frame_packet()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>uint32_t</b> image_frame_packet_t::compressed_size
           </h2>
           <p class="Pp">
-            Compressed data size (0 = not compressed, &gt;0 = compressed).
+            Definition at line <b>792</b> of file <b>packet.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>895</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_image_frame()</b>, and
-            <b>send_image_frame_packet()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>send_image_frame_packet()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> image_frame_packet_t::height</h2>
-          <p class="Pp">Image height in pixels.</p>
           <p class="Pp">
-            Definition at line <b>891</b> of file <b>packet.h</b>.
+            Definition at line <b>788</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_send_image_frame()</b>,
-            <b>send_image_frame_packet()</b>, and
+            Referenced by <b>send_image_frame_packet()</b>, and
             <b>session_host_receive_packet()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> image_frame_packet_t::pixel_format</h2>
           <p class="Pp">
-            Pixel format enum (1=RGB24, 2=RGBA32, 3=BGR24, 4=BGRA32).
+            Definition at line <b>790</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
-            Definition at line <b>893</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_image_frame()</b>,
-            <b>send_image_frame_packet()</b>, and
+            Referenced by <b>send_image_frame_packet()</b>, and
             <b>session_host_receive_packet()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> image_frame_packet_t::timestamp</h2>
           <p class="Pp">
-            Timestamp when frame was captured (milliseconds since epoch).
+            Definition at line <b>797</b> of file <b>packet.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>899</b> of file <b>packet.h</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>acip_send_image_frame()</b>, and
-            <b>send_image_frame_packet()</b>.
-          </p>
+          <p class="Pp">Referenced by <b>send_image_frame_packet()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> image_frame_packet_t::width</h2>
-          <p class="Pp">Image width in pixels.</p>
           <p class="Pp">
-            Definition at line <b>889</b> of file <b>packet.h</b>.
+            Definition at line <b>786</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>acip_send_image_frame()</b>,
-            <b>send_image_frame_packet()</b>, and
+            Referenced by <b>send_image_frame_packet()</b>, and
             <b>session_host_receive_packet()</b>.
           </p>
           <p class="Pp"></p>
@@ -213,7 +174,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

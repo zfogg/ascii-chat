@@ -21,8 +21,7 @@ extern "C" {
 class AsciiRendererBinding {
 public:
   AsciiRendererBinding(int cols, int rows, double font_size, bool matrix,
-                       int selection)
-      : output_(emscripten::val::undefined()) {
+                       int selection) {
     term_renderer_config_t config{};
     config.cols = cols;
     config.rows = rows;
@@ -45,7 +44,10 @@ public:
       return;
     term_renderer_destroy(renderer_);
     renderer_ = nullptr;
-    output_ = emscripten::val::undefined();
+  }
+  void setPlainText(bool plain_text) {
+    if (renderer_)
+      term_renderer_set_plain_text(renderer_, plain_text);
   }
   emscripten::val dimensions() const {
     emscripten::val result = emscripten::val::object();
@@ -84,32 +86,31 @@ public:
                                 "Terminal renderer has invalid pixel storage");
       return emscripten::val::null();
     }
-    if (output_.isUndefined() ||
-        output_["length"].as<size_t>() != static_cast<size_t>(w) * h * 4)
-      output_ = emscripten::val::global("Uint8ClampedArray")
-                    .new_(static_cast<size_t>(w) * h * 4);
     const size_t row_bytes = static_cast<size_t>(w) * 4;
+    emscripten::val result =
+        emscripten::val::global("Uint8ClampedArray")
+            .new_(static_cast<size_t>(w) * static_cast<size_t>(h) * 4);
     if (static_cast<size_t>(pitch) == row_bytes) {
-      output_.call<void>("set", emscripten::val(emscripten::typed_memory_view(
-                                    row_bytes * h, pixels)));
+      result.call<void>("set",
+                        emscripten::val(emscripten::typed_memory_view(
+                            row_bytes * static_cast<size_t>(h), pixels)));
     } else {
       for (int row = 0; row < h; ++row) {
-        output_.call<void>(
+        result.call<void>(
             "set",
             emscripten::val(emscripten::typed_memory_view(
                 row_bytes, pixels + static_cast<size_t>(row) * pitch)),
-            row * row_bytes);
+            static_cast<size_t>(row) * row_bytes);
       }
     }
     render_error_ = 0;
-    return output_.call<emscripten::val>("slice");
+    return result;
   }
 
 private:
   terminal_renderer_s *renderer_ = nullptr;
   int result_;
   int render_error_ = 0;
-  emscripten::val output_;
 };
 
 EMSCRIPTEN_BINDINGS(ascii_chat_terminal_renderer) {
@@ -119,6 +120,7 @@ EMSCRIPTEN_BINDINGS(ascii_chat_terminal_renderer) {
       .function("error", &AsciiRendererBinding::error)
       .function("close", &AsciiRendererBinding::close)
       .function("dimensions", &AsciiRendererBinding::dimensions)
+      .function("setPlainText", &AsciiRendererBinding::setPlainText)
       .function("render", &AsciiRendererBinding::render);
 }
 

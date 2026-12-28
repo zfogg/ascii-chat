@@ -34,30 +34,15 @@ else()
   target_compile_options(${_mimalloc_target} PRIVATE -include errno.h)
 endif()
 if(UNIX)
-  target_compile_options(
-    ${_mimalloc_target}
-    PRIVATE -fPIC -ftls-model=global-dynamic)
+  target_compile_options(${_mimalloc_target} PRIVATE -fPIC -ftls-model=global-dynamic)
 endif()
 set_target_properties(
-  ${_mimalloc_target}
-  PROPERTIES
-    OUTPUT_NAME
-    mimalloc
-    DEBUG_POSTFIX
-    ""
-    ARCHIVE_OUTPUT_NAME
-    mimalloc
-    ARCHIVE_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/lib"
-    RUNTIME_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/bin")
+  ${_mimalloc_target} PROPERTIES OUTPUT_NAME mimalloc DEBUG_POSTFIX "" ARCHIVE_OUTPUT_NAME mimalloc
+                                 ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib" LIBRARY_OUTPUT_DIRECTORY
+                                 "${CMAKE_BINARY_DIR}/lib" RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 foreach(_config DEBUG DEV RELEASE RELWITHDEBINFO MINSIZEREL)
   set_target_properties(
-    ${_mimalloc_target}
-    PROPERTIES
-      "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
-      "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
+    ${_mimalloc_target} PROPERTIES "ARCHIVE_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                                   "LIBRARY_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/lib"
+                                   "RUNTIME_OUTPUT_DIRECTORY_${_config}" "${CMAKE_BINARY_DIR}/bin")
 endforeach()

@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ffmpeg_encoder_architecture(3)</title>
   </head>
@@ -77,16 +49,7 @@
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
-        <pre>Application
-<br/>
-    &#x2193;
-ffmpeg_encoder_create() &#x2500;&#x2500;&#x2500;&#x2500;&#x2500;&#x2192; [Format Detection] &#x2500;&#x2192; [Codec Selection] &#x2500;&#x2192; [SWS Setup]
-<br/>
-    &#x2193;
-ffmpeg_encoder_write_frame() &#x2192; [RGB24 Input] &#x2500;&#x2192; [Color Space Conversion] &#x2500;&#x2192; [Encoding]
-<br/>
-    &#x2193;
-ffmpeg_encoder_destroy() &#x2500;&#x2500;&#x2500;&#x2500;&#x2192; [Flush Frames] &#x2500;&#x2192; [Write Trailer] &#x2500;&#x2192; [Cleanup]</pre>
+        <pre></pre>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Encoding_Pipeline">
@@ -186,25 +149,7 @@ ffmpeg_encoder_destroy() &#x2500;&#x2500;&#x2500;&#x2500;&#x2192; [Flush Frames]
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>Input Frame (RGB24)
-<br/>
-    &#x2193;
-[SWS Scaling] &#x2500;&#x2192; Color Space Conversion to Target Format
-<br/>
-    &#x2193;
-[Encoded Frame] &#x2500;&#x2192; Set PTS (presentation timestamp)
-<br/>
-    &#x2193;
-[Codec] &#x2500;&#x2192; Encode Frame to Compressed Packets
-<br/>
-    &#x2193;
-[Packets] &#x2500;&#x2192; Rescale Timestamps, Set Stream Index
-<br/>
-    &#x2193;
-[Muxer] &#x2500;&#x2192; Write Interleaved Packets to File
-<br/>
-    &#x2193;
-Output File</pre>
+          <pre></pre>
           <p class="Pp"><b>Detailed Steps:</b></p>
           <p class="Pp"></p>
           <dl class="Bl-tag">
@@ -639,10 +584,7 @@ Output File</pre>
         </p>
         <p class="Pp"></p>
         <p class="Pp"></p>
-        <pre>
-int megapixels = (width_px * height_px) / (1024 * 1024);
-int bitrate_kbps = megapixels;  // ~1 Mbps per megapixel
-bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps range</pre>
+        <pre></pre>
         <section class="Ss">
           <h2 class="Ss" id="Rationale">
             <a class="permalink" href="#Rationale">Rationale</a>
@@ -794,7 +736,8 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
             >File not created or incomplete</a>
           </h2>
           <p class="Pp">
-            <b>Problem:</b> Output file missing or unplayable <b>Causes:</b>
+            <b>Problem:</b> Output file missing or unplayable
+            <b>Causes:</b>
           </p>
           <ul class="Bl-bullet">
             <li>
@@ -817,8 +760,7 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
           </h2>
           <p class="Pp">
             <b>Problem:</b> Output colors don't match input (greenish, reddish,
-            too dark/bright)
-            <b>Causes:</b>
+            too dark/bright) <b>Causes:</b>
           </p>
           <ul class="Bl-bullet">
             <li>Input buffer not actually RGB24</li>
@@ -901,8 +843,7 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
           </h2>
           <p class="Pp">
             <b>Problem:</b> Memory usage grows unbounded, program crashes with
-            out-of-memory
-            <b>Causes:</b>
+            out-of-memory <b>Causes:</b>
           </p>
           <ul class="Bl-bullet">
             <li>
@@ -942,44 +883,7 @@ bitrate_kbps = clamp(bitrate_kbps, 500, 5000);  // Enforce [500, 5000] kbps rang
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>struct {
-<br/>
-    const char *path;
-<br/>
-    int width, height;
-<br/>
-    const char *format_hint;  // &quot;webm&quot; for VP9, &quot;mp4&quot; for H.264
-} quality_ladder[] = {
-<br/>
-    {&quot;output_480p.webm&quot;, 854, 480, &quot;webm&quot;},
-<br/>
-    {&quot;output_720p.webm&quot;, 1280, 720, &quot;webm&quot;},
-<br/>
-    {&quot;output_1080p.mp4&quot;, 1920, 1080, &quot;mp4&quot;},
-};
-ffmpeg_encoder_t *encoders[3];
-for (int i = 0; i &lt; 3; i++) {
-<br/>
-    ffmpeg_encoder_create(quality_ladder[i].path,
-<br/>
-                         quality_ladder[i].width,
-<br/>
-                         quality_ladder[i].height,
-<br/>
-                         30, &amp;encoders[i]);
-}
-// For each frame
-uint8_t *frame_rgb = capture_frame();
-for (int i = 0; i &lt; 3; i++) {
-<br/>
-    // Would need to rescale frame_rgb to match each encoder resolution
-<br/>
-    ffmpeg_encoder_write_frame(encoders[i], frame_rgb, pitch);
-}
-for (int i = 0; i &lt; 3; i++) {
-<br/>
-    ffmpeg_encoder_destroy(encoders[i]);
-}</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Periodic_snapshot_capture">
@@ -991,21 +895,7 @@ for (int i = 0; i &lt; 3; i++) {
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>// Every N frames, capture a snapshot
-if (frame_number % 30 == 0) {
-<br/>
-    char path[256];
-<br/>
-    snprintf(path, sizeof(path), &quot;snapshot_%d.png&quot;, frame_number);
-<br/>
-    ffmpeg_encoder_t *snap;
-<br/>
-    ffmpeg_encoder_create(path, width, height, 1, &amp;snap);
-<br/>
-    ffmpeg_encoder_write_frame(snap, frame_rgb, pitch);
-<br/>
-    ffmpeg_encoder_destroy(snap);
-}</pre>
+          <pre></pre>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="Format_format-aware_fallback">
@@ -1017,26 +907,7 @@ if (frame_number % 30 == 0) {
           </p>
           <p class="Pp"></p>
           <p class="Pp"></p>
-          <pre>const char *preferred_formats[] = {&quot;output.webm&quot;, &quot;output.mp4&quot;};
-ffmpeg_encoder_t *enc = NULL;
-for (int i = 0; i &lt; 2; i++) {
-<br/>
-    asciichat_error_t err = ffmpeg_encoder_create(preferred_formats[i],
-<br/>
-                                                  1920, 1080, 30, &amp;enc);
-<br/>
-    if (err == ASCIICHAT_OK) break;
-<br/>
-    log_warn(&quot;Format %s not available, trying next&quot;, preferred_formats[i]);
-}
-if (enc == NULL) {
-<br/>
-    log_error(&quot;No encoding format available&quot;);
-<br/>
-    return;
-}
-// Use enc...
-ffmpeg_encoder_destroy(enc);</pre>
+          <pre></pre>
         </section>
       </section>
       <section class="Sh">
@@ -1053,7 +924,7 @@ ffmpeg_encoder_destroy(enc);</pre>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

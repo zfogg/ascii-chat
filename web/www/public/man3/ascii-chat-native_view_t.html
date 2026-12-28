@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>native_view_t(3)</title>
   </head>
@@ -78,15 +50,23 @@
             <br />
             int <b>active</b>
             <br />
-            <b>bool</b> <b>volume</b>
+            bool <b>volume</b>
             <br />
-            <b>bool</b> <b>drew</b>
+            bool <b>drew</b>
             <br />
-            <b>bool</b> <b>fresh</b>
+            bool <b>fresh</b>
             <br />
-            <b>bool</b> <b>errors</b>
+            bool <b>errors</b>
             <br />
-            <b>bool</b> <b>sync_backdrop</b>
+            bool <b>sync_backdrop</b>
+            <br />
+            bool <b>show_fps</b>
+            <br />
+            bool <b>fps_drawn</b>
+            <br />
+            bool <b>help_over_media</b>
+            <br />
+            const char * <b>captions</b>
             <br />
             <br />
           </p>
@@ -98,7 +78,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>606</b> of file <b>tui/controller.c</b>.
+          Definition at line <b>869</b> of file <b>tui/controller.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -112,25 +92,61 @@
             >int native_view_t::active</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>610</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>873</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> native_view_t::drew</h2>
+          <h2 class="Ss" id="const_char*_native_view_t::captions">
+            <a class="permalink" href="#const_char*_native_view_t::captions"
+            >const char* native_view_t::captions</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>611</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>876</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> native_view_t::errors</h2>
+          <h2 class="Ss" id="bool_native_view_t::drew">
+            <a class="permalink" href="#bool_native_view_t::drew"
+            >bool native_view_t::drew</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>611</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>874</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> native_view_t::fresh</h2>
+          <h2 class="Ss" id="bool_native_view_t::errors">
+            <a class="permalink" href="#bool_native_view_t::errors"
+            >bool native_view_t::errors</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>611</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>874</b> of file <b>tui/controller.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_native_view_t::fps_drawn">
+            <a class="permalink" href="#bool_native_view_t::fps_drawn"
+            >bool native_view_t::fps_drawn</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>875</b> of file <b>tui/controller.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_native_view_t::fresh">
+            <a class="permalink" href="#bool_native_view_t::fresh"
+            >bool native_view_t::fresh</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>874</b> of file <b>tui/controller.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_native_view_t::help_over_media">
+            <a class="permalink" href="#bool_native_view_t::help_over_media"
+            >bool native_view_t::help_over_media</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>875</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
@@ -139,31 +155,46 @@
             >size_t native_view_t::layer_count</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>609</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>872</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>screen_t</b>* native_view_t::layers</h2>
           <p class="Pp">
-            Definition at line <b>608</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>871</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>screen_t</b>* native_view_t::screen</h2>
           <p class="Pp">
-            Definition at line <b>607</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>870</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> native_view_t::sync_backdrop</h2>
+          <h2 class="Ss" id="bool_native_view_t::show_fps">
+            <a class="permalink" href="#bool_native_view_t::show_fps"
+            >bool native_view_t::show_fps</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>611</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>875</b> of file <b>tui/controller.c</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> native_view_t::volume</h2>
+          <h2 class="Ss" id="bool_native_view_t::sync_backdrop">
+            <a class="permalink" href="#bool_native_view_t::sync_backdrop"
+            >bool native_view_t::sync_backdrop</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>611</b> of file <b>tui/controller.c</b>.
+            Definition at line <b>874</b> of file <b>tui/controller.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_native_view_t::volume">
+            <a class="permalink" href="#bool_native_view_t::volume"
+            >bool native_view_t::volume</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>874</b> of file <b>tui/controller.c</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -177,7 +208,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

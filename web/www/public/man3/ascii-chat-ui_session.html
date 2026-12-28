@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ui_session(3)</title>
   </head>
@@ -58,7 +30,15 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">ui_session</p>
+        <p class="Pp">
+          ui_session - This is the handoff point for ui session. Callers fill <b
+          >size</b><b>, </b><b>frame</b><b>, </b><b>media</b><b>,
+          </b><b>logs</b><b>
+            before passing it on; consumers read the values during the operation
+            and return ownership only where the member contract explicitly says
+            they do.</b>
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -70,7 +50,7 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>terminal_size_t</b> <b>size</b>
+            terminal_size_t <b>size</b>
             <br />
             <b>frame_buffer_t</b> * <b>frame</b>
             <br />
@@ -82,25 +62,46 @@
             <br />
             <b>ui_splash_view_t</b> <b>splash</b>
             <br />
-            <b>bool</b> <b>loading</b>
+            <b>ui_reconnect_view_t</b> <b>reconnect</b>
             <br />
-            <b>bool</b> <b>help</b>
+            char <b>reconnect_target</b> [<b
+            >UI_RECONNECT_TARGET_BUFFER_SIZE</b>]
             <br />
-            <b>bool</b> <b>show_logs</b>
+            char <b>reconnect_transport</b> [<b
+            >UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]
             <br />
-            <b>bool</b> <b>dirty</b>
+            char <b>reconnect_encryption</b> [<b
+            >UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]
             <br />
-            <b>bool</b> <b>owns_logs</b>
+            char <b>reconnect_handshake</b> [<b
+            >UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]
+            <br />
+            char <b>reconnect_protocol</b> [<b
+            >UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]
+            <br />
+            char <b>reconnect_error</b> [<b>UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]
+            <br />
+            bool <b>loading</b>
+            <br />
+            bool <b>reconnecting</b>
+            <br />
+            bool <b>help</b>
+            <br />
+            bool <b>show_logs</b>
+            <br />
+            bool <b>dirty</b>
+            <br />
+            bool <b>owns_logs</b>
             <br />
             time_t <b>started</b>
             <br />
             int <b>active</b>
             <br />
-            <b>bool</b> <b>covered</b>
+            bool <b>covered</b>
             <br />
-            <b>terminal_size_t</b> <b>presented_size</b>
+            terminal_size_t <b>presented_size</b>
             <br />
-            <b>terminal_size_t</b> <b>minimum</b>
+            terminal_size_t <b>minimum</b>
             <br />
             <b>uint64_t</b> <b>last_render_ns</b>
             <br />
@@ -120,7 +121,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>23</b> of file <b>lib/tui/session.c</b>.
+          Definition at line <b>39</b> of file <b>lib/tui/session.c</b>.
         </p>
       </section>
       <section class="Sh">
@@ -134,17 +135,18 @@
             >int ui_session::active</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>32</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>55</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_session_create()</b>,
-            <b>ui_session_render()</b>, and <b>ui_session_tick()</b>.
+            <b>ui_session_input()</b>, <b>ui_session_render()</b>, and
+            <b>ui_session_tick()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>animation_t</b> ui_session::animation</h2>
           <p class="Pp">
-            Definition at line <b>28</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>44</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_session_create()</b>,
@@ -153,24 +155,31 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_session::covered</h2>
+          <h2 class="Ss" id="bool_ui_session::covered">
+            <a class="permalink" href="#bool_ui_session::covered"
+            >bool ui_session::covered</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>33</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>56</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ui_session_is_covered()</b>, and
-            <b>ui_session_render()</b>.
+            Referenced by <b>ui_session_is_covered()</b>,
+            <b>ui_session_overlay_active()</b>, and <b>ui_session_render()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_session::dirty</h2>
+          <h2 class="Ss" id="bool_ui_session::dirty">
+            <a class="permalink" href="#bool_ui_session::dirty"
+            >bool ui_session::dirty</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>53</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ui_session_clear()</b>, <b>ui_session_create()</b>,
-            <b>ui_session_input()</b>, <b>ui_session_loading()</b>,
-            <b>ui_session_log()</b>, <b>ui_session_media()</b>,
+            Referenced by <b>ui_session_clear()</b>,
+            <b>ui_session_create()</b>, <b>ui_session_input()</b>,
+            <b>ui_session_loading()</b>, <b>ui_session_log()</b>,
+            <b>ui_session_media()</b>, <b>ui_session_reconnecting()</b>,
             <b>ui_session_redraw()</b>, <b>ui_session_render()</b>,
             <b>ui_session_resize()</b>, and <b>ui_session_tick()</b>.
           </p>
@@ -178,7 +187,7 @@
         <section class="Ss">
           <h2 class="Ss"><b>frame_buffer_t</b>* ui_session::frame</h2>
           <p class="Pp">
-            Definition at line <b>25</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>41</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_session_create()</b>,
@@ -187,36 +196,43 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_session::help</h2>
+          <h2 class="Ss" id="bool_ui_session::help">
+            <a class="permalink" href="#bool_ui_session::help"
+            >bool ui_session::help</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>53</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ui_session_clear()</b>, <b>ui_session_input()</b>,
-            and <b>ui_session_tick()</b>.
+            Referenced by <b>ui_session_clear()</b>,
+            <b>ui_session_input()</b>, <b>ui_session_overlay_active()</b>, and
+            <b>ui_session_tick()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint64_t</b> ui_session::last_render_ns</h2>
           <p class="Pp">
-            Definition at line <b>35</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>58</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_session_render()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_session::loading</h2>
+          <h2 class="Ss" id="bool_ui_session::loading">
+            <a class="permalink" href="#bool_ui_session::loading"
+            >bool ui_session::loading</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>53</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ui_session_loading()</b>, and
-            <b>ui_session_tick()</b>.
+            Referenced by <b>ui_session_loading()</b>,
+            <b>ui_session_overlay_active()</b>, and <b>ui_session_tick()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>session_log_buffer_t</b>* ui_session::logs</h2>
           <p class="Pp">
-            Definition at line <b>27</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>43</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_session_capture_logs()</b>,
@@ -227,25 +243,31 @@
         <section class="Ss">
           <h2 class="Ss"><b>frame_buffer_t</b>* ui_session::media</h2>
           <p class="Pp">
-            Definition at line <b>26</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>42</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ui_session_clear()</b>, <b>ui_session_create()</b>,
-            <b>ui_session_destroy()</b>, <b>ui_session_media()</b>, and
-            <b>ui_session_tick()</b>.
+            Referenced by <b>ui_session_clear()</b>,
+            <b>ui_session_create()</b>, <b>ui_session_destroy()</b>,
+            <b>ui_session_media()</b>, and <b>ui_session_tick()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>terminal_size_t</b> ui_session::minimum</h2>
+          <h2 class="Ss" id="terminal_size_t_ui_session::minimum">
+            <a class="permalink" href="#terminal_size_t_ui_session::minimum"
+            >terminal_size_t ui_session::minimum</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>57</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_session_render()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_session::owns_logs</h2>
+          <h2 class="Ss" id="bool_ui_session::owns_logs">
+            <a class="permalink" href="#bool_ui_session::owns_logs"
+            >bool ui_session::owns_logs</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>53</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_session_create()</b>, and
@@ -258,7 +280,7 @@
             >unsigned ui_session::presentation_index</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>38</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>61</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_session_tick()</b>.</p>
         </section>
@@ -267,16 +289,110 @@
             <b>uint64_t</b> ui_session::presentation_times[120]
           </h2>
           <p class="Pp">
-            Definition at line <b>37</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>60</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_session_tick()</b>.</p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>terminal_size_t</b> ui_session::presented_size</h2>
+          <h2 class="Ss" id="terminal_size_t_ui_session::presented_size">
+            <a
+              class="permalink"
+              href="#terminal_size_t_ui_session::presented_size"
+            >terminal_size_t ui_session::presented_size</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>34</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>57</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_session_render()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>ui_reconnect_view_t</b> ui_session::reconnect</h2>
+          <p class="Pp">
+            Definition at line <b>46</b> of file <b>lib/tui/session.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_session_input()</b>, and
+            <b>ui_session_reconnecting()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_ui_session::reconnect_encryption_">
+            <a class="permalink" href="#char_ui_session::reconnect_encryption_"
+            >char ui_session::reconnect_encryption[<b
+              >UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>49</b> of file <b>lib/tui/session.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_session_reconnecting()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_ui_session::reconnect_error_">
+            <a class="permalink" href="#char_ui_session::reconnect_error_"
+            >char ui_session::reconnect_error[<b
+              >UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>52</b> of file <b>lib/tui/session.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_session_reconnecting()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_ui_session::reconnect_handshake_">
+            <a class="permalink" href="#char_ui_session::reconnect_handshake_"
+            >char ui_session::reconnect_handshake[<b
+              >UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>50</b> of file <b>lib/tui/session.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_session_reconnecting()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_ui_session::reconnect_protocol_">
+            <a class="permalink" href="#char_ui_session::reconnect_protocol_"
+            >char ui_session::reconnect_protocol[<b
+              >UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>51</b> of file <b>lib/tui/session.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_session_reconnecting()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_ui_session::reconnect_target_">
+            <a class="permalink" href="#char_ui_session::reconnect_target_"
+            >char ui_session::reconnect_target[<b
+              >UI_RECONNECT_TARGET_BUFFER_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>47</b> of file <b>lib/tui/session.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_session_reconnecting()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="char_ui_session::reconnect_transport_">
+            <a class="permalink" href="#char_ui_session::reconnect_transport_"
+            >char ui_session::reconnect_transport[<b
+              >UI_RECONNECT_DETAIL_BUFFER_SIZE</b>]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>48</b> of file <b>lib/tui/session.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ui_session_reconnecting()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_ui_session::reconnecting">
+            <a class="permalink" href="#bool_ui_session::reconnecting"
+            >bool ui_session::reconnecting</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>53</b> of file <b>lib/tui/session.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>ui_session_overlay_active()</b>,
+            <b>ui_session_reconnecting()</b>, and <b>ui_session_tick()</b>.
+          </p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="double_ui_session::saved_volume">
@@ -284,7 +400,7 @@
             >double ui_session::saved_volume</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>36</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>59</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_session_create()</b>, and
@@ -292,30 +408,38 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ui_session::show_logs</h2>
+          <h2 class="Ss" id="bool_ui_session::show_logs">
+            <a class="permalink" href="#bool_ui_session::show_logs"
+            >bool ui_session::show_logs</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>30</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>53</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>ui_session_clear()</b>, <b>ui_session_input()</b>,
-            and <b>ui_session_tick()</b>.
+            Referenced by <b>ui_session_clear()</b>,
+            <b>ui_session_input()</b>, <b>ui_session_overlay_active()</b>, and
+            <b>ui_session_tick()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>terminal_size_t</b> ui_session::size</h2>
+          <h2 class="Ss" id="terminal_size_t_ui_session::size">
+            <a class="permalink" href="#terminal_size_t_ui_session::size"
+            >terminal_size_t ui_session::size</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>24</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>40</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_session_create()</b>,
-            <b>ui_session_render()</b>, <b>ui_session_resize()</b>,
-            <b>ui_session_size()</b>, and <b>ui_session_tick()</b>.
+            <b>ui_session_input()</b>, <b>ui_session_render()</b>,
+            <b>ui_session_resize()</b>, <b>ui_session_size()</b>, and
+            <b>ui_session_tick()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>ui_splash_view_t</b> ui_session::splash</h2>
           <p class="Pp">
-            Definition at line <b>29</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>45</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_session_create()</b>,
@@ -329,7 +453,7 @@
             >time_t ui_session::started</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>31</b> of file <b>lib/tui/session.c</b>.
+            Definition at line <b>54</b> of file <b>lib/tui/session.c</b>.
           </p>
           <p class="Pp">
             Referenced by <b>ui_session_create()</b>, and
@@ -347,7 +471,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>browser_session(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">browser_session(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">browser_session(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">browser_session</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Fields">
+            <a class="permalink" href="#Data_Fields">Data Fields</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            <b>acip_security_t</b> <b>security</b>
+            <br />
+            bool <b>quic_handshake</b>
+            <br />
+            <b>browser_transport_t</b> * <b>browser</b>
+            <br />
+            void * <b>received</b>
+            <br />
+            size_t <b>received_length</b>
+            <br />
+            <b>asciichat_error_context_t</b> <b>error</b>
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">
+          Definition at line <b>21</b> of file
+          <b>lib/network/browser/session.c</b>.
+        </p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Field_Documentation">
+          <a class="permalink" href="#Field_Documentation"
+          >Field Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>browser_transport_t</b>* browser_session::browser
+          </h2>
+          <p class="Pp">
+            Definition at line <b>24</b> of file
+            <b>lib/network/browser/session.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_session_create()</b>,
+            <b>browser_session_destroy()</b>, <b
+            >browser_session_output_data()</b>,
+            <b>browser_session_output_pop()</b>, <b
+            >browser_session_output_size()</b>,
+            <b>browser_session_queued_bytes()</b>, <b
+            >browser_session_receive()</b>,
+            <b>browser_session_security_epoch()</b>,
+            <b>browser_session_security_init()</b>,
+            <b>browser_session_security_output()</b>,
+            <b>browser_session_security_packet()</b>,
+            <b>browser_session_security_tick()</b>, <b
+            >browser_session_send()</b>,
+            <b>browser_session_set_connected()</b>, <b
+            >browser_session_start()</b>,
+            <b>browser_session_tick()</b>, <b>browser_session_transport()</b>,
+            and
+            <b>browser_session_writable()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_context_t</b> browser_session::error
+          </h2>
+          <p class="Pp">
+            Definition at line <b>27</b> of file
+            <b>lib/network/browser/session.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>browser_session_error()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_browser_session::quic_handshake">
+            <a class="permalink" href="#bool_browser_session::quic_handshake"
+            >bool browser_session::quic_handshake</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>23</b> of file
+            <b>lib/network/browser/session.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_session_quic_begin()</b>,
+            <b>browser_session_receive()</b>, and <b>browser_session_tick()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void*_browser_session::received">
+            <a class="permalink" href="#void*_browser_session::received"
+            >void* browser_session::received</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>25</b> of file
+            <b>lib/network/browser/session.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_session_destroy()</b>,
+            <b>browser_session_receive()</b>, and
+            <b>browser_session_received_data()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="size_t_browser_session::received_length">
+            <a class="permalink" href="#size_t_browser_session::received_length"
+            >size_t browser_session::received_length</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>26</b> of file
+            <b>lib/network/browser/session.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_session_receive()</b>, and
+            <b>browser_session_received_size()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>acip_security_t</b> browser_session::security</h2>
+          <p class="Pp">
+            Definition at line <b>22</b> of file
+            <b>lib/network/browser/session.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>browser_session_create()</b>,
+            <b>browser_session_destroy()</b>, <b
+            >browser_session_quic_begin()</b>,
+            <b>browser_session_ready()</b>, <b>browser_session_receive()</b>,
+            <b>browser_session_send()</b>, <b>browser_session_start()</b>, and
+            <b>browser_session_tick()</b>.
+          </p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

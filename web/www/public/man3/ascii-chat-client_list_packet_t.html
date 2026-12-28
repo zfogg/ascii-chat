@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>client_list_packet_t(3)</title>
   </head>
@@ -58,7 +30,10 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">client_list_packet_t - Client list packet structure.</p>
+        <p class="Pp">
+          client_list_packet_t - Snapshot of the clients currently known to the
+          server.
+        </p>
         <p class="Pp"></p>
       </section>
       <section class="Sh">
@@ -76,8 +51,9 @@
           <p class="Pp">
             <b>uint32_t</b> <b>client_count</b>
             <br />
-            Number of clients in the list (0 to MAX_CLIENTS).
-            <b>client_info_packet_t</b> <b>clients</b> [128]
+            Number of clients in the list (0 to MAX_CLIENTS). <b
+            >client_info_packet_t</b>
+            <b>clients</b> [128]
             <br />
             Array of client information structures.
             <br />
@@ -89,12 +65,15 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Client list packet structure.</p>
         <p class="Pp">
-          Contains list of all connected clients with their information.
-          Broadcast by server to all clients when client list changes.
+          <b>client_count</b><b>
+            says how many entries in
+          </b><b>clients</b><b>
+            are valid. The server sends this fixed-size packet when membership
+            changes so each recipient can rebuild its participant list; unused
+            array slots are ignored.</b>
         </p>
-        <p class="Pp">Definition at line <b>700</b> of file <b>packet.h</b>.</p>
+        <p class="Pp">Definition at line <b>554</b> of file <b>packet.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -103,18 +82,17 @@
         </h1>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> client_list_packet_t::client_count</h2>
-          <p class="Pp">Number of clients in the list (0 to MAX_CLIENTS).</p>
           <p class="Pp">
-            Definition at line <b>702</b> of file <b>packet.h</b>.
+            Definition at line <b>556</b> of file <b>packet.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>client_info_packet_t</b> client_list_packet_t::clients[128]
+            <b>client_info_packet_t</b>
+            client_list_packet_t::clients[128]
           </h2>
-          <p class="Pp">Array of client information structures.</p>
           <p class="Pp">
-            Definition at line <b>704</b> of file <b>packet.h</b>.
+            Definition at line <b>558</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -128,7 +106,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

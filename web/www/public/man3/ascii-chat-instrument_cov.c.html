@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>instrument_cov.c(3)</title>
   </head>
@@ -78,7 +50,8 @@
             *guard)
             <br />
             void <b>__sanitizer_cov_trace_pc_guard_init</b> (<b>uint32_t</b>
-            *start, <b>uint32_t</b> *stop)
+            *start,
+            <b>uint32_t</b> *stop)
             <br />
             <br />
           </p>
@@ -89,9 +62,6 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">
-          SanitizerCoverage runtime hooks for code coverage tracking.
-        </p>
         <p class="Pp">
           Implements the runtime interface for Clang's SanitizerCoverage
           instrumentation. Provides two hooks that are automatically called by
@@ -119,75 +89,6 @@
         <p class="Pp">Definition in file <b>instrument_cov.c</b>.</p>
       </section>
       <section class="Sh">
-        <h1 class="Sh" id="Function_Documentation">
-          <a class="permalink" href="#Function_Documentation"
-          >Function Documentation</a>
-        </h1>
-        <section class="Ss">
-          <h2 class="Ss" id="void___sanitizer_cov_trace_pc_guard_(">
-            <a class="permalink" href="#void___sanitizer_cov_trace_pc_guard_("
-            >void __sanitizer_cov_trace_pc_guard (<b>uint32_t</b> * guard)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>25</b> of file <b>instrument_cov.c</b>.
-          </p>
-          <pre>
-25                                                      {
-26   if (guard == NULL || *guard == 0U) {
-27     return;
-28   }
-29
-30   asciichat_instr_log_pc((uintptr_t)__builtin_return_address(0));
-31 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>__sanitizer_cov_trace_pc_guard()</b>, and
-            <b>asciichat_instr_log_pc()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>__sanitizer_cov_trace_pc_guard()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss" id="void___sanitizer_cov_trace_pc_guard_init_(">
-            <a
-              class="permalink"
-              href="#void___sanitizer_cov_trace_pc_guard_init_("
-            >void __sanitizer_cov_trace_pc_guard_init (<b>uint32_t</b> * start,
-              <b>uint32_t</b> * stop)</a>
-          </h2>
-          <p class="Pp">
-            Definition at line <b>33</b> of file <b>instrument_cov.c</b>.
-          </p>
-          <pre>
-33                                                                           {
-34   if (start == NULL || stop == NULL || start == stop) {
-35     return;
-36   }
-37
-38   if (*start != 0U) {
-39     return;
-40   }
-41
-42   uint32_t counter = 1U;
-43   for (uint32_t *it = start; it &lt; stop; ++it) {
-44     if (*it == 0U) {
-45       *it = counter++;
-46     }
-47   }
-48 }</pre>
-          <pre></pre>
-          <p class="Pp"></p>
-          <p class="Pp">
-            References <b>__sanitizer_cov_trace_pc_guard_init()</b>.
-          </p>
-          <p class="Pp">
-            Referenced by <b>__sanitizer_cov_trace_pc_guard_init()</b>.
-          </p>
-        </section>
-      </section>
-      <section class="Sh">
         <h1 class="Sh" id="Author">
           <a class="permalink" href="#Author">Author</a>
         </h1>
@@ -196,7 +97,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

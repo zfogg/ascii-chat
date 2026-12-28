@@ -283,3 +283,26 @@ test.each([0, 1, 2, -1, 3, 1.5])("validates render mode %s from links", (mode) =
     [0, 1, 2].includes(mode) ? mode : 0,
   );
 });
+
+test("writeUrlValue and useUrlState skip history.replaceState when the URL is unchanged", () => {
+  window.history.replaceState(null, "", "/mirror?matrixRain=true");
+  const replaceSpy = vi.spyOn(window.history, "replaceState");
+
+  writeUrlValue("render", { matrixRain: true }, false, { matrixRain: false });
+  expect(replaceSpy).not.toHaveBeenCalled();
+
+  const hook = renderHook(
+    ({ tick }) => {
+      void tick;
+      return useUrlState("fpsLimit", "auto", false, (value) => value);
+    },
+    { initialProps: { tick: 0 } },
+  );
+  expect(replaceSpy).not.toHaveBeenCalled();
+  for (let tick = 1; tick <= 5; tick++) {
+    hook.rerender({ tick });
+  }
+  expect(replaceSpy).not.toHaveBeenCalled();
+  hook.unmount();
+  replaceSpy.mockRestore();
+});

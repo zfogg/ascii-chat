@@ -29,9 +29,6 @@ function(configure_uthash)
     )
   endif()
 
-  message(
-    STATUS
-      "Configured ${BoldGreen}uthash${ColorReset} from ${BoldCyan}${UTHASH_DIR}${ColorReset} (submodule)"
-  )
+  message(STATUS "Configured ${BoldGreen}uthash${ColorReset} from ${BoldCyan}${UTHASH_DIR}${ColorReset} (submodule)")
 endfunction()
 

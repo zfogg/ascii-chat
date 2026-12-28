@@ -26,6 +26,10 @@
     "associations": ["**/*.h.in"]
   },
   "cmakefmt": {
+    "lineWidth": 120,
+    "maxLinesHwrap": 8,
+    "maxHangingWrapPositionalArgs": 24,
+    "maxHangingWrapGroups": 2
   },
   "excludes": [
     "**/.cache/**",

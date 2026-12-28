@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>stream.c(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">stream.c(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">stream.c(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">stream.c</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>CAPTION_FIRST_DECODE_SAMPLES</b>
+            (<b>CAPTION_SAMPLE_RATE</b> * 800 / 1000)
+            <br />
+            #define <b>CAPTION_STEP_SAMPLES</b> (<b>CAPTION_SAMPLE_RATE</b> *
+            450 / 1000)
+            <br />
+            #define <b>CAPTION_PAUSE_SAMPLES</b> (<b>CAPTION_SAMPLE_RATE</b> *
+            400 / 1000)
+            <br />
+            #define <b>CAPTION_PREROLL_SAMPLES</b> (<b>CAPTION_SAMPLE_RATE</b> *
+            160 / 1000)
+            <br />
+            #define <b>CAPTION_SPEECH_POWER</b> 0.000025f
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            void <b>caption_stream_reset</b> (<b>caption_stream_t</b> *stream,
+            <b>uint64_t</b> start_ms)
+            <br />
+            void <b>caption_stream_finish</b> (<b>caption_stream_t</b> *stream,
+            <b>caption_decode_fn</b> decode, <b>caption_publish_fn</b> publish,
+            void *context)
+            <br />
+            void <b>caption_stream_feed</b> (<b>caption_stream_t</b> *stream,
+            const float samples[(16000/50)], bool catch_up, <b
+            >caption_decode_fn</b> decode,
+            <b>caption_publish_fn</b> publish, void *context)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_FIRST_DECODE_SAMPLES___(">
+            <a
+              class="permalink"
+              href="#_define_CAPTION_FIRST_DECODE_SAMPLES___("
+            >#define CAPTION_FIRST_DECODE_SAMPLES (<b>CAPTION_SAMPLE_RATE</b> *
+              800 / 1000)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>9</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_stream_feed()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_PAUSE_SAMPLES___(">
+            <a class="permalink" href="#_define_CAPTION_PAUSE_SAMPLES___("
+            >#define CAPTION_PAUSE_SAMPLES (<b>CAPTION_SAMPLE_RATE</b> * 400 /
+              1000)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>11</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_stream_feed()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_PREROLL_SAMPLES___(">
+            <a class="permalink" href="#_define_CAPTION_PREROLL_SAMPLES___("
+            >#define CAPTION_PREROLL_SAMPLES (<b>CAPTION_SAMPLE_RATE</b> * 160 /
+              1000)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>12</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_stream_feed()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_SPEECH_POWER___0">
+            <a class="permalink" href="#_define_CAPTION_SPEECH_POWER___0"
+            >#define CAPTION_SPEECH_POWER 0.000025f</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>13</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_stream_feed()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_CAPTION_STEP_SAMPLES___(">
+            <a class="permalink" href="#_define_CAPTION_STEP_SAMPLES___("
+            >#define CAPTION_STEP_SAMPLES (<b>CAPTION_SAMPLE_RATE</b> * 450 /
+              1000)</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>10</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_stream_feed()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_caption_stream_feed_(">
+            <a class="permalink" href="#void_caption_stream_feed_("
+            >void caption_stream_feed (<b>caption_stream_t</b> * stream, const
+              float samples[(16000/50)], bool catch_up, <b>caption_decode_fn</b>
+              decode,
+              <b>caption_publish_fn</b> publish, void * context)</a>
+          </h2>
+          <p class="Pp">
+            Accept exactly 20 ms of 16 kHz float mono PCM on the worker thread.
+            Set catch_up when newer audio is already queued to defer interim
+            decodes.
+          </p>
+          <p class="Pp">
+            Definition at line <b>70</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>CAPTION_FIRST_DECODE_SAMPLES</b>,
+            <b>CAPTION_FRAME_SAMPLES</b>, <b>CAPTION_PAUSE_SAMPLES</b>,
+            <b>CAPTION_PREROLL_SAMPLES</b>, <b>CAPTION_SPEECH_POWER</b>,
+            <b>CAPTION_STEP_SAMPLES</b>, <b>caption_stream_finish()</b>, and
+            <b>CAPTION_WINDOW_SAMPLES</b>.
+          </p>
+          <p class="Pp">Referenced by <b>caption_feed()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_caption_stream_finish_(">
+            <a class="permalink" href="#void_caption_stream_finish_("
+            >void caption_stream_finish (<b>caption_stream_t</b> * stream,
+              <b>caption_decode_fn</b> decode, <b>caption_publish_fn</b>
+              publish, void * context)</a>
+          </h2>
+          <p class="Pp">
+            Finish the pending phrase on EOF. Repeated calls are safe.
+          </p>
+          <p class="Pp">
+            Definition at line <b>60</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>caption_finish()</b>, and
+            <b>caption_stream_feed()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_caption_stream_reset_(">
+            <a class="permalink" href="#void_caption_stream_reset_("
+            >void caption_stream_reset (<b>caption_stream_t</b> * stream, <b
+              >uint64_t</b>
+              start_ms)</a>
+          </h2>
+          <p class="Pp">
+            Discard pending work and start a new source timeline.
+          </p>
+          <p class="Pp">
+            Definition at line <b>48</b> of file
+            <b>lib/audio/captions/stream.c</b>.
+          </p>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>caption_reset()</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

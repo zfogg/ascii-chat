@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>webrtc_peer_manager_config_t(3)</title>
   </head>
@@ -80,8 +52,8 @@
             <br />
             Session role (creator or joiner). const char * <b>bind_address</b>
             <br />
-            Optional local interface address for ICE sockets.
-            <b>stun_server_t</b> *
+            Optional local interface address for ICE sockets. <b
+            >stun_server_t</b> *
             <b>stun_servers</b>
             <br />
             STUN servers for ICE. size_t <b>stun_count</b>
@@ -90,20 +62,20 @@
             <br />
             TURN servers for relay. size_t <b>turn_count</b>
             <br />
-            Number of TURN servers. <b>bool</b> <b>relay_only</b>
+            Number of TURN servers. bool <b>relay_only</b>
             <br />
-            Restrict ICE to TURN relay candidates. const char *
-            <b>turn_username</b>
+            Restrict ICE to TURN relay candidates. const char * <b
+            >turn_username</b>
             <br />
-            Optional TURN credential override. const char *
-            <b>turn_credential</b>
+            Optional TURN credential override. const char * <b
+            >turn_credential</b>
             <br />
-            Optional TURN credential override.
-            <b>webrtc_transport_ready_callback_t</b>
+            Optional TURN credential override. <b
+            >webrtc_transport_ready_callback_t</b>
             <b>on_transport_ready</b>
             <br />
-            Called when DataChannel ready.
-            <b>webrtc_gathering_timeout_callback_t</b>
+            Called when DataChannel ready. <b
+            >webrtc_gathering_timeout_callback_t</b>
             <b>on_gathering_timeout</b>
             <br />
             Called when ICE gathering times out. void * <b>user_data</b>
@@ -118,9 +90,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Peer manager configuration.</p>
         <p class="Pp">
-          Definition at line <b>93</b> of file <b>peer_manager.h</b>.
+          Definition at line <b>103</b> of file <b>peer_manager.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -138,9 +109,8 @@
               href="#const_char*_webrtc_peer_manager_config_t::bind_address"
             >const char* webrtc_peer_manager_config_t::bind_address</a>
           </h2>
-          <p class="Pp">Optional local interface address for ICE sockets.</p>
           <p class="Pp">
-            Definition at line <b>95</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>106</b> of file <b>peer_manager.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -148,12 +118,12 @@
             <b>webrtc_gathering_timeout_callback_t</b>
             webrtc_peer_manager_config_t::on_gathering_timeout
           </h2>
-          <p class="Pp">Called when ICE gathering times out.</p>
           <p class="Pp">
-            Definition at line <b>104</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>117</b> of file <b>peer_manager.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>webrtc_peer_manager_check_gathering_timeouts()</b>.
+            Referenced by
+            <b>webrtc_peer_manager_check_gathering_timeouts()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -161,21 +131,22 @@
             <b>webrtc_transport_ready_callback_t</b>
             webrtc_peer_manager_config_t::on_transport_ready
           </h2>
-          <p class="Pp">Called when DataChannel ready.</p>
           <p class="Pp">
-            Definition at line <b>103</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>115</b> of file <b>peer_manager.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>webrtc_peer_manager_dispatch_ready()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> webrtc_peer_manager_config_t::relay_only
+          <h2 class="Ss" id="bool_webrtc_peer_manager_config_t::relay_only">
+            <a
+              class="permalink"
+              href="#bool_webrtc_peer_manager_config_t::relay_only"
+            >bool webrtc_peer_manager_config_t::relay_only</a>
           </h2>
-          <p class="Pp">Restrict ICE to TURN relay candidates.</p>
           <p class="Pp">
-            Definition at line <b>100</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>111</b> of file <b>peer_manager.h</b>.
           </p>
           <p class="Pp">Referenced by <b>webrtc_peer_manager_create()</b>.</p>
         </section>
@@ -183,9 +154,8 @@
           <h2 class="Ss">
             <b>webrtc_peer_role_t</b> webrtc_peer_manager_config_t::role
           </h2>
-          <p class="Pp">Session role (creator or joiner).</p>
           <p class="Pp">
-            Definition at line <b>94</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>104</b> of file <b>peer_manager.h</b>.
           </p>
           <p class="Pp">Referenced by <b>webrtc_peer_manager_create()</b>.</p>
         </section>
@@ -196,18 +166,16 @@
               href="#size_t_webrtc_peer_manager_config_t::stun_count"
             >size_t webrtc_peer_manager_config_t::stun_count</a>
           </h2>
-          <p class="Pp">Number of STUN servers.</p>
           <p class="Pp">
-            Definition at line <b>97</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>108</b> of file <b>peer_manager.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>stun_server_t</b>* webrtc_peer_manager_config_t::stun_servers
           </h2>
-          <p class="Pp">STUN servers for ICE.</p>
           <p class="Pp">
-            Definition at line <b>96</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>107</b> of file <b>peer_manager.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -217,9 +185,8 @@
               href="#size_t_webrtc_peer_manager_config_t::turn_count"
             >size_t webrtc_peer_manager_config_t::turn_count</a>
           </h2>
-          <p class="Pp">Number of TURN servers.</p>
           <p class="Pp">
-            Definition at line <b>99</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>110</b> of file <b>peer_manager.h</b>.
           </p>
           <p class="Pp">Referenced by <b>webrtc_peer_manager_create()</b>.</p>
         </section>
@@ -233,18 +200,16 @@
               href="#const_char*_webrtc_peer_manager_config_t::turn_credential"
             >const char* webrtc_peer_manager_config_t::turn_credential</a>
           </h2>
-          <p class="Pp">Optional TURN credential override.</p>
           <p class="Pp">
-            Definition at line <b>102</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>113</b> of file <b>peer_manager.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss">
             <b>turn_server_t</b>* webrtc_peer_manager_config_t::turn_servers
           </h2>
-          <p class="Pp">TURN servers for relay.</p>
           <p class="Pp">
-            Definition at line <b>98</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>109</b> of file <b>peer_manager.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -257,9 +222,8 @@
               href="#const_char*_webrtc_peer_manager_config_t::turn_username"
             >const char* webrtc_peer_manager_config_t::turn_username</a>
           </h2>
-          <p class="Pp">Optional TURN credential override.</p>
           <p class="Pp">
-            Definition at line <b>101</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>112</b> of file <b>peer_manager.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -269,13 +233,13 @@
               href="#void*_webrtc_peer_manager_config_t::user_data"
             >void* webrtc_peer_manager_config_t::user_data</a>
           </h2>
-          <p class="Pp">Passed to callbacks.</p>
           <p class="Pp">
-            Definition at line <b>105</b> of file <b>peer_manager.h</b>.
+            Definition at line <b>118</b> of file <b>peer_manager.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>webrtc_peer_manager_check_gathering_timeouts()</b>,
-            and <b>webrtc_peer_manager_dispatch_ready()</b>.
+            Referenced by
+            <b>webrtc_peer_manager_check_gathering_timeouts()</b>, and
+            <b>webrtc_peer_manager_dispatch_ready()</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -289,7 +253,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

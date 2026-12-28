@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>packet_types(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">packet_types(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">packet_types(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">packet_types - Packet Types</p>
+        <p class="Pp">
+          <br />
+          - ACIP packet structures and identifiers.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>packet.h</b>
+            <br />
+            file <b>types.h</b>
+            <br />
+            Packet wire identifiers and receive routes by protocol role.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>packet_header_t</b>
+            <br />
+            Fixed prefix shared by every ACIP packet on the wire. struct
+            <b>size_packet_t</b>
+            <br />
+            Terminal size update packet. struct <b>client_info_packet_t</b>
+            <br />
+            Client information packet structure. struct <b>stream_header_t</b>
+            <br />
+            Stream header packet structure. struct <b>client_list_packet_t</b>
+            <br />
+            Snapshot of the clients currently known to the server. struct
+            <b>server_state_packet_t</b>
+            <br />
+            Server state packet structure. struct <b>auth_failure_packet_t</b>
+            <br />
+            Authentication failure packet structure. struct
+            <b>protocol_version_packet_t</b>
+            <br />
+            Protocol version negotiation packet structure (Packet Type 1).
+            struct
+            <b>ascii_frame_packet_t</b>
+            <br />
+            The wire metadata for one rendered ASCII frame. <b>width</b><b>
+              and
+            </b><b>height</b><b> describe the terminal grid, </b><b
+            >original_size</b><b>
+              and
+            </b><b>compressed_size</b><b>
+              bound the encoded text, and
+            </b><b>checksum</b><b>
+              detects corruption; flags carry frame-specific options. The
+              variable text follows this fixed prefix and is owned by the packet
+              storage until decoding completes.
+            </b> struct
+            <b>image_frame_packet_t</b>
+            <br />
+            Describes one compressed image sent through ACIP. <b>width</b><b>,
+            </b><b>height</b><b>, and </b><b>pixel_format</b><b>
+              tell the decoder how to interpret the payload;
+            </b><b>compressed_size</b><b>
+              bounds the following bytes, and
+            </b><b>checksum</b><b> plus </b><b>timestamp</b><b>
+              support validation and frame ordering. The packet header is
+              fixed-size, but the image bytes are variable-length and owned by
+              the packet buffer.
+            </b> struct
+            <b>audio_batch_packet_t</b>
+            <br />
+            The metadata prefix for a batch of encoded audio samples.
+            <b>batch_count</b><b>, </b><b>total_samples</b><b>,
+            </b><b>sample_rate</b><b>, and </b><b>channels</b><b>
+              let the receiver allocate or route the batch correctly before it
+              touches the encoded payload. The header is serialized with the
+              packet; the audio bytes remain in the enclosing packet buffer.
+            </b> struct <b>crypto_capabilities_packet_t</b>
+            <br />
+            Crypto capabilities packet structure (Packet Type 14). struct
+            <b>crypto_parameters_packet_t</b>
+            <br />
+            Crypto parameters packet structure (Packet Type 15). struct
+            <b>terminal_capabilities_packet_t</b>
+            <br />
+            Terminal capabilities packet structure (Packet Type 5).
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>auth_failure_reason_t</b> {
+            <b>AUTH_FAIL_PASSWORD_REQUIRED</b> = 0x01,
+            <b>AUTH_FAIL_PASSWORD_INCORRECT</b> = 0x02,
+            <b>AUTH_FAIL_CLIENT_KEY_REQUIRED</b> = 0x04,
+            <b>AUTH_FAIL_CLIENT_KEY_REJECTED</b> = 0x08,
+            <b>AUTH_FAIL_SIGNATURE_INVALID</b> = 0x10 }
+            <br />
+            Authentication failure reason flags.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Network_Protocol_Constants">
+            <a class="permalink" href="#Network_Protocol_Constants"
+            >Network Protocol Constants</a>
+          </h2>
+          <p class="Pp">
+            Announces the key-exchange, authentication, and cipher algorithms an
+            endpoint is willing to use. The supported-algorithm fields are
+            capability bitmasks or lists, while the preferred values guide
+            selection; the receiver uses this packet to build the later
+            crypto-parameters message rather than keeping it as session state.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Fixed prefix shared by every ACIP packet on the wire</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The first ACIP negotiation packet exchanged by two peers. Its
+            protocol version and revision fields establish wire compatibility,
+            while the encryption, compression, and feature flags tell the
+            receiver which later packet paths are safe to use. It is assembled
+            for transmission and parsed into host-sized values on receipt.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">Terminal size update packet</p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            When code needs to work with server state packet, it keeps
+            connected_client_count, active_client_count here instead of
+            scattering it across globals. Initialization establishes the handles
+            and sizes; teardown must release any allocation, lock, thread, or
+            callback context recorded in those fields.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            For stream header, this is the live record that ties client_id,
+            stream_type, timestamp together. The owning code creates it, updates
+            it while work is active, and releases its handles and pointed-to
+            storage before freeing the record.
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            The ACIP packet sent when a terminal announces what it can render.
+            capabilities and color_level describe feature support, while
+            <b>width</b><b>, </b><b>height</b><b>, and </b><b>render_mode</b><b>
+              let the peer choose a compatible output format. The packed fields
+              are serialized directly; do not treat this as a long-lived heap
+              object.</b>
+            <br />
+            #define <b>LARGE_PACKET_THRESHOLD</b> (100 * 1024)
+            <br />
+            Large packet size threshold (100KB). #define <b>MAX_PACKET_SIZE</b>
+            ((size_t)16 * 1024 * 1024 + 1024)
+            <br />
+            Maximum encrypted wire payload, including record overhead. #define
+            <b>MAX_RAW_VIDEO_WIDTH</b> 2048u
+            <br />
+            #define <b>MAX_RAW_VIDEO_HEIGHT</b> 1080u
+            <br />
+            #define <b>MAX_RAW_VIDEO_PAYLOAD</b> ((size_t)<b
+            >MAX_RAW_VIDEO_WIDTH</b> *
+            <b>MAX_RAW_VIDEO_HEIGHT</b> * 4 + 24)
+            <br />
+            #define <b>MAX_H264_VIDEO_PAYLOAD</b> ((size_t)16 * 1024 * 1024)
+            <br />
+            #define <b>MAX_H265_VIDEO_PAYLOAD</b> ((size_t)12 * 1024 * 1024)
+            <br />
+            #define <b>MAX_ERROR_MESSAGE_LENGTH</b> 4096
+            <br />
+            Maximum error message length (512 bytes). #define
+            <b>MAX_REMOTE_LOG_MESSAGE_LENGTH</b> 512
+            <br />
+            Maximum remote log message length (512 bytes).
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Timeout_Configuration_Constants">
+            <a class="permalink" href="#Timeout_Configuration_Constants"
+            >Timeout Configuration Constants</a>
+          </h2>
+          <p class="Pp">
+            Timeout constants for handling packets of different sizes. Large
+            packets require extended timeouts for successful transmission.
+            <br />
+            #define <b>BASE_SEND_TIMEOUT</b> (5LL * <b>NS_PER_SEC_INT</b>)
+            <br />
+            Base send timeout in nanoseconds (5 seconds). #define
+            <b>LARGE_PACKET_EXTRA_TIMEOUT_PER_MB</b> (800LL * <b
+            >NS_PER_MS_INT</b>)
+            <br />
+            Extra timeout per MB for large packets (0.8 seconds per MB). #define
+            <b>MIN_CLIENT_TIMEOUT</b> (10LL * <b>NS_PER_SEC_INT</b>)
+            <br />
+            Minimum client timeout in nanoseconds (10 seconds). #define
+            <b>MAX_CLIENT_TIMEOUT</b> (60LL * <b>NS_PER_SEC_INT</b>)
+            <br />
+            Maximum client timeout in nanoseconds (60 seconds).
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Audio_Batching_Constants">
+            <a class="permalink" href="#Audio_Batching_Constants"
+            >Audio Batching Constants</a>
+          </h2>
+          <p class="Pp">
+            Audio batching configuration for efficient audio transmission.
+            Batched audio reduces packet overhead and improves bandwidth usage.
+            <br />
+            #define <b>AUDIO_BATCH_COUNT</b> 32
+            <br />
+            Number of audio chunks per batch (4 chunks). #define
+            <b>AUDIO_BATCH_SAMPLES</b> (<b>AUDIO_SAMPLES_PER_PACKET</b> *
+            <b>AUDIO_BATCH_COUNT</b>)
+            <br />
+            Total samples in audio batch (8192 samples). #define <b
+            >AUDIO_BATCH_MS</b> 186
+            <br />
+            Audio batch duration in milliseconds (~186ms). #define
+            <b>AUDIO_SAMPLES_PER_PACKET</b> 256
+            <br />
+            Samples per audio packet (256 samples).
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Protocol_Constants">
+            <a class="permalink" href="#Protocol_Constants"
+            >Protocol Constants</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>PACKET_MAGIC</b> <b>MAGIC_PACKET_VALID</b>
+            <br />
+            Packet magic number (alias for MAGIC_PACKET_VALID).
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Multi-User_Protocol_Constants">
+            <a class="permalink" href="#Multi-User_Protocol_Constants"
+            >Multi-User Protocol Constants</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>ASCIICHAT_DEFAULT_DISPLAY_NAME</b> 'AsciiChatter'
+            <br />
+            Default display name for clients without a custom name.
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_ASCIICHAT_DEFAULT_DISPLAY_NAME___'AsciiChatter'"
+          >
+            <a
+              class="permalink"
+              href="#_define_ASCIICHAT_DEFAULT_DISPLAY_NAME___'AsciiChatter'"
+            >#define ASCIICHAT_DEFAULT_DISPLAY_NAME 'AsciiChatter'</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Used when a client connects without specifying a display name.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>485</b> of file <b>packet.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_AUDIO_BATCH_COUNT___32">
+            <a class="permalink" href="#_define_AUDIO_BATCH_COUNT___32"
+            >#define AUDIO_BATCH_COUNT 32</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Number of audio chunks aggregated into a single batch packet for
+              efficiency.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>288</b> of file <b>packet.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_AUDIO_BATCH_MS___186">
+            <a class="permalink" href="#_define_AUDIO_BATCH_MS___186"
+            >#define AUDIO_BATCH_MS 186</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Approximate duration of audio batch at 44.1kHz sample rate.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>307</b> of file <b>packet.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_AUDIO_BATCH_SAMPLES___(">
+            <a class="permalink" href="#_define_AUDIO_BATCH_SAMPLES___("
+            >#define AUDIO_BATCH_SAMPLES (<b>AUDIO_SAMPLES_PER_PACKET</b> *
+              <b>AUDIO_BATCH_COUNT</b>)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Total audio samples across all chunks in a batch. At 44.1kHz, this
+              equals ~185.8ms of audio.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>298</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>handle_audio_batch_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_AUDIO_SAMPLES_PER_PACKET___256">
+            <a class="permalink" href="#_define_AUDIO_SAMPLES_PER_PACKET___256"
+            >#define AUDIO_SAMPLES_PER_PACKET 256</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Number of audio samples in a single audio packet. Smaller packets
+              provide lower latency at the cost of increased packet
+              overhead.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>317</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>handle_audio_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_BASE_SEND_TIMEOUT___(5LL_*_">
+            <a class="permalink" href="#_define_BASE_SEND_TIMEOUT___(5LL_*_"
+            >#define BASE_SEND_TIMEOUT (5LL * <b>NS_PER_SEC_INT</b>)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Default timeout for sending packets. Used as base value for
+              calculating timeouts for large packets.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>237</b> of file <b>packet.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_LARGE_PACKET_EXTRA_TIMEOUT_PER_MB___(800LL_*_"
+          >
+            <a
+              class="permalink"
+              href="#_define_LARGE_PACKET_EXTRA_TIMEOUT_PER_MB___(800LL_*_"
+            >#define LARGE_PACKET_EXTRA_TIMEOUT_PER_MB (800LL * <b
+              >NS_PER_MS_INT</b>)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Additional timeout added per MB for large packets to prevent
+              premature timeout failures.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>247</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_send_timeout_ns()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_LARGE_PACKET_THRESHOLD___(100_*_1024)">
+            <a
+              class="permalink"
+              href="#_define_LARGE_PACKET_THRESHOLD___(100_*_1024)"
+            >#define LARGE_PACKET_THRESHOLD (100 * 1024)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Packets larger than this threshold are considered &quot;large&quot;
+              and may receive extended timeouts or compression treatment.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>148</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_send_timeout_ns()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MAX_CLIENT_TIMEOUT___(60LL_*_">
+            <a class="permalink" href="#_define_MAX_CLIENT_TIMEOUT___(60LL_*_"
+            >#define MAX_CLIENT_TIMEOUT (60LL * <b>NS_PER_SEC_INT</b>)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Maximum timeout value for client operations. Prevents excessively
+              long waits for dead connections.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>267</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_send_timeout_ns()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MAX_ERROR_MESSAGE_LENGTH___4096">
+            <a class="permalink" href="#_define_MAX_ERROR_MESSAGE_LENGTH___4096"
+            >#define MAX_ERROR_MESSAGE_LENGTH 4096</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Error packets include a message payload. This defines the maximum
+              number of bytes allowed in the message portion to prevent
+              excessive allocations and potential abuse.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>206</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_send_error()</b>,
+            <b>network_error_decode()</b>, <b>packet_parse_error_message()</b>,
+            and
+            <b>packet_send_error()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_MAX_H264_VIDEO_PAYLOAD___((size_t)16_*_1024_*_1024)"
+          >
+            <a
+              class="permalink"
+              href="#_define_MAX_H264_VIDEO_PAYLOAD___((size_t)16_*_1024_*_1024)"
+            >#define MAX_H264_VIDEO_PAYLOAD ((size_t)16 * 1024 * 1024)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>163</b> of file <b>packet.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_MAX_H265_VIDEO_PAYLOAD___((size_t)12_*_1024_*_1024)"
+          >
+            <a
+              class="permalink"
+              href="#_define_MAX_H265_VIDEO_PAYLOAD___((size_t)12_*_1024_*_1024)"
+            >#define MAX_H265_VIDEO_PAYLOAD ((size_t)12 * 1024 * 1024)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>164</b> of file <b>packet.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_MAX_PACKET_SIZE___((size_t)16_*_1024_*_1024_+_1024)"
+          >
+            <a
+              class="permalink"
+              href="#_define_MAX_PACKET_SIZE___((size_t)16_*_1024_*_1024_+_1024)"
+            >#define MAX_PACKET_SIZE ((size_t)16 * 1024 * 1024 + 1024)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Absolute maximum size for any packet. Packets larger than this are
+              rejected to prevent memory exhaustion attacks.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>158</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_send_audio_batch()</b>,
+            <b>acip_send_audio_opus_batch()</b>, <b
+            >av_send_audio_opus_batch()</b>,
+            <b>h265_server_decode_and_convert()</b>, <b
+            >packet_parse_envelope()</b>,
+            <b>packet_send()</b>, <b>receive_packet_secure_with_timeout()</b>,
+            and
+            <b>send_packet_secure()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MAX_RAW_VIDEO_HEIGHT___1080u">
+            <a class="permalink" href="#_define_MAX_RAW_VIDEO_HEIGHT___1080u"
+            >#define MAX_RAW_VIDEO_HEIGHT 1080u</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>160</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>send_image_frame_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MAX_RAW_VIDEO_PAYLOAD_____((size_t)">
+            <a
+              class="permalink"
+              href="#_define_MAX_RAW_VIDEO_PAYLOAD_____((size_t)"
+            >#define MAX_RAW_VIDEO_PAYLOAD ((size_t)<b>MAX_RAW_VIDEO_WIDTH</b> *
+              <b>MAX_RAW_VIDEO_HEIGHT</b> * 4 + 24)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>161</b> of file <b>packet.h</b>.
+          </p>
+          <pre>161 #define MAX_RAW_VIDEO_PAYLOAD                                                  \
+162   ((size_t)MAX_RAW_VIDEO_WIDTH * MAX_RAW_VIDEO_HEIGHT * 4 + 24)</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MAX_RAW_VIDEO_WIDTH___2048u">
+            <a class="permalink" href="#_define_MAX_RAW_VIDEO_WIDTH___2048u"
+            >#define MAX_RAW_VIDEO_WIDTH 2048u</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b
+            >include/ascii-chat/network/packet/packet.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>159</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>send_image_frame_packet()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MAX_REMOTE_LOG_MESSAGE_LENGTH___512">
+            <a
+              class="permalink"
+              href="#_define_MAX_REMOTE_LOG_MESSAGE_LENGTH___512"
+            >#define MAX_REMOTE_LOG_MESSAGE_LENGTH 512</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Remote logging packets mirror the error packet structure but are
+              intended for diagnostic log forwarding between client and server.
+              Limiting the payload size keeps allocations predictable and
+              prevents log flooding over the network.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>216</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>handle_remote_log_packet_from_client()</b>,
+            <b>packet_parse_remote_log()</b>, and <b
+            >packet_send_remote_log()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_MIN_CLIENT_TIMEOUT___(10LL_*_">
+            <a class="permalink" href="#_define_MIN_CLIENT_TIMEOUT___(10LL_*_"
+            >#define MIN_CLIENT_TIMEOUT (10LL * <b>NS_PER_SEC_INT</b>)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Minimum timeout value for client operations. Set to server timeout
+              plus buffer for reliable operation.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>257</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">Referenced by <b>packet_send_timeout_ns()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_PACKET_MAGIC___">
+            <a class="permalink" href="#_define_PACKET_MAGIC___">#define
+              PACKET_MAGIC <b>MAGIC_PACKET_VALID</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Magic number used in packet headers for packet validation. Defined
+              once in
+            </b><b>util/magic.h</b><b>
+              (0xA5C11C4A1 = &quot;ASCIICHAT&quot; in hex) and imported here for
+              use in packet validation.</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp"><b>See also</b></p>
+          <div class="Bd-indent"><b>MAGIC_PACKET_VALID</b></div>
+          <p class="Pp">
+            Definition at line <b>337</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>packet_decoder_feed()</b>,
+            <b>packet_encrypted_header()</b>, <b>packet_header_build()</b>,
+            <b>packet_queue_validate_packet()</b>, <b>packet_validate()</b>, and
+            <b>receive_packet_secure_with_timeout()</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="enum_">
+            <a class="permalink" href="#enum_">enum
+              <b>auth_failure_reason_t</b></a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/network/packet/packet.h</b>&gt;<b
+            >Bitmask enumeration for authentication failure reasons. Multiple
+              flags can be combined to indicate multiple failure causes.</b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="AUTH_FAIL_PASSWORD_REQUIRED">
+              <a class="permalink" href="#AUTH_FAIL_PASSWORD_REQUIRED"><b><i
+                  >AUTH_FAIL_PASSWORD_REQUIRED
+                  </i></b></a>
+            </dt>
+            <dd>Server requires password but client didn't provide one.</dd>
+            <dt id="AUTH_FAIL_PASSWORD_INCORRECT">
+              <a class="permalink" href="#AUTH_FAIL_PASSWORD_INCORRECT"><b><i
+                  >AUTH_FAIL_PASSWORD_INCORRECT
+                  </i></b></a>
+            </dt>
+            <dd>Password verification failed (incorrect password).</dd>
+            <dt id="AUTH_FAIL_CLIENT_KEY_REQUIRED">
+              <a class="permalink" href="#AUTH_FAIL_CLIENT_KEY_REQUIRED"><b><i
+                  >AUTH_FAIL_CLIENT_KEY_REQUIRED
+                  </i></b></a>
+            </dt>
+            <dd>Server requires client key but client didn't provide one.</dd>
+            <dt id="AUTH_FAIL_CLIENT_KEY_REJECTED">
+              <a class="permalink" href="#AUTH_FAIL_CLIENT_KEY_REJECTED"><b><i
+                  >AUTH_FAIL_CLIENT_KEY_REJECTED
+                  </i></b></a>
+            </dt>
+            <dd>Client key not in whitelist (access denied).</dd>
+            <dt id="AUTH_FAIL_SIGNATURE_INVALID">
+              <a class="permalink" href="#AUTH_FAIL_SIGNATURE_INVALID"><b><i
+                  >AUTH_FAIL_SIGNATURE_INVALID
+                  </i></b></a>
+            </dt>
+            <dd>Client signature verification failed (invalid signature).</dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>631</b> of file <b>packet.h</b>.
+          </p>
+          <pre>631              {
+633   AUTH_FAIL_PASSWORD_REQUIRED = 0x01,
+635   AUTH_FAIL_PASSWORD_INCORRECT = 0x02,
+637   AUTH_FAIL_CLIENT_KEY_REQUIRED = 0x04,
+639   AUTH_FAIL_CLIENT_KEY_REJECTED = 0x08,
+641   AUTH_FAIL_SIGNATURE_INVALID = 0x10
+642 } auth_failure_reason_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

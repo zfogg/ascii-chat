@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ui_mdns_server_t(3)</title>
   </head>
@@ -76,14 +48,11 @@
           <p class="Pp">
             char <b>name</b> [256]
             <br />
-            Service instance name (e.g., <i>swift-river-canyon&quot;).</i> char
-            <b>session_string</b> [256]
+            <i>swift-river-canyon&quot;)</i> char <b>session_string</b> [256]
             <br />
-            Session identity advertised in TXT metadata. char
-            <b>address</b> [256]
+            char <b>address</b> [256]
             <br />
-            Server address (IPv4, IPv6, or hostname). <b>uint16_t</b>
-            <b>port</b>
+            or hostname) <b>uint16_t</b> <b>port</b>
             <br />
             Server port number. char <b>ipv4</b> [16]
             <br />
@@ -101,9 +70,8 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Discovered server information from mDNS.</p>
         <p class="Pp">
-          Definition at line <b>64</b> of file <b>tui/mdns.h</b>.
+          Definition at line <b>75</b> of file <b>tui/mdns.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -116,9 +84,9 @@
             <a class="permalink" href="#char_ui_mdns_server_t::address_256_"
             >char ui_mdns_server_t::address[256]</a>
           </h2>
-          <p class="Pp">Server address (IPv4, IPv6, or hostname).</p>
+          <p class="Pp">Server address (IPv4, IPv6,</p>
           <p class="Pp">
-            Definition at line <b>67</b> of file <b>tui/mdns.h</b>.
+            Definition at line <b>82</b> of file <b>tui/mdns.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_mdns_get_best_address()</b>.</p>
         </section>
@@ -127,9 +95,8 @@
             <a class="permalink" href="#char_ui_mdns_server_t::ipv4_16_"
             >char ui_mdns_server_t::ipv4[16]</a>
           </h2>
-          <p class="Pp">IPv4 address (if available).</p>
           <p class="Pp">
-            Definition at line <b>69</b> of file <b>tui/mdns.h</b>.
+            Definition at line <b>85</b> of file <b>tui/mdns.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_mdns_get_best_address()</b>.</p>
         </section>
@@ -138,9 +105,8 @@
             <a class="permalink" href="#char_ui_mdns_server_t::ipv6_46_"
             >char ui_mdns_server_t::ipv6[46]</a>
           </h2>
-          <p class="Pp">IPv6 address (if available).</p>
           <p class="Pp">
-            Definition at line <b>70</b> of file <b>tui/mdns.h</b>.
+            Definition at line <b>86</b> of file <b>tui/mdns.h</b>.
           </p>
           <p class="Pp">Referenced by <b>ui_mdns_get_best_address()</b>.</p>
         </section>
@@ -149,19 +115,18 @@
             <a class="permalink" href="#char_ui_mdns_server_t::name_256_"
             >char ui_mdns_server_t::name[256]</a>
           </h2>
+          <p class="Pp">Service instance name (e.g.,</p>
           <p class="Pp">
-            Service instance name (e.g., &quot;swift-river-canyon&quot;).
+            Definition at line <b>76</b> of file <b>tui/mdns.h</b>.
           </p>
-          <p class="Pp">
-            Definition at line <b>65</b> of file <b>tui/mdns.h</b>.
-          </p>
+          <p class="Pp">Referenced by <b>client_select_destination()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint16_t</b> ui_mdns_server_t::port</h2>
-          <p class="Pp">Server port number.</p>
           <p class="Pp">
-            Definition at line <b>68</b> of file <b>tui/mdns.h</b>.
+            Definition at line <b>84</b> of file <b>tui/mdns.h</b>.
           </p>
+          <p class="Pp">Referenced by <b>client_select_destination()</b>.</p>
         </section>
         <section class="Ss">
           <h2 class="Ss" id="char_ui_mdns_server_t::session_string_256_">
@@ -170,16 +135,15 @@
               href="#char_ui_mdns_server_t::session_string_256_"
             >char ui_mdns_server_t::session_string[256]</a>
           </h2>
-          <p class="Pp">Session identity advertised in TXT metadata.</p>
+          <p class="Pp">Session identity advertised in TXT metadata</p>
           <p class="Pp">
-            Definition at line <b>66</b> of file <b>tui/mdns.h</b>.
+            Definition at line <b>79</b> of file <b>tui/mdns.h</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint32_t</b> ui_mdns_server_t::ttl</h2>
-          <p class="Pp">TTL remaining (seconds).</p>
           <p class="Pp">
-            Definition at line <b>71</b> of file <b>tui/mdns.h</b>.
+            Definition at line <b>87</b> of file <b>tui/mdns.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -193,7 +157,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

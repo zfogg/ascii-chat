@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>topic_categories(3)</title>
   </head>
@@ -59,8 +31,22 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">topic_categories - Topic Categories</p>
-        <p class="Pp">&#x1F4DA; Detailed documentation for major subsystems</p>
+        <p class="Pp">
+          <br />
+          - &#x1F4DA; Detailed documentation for major subsystems
+        </p>
         <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
         <p class="Pp">
           This page provides detailed information about the major subsystems in
           ascii-chat. Each topic covers architecture, implementation details,
@@ -75,13 +61,17 @@
           paths, IP parsing, and formatting
         </p>
         <p class="Pp"></p>
-        <dl class="Bl-tag">
-          <dt>&#x2022;</dt>
-          <dd>
+        <ul class="Bl-bullet">
+          <li>
             <b>Utility Functions</b> - String, path, IP, UTF-8, CRC32,
             formatting utilities
-          </dd>
-        </dl>
+          </li>
+          <li><b>Native SDK</b></li>
+          <li>
+            <b>systemd integration</b> - Linux service units, notifications, and
+            installation
+          </li>
+        </ul>
       </section>
       <section class="Sh">
         <h1 class="Sh">&#x1F4E6; Data Structures</h1>
@@ -114,10 +104,11 @@
         <p class="Pp"></p>
         <ul class="Bl-bullet">
           <li>
-            <b>Platform Abstraction Layer README</b> -
-            <b>Comprehensive guide</b> covering cross-platform threading,
-            mutexes, sockets, terminal I/O, crash handling, static
-            initialization, and OS portability (Windows/Linux/macOS)
+            <b>Platform Abstraction Layer README</b> - <b>Comprehensive
+              guide</b>
+            covering cross-platform threading, mutexes, sockets, terminal I/O,
+            crash handling, static initialization, and OS portability
+            (Windows/Linux/macOS)
           </li>
           <li>
             <b>Webcam Capture</b> - Cross-platform webcam capture functionality
@@ -134,12 +125,16 @@
           <li>
             <b>Cryptography</b> - Encryption architecture and security details
           </li>
+          <li>
+            Authenticated packet records and rotation - Packet authentication,
+            replay protection, and key rotation
+          </li>
           <li><b>Handshake Protocol</b> - Secure connection establishment</li>
           <li><b>Keys Module</b> - SSH/GPG key parsing and validation</li>
         </ul>
       </section>
       <section class="Sh">
-        <h1 class="Sh">&#x1F4F9; Video</h1>
+        <h1 class="Sh">&#x1F4F9; Video to ASCII Conversion</h1>
         <p class="Pp">
           &#x1F4F9; Video capture, ASCII conversion, and frame layout
         </p>
@@ -158,6 +153,10 @@
           <li>
             <b>Palette Management</b> - ASCII character palettes with UTF-8
             support
+          </li>
+          <li>
+            <b>Rendering RGB Frames from Rust</b> - In-process video-frame
+            rendering
           </li>
         </ul>
       </section>
@@ -203,6 +202,32 @@
             config
           </li>
           <li><b>Configuration</b> - TOML configuration file management</li>
+          <li>
+            <b>Third-party licenses</b> - Generated redistribution notices and
+            license texts
+          </li>
+        </ul>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh">&#x1F5A5;&#xFE0F; User Interface</h1>
+        <p class="Pp">
+          Terminal presentation, input routing, widgets, and interactive
+          screens.
+        </p>
+        <p class="Pp"></p>
+        <ul class="Bl-bullet">
+          <li>
+            <b>UI Architecture</b> - Snapshot-driven terminal presentation and
+            input routing
+          </li>
+          <li>
+            <b>Terminal UI (TUI)</b> - Interactive screens, resizing,
+            diagnostics, and testing
+          </li>
+          <li>
+            <b>Keyboard Shortcuts</b> - Current global, media, prompt, and modal
+            bindings
+          </li>
         </ul>
       </section>
       <section class="Sh">
@@ -217,6 +242,14 @@
             packet protocol
           </li>
           <li>
+            <b>HTTP Basic authentication</b> - Bounded credential parsing and
+            comparison
+          </li>
+          <li>
+            <b>QUIC and WebTransport</b> - Native QUIC, HTTP/3, datagrams,
+            trust, and migration
+          </li>
+          <li>
             <b>Network Compression</b> - zstd compression utilities for network
             payload optimization
           </li>
@@ -226,6 +259,10 @@
           <li>
             <b>Audio/Video Networking</b> - Network APIs for audio/video
             streaming
+          </li>
+          <li>
+            <b>HTTP API Server</b> - Image conversion routes and HTTP response
+            lifecycle
           </li>
         </ul>
       </section>
@@ -261,10 +298,15 @@
           <li>
             <b>Cryptographic Operations</b> - Handshake and key management
           </li>
+          <li>
+            <b>Discovery Mode</b> - Session lookup, signaling, and peer
+            connection setup
+          </li>
+          <li><b>Mirror Mode</b> - Local capture and ASCII preview</li>
         </ul>
       </section>
       <section class="Sh">
-        <h1 class="Sh">&#x1F5A5;&#xFE0F; Server Application</h1>
+        <h1 class="Sh">&#x1F5A5;&#xFE0F; Server</h1>
         <p class="Pp">
           &#x1F5A5;&#xFE0F; ascii-chat server implementation and architecture
         </p>
@@ -306,15 +348,14 @@
       </section>
       <section class="Sh">
         <h1 class="Sh">&#x1F50D; Discovery Service (ACDS)</h1>
-        <p class="Pp">
-          &#x1F50D; ascii-chat Discovery Service for session management and NAT
-          traversal
-        </p>
-        <p class="Pp"></p>
         <ul class="Bl-bullet">
           <li>
             <b>ACDS Overview</b> - Complete discovery service architecture and
             protocol
+          </li>
+          <li><b>ACDS Client</b> - Session creation, lookup, and join API</li>
+          <li>
+            <b>ACDS Wire Protocol</b> - Discovery packet formats and limits
           </li>
           <li>
             <b>ACDS Server</b> - TCP server, packet dispatch, and client
@@ -343,6 +384,10 @@
           <li>
             <b>Build System</b> - CMake configuration, cross-platform
             compilation, build types
+          </li>
+          <li>
+            <b>WinGet package</b> - Installing released Windows builds with
+            winget
           </li>
           <li>
             <b>Testing</b> - Test framework, test runner, Docker testing,
@@ -374,8 +419,8 @@
           <p class="Pp"></p>
           <ul class="Bl-bullet">
             <li>
-              <b>Defer Statements</b> - &#x1F504; Go/Zig-style defer statements
-              for automatic cleanup
+              <b>Recast Transformations</b> - Scoped cleanup, C closures, and
+              the build pipeline
             </li>
             <li>
               <b>Panic Instrumentation</b> - &#x1F6A8; Per-statement logging for
@@ -384,10 +429,110 @@
           </ul>
         </section>
       </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Authored_Documentation">
+          <a class="permalink" href="#Authored_Documentation"
+          >Authored Documentation</a>
+        </h1>
+        <p class="Pp">
+          Focused documentation that supplements the source-level topics is
+          organized below by purpose. These links intentionally live in Topic
+          Categories rather than in a flat Pages sidebar.
+        </p>
+        <section class="Ss">
+          <h2 class="Ss" id="Architecture_and_runtime_behavior">
+            <a class="permalink" href="#Architecture_and_runtime_behavior"
+            >Architecture and runtime behavior</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>Connection ownership and execution</li>
+            <li>Native event-driven I/O</li>
+            <li><b>ACIP over QUIC</b></li>
+            <li>Transport backpressure and media admission</li>
+            <li>Runtime settings</li>
+            <li>Recording session audio and ASCII video</li>
+            <li><b>Live captions</b></li>
+            <li>Open media during a session</li>
+            <li>Connection security policy</li>
+            <li>Discovery session authentication keys</li>
+            <li>Discovery host designation</li>
+            <li>Network copy reduction</li>
+            <li>Measured host selection and handoff</li>
+            <li>Shared connection ownership</li>
+            <li>Shared session TUI</li>
+            <li>Shared statistics collection</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Build,_release,_and_operations">
+            <a class="permalink" href="#Build,_release,_and_operations"
+            >Build, release, and operations</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>CMake workflows</li>
+            <li>Dependency builds</li>
+            <li>Continuous integration</li>
+            <li>MCP rendering server</li>
+            <li>Windows build performance</li>
+            <li>Portable SIMD builds</li>
+            <li>Shared ASCII terminal emission</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Development_and_debugging">
+            <a class="permalink" href="#Development_and_debugging"
+            >Development and debugging</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>Keyboard input</li>
+            <li>Terminal presentation</li>
+            <li>Important terminal notices</li>
+            <li>Keymask public-key art</li>
+            <li>Zalgo terminal effect</li>
+            <li>OpenTelemetry</li>
+            <li>Sync inspector activity</li>
+            <li>Sync primitive inspector</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Testing_and_validation">
+            <a class="permalink" href="#Testing_and_validation"
+            >Testing and validation</a>
+          </h2>
+          <ul class="Bl-bullet">
+            <li>Shared native and browser test patterns</li>
+            <li>ACIP packet preparation validation</li>
+            <li>Audio channels</li>
+            <li>Audio reliability and validation</li>
+            <li>FFTW spectral audio processing</li>
+            <li>Browser WASM bindings and standalone renderer</li>
+            <li><b>Browser settings and crypto modals</b></li>
+            <li>Face Follow</li>
+          </ul>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Tooling">
+            <a class="permalink" href="#Tooling">Tooling</a>
+          </h2>
+          <dl class="Bl-tag">
+            <dt>&#x2022;</dt>
+            <dd>
+              <b>Recast Transformations</b> - Source transformation for cleanup
+              and closures
+            </dd>
+          </dl>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

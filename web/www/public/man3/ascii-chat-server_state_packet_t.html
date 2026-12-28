@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>server_state_packet_t(3)</title>
   </head>
@@ -79,8 +51,13 @@
             Total number of currently connected clients. <b>uint32_t</b>
             <b>active_client_count</b>
             <br />
-            Number of clients actively sending video/audio streams.
-            <b>uint32_t</b> <b>reserved</b> [6]
+            Number of clients actively sending video/audio streams. <b
+            >uint32_t</b>
+            <b>video_decode_capabilities</b>
+            <br />
+            Network-order VIDEO_CODEC_CAP_* receive mask. Raw video support is
+            required.
+            <b>uint32_t</b> <b>reserved</b> [5]
             <br />
             Reserved fields for future use (must be zero).
             <br />
@@ -92,12 +69,11 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Server state packet structure.</p>
         <p class="Pp">
           Server broadcasts current connection state to all clients. Sent when
           client count or active stream count changes.
         </p>
-        <p class="Pp">Definition at line <b>716</b> of file <b>packet.h</b>.</p>
+        <p class="Pp">Definition at line <b>570</b> of file <b>packet.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -109,10 +85,7 @@
             <b>uint32_t</b> server_state_packet_t::active_client_count
           </h2>
           <p class="Pp">
-            Number of clients actively sending video/audio streams.
-          </p>
-          <p class="Pp">
-            Definition at line <b>720</b> of file <b>packet.h</b>.
+            Definition at line <b>574</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>send_server_state_to_client()</b>, and
@@ -121,11 +94,11 @@
         </section>
         <section class="Ss">
           <h2 class="Ss">
-            <b>uint32_t</b> server_state_packet_t::connected_client_count
+            <b>uint32_t</b>
+            server_state_packet_t::connected_client_count
           </h2>
-          <p class="Pp">Total number of currently connected clients.</p>
           <p class="Pp">
-            Definition at line <b>718</b> of file <b>packet.h</b>.
+            Definition at line <b>572</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">
             Referenced by <b>send_server_state_to_client()</b>, and
@@ -133,12 +106,24 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>uint32_t</b> server_state_packet_t::reserved[6]</h2>
-          <p class="Pp">Reserved fields for future use (must be zero).</p>
+          <h2 class="Ss"><b>uint32_t</b> server_state_packet_t::reserved[5]</h2>
           <p class="Pp">
-            Definition at line <b>722</b> of file <b>packet.h</b>.
+            Definition at line <b>579</b> of file <b>packet.h</b>.
           </p>
           <p class="Pp">Referenced by <b>send_server_state_to_client()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>uint32_t</b>
+            server_state_packet_t::video_decode_capabilities
+          </h2>
+          <p class="Pp">
+            Definition at line <b>577</b> of file <b>packet.h</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>send_server_state_to_client()</b>, and
+            <b>session_host_set_client_transport()</b>.
+          </p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -151,7 +136,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

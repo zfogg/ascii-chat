@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>usage_descriptor_t(3)</title>
   </head>
@@ -59,8 +31,8 @@
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
         <p class="Pp">
-          usage_descriptor_t - Usage line descriptor for programmatic USAGE
-          generation.
+          usage_descriptor_t - The complete registry entry for one
+          command-line/configuration option.
         </p>
         <p class="Pp"></p>
       </section>
@@ -82,9 +54,7 @@
             char *
             <b>positional</b>
             <br />
-            NULL or positional args (e.g.,
-            <i>[bind-addr]&quot;,</i>&lt;session-string&gt;<i>).</i> <b>bool</b>
-            <b>show_options</b>
+            bool <b>show_options</b>
             <br />
             true = show <i>[options...]&quot;</i>suffix<i></i> const char *
             <b>description</b>
@@ -100,8 +70,9 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Usage line descriptor for programmatic USAGE generation.
+          Usage line descriptor for programmatic USAGE generation
         </p>
+        <p class="Pp"></p>
         <p class="Pp">
           Stores components separately so colors can be applied semantically:
         </p>
@@ -111,7 +82,7 @@
           <li>options: yellow</li>
         </ul>
         <p class="Pp">
-          Definition at line <b>296</b> of file <b>builder.h</b>.
+          Definition at line <b>343</b> of file <b>builder.h</b>.
         </p>
       </section>
       <section class="Sh">
@@ -126,9 +97,8 @@
               href="#const_char*_usage_descriptor_t::description"
             >const char* usage_descriptor_t::description</a>
           </h2>
-          <p class="Pp">Help text for this usage pattern.</p>
           <p class="Pp">
-            Definition at line <b>300</b> of file <b>builder.h</b>.
+            Definition at line <b>349</b> of file <b>builder.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -137,11 +107,7 @@
             >const char* usage_descriptor_t::mode</a>
           </h2>
           <p class="Pp">
-            NULL or mode name (e.g., &quot;server&quot;) or
-            &quot;&lt;mode&gt;&quot; placeholder.
-          </p>
-          <p class="Pp">
-            Definition at line <b>297</b> of file <b>builder.h</b>.
+            Definition at line <b>345</b> of file <b>builder.h</b>.
           </p>
         </section>
         <section class="Ss">
@@ -153,17 +119,19 @@
           </h2>
           <p class="Pp">
             NULL or positional args (e.g., &quot;[bind-addr]&quot;,
-            &quot;&lt;session-string&gt;&quot;).
+            &quot;&lt;session-string&gt;&quot;)
           </p>
           <p class="Pp">
-            Definition at line <b>298</b> of file <b>builder.h</b>.
+            Definition at line <b>346</b> of file <b>builder.h</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>bool</b> usage_descriptor_t::show_options</h2>
-          <p class="Pp">true = show &quot;[options...]&quot; suffix</p>
+          <h2 class="Ss" id="bool_usage_descriptor_t::show_options">
+            <a class="permalink" href="#bool_usage_descriptor_t::show_options"
+            >bool usage_descriptor_t::show_options</a>
+          </h2>
           <p class="Pp">
-            Definition at line <b>299</b> of file <b>builder.h</b>.
+            Definition at line <b>348</b> of file <b>builder.h</b>.
           </p>
           <p class="Pp"></p>
         </section>
@@ -177,7 +145,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

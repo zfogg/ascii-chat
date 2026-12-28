@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>OptionsBinding(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">OptionsBinding(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">OptionsBinding(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">OptionsBinding</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Static_Public_Member_Functions">
+            <a class="permalink" href="#Static_Public_Member_Functions"
+            >Static Public Member Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            static double <b>revision</b> ()
+            <br />
+            static int <b>patch</b> (OptionsPatch values, double
+            expected_revision)
+            <br />
+            static OptionsSnapshot <b>read</b> ()
+            <br />
+            static std::optional&lt; std::string &gt; <b>help</b> (int mode,
+            const std::string &amp;name)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+        <p class="Pp">Definition at line <b>94</b> of file <b>opts.cpp</b>.</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Member_Function_Documentation">
+          <a class="permalink" href="#Member_Function_Documentation"
+          >Member Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="std::optional__std::string___OptionsBinding::help_(int_mode,_const_std::string_&amp;_name)"
+          >
+            <a
+              class="permalink"
+              href="#std::optional__std::string___OptionsBinding::help_(int_mode,_const_std::string_&amp;_name)"
+            >std::optional&lt; std::string &gt; OptionsBinding::help (int mode,
+              const std::string &amp; name) [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>101</b> of file <b>opts.cpp</b>.
+          </p>
+          <pre>101                                                                       {
+102     return option_help(mode, name);
+103   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="int_OptionsBinding::patch_(OptionsPatch_values,_double_expected_revision)"
+          >
+            <a
+              class="permalink"
+              href="#int_OptionsBinding::patch_(OptionsPatch_values,_double_expected_revision)"
+            >int OptionsBinding::patch (OptionsPatch values, double
+              expected_revision) [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>97</b> of file <b>opts.cpp</b>.
+          </p>
+          <pre>97                                                                   {
+98     return patch_options(values, expected_revision);
+99   }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>patch_options()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="OptionsSnapshot_OptionsBinding::read_()">
+            <a class="permalink" href="#OptionsSnapshot_OptionsBinding::read_()"
+            >OptionsSnapshot OptionsBinding::read () [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>100</b> of file <b>opts.cpp</b>.
+          </p>
+          <pre>100 { return read_options(); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="double_OptionsBinding::revision_()">
+            <a class="permalink" href="#double_OptionsBinding::revision_()"
+            >double OptionsBinding::revision () [inline], [static]</a>
+          </h2>
+          <p class="Pp">
+            Definition at line <b>96</b> of file <b>opts.cpp</b>.
+          </p>
+          <pre>96 { return static_cast&lt;double&gt;(options_revision()); }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>options_revision()</b>.</p>
+          <p class="Pp">Referenced by <b>EMSCRIPTEN_BINDINGS()</b>.</p>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

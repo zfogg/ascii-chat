@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>stats_capabilities_t(3)</title>
   </head>
@@ -58,7 +30,14 @@
     <div class="manual-text">
       <section class="Sh">
         <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
-        <p class="Pp">stats_capabilities_t</p>
+        <p class="Pp">
+          stats_capabilities_t - stats descriptor is intentionally a small,
+          concrete record. Fields such as name, unit, description give callers
+          the identity and current value they need. It is normally borrowed
+          from, or owned by, the surrounding subsystem&#x2014;not independently
+          managed.
+        </p>
+        <p class="Pp"></p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="SYNOPSIS">
@@ -71,11 +50,11 @@
           </h2>
           <br />
           <p class="Pp">
-            <b>bool</b> <b>counters</b> [<b>STATS_COUNTER_COUNT</b>]
+            bool <b>counters</b> [<b>STATS_COUNTER_COUNT</b>]
             <br />
-            <b>bool</b> <b>gauges</b> [<b>STATS_GAUGE_COUNT</b>]
+            bool <b>gauges</b> [<b>STATS_GAUGE_COUNT</b>]
             <br />
-            <b>bool</b> <b>durations</b> [<b>STATS_DURATION_COUNT</b>]
+            bool <b>durations</b> [<b>STATS_DURATION_COUNT</b>]
             <br />
             <br />
           </p>
@@ -87,7 +66,7 @@
           >Detailed Description</a>
         </h1>
         <p class="Pp">
-          Definition at line <b>92</b> of file
+          Definition at line <b>122</b> of file
           <b>include/ascii-chat/stats/stats.h</b>.
         </p>
       </section>
@@ -97,26 +76,27 @@
           >Field Documentation</a>
         </h1>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>
-            stats_capabilities_t::counters[<b>STATS_COUNTER_COUNT</b>]
+          <h2 class="Ss" id="bool_stats_capabilities_t::counters_">
+            <a class="permalink" href="#bool_stats_capabilities_t::counters_"
+            >bool stats_capabilities_t::counters[<b>STATS_COUNTER_COUNT</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>93</b> of file
+            Definition at line <b>123</b> of file
             <b>include/ascii-chat/stats/stats.h</b>.
           </p>
           <p class="Pp">
-            Referenced by <b>stats_runtime_start()</b>, and
-            <b>stats_sampler_update()</b>.
+            Referenced by <b>stats_counter_add()</b>,
+            <b>stats_runtime_start()</b>, and <b>stats_sampler_update()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b>
-            stats_capabilities_t::durations[<b>STATS_DURATION_COUNT</b>]
+          <h2 class="Ss" id="bool_stats_capabilities_t::durations_">
+            <a class="permalink" href="#bool_stats_capabilities_t::durations_"
+            >bool stats_capabilities_t::durations[<b
+              >STATS_DURATION_COUNT</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>95</b> of file
+            Definition at line <b>125</b> of file
             <b>include/ascii-chat/stats/stats.h</b>.
           </p>
           <p class="Pp">
@@ -125,14 +105,18 @@
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss">
-            <b>bool</b> stats_capabilities_t::gauges[<b>STATS_GAUGE_COUNT</b>]
+          <h2 class="Ss" id="bool_stats_capabilities_t::gauges_">
+            <a class="permalink" href="#bool_stats_capabilities_t::gauges_"
+            >bool stats_capabilities_t::gauges[<b>STATS_GAUGE_COUNT</b>]</a>
           </h2>
           <p class="Pp">
-            Definition at line <b>94</b> of file
+            Definition at line <b>124</b> of file
             <b>include/ascii-chat/stats/stats.h</b>.
           </p>
-          <p class="Pp">Referenced by <b>stats_runtime_start()</b>.</p>
+          <p class="Pp">
+            Referenced by <b>stats_gauge_set()</b>, and
+            <b>stats_runtime_start()</b>.
+          </p>
           <p class="Pp"></p>
         </section>
       </section>
@@ -145,7 +129,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

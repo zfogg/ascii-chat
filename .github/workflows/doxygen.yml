@@ -52,6 +52,11 @@ jobs:
       - name: Checkout documentation dependencies
         run: git submodule update --init --depth 1 deps/doxygen-awesome-css deps/raplace
 
+      - name: Set up cached Raplace binary
+        uses: ./.github/actions/setup-raplace
+        with:
+          init-submodule: "false"
+
       - name: Install documentation tools
         run: |
           sudo apt-get update

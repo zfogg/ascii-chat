@@ -13,7 +13,9 @@ import {
 function clearCameraIndex() {
   const url = new URL(window.location.href);
   url.searchParams.delete("videoDeviceIndex");
-  window.history.replaceState(window.history.state, "", url);
+  if (url.href !== window.location.href) {
+    window.history.replaceState(window.history.state, "", url);
+  }
 }
 export function AsciiChatDeviceSetupModal({
   open,

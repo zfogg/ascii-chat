@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>topic_winget(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">topic_winget(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">topic_winget(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">topic_winget - Windows package managers</p>
+        <p class="Pp">
+          Installing ascii-chat and libasciichat through Windows package
+          managers.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          The release workflow publishes x64 and ARM64 ZIP archives, plus an x64
+          WiX MSI. The package-manager workflow runs after a successful release,
+          or can be run manually for any release tag, and updates WinGet, Scoop,
+          Chocolatey, and the publisher-hosted Npackd repository.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          To enable the automated submissions, add a repository secret named
+          PACKAGE_MANAGER_GITHUB_TOKEN. The token needs permission to push to
+          the publisher's package repositories and open upstream pull requests.
+          The default repositories are zfogg/winget-pkgs,
+          zfogg/ascii-chat-scoop, zfogg/chocolatey-packages, and
+          zfogg/npackd-repository.
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp">
+          After Microsoft's manifest review merges the initial submission, users
+          can install and update ascii-chat with:
+        </p>
+        <p class="Pp"></p>
+        <p class="Pp"></p>
+        <pre></pre>
+        <p class="Pp">
+          WinGet and Scoop expose ARM64 where supported. Chocolatey selects the
+          x64 or ARM64 ZIP at install time. Npackd represents ARM64 as the
+          explicit ascii-chat-arm64 and libasciichat-arm64 package IDs because
+          its repository format has no general architecture selector.
+        </p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

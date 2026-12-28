@@ -7,43 +7,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
-    table.head,
-    table.foot {
-      width: 100%;
-    }
-    td.head-rtitle,
-    td.foot-os {
-      text-align: right;
-    }
-    td.head-vol {
-      text-align: center;
-    }
-    .Nd,
-    .Bf,
-    .Op {
-      display: inline;
-    }
-    .Pa,
-    .Ad {
-      font-style: italic;
-    }
-    .Ms {
-      font-weight: bold;
-    }
-    .Bl-diag > dt {
-      font-weight: bold;
-    }
-    code.Nm,
-    .Fl,
-    .Cm,
-    .Ic,
-    code.In,
-    .Fd,
-    .Fn,
-    .Cd {
-      font-weight: bold;
-      font-family: inherit;
-    }
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
     </style>
     <title>ansi_rle_context_t(3)</title>
   </head>
@@ -81,7 +53,7 @@
             <br />
             <b>ansi_color_mode_t</b> <b>mode</b>
             <br />
-            <b>bool</b> <b>first_pixel</b>
+            bool <b>first_pixel</b>
             <br />
             <b>uint8_t</b> <b>last_r</b>
             <br />
@@ -98,7 +70,7 @@
           <a class="permalink" href="#Detailed_Description"
           >Detailed Description</a>
         </h1>
-        <p class="Pp">Definition at line <b>45</b> of file <b>ansi.h</b>.</p>
+        <p class="Pp">Definition at line <b>48</b> of file <b>ansi.h</b>.</p>
       </section>
       <section class="Sh">
         <h1 class="Sh" id="Field_Documentation">
@@ -110,10 +82,10 @@
             <a class="permalink" href="#char*_ansi_rle_context_t::buffer"
             >char* ansi_rle_context_t::buffer</a>
           </h2>
-          <p class="Pp">Definition at line <b>46</b> of file <b>ansi.h</b>.</p>
+          <p class="Pp">Definition at line <b>49</b> of file <b>ansi.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>ansi_rle_add_pixel()</b>, <b>ansi_rle_finish()</b>,
-            and <b>ansi_rle_init()</b>.
+            Referenced by <b>ansi_rle_add_pixel()</b>,
+            <b>ansi_rle_finish()</b>, and <b>ansi_rle_init()</b>.
           </p>
         </section>
         <section class="Ss">
@@ -121,22 +93,17 @@
             <a class="permalink" href="#size_t_ansi_rle_context_t::capacity"
             >size_t ansi_rle_context_t::capacity</a>
           </h2>
-          <p class="Pp">Definition at line <b>47</b> of file <b>ansi.h</b>.</p>
-          <p class="Pp">
-            Referenced by <b>ansi_rle_add_pixel()</b>, <b>ansi_rle_finish()</b>,
-            and <b>ansi_rle_init()</b>.
-          </p>
-        </section>
-        <section class="Ss">
-          <h2 class="Ss"><b>bool</b> ansi_rle_context_t::first_pixel</h2>
           <p class="Pp">Definition at line <b>50</b> of file <b>ansi.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>ansi_rle_add_pixel()</b>, and
-            <b>ansi_rle_init()</b>.
+            Referenced by <b>ansi_rle_add_pixel()</b>,
+            <b>ansi_rle_finish()</b>, and <b>ansi_rle_init()</b>.
           </p>
         </section>
         <section class="Ss">
-          <h2 class="Ss"><b>uint8_t</b> ansi_rle_context_t::last_b</h2>
+          <h2 class="Ss" id="bool_ansi_rle_context_t::first_pixel">
+            <a class="permalink" href="#bool_ansi_rle_context_t::first_pixel"
+            >bool ansi_rle_context_t::first_pixel</a>
+          </h2>
           <p class="Pp">Definition at line <b>53</b> of file <b>ansi.h</b>.</p>
           <p class="Pp">
             Referenced by <b>ansi_rle_add_pixel()</b>, and
@@ -144,8 +111,16 @@
           </p>
         </section>
         <section class="Ss">
+          <h2 class="Ss"><b>uint8_t</b> ansi_rle_context_t::last_b</h2>
+          <p class="Pp">Definition at line <b>56</b> of file <b>ansi.h</b>.</p>
+          <p class="Pp">
+            Referenced by <b>ansi_rle_add_pixel()</b>, and
+            <b>ansi_rle_init()</b>.
+          </p>
+        </section>
+        <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> ansi_rle_context_t::last_g</h2>
-          <p class="Pp">Definition at line <b>52</b> of file <b>ansi.h</b>.</p>
+          <p class="Pp">Definition at line <b>55</b> of file <b>ansi.h</b>.</p>
           <p class="Pp">
             Referenced by <b>ansi_rle_add_pixel()</b>, and
             <b>ansi_rle_init()</b>.
@@ -153,7 +128,7 @@
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>uint8_t</b> ansi_rle_context_t::last_r</h2>
-          <p class="Pp">Definition at line <b>51</b> of file <b>ansi.h</b>.</p>
+          <p class="Pp">Definition at line <b>54</b> of file <b>ansi.h</b>.</p>
           <p class="Pp">
             Referenced by <b>ansi_rle_add_pixel()</b>, and
             <b>ansi_rle_init()</b>.
@@ -164,15 +139,15 @@
             <a class="permalink" href="#size_t_ansi_rle_context_t::length"
             >size_t ansi_rle_context_t::length</a>
           </h2>
-          <p class="Pp">Definition at line <b>48</b> of file <b>ansi.h</b>.</p>
+          <p class="Pp">Definition at line <b>51</b> of file <b>ansi.h</b>.</p>
           <p class="Pp">
-            Referenced by <b>ansi_rle_add_pixel()</b>, <b>ansi_rle_finish()</b>,
-            and <b>ansi_rle_init()</b>.
+            Referenced by <b>ansi_rle_add_pixel()</b>,
+            <b>ansi_rle_finish()</b>, and <b>ansi_rle_init()</b>.
           </p>
         </section>
         <section class="Ss">
           <h2 class="Ss"><b>ansi_color_mode_t</b> ansi_rle_context_t::mode</h2>
-          <p class="Pp">Definition at line <b>49</b> of file <b>ansi.h</b>.</p>
+          <p class="Pp">Definition at line <b>52</b> of file <b>ansi.h</b>.</p>
           <p class="Pp">
             Referenced by <b>ansi_rle_add_pixel()</b>, and
             <b>ansi_rle_init()</b>.
@@ -189,7 +164,7 @@
     </div>
     <table class="foot">
       <tr>
-        <td class="foot-date">Version 0.14.7</td>
+        <td class="foot-date">Version 0.17.49</td>
         <td class="foot-os">ascii-chat</td>
       </tr>
     </table>

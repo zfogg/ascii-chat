@@ -144,6 +144,10 @@ const registry_entry_t *registry_find_entry_by_name(const char *long_name) {
     return NULL;
   }
 
+  if (g_registry_size == 0) {
+    registry_init_size();
+  }
+
   for (size_t i = 0; g_options_registry[i].long_name != NULL; i++) {
     if (strcmp(g_options_registry[i].long_name, long_name) == 0) {
       return &g_options_registry[i];
@@ -159,6 +163,10 @@ const registry_entry_t *registry_find_entry_by_name(const char *long_name) {
 const registry_entry_t *registry_find_entry_by_short(char short_name) {
   if (short_name == '\0') {
     return NULL;
+  }
+
+  if (g_registry_size == 0) {
+    registry_init_size();
   }
 
   for (size_t i = 0; g_options_registry[i].long_name != NULL; i++) {

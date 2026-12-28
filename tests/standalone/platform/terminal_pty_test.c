@@ -6,15 +6,12 @@
 #include <ascii-chat/tui/error_popup.h>
 #include <ascii-chat/tui/input.h>
 #include <ascii-chat/tui/keyboard_help.h>
-#include <ascii-chat/tui/notice.h>
 #include <ascii-chat/tui/prompt.h>
 #include <ascii-chat/tui/render_progress.h>
 #include <ascii-chat/tui/update_banner.h>
-#include <ascii-chat/util/env.h>
 #include <ascii-chat/util/password.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/keyboard.h>
-#include <libplatform/question.h>
 #include <libplatform/system.h>
 #include <libplatform/terminal.h>
 #include <libplatform/thread.h>
@@ -148,8 +145,8 @@ static asciichat_error_t probe(const char *mode) {
     unsigned short width = 0, height = 0;
     REQUIRE(get_terminal_size(&width, &height) == ASCIICHAT_OK);
     REQUIRE((width == 91 && height == 37));
-    REQUIRE(terminal_get_size_fd(0, NULL) != 0);
-    REQUIRE(terminal_get_size_fd(-1, &size) != 0);
+    REQUIRE(terminal_get_size_fd(0, NULL) != ASCIICHAT_OK);
+    REQUIRE(terminal_get_size_fd(-1, &size) != ASCIICHAT_OK);
     REQUIRE((size.cols == 0 && size.rows == 0));
   } else if (strcmp(mode, "controls") == 0) {
     REQUIRE(terminal_clear_screen() == ASCIICHAT_OK);
@@ -320,7 +317,8 @@ static asciichat_error_t probe(const char *mode) {
 int main(int argc, char **argv) {
   if (argc != 2)
     return 2;
-  bool shared = strcmp(argv[1], "modal-lifecycle") == 0;
+  bool shared = strcmp(argv[1], "modal-lifecycle") == 0 ||
+                strncmp(argv[1], "password", 8) == 0;
   if (shared) {
     if (asciichat_shared_init(NULL, false, true) != ASCIICHAT_OK)
       return 2;
@@ -332,13 +330,6 @@ int main(int argc, char **argv) {
     log_init(NULL, LOG_FATAL, false, false);
     if (options_state_init() != ASCIICHAT_OK)
       return 2;
-    static const platform_question_callbacks_t question_callbacks = {
-        .pop_response = env_pop_prompt_response,
-        .input = (int (*)(const char *, char *, size_t,
-                          prompt_opts_t))ui_input_prompt,
-        .notice_kind = ui_notice_prompt_kind,
-    };
-    platform_question_set_callbacks(&question_callbacks);
   }
   log_set_terminal_output(false);
   asciichat_error_t result = probe(argv[1]);

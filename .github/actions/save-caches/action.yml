@@ -1,0 +1,123 @@
+name: "Save CI Caches"
+description: "Checkpoint-save CMake dependency, vcpkg, and sccache caches configured by install-deps."
+
+inputs:
+  save-deps:
+    description: "Save the CMake dependency cache directory if not an exact hit."
+    required: false
+    default: "true"
+  save-vcpkg:
+    description: "Save the Windows vcpkg checkout and binary archive cache if not an exact hit."
+    required: false
+    default: "true"
+  save-sccache:
+    description: "Save the local sccache directory if not an exact hit."
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Flush sccache before saving
+      if: inputs.save-sccache == 'true' && env.ASCIICHAT_SCCACHE_KEY != '' && env.ASCIICHAT_SCCACHE_HIT != 'true'
+      shell: bash
+      run: |
+        sccache --show-stats || true
+        sccache --stop-server || true
+        mkdir -p "${SCCACHE_DIR}"
+
+    - name: Prune dependency cache to minimal artifacts
+      id: deps-check
+      if: inputs.save-deps == 'true' && env.ASCIICHAT_DEPS_CACHE_KEY != '' && env.ASCIICHAT_DEPS_CACHE_HIT != 'true' && env.ASCIICHAT_DEPS_CACHE_DIR != ''
+      shell: bash
+      run: |
+        if [ -d "${ASCIICHAT_DEPS_CACHE_DIR}" ] && [ -n "$(ls -A "${ASCIICHAT_DEPS_CACHE_DIR}" 2>/dev/null)" ]; then
+          py_bin="$(command -v python3 || command -v python || true)"
+          if [ -n "$py_bin" ] && [ -f scripts/prune-deps-cache.py ]; then
+            "$py_bin" scripts/prune-deps-cache.py --keep-latest-only "${ASCIICHAT_DEPS_CACHE_DIR}"
+          else
+            # Fallback if python is unavailable: still strip transient vcpkg build trees.
+            for sub in vcpkg vcpkg-windows-asan vcpkg-windows-release; do
+              rm -rf \
+                "${ASCIICHAT_DEPS_CACHE_DIR}/${sub}/vcpkg/blds" \
+                "${ASCIICHAT_DEPS_CACHE_DIR}/${sub}/vcpkg/pkgs" \
+                "${ASCIICHAT_DEPS_CACHE_DIR}/${sub}/vcpkg/downloads"
+            done
+          fi
+          echo "ready=true" >> "${GITHUB_OUTPUT}"
+        else
+          echo "ready=false" >> "${GITHUB_OUTPUT}"
+        fi
+
+    - name: Save CMake dependency cache
+      if: steps.deps-check.outputs.ready == 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          ${{ env.ASCIICHAT_DEPS_CACHE_DIR }}
+          !${{ env.ASCIICHAT_DEPS_CACHE_DIR }}/vcpkg/vcpkg/blds
+          !${{ env.ASCIICHAT_DEPS_CACHE_DIR }}/vcpkg/vcpkg/pkgs
+          !${{ env.ASCIICHAT_DEPS_CACHE_DIR }}/vcpkg/vcpkg/downloads
+          !${{ env.ASCIICHAT_DEPS_CACHE_DIR }}/vcpkg-windows-asan/vcpkg/blds
+          !${{ env.ASCIICHAT_DEPS_CACHE_DIR }}/vcpkg-windows-asan/vcpkg/pkgs
+          !${{ env.ASCIICHAT_DEPS_CACHE_DIR }}/vcpkg-windows-asan/vcpkg/downloads
+          !${{ env.ASCIICHAT_DEPS_CACHE_DIR }}/vcpkg-windows-release/vcpkg/blds
+          !${{ env.ASCIICHAT_DEPS_CACHE_DIR }}/vcpkg-windows-release/vcpkg/pkgs
+          !${{ env.ASCIICHAT_DEPS_CACHE_DIR }}/vcpkg-windows-release/vcpkg/downloads
+        key: ${{ env.ASCIICHAT_DEPS_CACHE_KEY }}
+
+    - name: Mark CMake dependency cache saved
+      if: steps.deps-check.outputs.ready == 'true'
+      shell: bash
+      run: echo "ASCIICHAT_DEPS_CACHE_HIT=true" >> "${GITHUB_ENV}"
+
+    - name: Prune transient vcpkg directories and verify checkout
+      id: vcpkg-check
+      if: inputs.save-vcpkg == 'true' && runner.os == 'Windows' && env.ASCIICHAT_VCPKG_CACHE_KEY != '' && env.ASCIICHAT_VCPKG_CACHE_HIT != 'true'
+      shell: bash
+      run: |
+        if [ -d ".vcpkg" ]; then
+          rm -rf .vcpkg/buildtrees .vcpkg/packages .vcpkg/downloads
+          echo "ready=true" >> "${GITHUB_OUTPUT}"
+        else
+          echo "ready=false" >> "${GITHUB_OUTPUT}"
+        fi
+
+    - name: Save Windows vcpkg cache
+      if: steps.vcpkg-check.outputs.ready == 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          .vcpkg
+          !.vcpkg/buildtrees
+          !.vcpkg/packages
+          !.vcpkg/downloads
+        key: ${{ env.ASCIICHAT_VCPKG_CACHE_KEY }}
+
+    - name: Mark Windows vcpkg cache saved
+      if: steps.vcpkg-check.outputs.ready == 'true'
+      shell: bash
+      run: echo "ASCIICHAT_VCPKG_CACHE_HIT=true" >> "${GITHUB_ENV}"
+
+    - name: Verify sccache directory
+      id: sccache-check
+      if: inputs.save-sccache == 'true' && env.ASCIICHAT_SCCACHE_KEY != '' && env.ASCIICHAT_SCCACHE_HIT != 'true' && env.SCCACHE_DIR != ''
+      shell: bash
+      run: |
+        if [ -d "${SCCACHE_DIR}" ] && [ -n "$(ls -A "${SCCACHE_DIR}" 2>/dev/null)" ]; then
+          echo "ready=true" >> "${GITHUB_OUTPUT}"
+        else
+          echo "ready=false" >> "${GITHUB_OUTPUT}"
+        fi
+
+    - name: Save sccache directory
+      if: steps.sccache-check.outputs.ready == 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: ${{ env.SCCACHE_DIR }}
+        key: ${{ env.ASCIICHAT_SCCACHE_KEY }}
+
+    - name: Mark sccache saved
+      if: steps.sccache-check.outputs.ready == 'true'
+      shell: bash
+      run: echo "ASCIICHAT_SCCACHE_HIT=true" >> "${GITHUB_ENV}"

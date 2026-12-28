@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>stats(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">stats(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">stats(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">stats - Shared Statistics</p>
+        <p class="Pp">
+          <br />
+          - Counters, timers, rate samplers, and runtime metrics.
+        </p>
+        <p class="Pp"></p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Files">
+            <a class="permalink" href="#Files">Files</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            file <b>descriptors.c</b>
+            <br />
+            file <b>runtime.c</b>
+            <br />
+            file <b>stats.c</b>
+            <br />
+            file <b>runtime.h</b>
+            <br />
+            file <b>stats.h</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Data_Structures">
+            <a class="permalink" href="#Data_Structures">Data Structures</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            struct <b>stats_peer</b>
+            <br />
+            When code needs to work with stats peer, it keeps <b>scope</b><b>,
+            </b><b>sampler</b><b>, </b><b>id</b><b>
+              here instead of scattering it across globals. Initialization
+              establishes the handles and sizes; teardown must release any
+              allocation, lock, thread, or callback context recorded in those
+              fields.
+            </b> struct <b>stats_duration_cell_t</b>
+            <br />
+            struct <b>stats_duration_shard_t</b>
+            <br />
+            For stats duration cell, this is the live record that ties sequence,
+            observations, total_ns, min_ns together. The owning code creates it,
+            updates it while work is active, and releases its handles and
+            pointed-to storage before freeing the record. struct <b
+            >stats_scope</b>
+            <br />
+            stats duration shard keeps the values that move through the
+            subsystem: owner. Some members are pointers into caller- or
+            subsystem-owned memory, so lifetime follows the API that populated
+            them rather than the struct copy itself. struct <b>stats_sampler</b>
+            <br />
+            This is the handoff point for stats scope. Callers fill observer,
+            observer_context, id, started_ns before passing it on; consumers
+            read the values during the operation and return ownership only where
+            the member contract explicitly says they do. struct <b
+            >stats_view_t</b>
+            <br />
+            struct <b>stats_descriptor_t</b>
+            <br />
+            struct <b>stats_capabilities_t</b>
+            <br />
+            stats descriptor is intentionally a small, concrete record. Fields
+            such as name, unit, description give callers the identity and
+            current value they need. It is normally borrowed from, or owned by,
+            the surrounding subsystem&#x2014;not independently managed. struct
+            <b>stats_duration_snapshot_t</b>
+            <br />
+            struct <b>stats_snapshot_t</b>
+            <br />
+            struct <b>stats_sampler_config_t</b>
+            <br />
+            struct <b>stats_rates_t</b>
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Macros">
+            <a class="permalink" href="#Macros">Macros</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            #define <b>STATS_RUNTIME_TRANSPORT_BUFFER_SIZE</b> 16
+            <br />
+            #define <b>STATS_RUNTIME_STATE_BUFFER_SIZE</b> 64
+            <br />
+            #define <b>STATS_RUNTIME_OUTPUT_BUFFER_SIZE</b> 8192
+            <br />
+            #define <b>STATS_RUNTIME_FIRST_USE_PATH_BUFFER_SIZE</b> 4096
+            <br />
+            #define <b>STATS_RUNTIME_FIRST_USE_MESSAGE_BUFFER_SIZE</b> 512
+            <br />
+            #define <b>STATS_PEER_CAPACITY</b> 64
+            <br />
+            #define <b>STATS_DURATION_SHARDS</b> 16
+            <br />
+            #define <b>STATS_RUNTIME_MODE_BUFFER_SIZE</b> 32
+            <br />
+            #define <b>STATS_VIEW_LINE_BUFFER_SIZE</b> 160
+            <br />
+            #define <b>STATS_VIEW_LINES</b> 128
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>stats_peer</b> <b>stats_peer_t</b>
+            <br />
+            typedef void(* <b>stats_provider_fn</b>) (<b>stats_view_t</b> *view,
+            void *data)
+            <br />
+            typedef struct <b>stats_scope</b> <b>stats_scope_t</b>
+            <br />
+            typedef struct <b>stats_sampler</b> <b>stats_sampler_t</b>
+            <br />
+            typedef void(* <b>stats_observer_fn</b>) (<b>stats_record_kind_t</b>
+            kind, unsigned id, <b>uint64_t</b> value, void *context)
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Enumerations">
+            <a class="permalink" href="#Enumerations">Enumerations</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            enum <b>stats_counter_id_t</b> {
+            <b>STATS_COUNTER_FRAMES_CAPTURED</b>, <b
+            >STATS_COUNTER_FRAMES_CONVERTED</b>,
+            <b>STATS_COUNTER_FRAMES_ENCODED</b>, <b
+            >STATS_COUNTER_FRAMES_DECODED</b>,
+            <b>STATS_COUNTER_FRAMES_PRESENTED</b>, <b
+            >STATS_COUNTER_FRAMES_SKIPPED</b>,
+            <b>STATS_COUNTER_FRAMES_DROPPED</b>, <b
+            >STATS_COUNTER_PACKETS_SENT</b>,
+            <b>STATS_COUNTER_PACKETS_RECEIVED</b>, <b
+            >STATS_COUNTER_BYTES_SENT</b>,
+            <b>STATS_COUNTER_BYTES_RECEIVED</b>, <b
+            >STATS_COUNTER_SEND_ERRORS</b>,
+            <b>STATS_COUNTER_RECEIVE_ERRORS</b>, <b
+            >STATS_COUNTER_AUDIO_UNDERRUNS</b>,
+            <b>STATS_COUNTER_AUDIO_OVERRUNS</b>, <b
+            >STATS_COUNTER_SESSION_CREATES</b>,
+            <b>STATS_COUNTER_SESSION_JOINS</b>, <b
+            >STATS_COUNTER_SESSION_LOOKUPS</b>,
+            <b>STATS_COUNTER_REQUEST_FAILURES</b>,
+            <b>STATS_COUNTER_RATE_LIMIT_REJECTIONS</b>,
+            <b>STATS_COUNTER_SESSION_EXPIRATIONS</b>,
+            <b>STATS_COUNTER_HOST_MIGRATIONS</b>, <b
+            >STATS_COUNTER_FRAMES_SENT</b>,
+            <b>STATS_COUNTER_FRAMES_RECEIVED</b>, <b
+            >STATS_COUNTER_RECONNECTS</b>,
+            <b>STATS_COUNTER_RECORDING_FRAMES</b>, <b
+            >STATS_COUNTER_FRAMES_ENQUEUED</b>,
+            <b>STATS_COUNTER_QUEUE_DROPS</b>, <b
+            >STATS_COUNTER_MIGRATION_FAILURES</b>,
+            <b>STATS_COUNTER_MCP_REQUESTS</b>, <b
+            >STATS_COUNTER_MCP_REJECTED</b>,
+            <b>STATS_COUNTER_MCP_RENDERS</b>, <b
+            >STATS_COUNTER_MCP_RENDER_FAILURES</b>,
+            <b>STATS_COUNTER_MCP_CANCELLED</b>, <b
+            >STATS_COUNTER_MCP_TIMEOUTS</b>,
+            <b>STATS_COUNTER_MCP_OUTPUT_BYTES</b>, <b
+            >STATS_COUNTER_MCP_SAVED_FILES</b>,
+            <b>STATS_COUNTER_MCP_HTTP_RESPONSES</b>, <b
+            >STATS_COUNTER_HTTP_REQUESTS</b>,
+            <b>STATS_COUNTER_HTTP_ERRORS</b>, <b
+            >STATS_COUNTER_HTTP_REJECTED</b>,
+            <b>STATS_COUNTER_HTTP_CANCELLED</b>,
+            <b>STATS_COUNTER_HTTP_BYTES_RECEIVED</b>,
+            <b>STATS_COUNTER_HTTP_BYTES_SENT</b>, <b>STATS_COUNTER_COUNT</b> }
+            <br />
+            enum <b>stats_gauge_id_t</b> { <b
+            >STATS_GAUGE_CONNECTIONS_ACTIVE</b>,
+            <b>STATS_GAUGE_SESSIONS_ACTIVE</b>, <b
+            >STATS_GAUGE_PARTICIPANTS_ACTIVE</b>,
+            <b>STATS_GAUGE_VIDEO_QUEUE_DEPTH</b>,
+            <b>STATS_GAUGE_AUDIO_BUFFERED_SAMPLES</b>,
+            <b>STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE</b>,
+            <b>STATS_GAUGE_HTTP_STREAMS_ACTIVE</b>, <b>STATS_GAUGE_COUNT</b> }
+            <br />
+            enum <b>stats_duration_id_t</b> { <b>STATS_DURATION_CAPTURE</b>,
+            <b>STATS_DURATION_ASCII_CONVERT</b>, <b>STATS_DURATION_ENCODE</b>,
+            <b>STATS_DURATION_DECODE</b>, <b>STATS_DURATION_AUDIO_MIX</b>,
+            <b>STATS_DURATION_TERMINAL_WRITE</b>,
+            <b>STATS_DURATION_CONNECTION_SETUP</b>, <b
+            >STATS_DURATION_REQUEST</b>,
+            <b>STATS_DURATION_RTT</b>, <b>STATS_DURATION_RECORDING</b>,
+            <b>STATS_DURATION_MCP_RENDER</b>, <b
+            >STATS_DURATION_HTTP_REQUEST</b>,
+            <b>STATS_DURATION_COUNT</b> }
+            <br />
+            enum <b>stats_record_kind_t</b> { <b>STATS_RECORD_COUNTER</b>,
+            <b>STATS_RECORD_GAUGE</b>, <b>STATS_RECORD_DURATION</b> }
+            <br />
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            const <b>stats_descriptor_t</b> * <b>stats_counter_descriptor</b>
+            (<b>stats_counter_id_t</b> id)
+            <br />
+            const <b>stats_descriptor_t</b> * <b>stats_gauge_descriptor</b>
+            (<b>stats_gauge_id_t</b> id)
+            <br />
+            const <b>stats_descriptor_t</b> * <b>stats_duration_descriptor</b>
+            (<b>stats_duration_id_t</b> id)
+            <br />
+            void <b>stats_runtime_media</b> (unsigned <b>width</b>, unsigned
+            <b>height</b>, double position, double duration)
+            <br />
+            <b>stats_scope_t</b> * <b>stats_runtime_scope</b> (void)
+            <br />
+            <b>stats_scope_t</b> * <b>stats_runtime_peer_scope</b> (<b
+            >stats_peer_t</b>
+            *peer)
+            <br />
+            bool <b>stats_runtime_active</b> (void)
+            <br />
+            void <b>stats_runtime_toggle</b> (void)
+            <br />
+            void <b>stats_view_add</b> (<b>stats_view_t</b> *view, const char
+            *format,...)
+            <br />
+            void <b>stats_view_add_header</b> (<b>stats_view_t</b> *view, const
+            char *format,...)
+            <br />
+            void <b>stats_runtime_set_provider</b> (<b>stats_provider_fn</b>
+            provider, void *data)
+            <br />
+            void <b>stats_runtime_connection_state</b> (const char *state)
+            <br />
+            <b>stats_peer_t</b> * <b>stats_runtime_peer_open</b> (const char
+            *transport)
+            <br />
+            void <b>stats_runtime_peer_close</b> (<b>stats_peer_t</b> *peer)
+            <br />
+            void <b>stats_runtime_packet</b> (<b>stats_peer_t</b> *peer,
+            unsigned type, size_t payload_bytes, bool sent, bool success)
+            <br />
+            <b>asciichat_error_t</b> <b>stats_runtime_start</b> (const char
+            *mode, unsigned interval_seconds)
+            <br />
+            void <b>stats_runtime_stop</b> (void)
+            <br />
+            <b>asciichat_error_t</b> <b>stats_scope_create</b> (const
+            <b>stats_capabilities_t</b> *capabilities, <b>stats_scope_t</b>
+            **out_scope)
+            <br />
+            void <b>stats_scope_destroy</b> (<b>stats_scope_t</b> *scope)
+            <br />
+            void <b>stats_scope_set_observer</b> (<b>stats_scope_t</b> *scope,
+            <b>stats_observer_fn</b> observer, void *context)
+            <br />
+            void <b>stats_counter_add</b> (<b>stats_scope_t</b> *scope,
+            <b>stats_counter_id_t</b> id, <b>uint64_t</b> amount)
+            <br />
+            void <b>stats_gauge_set</b> (<b>stats_scope_t</b> *scope,
+            <b>stats_gauge_id_t</b> id, <b>uint64_t</b> value)
+            <br />
+            void <b>stats_duration_record</b> (<b>stats_scope_t</b> *scope,
+            <b>stats_duration_id_t</b> id, <b>uint64_t</b> elapsed_ns)
+            <br />
+            <b>asciichat_error_t</b> <b>stats_scope_snapshot</b> (const
+            <b>stats_scope_t</b> *scope, <b>stats_snapshot_t</b> *out)
+            <br />
+            stats sampler config keeps the values that move through the
+            subsystem: window_ns, resolution_ns. Some members are pointers into
+            caller- or subsystem-owned memory, so lifetime follows the API that
+            populated them rather than the struct copy itself. <b
+            >asciichat_error_t</b>
+            <b>stats_sampler_create</b> (const <b>stats_sampler_config_t</b>
+            *config,
+            <b>stats_sampler_t</b> **out_sampler)
+            <br />
+            <b>asciichat_error_t</b> <b>stats_sampler_update</b> (<b
+            >stats_sampler_t</b>
+            *sampler, const <b>stats_snapshot_t</b> *snapshot, <b
+            >stats_rates_t</b>
+            *out_rates)
+            <br />
+            void <b>stats_sampler_destroy</b> (<b>stats_sampler_t</b> *sampler)
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Detailed_Description">
+          <a class="permalink" href="#Detailed_Description"
+          >Detailed Description</a>
+        </h1>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Macro_Definition_Documentation">
+          <a class="permalink" href="#Macro_Definition_Documentation"
+          >Macro Definition Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STATS_DURATION_SHARDS___16">
+            <a class="permalink" href="#_define_STATS_DURATION_SHARDS___16"
+            >#define STATS_DURATION_SHARDS 16</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/stats.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>23</b> of file <b>lib/stats/stats.c</b>.
+          </p>
+          <p class="Pp">Referenced by <b>stats_scope_snapshot()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STATS_PEER_CAPACITY___64">
+            <a class="permalink" href="#_define_STATS_PEER_CAPACITY___64"
+            >#define STATS_PEER_CAPACITY 64</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>19</b> of file <b>runtime.c</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>stats_runtime_peer_close()</b>, and
+            <b>stats_runtime_peer_open()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_STATS_RUNTIME_FIRST_USE_MESSAGE_BUFFER_SIZE___512"
+          >
+            <a
+              class="permalink"
+              href="#_define_STATS_RUNTIME_FIRST_USE_MESSAGE_BUFFER_SIZE___512"
+            >#define STATS_RUNTIME_FIRST_USE_MESSAGE_BUFFER_SIZE 512</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>16</b> of file <b>runtime.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="_define_STATS_RUNTIME_FIRST_USE_PATH_BUFFER_SIZE___4096"
+          >
+            <a
+              class="permalink"
+              href="#_define_STATS_RUNTIME_FIRST_USE_PATH_BUFFER_SIZE___4096"
+            >#define STATS_RUNTIME_FIRST_USE_PATH_BUFFER_SIZE 4096</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>15</b> of file <b>runtime.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STATS_RUNTIME_MODE_BUFFER_SIZE___32">
+            <a
+              class="permalink"
+              href="#_define_STATS_RUNTIME_MODE_BUFFER_SIZE___32"
+            >#define STATS_RUNTIME_MODE_BUFFER_SIZE 32</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/runtime.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>14</b> of file <b>stats/runtime.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STATS_RUNTIME_OUTPUT_BUFFER_SIZE___8192">
+            <a
+              class="permalink"
+              href="#_define_STATS_RUNTIME_OUTPUT_BUFFER_SIZE___8192"
+            >#define STATS_RUNTIME_OUTPUT_BUFFER_SIZE 8192</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>14</b> of file <b>runtime.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STATS_RUNTIME_STATE_BUFFER_SIZE___64">
+            <a
+              class="permalink"
+              href="#_define_STATS_RUNTIME_STATE_BUFFER_SIZE___64"
+            >#define STATS_RUNTIME_STATE_BUFFER_SIZE 64</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>13</b> of file <b>runtime.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STATS_RUNTIME_TRANSPORT_BUFFER_SIZE___16">
+            <a
+              class="permalink"
+              href="#_define_STATS_RUNTIME_TRANSPORT_BUFFER_SIZE___16"
+            >#define STATS_RUNTIME_TRANSPORT_BUFFER_SIZE 16</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>12</b> of file <b>runtime.c</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STATS_VIEW_LINE_BUFFER_SIZE___160">
+            <a
+              class="permalink"
+              href="#_define_STATS_VIEW_LINE_BUFFER_SIZE___160"
+            >#define STATS_VIEW_LINE_BUFFER_SIZE 160</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/runtime.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>17</b> of file <b>stats/runtime.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="_define_STATS_VIEW_LINES___128">
+            <a class="permalink" href="#_define_STATS_VIEW_LINES___128"
+            >#define STATS_VIEW_LINES 128</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/runtime.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>28</b> of file <b>stats/runtime.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Typedef_Documentation">
+          <a class="permalink" href="#Typedef_Documentation"
+          >Typedef Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_void(*_stats_observer_fn)_(">
+            <a class="permalink" href="#typedef_void(*_stats_observer_fn)_("
+            >typedef void(* stats_observer_fn) (<b>stats_record_kind_t</b> kind,
+              unsigned id,
+              <b>uint64_t</b> value, void *context)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/stats.h</b>&gt;<b>Called
+              concurrently by producers with counter deltas, gauge values or
+              duration nanoseconds. Configure before producers start; detach
+              only after they join. The observer must not record back into this
+              scope. Peer scopes do not inherit the observer.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>170</b> of file
+            <b>include/ascii-chat/stats/stats.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>stats_peer</b> <b>stats_peer_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/runtime.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>27</b> of file <b>stats/runtime.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="typedef_void(*_stats_provider_fn)_(">
+            <a class="permalink" href="#typedef_void(*_stats_provider_fn)_("
+            >typedef void(* stats_provider_fn) (<b>stats_view_t</b> *view, void
+              *data)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/runtime.h</b>&gt;<b
+            >Provider runs on the stats worker; unregister before destroying its
+              data. Never call
+            </b><b>stats_runtime_set_provider()</b><b> from a provider.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>48</b> of file <b>stats/runtime.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>stats_sampler</b> <b>stats_sampler_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/stats.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>25</b> of file
+            <b>include/ascii-chat/stats/stats.h</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            typedef struct <b>stats_scope</b> <b>stats_scope_t</b>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/stats.h</b>&gt;<b>Typed,
+              process-local measurements. No UI, mode globals, or worker
+              threads.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>24</b> of file
+            <b>include/ascii-chat/stats/stats.h</b>.
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Enumeration_Type_Documentation">
+          <a class="permalink" href="#Enumeration_Type_Documentation"
+          >Enumeration Type Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>stats_counter_id_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/stats.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="STATS_COUNTER_FRAMES_CAPTURED">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_CAPTURED"><b><i
+                  >STATS_COUNTER_FRAMES_CAPTURED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_FRAMES_CONVERTED">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_CONVERTED"><b><i
+                  >STATS_COUNTER_FRAMES_CONVERTED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_FRAMES_ENCODED">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_ENCODED"><b><i
+                  >STATS_COUNTER_FRAMES_ENCODED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_FRAMES_DECODED">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_DECODED"><b><i
+                  >STATS_COUNTER_FRAMES_DECODED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_FRAMES_PRESENTED">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_PRESENTED"><b><i
+                  >STATS_COUNTER_FRAMES_PRESENTED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_FRAMES_SKIPPED">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_SKIPPED"><b><i
+                  >STATS_COUNTER_FRAMES_SKIPPED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_FRAMES_DROPPED">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_DROPPED"><b><i
+                  >STATS_COUNTER_FRAMES_DROPPED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_PACKETS_SENT">
+              <a class="permalink" href="#STATS_COUNTER_PACKETS_SENT"><b><i
+                  >STATS_COUNTER_PACKETS_SENT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_PACKETS_RECEIVED">
+              <a class="permalink" href="#STATS_COUNTER_PACKETS_RECEIVED"><b><i
+                  >STATS_COUNTER_PACKETS_RECEIVED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_BYTES_SENT">
+              <a class="permalink" href="#STATS_COUNTER_BYTES_SENT"><b><i
+                  >STATS_COUNTER_BYTES_SENT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_BYTES_RECEIVED">
+              <a class="permalink" href="#STATS_COUNTER_BYTES_RECEIVED"><b><i
+                  >STATS_COUNTER_BYTES_RECEIVED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_SEND_ERRORS">
+              <a class="permalink" href="#STATS_COUNTER_SEND_ERRORS"><b><i
+                  >STATS_COUNTER_SEND_ERRORS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_RECEIVE_ERRORS">
+              <a class="permalink" href="#STATS_COUNTER_RECEIVE_ERRORS"><b><i
+                  >STATS_COUNTER_RECEIVE_ERRORS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_AUDIO_UNDERRUNS">
+              <a class="permalink" href="#STATS_COUNTER_AUDIO_UNDERRUNS"><b><i
+                  >STATS_COUNTER_AUDIO_UNDERRUNS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_AUDIO_OVERRUNS">
+              <a class="permalink" href="#STATS_COUNTER_AUDIO_OVERRUNS"><b><i
+                  >STATS_COUNTER_AUDIO_OVERRUNS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_SESSION_CREATES">
+              <a class="permalink" href="#STATS_COUNTER_SESSION_CREATES"><b><i
+                  >STATS_COUNTER_SESSION_CREATES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_SESSION_JOINS">
+              <a class="permalink" href="#STATS_COUNTER_SESSION_JOINS"><b><i
+                  >STATS_COUNTER_SESSION_JOINS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_SESSION_LOOKUPS">
+              <a class="permalink" href="#STATS_COUNTER_SESSION_LOOKUPS"><b><i
+                  >STATS_COUNTER_SESSION_LOOKUPS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_REQUEST_FAILURES">
+              <a class="permalink" href="#STATS_COUNTER_REQUEST_FAILURES"><b><i
+                  >STATS_COUNTER_REQUEST_FAILURES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_RATE_LIMIT_REJECTIONS">
+              <a
+                class="permalink"
+                href="#STATS_COUNTER_RATE_LIMIT_REJECTIONS"
+              ><b><i>STATS_COUNTER_RATE_LIMIT_REJECTIONS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_SESSION_EXPIRATIONS">
+              <a class="permalink" href="#STATS_COUNTER_SESSION_EXPIRATIONS"><b
+                ><i>STATS_COUNTER_SESSION_EXPIRATIONS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_HOST_MIGRATIONS">
+              <a class="permalink" href="#STATS_COUNTER_HOST_MIGRATIONS"><b><i
+                  >STATS_COUNTER_HOST_MIGRATIONS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_FRAMES_SENT">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_SENT"><b><i
+                  >STATS_COUNTER_FRAMES_SENT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_FRAMES_RECEIVED">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_RECEIVED"><b><i
+                  >STATS_COUNTER_FRAMES_RECEIVED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_RECONNECTS">
+              <a class="permalink" href="#STATS_COUNTER_RECONNECTS"><b><i
+                  >STATS_COUNTER_RECONNECTS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_RECORDING_FRAMES">
+              <a class="permalink" href="#STATS_COUNTER_RECORDING_FRAMES"><b><i
+                  >STATS_COUNTER_RECORDING_FRAMES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_FRAMES_ENQUEUED">
+              <a class="permalink" href="#STATS_COUNTER_FRAMES_ENQUEUED"><b><i
+                  >STATS_COUNTER_FRAMES_ENQUEUED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_QUEUE_DROPS">
+              <a class="permalink" href="#STATS_COUNTER_QUEUE_DROPS"><b><i
+                  >STATS_COUNTER_QUEUE_DROPS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MIGRATION_FAILURES">
+              <a class="permalink" href="#STATS_COUNTER_MIGRATION_FAILURES"><b
+                ><i>STATS_COUNTER_MIGRATION_FAILURES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MCP_REQUESTS">
+              <a class="permalink" href="#STATS_COUNTER_MCP_REQUESTS"><b><i
+                  >STATS_COUNTER_MCP_REQUESTS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MCP_REJECTED">
+              <a class="permalink" href="#STATS_COUNTER_MCP_REJECTED"><b><i
+                  >STATS_COUNTER_MCP_REJECTED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MCP_RENDERS">
+              <a class="permalink" href="#STATS_COUNTER_MCP_RENDERS"><b><i
+                  >STATS_COUNTER_MCP_RENDERS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MCP_RENDER_FAILURES">
+              <a class="permalink" href="#STATS_COUNTER_MCP_RENDER_FAILURES"><b
+                ><i>STATS_COUNTER_MCP_RENDER_FAILURES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MCP_CANCELLED">
+              <a class="permalink" href="#STATS_COUNTER_MCP_CANCELLED"><b><i
+                  >STATS_COUNTER_MCP_CANCELLED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MCP_TIMEOUTS">
+              <a class="permalink" href="#STATS_COUNTER_MCP_TIMEOUTS"><b><i
+                  >STATS_COUNTER_MCP_TIMEOUTS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MCP_OUTPUT_BYTES">
+              <a class="permalink" href="#STATS_COUNTER_MCP_OUTPUT_BYTES"><b><i
+                  >STATS_COUNTER_MCP_OUTPUT_BYTES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MCP_SAVED_FILES">
+              <a class="permalink" href="#STATS_COUNTER_MCP_SAVED_FILES"><b><i
+                  >STATS_COUNTER_MCP_SAVED_FILES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_MCP_HTTP_RESPONSES">
+              <a class="permalink" href="#STATS_COUNTER_MCP_HTTP_RESPONSES"><b
+                ><i>STATS_COUNTER_MCP_HTTP_RESPONSES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_HTTP_REQUESTS">
+              <a class="permalink" href="#STATS_COUNTER_HTTP_REQUESTS"><b><i
+                  >STATS_COUNTER_HTTP_REQUESTS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_HTTP_ERRORS">
+              <a class="permalink" href="#STATS_COUNTER_HTTP_ERRORS"><b><i
+                  >STATS_COUNTER_HTTP_ERRORS
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_HTTP_REJECTED">
+              <a class="permalink" href="#STATS_COUNTER_HTTP_REJECTED"><b><i
+                  >STATS_COUNTER_HTTP_REJECTED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_HTTP_CANCELLED">
+              <a class="permalink" href="#STATS_COUNTER_HTTP_CANCELLED"><b><i
+                  >STATS_COUNTER_HTTP_CANCELLED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_HTTP_BYTES_RECEIVED">
+              <a class="permalink" href="#STATS_COUNTER_HTTP_BYTES_RECEIVED"><b
+                ><i>STATS_COUNTER_HTTP_BYTES_RECEIVED
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_HTTP_BYTES_SENT">
+              <a class="permalink" href="#STATS_COUNTER_HTTP_BYTES_SENT"><b><i
+                  >STATS_COUNTER_HTTP_BYTES_SENT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_COUNTER_COUNT">
+              <a class="permalink" href="#STATS_COUNTER_COUNT"><b><i
+                  >STATS_COUNTER_COUNT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>27</b> of file
+            <b>include/ascii-chat/stats/stats.h</b>.
+          </p>
+          <pre>27              {
+28   STATS_COUNTER_FRAMES_CAPTURED,
+29   STATS_COUNTER_FRAMES_CONVERTED,
+30   STATS_COUNTER_FRAMES_ENCODED,
+31   STATS_COUNTER_FRAMES_DECODED,
+32   STATS_COUNTER_FRAMES_PRESENTED,
+33   STATS_COUNTER_FRAMES_SKIPPED,
+34   STATS_COUNTER_FRAMES_DROPPED,
+35   STATS_COUNTER_PACKETS_SENT,
+36   STATS_COUNTER_PACKETS_RECEIVED,
+37   STATS_COUNTER_BYTES_SENT,
+38   STATS_COUNTER_BYTES_RECEIVED,
+39   STATS_COUNTER_SEND_ERRORS,
+40   STATS_COUNTER_RECEIVE_ERRORS,
+41   STATS_COUNTER_AUDIO_UNDERRUNS,
+42   STATS_COUNTER_AUDIO_OVERRUNS,
+43   STATS_COUNTER_SESSION_CREATES,
+44   STATS_COUNTER_SESSION_JOINS,
+45   STATS_COUNTER_SESSION_LOOKUPS,
+46   STATS_COUNTER_REQUEST_FAILURES,
+47   STATS_COUNTER_RATE_LIMIT_REJECTIONS,
+48   STATS_COUNTER_SESSION_EXPIRATIONS,
+49   STATS_COUNTER_HOST_MIGRATIONS,
+50   STATS_COUNTER_FRAMES_SENT,
+51   STATS_COUNTER_FRAMES_RECEIVED,
+52   STATS_COUNTER_RECONNECTS,
+53   STATS_COUNTER_RECORDING_FRAMES,
+54   STATS_COUNTER_FRAMES_ENQUEUED,
+55   STATS_COUNTER_QUEUE_DROPS,
+56   STATS_COUNTER_MIGRATION_FAILURES,
+57   STATS_COUNTER_MCP_REQUESTS,
+58   STATS_COUNTER_MCP_REJECTED,
+59   STATS_COUNTER_MCP_RENDERS,
+60   STATS_COUNTER_MCP_RENDER_FAILURES,
+61   STATS_COUNTER_MCP_CANCELLED,
+62   STATS_COUNTER_MCP_TIMEOUTS,
+63   STATS_COUNTER_MCP_OUTPUT_BYTES,
+64   STATS_COUNTER_MCP_SAVED_FILES,
+65   STATS_COUNTER_MCP_HTTP_RESPONSES,
+66   STATS_COUNTER_HTTP_REQUESTS,
+67   STATS_COUNTER_HTTP_ERRORS,
+68   STATS_COUNTER_HTTP_REJECTED,
+69   STATS_COUNTER_HTTP_CANCELLED,
+70   STATS_COUNTER_HTTP_BYTES_RECEIVED,
+71   STATS_COUNTER_HTTP_BYTES_SENT,
+72   STATS_COUNTER_COUNT
+73 } stats_counter_id_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>stats_duration_id_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/stats.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="STATS_DURATION_CAPTURE">
+              <a class="permalink" href="#STATS_DURATION_CAPTURE"><b><i
+                  >STATS_DURATION_CAPTURE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_ASCII_CONVERT">
+              <a class="permalink" href="#STATS_DURATION_ASCII_CONVERT"><b><i
+                  >STATS_DURATION_ASCII_CONVERT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_ENCODE">
+              <a class="permalink" href="#STATS_DURATION_ENCODE"><b><i
+                  >STATS_DURATION_ENCODE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_DECODE">
+              <a class="permalink" href="#STATS_DURATION_DECODE"><b><i
+                  >STATS_DURATION_DECODE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_AUDIO_MIX">
+              <a class="permalink" href="#STATS_DURATION_AUDIO_MIX"><b><i
+                  >STATS_DURATION_AUDIO_MIX
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_TERMINAL_WRITE">
+              <a class="permalink" href="#STATS_DURATION_TERMINAL_WRITE"><b><i
+                  >STATS_DURATION_TERMINAL_WRITE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_CONNECTION_SETUP">
+              <a class="permalink" href="#STATS_DURATION_CONNECTION_SETUP"><b><i
+                  >STATS_DURATION_CONNECTION_SETUP
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_REQUEST">
+              <a class="permalink" href="#STATS_DURATION_REQUEST"><b><i
+                  >STATS_DURATION_REQUEST
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_RTT">
+              <a class="permalink" href="#STATS_DURATION_RTT"><b><i
+                  >STATS_DURATION_RTT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_RECORDING">
+              <a class="permalink" href="#STATS_DURATION_RECORDING"><b><i
+                  >STATS_DURATION_RECORDING
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_MCP_RENDER">
+              <a class="permalink" href="#STATS_DURATION_MCP_RENDER"><b><i
+                  >STATS_DURATION_MCP_RENDER
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_HTTP_REQUEST">
+              <a class="permalink" href="#STATS_DURATION_HTTP_REQUEST"><b><i
+                  >STATS_DURATION_HTTP_REQUEST
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_DURATION_COUNT">
+              <a class="permalink" href="#STATS_DURATION_COUNT"><b><i
+                  >STATS_DURATION_COUNT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>86</b> of file
+            <b>include/ascii-chat/stats/stats.h</b>.
+          </p>
+          <pre>86              {
+87   STATS_DURATION_CAPTURE,
+88   STATS_DURATION_ASCII_CONVERT,
+89   STATS_DURATION_ENCODE,
+90   STATS_DURATION_DECODE,
+91   STATS_DURATION_AUDIO_MIX,
+92   STATS_DURATION_TERMINAL_WRITE,
+93   STATS_DURATION_CONNECTION_SETUP,
+94   STATS_DURATION_REQUEST,
+95   STATS_DURATION_RTT,
+96   STATS_DURATION_RECORDING,
+97   STATS_DURATION_MCP_RENDER,
+98   STATS_DURATION_HTTP_REQUEST,
+99   STATS_DURATION_COUNT
+100 } stats_duration_id_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>stats_gauge_id_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/stats.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="STATS_GAUGE_CONNECTIONS_ACTIVE">
+              <a class="permalink" href="#STATS_GAUGE_CONNECTIONS_ACTIVE"><b><i
+                  >STATS_GAUGE_CONNECTIONS_ACTIVE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_GAUGE_SESSIONS_ACTIVE">
+              <a class="permalink" href="#STATS_GAUGE_SESSIONS_ACTIVE"><b><i
+                  >STATS_GAUGE_SESSIONS_ACTIVE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_GAUGE_PARTICIPANTS_ACTIVE">
+              <a class="permalink" href="#STATS_GAUGE_PARTICIPANTS_ACTIVE"><b><i
+                  >STATS_GAUGE_PARTICIPANTS_ACTIVE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_GAUGE_VIDEO_QUEUE_DEPTH">
+              <a class="permalink" href="#STATS_GAUGE_VIDEO_QUEUE_DEPTH"><b><i
+                  >STATS_GAUGE_VIDEO_QUEUE_DEPTH
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_GAUGE_AUDIO_BUFFERED_SAMPLES">
+              <a class="permalink" href="#STATS_GAUGE_AUDIO_BUFFERED_SAMPLES"><b
+                ><i>STATS_GAUGE_AUDIO_BUFFERED_SAMPLES
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE">
+              <a
+                class="permalink"
+                href="#STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE"
+              ><b><i>STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_GAUGE_HTTP_STREAMS_ACTIVE">
+              <a class="permalink" href="#STATS_GAUGE_HTTP_STREAMS_ACTIVE"><b><i
+                  >STATS_GAUGE_HTTP_STREAMS_ACTIVE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_GAUGE_COUNT">
+              <a class="permalink" href="#STATS_GAUGE_COUNT"><b><i
+                  >STATS_GAUGE_COUNT
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>75</b> of file
+            <b>include/ascii-chat/stats/stats.h</b>.
+          </p>
+          <pre>75              {
+76   STATS_GAUGE_CONNECTIONS_ACTIVE,
+77   STATS_GAUGE_SESSIONS_ACTIVE,
+78   STATS_GAUGE_PARTICIPANTS_ACTIVE,
+79   STATS_GAUGE_VIDEO_QUEUE_DEPTH,
+80   STATS_GAUGE_AUDIO_BUFFERED_SAMPLES,
+81   STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE,
+82   STATS_GAUGE_HTTP_STREAMS_ACTIVE,
+83   STATS_GAUGE_COUNT
+84 } stats_gauge_id_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">enum <b>stats_record_kind_t</b></h2>
+          <p class="Pp">
+            #include &lt;<b>include/ascii-chat/stats/stats.h</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            <b>Enumerator</b>
+            <br />
+          </p>
+          <dl class="Bl-tag">
+            <dt id="STATS_RECORD_COUNTER">
+              <a class="permalink" href="#STATS_RECORD_COUNTER"><b><i
+                  >STATS_RECORD_COUNTER
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_RECORD_GAUGE">
+              <a class="permalink" href="#STATS_RECORD_GAUGE"><b><i
+                  >STATS_RECORD_GAUGE
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+            <dt id="STATS_RECORD_DURATION">
+              <a class="permalink" href="#STATS_RECORD_DURATION"><b><i
+                  >STATS_RECORD_DURATION
+                  </i></b></a>
+            </dt>
+            <dd></dd>
+          </dl>
+          <p class="Pp">
+            Definition at line <b>160</b> of file
+            <b>include/ascii-chat/stats/stats.h</b>.
+          </p>
+          <pre>160              {
+161   STATS_RECORD_COUNTER,
+162   STATS_RECORD_GAUGE,
+163   STATS_RECORD_DURATION
+164 } stats_record_kind_t;</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Function_Documentation">
+          <a class="permalink" href="#Function_Documentation"
+          >Function Documentation</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_counter_add_(">
+            <a class="permalink" href="#void_stats_counter_add_("
+            >void stats_counter_add (<b>stats_scope_t</b> * scope, <b
+              >stats_counter_id_t</b> id,
+              <b>uint64_t</b> amount)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/stats/stats.c</b>&gt;<b>Thread-safe recording
+              with no module allocations. Platform mutex diagnostics may
+              initialize per-thread storage on first use in debug builds. NULL,
+              invalid IDs, and unsupported metrics are ignored. Counters and
+              duration totals wrap at UINT64_MAX; samplers rebaseline on
+              observed decreases. Durations measure attempts (including
+              failures); successful operations are counted separately. A gauge's
+              producer owns its current value.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>131</b> of file
+            <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>132                                         {
+133   if (scope &amp;&amp; (unsigned)id &lt; STATS_COUNTER_COUNT &amp;&amp;
+134       scope-&gt;capabilities.counters[id]) {
+135     atomic_fetch_add_u64_impl(&amp;scope-&gt;counters[id], amount);
+136     if (scope-&gt;observer)
+137       scope-&gt;observer(STATS_RECORD_COUNTER, id, amount,
+138                       scope-&gt;observer_context);
+139   }
+140 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>stats_scope::capabilities</b>,
+            <b>stats_capabilities_t::counters</b>, <b>stats_scope::counters</b>,
+            <b>stats_scope::observer</b>, <b>stats_scope::observer_context</b>,
+            <b>STATS_COUNTER_COUNT</b>, and <b>STATS_RECORD_COUNTER</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_handle_acds_packet()</b>,
+            <b>acip_send_session_joined()</b>, <b
+            >client_video_render_thread()</b>,
+            <b>database_session_cleanup_expired()</b>,
+            <b>database_session_update_host()</b>, <b>h265_decode()</b>,
+            <b>h265_encode()</b>, <b>h265_encoder_flush()</b>,
+            <b>http_request_cancel()</b>, <b>http_response_finish()</b>,
+            <b>http_server_authorize()</b>, <b>http_server_dispatch_http3()</b>,
+            <b>mcp_dispatch()</b>, <b>mcp_error()</b>,
+            <b>packet_decode_frame_data_malloc()</b>,
+            <b>packet_decode_frame_data_workspace()</b>, <b
+            >rate_limiter_check()</b>,
+            <b>session_display_encode_frame()</b>, <b
+            >stats_runtime_packet()</b>,
+            <b>video_frame_commit()</b>, and <b>video_rgb_decode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            const <b>stats_descriptor_t</b> * stats_counter_descriptor (<b
+            >stats_counter_id_t</b> id)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/stats/descriptors.c</b>&gt;<b>Static metadata;
+              NULL for an invalid ID. Names are stable, lowercase
+              identifiers.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>169</b> of file <b>descriptors.c</b>.
+          </p>
+          <pre>169                                                                           {
+170   return (unsigned)id &lt; STATS_COUNTER_COUNT ? &amp;counter_descriptors[id] : NULL;
+171 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>STATS_COUNTER_COUNT</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            const <b>stats_descriptor_t</b> * stats_duration_descriptor (<b
+            >stats_duration_id_t</b> id)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/stats/descriptors.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>177</b> of file <b>descriptors.c</b>.
+          </p>
+          <pre>177                                                                             {
+178   return (unsigned)id &lt; STATS_DURATION_COUNT ? &amp;duration_descriptors[id] : NULL;
+179 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>STATS_DURATION_COUNT</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_duration_record_(">
+            <a class="permalink" href="#void_stats_duration_record_("
+            >void stats_duration_record (<b>stats_scope_t</b> * scope,
+              <b>stats_duration_id_t</b> id, <b>uint64_t</b> elapsed_ns)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/stats.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>179</b> of file
+            <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>180                                                 {
+181   if (!scope || (unsigned)id &gt;= STATS_DURATION_COUNT ||
+182       !scope-&gt;capabilities.durations[id])
+183     return;
+184   stats_duration_shard_t *shard = duration_shard(scope);
+185   if (shard) {
+186     stats_duration_cell_t *cell = &amp;shard-&gt;durations[id];
+187     uint64_t sequence = atomic_load(&amp;cell-&gt;sequence);
+188     atomic_store(&amp;cell-&gt;sequence, duration_add(sequence, 1));
+189     uint64_t observations = atomic_load(&amp;cell-&gt;observations);
+190     if (!observations || elapsed_ns &lt; atomic_load(&amp;cell-&gt;min_ns))
+191       atomic_store(&amp;cell-&gt;min_ns, elapsed_ns);
+192     if (elapsed_ns &gt; atomic_load(&amp;cell-&gt;max_ns))
+193       atomic_store(&amp;cell-&gt;max_ns, elapsed_ns);
+194     atomic_store(&amp;cell-&gt;last_ns, elapsed_ns);
+195     atomic_store(&amp;cell-&gt;recorded_ns, time_get_ns());
+196     atomic_store(&amp;cell-&gt;observations, duration_add(observations, 1));
+197     atomic_store(&amp;cell-&gt;total_ns,
+198                  duration_add(atomic_load(&amp;cell-&gt;total_ns), elapsed_ns));
+199     atomic_store(&amp;cell-&gt;sequence, duration_add(sequence, 2));
+200     if (scope-&gt;observer)
+201       scope-&gt;observer(STATS_RECORD_DURATION, id, elapsed_ns,
+202                       scope-&gt;observer_context);
+203     return;
+204   }
+205   // Unusually many lifetime producers retain the bounded, coherent fallback.
+206   if (mutex_lock(&amp;scope-&gt;duration_mutex) != 0)
+207     return;
+208   stats_duration_snapshot_t *duration = &amp;scope-&gt;durations[id];
+209   duration-&gt;last_ns = elapsed_ns;
+210   scope-&gt;duration_recorded_ns[id] = time_get_ns();
+211   if (!duration-&gt;observations || elapsed_ns &lt; duration-&gt;min_ns)
+212     duration-&gt;min_ns = elapsed_ns;
+213   if (elapsed_ns &gt; duration-&gt;max_ns)
+214     duration-&gt;max_ns = elapsed_ns;
+215   duration-&gt;observations = duration_add(duration-&gt;observations, 1);
+216   duration-&gt;total_ns = duration_add(duration-&gt;total_ns, elapsed_ns);
+217   mutex_unlock(&amp;scope-&gt;duration_mutex);
+218   if (scope-&gt;observer)
+219     scope-&gt;observer(STATS_RECORD_DURATION, id, elapsed_ns,
+220                     scope-&gt;observer_context);
+221 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>stats_scope::capabilities</b>,
+            <b>stats_scope::duration_mutex</b>,
+            <b>stats_scope::duration_recorded_ns</b>,
+            <b>stats_capabilities_t::durations</b>,
+            <b>stats_duration_shard_t::durations</b>, <b
+            >stats_scope::durations</b>,
+            <b>stats_duration_cell_t::last_ns</b>,
+            <b>stats_duration_snapshot_t::last_ns</b>,
+            <b>stats_duration_cell_t::max_ns</b>,
+            <b>stats_duration_snapshot_t::max_ns</b>,
+            <b>stats_duration_cell_t::min_ns</b>,
+            <b>stats_duration_snapshot_t::min_ns</b>,
+            <b>stats_duration_cell_t::observations</b>,
+            <b>stats_duration_snapshot_t::observations</b>,
+            <b>stats_scope::observer</b>, <b>stats_scope::observer_context</b>,
+            <b>stats_duration_cell_t::recorded_ns</b>,
+            <b>stats_duration_cell_t::sequence</b>, <b>STATS_DURATION_COUNT</b>,
+            <b>STATS_RECORD_DURATION</b>, <b
+            >stats_duration_cell_t::total_ns</b>, and
+            <b>stats_duration_snapshot_t::total_ns</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_handle_acds_packet()</b>,
+            <b>client_audio_render_thread()</b>, <b
+            >client_video_render_thread()</b>,
+            <b>h265_decode()</b>, <b>h265_encode()</b>, <b
+            >h265_encoder_flush()</b>,
+            <b>http_server_dispatch_http3()</b>,
+            <b>packet_decode_frame_data_malloc()</b>,
+            <b>packet_decode_frame_data_workspace()</b>,
+            <b>server_connection_pong_received()</b>,
+            <b>session_display_encode_frame()</b>, <b
+            >session_host_render_audio()</b>, and <b>video_rgb_decode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            const <b>stats_descriptor_t</b> * stats_gauge_descriptor (<b
+            >stats_gauge_id_t</b> id)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/stats/descriptors.c</b>&gt;<b></b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>173</b> of file <b>descriptors.c</b>.
+          </p>
+          <pre>173                                                                       {
+174   return (unsigned)id &lt; STATS_GAUGE_COUNT ? &amp;gauge_descriptors[id] : NULL;
+175 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>STATS_GAUGE_COUNT</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_gauge_set_(">
+            <a class="permalink" href="#void_stats_gauge_set_("
+            >void stats_gauge_set (<b>stats_scope_t</b> * scope, <b
+              >stats_gauge_id_t</b> id,
+              <b>uint64_t</b> value)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/stats.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>142</b> of file
+            <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>143                                      {
+144   if (scope &amp;&amp; (unsigned)id &lt; STATS_GAUGE_COUNT &amp;&amp;
+145       scope-&gt;capabilities.gauges[id]) {
+146     atomic_store_u64_impl(&amp;scope-&gt;gauges[id], value);
+147     if (scope-&gt;observer)
+148       scope-&gt;observer(STATS_RECORD_GAUGE, id, value, scope-&gt;observer_context);
+149   }
+150 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>stats_scope::capabilities</b>,
+            <b>stats_capabilities_t::gauges</b>, <b>stats_scope::gauges</b>,
+            <b>stats_scope::observer</b>, <b>stats_scope::observer_context</b>,
+            <b>STATS_GAUGE_COUNT</b>, and <b>STATS_RECORD_GAUGE</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>database_stats_snapshot()</b>,
+            <b>http_server_dispatch_http3()</b>, <b
+            >stats_runtime_peer_close()</b>, and
+            <b>stats_runtime_peer_open()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="bool_stats_runtime_active_(void_)">
+            <a class="permalink" href="#bool_stats_runtime_active_(void_)"
+            >bool stats_runtime_active (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>101</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>101                                 {
+102   return atomic_load_bool_impl(&amp;g_active) &amp;&amp;
+103          (ui_controller_interactive_screen() == UI_SCREEN_STATS ||
+104           (ui_controller_interactive_screen() == UI_SCREEN_HELP &amp;&amp;
+105            keyboard_help_previous_interactive() == UI_SCREEN_STATS));
+106 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>keyboard_help_previous_interactive()</b>,
+            <b>ui_controller_interactive_screen()</b>, <b>UI_SCREEN_HELP</b>,
+            and
+            <b>UI_SCREEN_STATS</b>.
+          </p>
+          <p class="Pp">Referenced by <b>stats_runtime_toggle()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_stats_runtime_connection_state_(const_char_*_state)"
+          >
+            <a
+              class="permalink"
+              href="#void_stats_runtime_connection_state_(const_char_*_state)"
+            >void stats_runtime_connection_state (const char * state)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>152</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>152                                                        {
+153   if (!g_scope)
+154     return;
+155   mutex_lock(&amp;g_provider_mutex);
+156   snprintf(g_state, sizeof(g_state), &quot;%s&quot;, state);
+157   mutex_unlock(&amp;g_provider_mutex);
+158 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+        </section>
+        <section class="Ss">
+          <h2
+            class="Ss"
+            id="void_stats_runtime_media_(unsigned_width,_unsigned_height,_double_position,_double_duration)"
+          >
+            <a
+              class="permalink"
+              href="#void_stats_runtime_media_(unsigned_width,_unsigned_height,_double_position,_double_duration)"
+            >void stats_runtime_media (unsigned width, unsigned height, double
+              position, double duration)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>81</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>82                                           {
+83   if (!g_scope)
+84     return;
+85   atomic_store_u64_impl(&amp;g_media_width, width);
+86   atomic_store_u64_impl(&amp;g_media_height, height);
+87   atomic_store_u64_impl(&amp;g_media_position,
+88                         isfinite(position) &amp;&amp; position &gt;= 0 &amp;&amp; position &lt; 1e12
+89                             ? (uint64_t)(position * 1000) + 1
+90                             : 0);
+91   atomic_store_u64_impl(&amp;g_media_duration,
+92                         isfinite(duration) &amp;&amp; duration &gt; 0 &amp;&amp; duration &lt; 1e12
+93                             ? (uint64_t)(duration * 1000) + 1
+94                             : 0);
+95 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>height</b>, and <b>width</b>.</p>
+          <p class="Pp">Referenced by <b>stats_runtime_start()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_runtime_packet_(">
+            <a class="permalink" href="#void_stats_runtime_packet_("
+            >void stats_runtime_packet (<b>stats_peer_t</b> * peer, unsigned
+              type, size_t payload_bytes, bool sent, bool success)</a>
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/stats/runtime.c</b>&gt;<b>Application packet
+              boundary, after decryption on receive. Header bytes are included
+              internally.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>214</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>215                                                                          {
+216   if (success) {
+217     ascii_otel_metric(sent ? ASCII_OTEL_METRIC_NET_TX_SIZE
+218                            : ASCII_OTEL_METRIC_NET_RX_SIZE,
+219                       (double)payload_bytes);
+220   }
+221   if (sent &amp;&amp; type == PACKET_TYPE_ERROR_MESSAGE)
+222     stats_counter_add(g_scope, STATS_COUNTER_REQUEST_FAILURES, 1);
+223   stats_scope_t *scopes[] = {g_scope, peer ? peer-&gt;scope : NULL};
+224   for (unsigned i = 0; i &lt; 2; ++i) {
+225     if (!success) {
+226       stats_counter_add(
+227           scopes[i],
+228           sent ? STATS_COUNTER_SEND_ERRORS : STATS_COUNTER_RECEIVE_ERRORS, 1);
+229       continue;
+230     }
+231     stats_counter_add(
+232         scopes[i],
+233         sent ? STATS_COUNTER_PACKETS_SENT : STATS_COUNTER_PACKETS_RECEIVED, 1);
+234     stats_counter_add(scopes[i],
+235                       sent ? STATS_COUNTER_BYTES_SENT
+236                            : STATS_COUNTER_BYTES_RECEIVED,
+237                       sizeof(packet_header_t) + payload_bytes);
+238     if (type == PACKET_TYPE_ASCII_FRAME || type == PACKET_TYPE_IMAGE_FRAME ||
+239         type == PACKET_TYPE_IMAGE_FRAME_H265 ||
+240         type == PACKET_TYPE_IMAGE_FRAME_H264)
+241       stats_counter_add(
+242           scopes[i],
+243           sent ? STATS_COUNTER_FRAMES_SENT : STATS_COUNTER_FRAMES_RECEIVED, 1);
+244   }
+245 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_metric()</b>,
+            <b>PACKET_TYPE_ASCII_FRAME</b>, <b>PACKET_TYPE_ERROR_MESSAGE</b>,
+            <b>PACKET_TYPE_IMAGE_FRAME</b>, <b>PACKET_TYPE_IMAGE_FRAME_H264</b>,
+            <b>PACKET_TYPE_IMAGE_FRAME_H265</b>, <b>stats_peer::scope</b>,
+            <b>stats_counter_add()</b>, <b>STATS_COUNTER_BYTES_RECEIVED</b>,
+            <b>STATS_COUNTER_BYTES_SENT</b>, <b
+            >STATS_COUNTER_FRAMES_RECEIVED</b>,
+            <b>STATS_COUNTER_FRAMES_SENT</b>, <b
+            >STATS_COUNTER_PACKETS_RECEIVED</b>,
+            <b>STATS_COUNTER_PACKETS_SENT</b>, <b
+            >STATS_COUNTER_RECEIVE_ERRORS</b>,
+            <b>STATS_COUNTER_REQUEST_FAILURES</b>, and
+            <b>STATS_COUNTER_SEND_ERRORS</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_handle_acds_packet()</b>,
+            <b>acip_handle_client_packet()</b>, <b
+            >acip_handle_server_packet()</b>, and
+            <b>packet_send_via_transportv()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_runtime_peer_close_(">
+            <a class="permalink" href="#void_stats_runtime_peer_close_("
+            >void stats_runtime_peer_close (<b>stats_peer_t</b> * peer)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>199</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>199                                                   {
+200   if (!peer)
+201     return;
+202   mutex_lock(&amp;g_peers_mutex);
+203   for (unsigned i = 0; i &lt; STATS_PEER_CAPACITY; ++i)
+204     if (g_peers[i] == peer)
+205       g_peers[i] = NULL;
+206   --g_peer_count;
+207   stats_gauge_set(g_scope, STATS_GAUGE_CONNECTIONS_ACTIVE, g_peer_count);
+208   mutex_unlock(&amp;g_peers_mutex);
+209   stats_sampler_destroy(peer-&gt;sampler);
+210   stats_scope_destroy(peer-&gt;scope);
+211   SAFE_FREE(peer);
+212 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>SAFE_FREE</b>, <b>stats_peer::sampler</b>,
+            <b>stats_peer::scope</b>, <b>STATS_GAUGE_CONNECTIONS_ACTIVE</b>,
+            <b>stats_gauge_set()</b>, <b>STATS_PEER_CAPACITY</b>,
+            <b>stats_sampler_destroy()</b>, and <b>stats_scope_destroy()</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_transport_destroy()</b>, and
+            <b>acip_websocket_client_transport_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>stats_peer_t</b> * stats_runtime_peer_open (const char *
+            transport)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>170</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>170                                                              {
+171   if (!g_scope)
+172     return NULL;
+173   stats_peer_t *peer = SAFE_CALLOC(1, sizeof(*peer), stats_peer_t *);
+174   if (!peer)
+175     return NULL;
+176   stats_capabilities_t caps = network_capabilities();
+177   stats_sampler_config_t config = {NS_PER_SEC_INT, 250 * NS_PER_MS_INT};
+178   if (stats_scope_create(&amp;caps, &amp;peer-&gt;scope) != ASCIICHAT_OK ||
+179       stats_sampler_create(&amp;config, &amp;peer-&gt;sampler) != ASCIICHAT_OK) {
+180     stats_scope_destroy(peer-&gt;scope);
+181     SAFE_FREE(peer);
+182     return NULL;
+183   }
+184   snprintf(peer-&gt;transport, sizeof(peer-&gt;transport), &quot;%s&quot;, transport);
+185   mutex_lock(&amp;g_peers_mutex);
+186   peer-&gt;id = ++g_peer_id;
+187   ++g_peer_count;
+188   stats_gauge_set(g_scope, STATS_GAUGE_CONNECTIONS_ACTIVE, g_peer_count);
+189   for (unsigned i = 0; i &lt; STATS_PEER_CAPACITY; ++i) {
+190     if (!g_peers[i]) {
+191       g_peers[i] = peer;
+192       break;
+193     }
+194   }
+195   mutex_unlock(&amp;g_peers_mutex);
+196   return peer;
+197 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>stats_peer::id</b>,
+            <b>NS_PER_MS_INT</b>, <b>NS_PER_SEC_INT</b>, <b>SAFE_CALLOC</b>,
+            <b>SAFE_FREE</b>, <b>stats_peer::sampler</b>, <b
+            >stats_peer::scope</b>,
+            <b>STATS_GAUGE_CONNECTIONS_ACTIVE</b>, <b>stats_gauge_set()</b>,
+            <b>STATS_PEER_CAPACITY</b>, <b>stats_sampler_create()</b>,
+            <b>stats_scope_create()</b>, <b>stats_scope_destroy()</b>, and
+            <b>stats_peer::transport</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>acip_async_tcp_transport_create()</b>,
+            <b>acip_tcp_transport_create()</b>,
+            <b>acip_websocket_client_transport_create()</b>, and
+            <b>acip_websocket_server_transport_create()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>stats_scope_t</b> * stats_runtime_peer_scope (<b>stats_peer_t</b>
+            * peer)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>98</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>98                                                             {
+99   return peer ? peer-&gt;scope : NULL;
+100 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>stats_peer::scope</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss"><b>stats_scope_t</b> * stats_runtime_scope (void )</h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>97</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>97 { return g_scope; }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            Referenced by <b>acip_handle_acds_packet()</b>,
+            <b>acip_send_session_joined()</b>, <b
+            >client_audio_render_thread()</b>,
+            <b>client_video_render_thread()</b>,
+            <b>database_session_cleanup_expired()</b>,
+            <b>database_session_update_host()</b>, <b
+            >database_stats_snapshot()</b>,
+            <b>h265_decode()</b>, <b>h265_encode()</b>, <b
+            >h265_encoder_flush()</b>,
+            <b>http_request_cancel()</b>, <b>http_response_finish()</b>,
+            <b>http_server_authorize()</b>, <b>http_server_dispatch_http3()</b>,
+            <b>mcp_dispatch()</b>, <b>mcp_error()</b>,
+            <b>packet_decode_frame_data_malloc()</b>,
+            <b>packet_decode_frame_data_workspace()</b>, <b
+            >rate_limiter_check()</b>,
+            <b>server_connection_pong_received()</b>,
+            <b>session_display_encode_frame()</b>, <b
+            >session_host_render_audio()</b>,
+            <b>update_server_stats()</b>, <b>video_frame_commit()</b>, and
+            <b>video_rgb_decode()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_runtime_set_provider_(">
+            <a class="permalink" href="#void_stats_runtime_set_provider_("
+            >void stats_runtime_set_provider (<b>stats_provider_fn</b> provider,
+              void * data)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>143</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>143                                                                         {
+144   if (!g_scope)
+145     return;
+146   mutex_lock(&amp;g_provider_mutex);
+147   g_provider = provider;
+148   g_provider_data = data;
+149   mutex_unlock(&amp;g_provider_mutex);
+150 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">Referenced by <b>mcp_server_main()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> stats_runtime_start (const char * mode,
+            unsigned interval_seconds)
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>614</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>615                                                                  {
+616   if (!mode)
+617     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing statistics mode&quot;);
+618   if (g_started)
+619     return ASCIICHAT_OK;
+620   bool mcp = strcmp(mode, &quot;mcp-server&quot;) == 0;
+621   stats_capabilities_t caps = network_capabilities();
+622   bool mirror = strcmp(mode, &quot;mirror&quot;) == 0,
+623        acds = strcmp(mode, &quot;discovery-service&quot;) == 0;
+624   if (mirror)
+625     memset(&amp;caps, 0, sizeof(caps));
+626   if (!acds) {
+627     for (int i = 0; i &lt;= STATS_COUNTER_FRAMES_DROPPED; ++i)
+628       caps.counters[i] = true;
+629     caps.counters[STATS_COUNTER_FRAMES_ENQUEUED] =
+630         caps.counters[STATS_COUNTER_QUEUE_DROPS] = true;
+631     caps.counters[STATS_COUNTER_AUDIO_UNDERRUNS] =
+632         caps.counters[STATS_COUNTER_AUDIO_OVERRUNS] = GET_OPTION(audio_enabled);
+633     for (int i = 0; i &lt;= STATS_DURATION_TERMINAL_WRITE; ++i)
+634       caps.durations[i] = true;
+635     caps.gauges[STATS_GAUGE_AUDIO_BUFFERED_SAMPLES] = GET_OPTION(audio_enabled);
+636     caps.durations[STATS_DURATION_AUDIO_MIX] =
+637         GET_OPTION(audio_enabled) &amp;&amp; !mirror;
+638     if (mirror) {
+639       caps.counters[STATS_COUNTER_FRAMES_ENCODED] =
+640           caps.counters[STATS_COUNTER_FRAMES_DECODED] = false;
+641       caps.durations[STATS_DURATION_ENCODE] =
+642           caps.durations[STATS_DURATION_DECODE] = false;
+643     }
+644   } else {
+645     caps.counters[STATS_COUNTER_FRAMES_SENT] =
+646         caps.counters[STATS_COUNTER_FRAMES_RECEIVED] = false;
+647     for (int i = STATS_COUNTER_SESSION_CREATES;
+648          i &lt;= STATS_COUNTER_HOST_MIGRATIONS; ++i)
+649       caps.counters[i] = true;
+650     caps.counters[STATS_COUNTER_MIGRATION_FAILURES] = true;
+651     caps.durations[STATS_DURATION_REQUEST] = true;
+652     caps.gauges[STATS_GAUGE_SESSIONS_ACTIVE] =
+653         caps.gauges[STATS_GAUGE_PARTICIPANTS_ACTIVE] = true;
+654   }
+655   if (strcmp(mode, &quot;discovery&quot;) == 0)
+656     caps.counters[STATS_COUNTER_MIGRATION_FAILURES] = true;
+657   caps.gauges[STATS_GAUGE_VIDEO_QUEUE_DEPTH] = strcmp(mode, &quot;server&quot;) == 0;
+658   if (GET_OPTION(render_file)[0]) {
+659     caps.counters[STATS_COUNTER_RECORDING_FRAMES] = true;
+660     caps.durations[STATS_DURATION_RECORDING] = true;
+661   }
+662   if (!mirror) {
+663     caps.counters[STATS_COUNTER_RATE_LIMIT_REJECTIONS] = true;
+664     caps.durations[STATS_DURATION_RTT] = !acds;
+665     caps.counters[STATS_COUNTER_RECONNECTS] = !acds;
+666     caps.counters[STATS_COUNTER_HOST_MIGRATIONS] = true;
+667     caps.gauges[STATS_GAUGE_CONNECTIONS_ACTIVE] = true;
+668     caps.durations[STATS_DURATION_CONNECTION_SETUP] = !acds;
+669   }
+670   if (mcp) {
+671     memset(&amp;caps, 0, sizeof(caps));
+672     for (unsigned i = STATS_COUNTER_MCP_REQUESTS;
+673          i &lt;= STATS_COUNTER_MCP_HTTP_RESPONSES; i++)
+674       caps.counters[i] = true;
+675     for (unsigned i = STATS_COUNTER_HTTP_REQUESTS;
+676          i &lt;= STATS_COUNTER_HTTP_BYTES_SENT; i++)
+677       caps.counters[i] = true;
+678     caps.gauges[STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE] = true;
+679     caps.gauges[STATS_GAUGE_HTTP_STREAMS_ACTIVE] = true;
+680     caps.durations[STATS_DURATION_MCP_RENDER] = true;
+681     caps.durations[STATS_DURATION_HTTP_REQUEST] = true;
+682   }
+683   asciichat_error_t result = stats_scope_create(&amp;caps, &amp;g_scope);
+684   if (result != ASCIICHAT_OK)
+685     return result;
+686   ascii_otel_stats_attach(g_scope);
+687   stats_sampler_config_t config = {NS_PER_SEC_INT, 250 * NS_PER_MS_INT};
+688   result = stats_sampler_create(&amp;config, &amp;g_sampler);
+689   if (result != ASCIICHAT_OK)
+690     goto fail_scope;
+691   if (mutex_init(&amp;g_peers_mutex, &quot;stats_peers&quot;) != 0) {
+692     result = SET_ERRNO(ERROR_THREAD, &quot;Cannot initialize stats peer mutex&quot;);
+693     goto fail_sampler;
+694   }
+695   if (mutex_init(&amp;g_provider_mutex, &quot;stats_provider&quot;) != 0) {
+696     result = SET_ERRNO(ERROR_THREAD, &quot;Cannot initialize stats provider mutex&quot;);
+697     goto fail_peers;
+698   }
+699   g_peer_count = g_peer_id = 0;
+700   memset(g_peers, 0, sizeof(g_peers));
+701   g_state[0] = 0;
+702   stats_runtime_media(0, 0, -1, -1);
+703   snprintf(g_mode, sizeof(g_mode), &quot;%s&quot;, mode);
+704   g_interval = interval_seconds;
+705   g_fd = platform_isatty(STDOUT_FILENO) ? STDOUT_FILENO : STDERR_FILENO;
+706   // Mirror mode has no statistics-screen interaction.  Avoid installing the
+707   // console reader there so shutdown cannot leave the worker inside a UI
+708   // input path while the mirror tears down its display.
+709   g_keyboard = !mirror &amp;&amp;
+710                (!mcp || !strcmp(GET_OPTION(mcp_transport), &quot;http&quot;)) &amp;&amp;
+711                platform_isatty(STDIN_FILENO) &amp;&amp; platform_isatty(g_fd) &amp;&amp;
+712                keyboard_init() == ASCIICHAT_OK;
+713   atomic_store_bool_impl(&amp;g_stop, false);
+714   atomic_store_bool_impl(&amp;g_active, false);
+715   atomic_store_bool_impl(&amp;g_onboarding_wait, false);
+716   g_started = true;
+717   bool server_like = strcmp(mode, &quot;server&quot;) == 0 ||
+718                      strcmp(mode, &quot;discovery-service&quot;) == 0 ||
+719                      (mcp &amp;&amp; !strcmp(GET_OPTION(mcp_transport), &quot;http&quot;));
+720   if (g_keyboard &amp;&amp; server_like &amp;&amp;
+721       ui_controller_start_terminal(g_fd) != ASCIICHAT_OK)
+722     LOG_ERRNO_IF_SET(&quot;Cannot start terminal presentation&quot;);
+723   if (platform_thread_create(&amp;g_worker, &quot;stats&quot;, stats_worker, NULL) == 0) {
+724     atomic_store_bool_impl(&amp;g_onboarding_wait, true);
+725     bool shown = show_first_use_instructions();
+726     while (shown &amp;&amp; ui_controller_screen_live(UI_SCREEN_NOTICE) &amp;&amp;
+727            !shutdown_is_requested()) {
+728       ui_presentation_state_t state = ui_controller_state();
+729       if (state.screen == UI_SCREEN_NOTICE &amp;&amp; state.covered)
+730         break;
+731       platform_sleep_ms(10);
+732     }
+733     atomic_store_bool_impl(&amp;g_onboarding_wait, false);
+734     return ASCIICHAT_OK;
+735   }
+736   result = SET_ERRNO(ERROR_THREAD, &quot;Cannot start stats worker&quot;);
+737   g_started = false;
+738   if (g_keyboard)
+739     keyboard_destroy();
+740   mutex_destroy(&amp;g_provider_mutex);
+741 fail_peers:
+742   mutex_destroy(&amp;g_peers_mutex);
+743 fail_sampler:
+744   stats_sampler_destroy(g_sampler);
+745   g_sampler = NULL;
+746 fail_scope:
+747   stats_scope_destroy(g_scope);
+748   g_scope = NULL;
+749   return result;
+750 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ascii_otel_stats_attach()</b>, <b>ASCIICHAT_OK</b>,
+            <b>stats_capabilities_t::counters</b>,
+            <b>ui_presentation_state_t::covered</b>,
+            <b>stats_capabilities_t::durations</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_THREAD</b>, <b>stats_capabilities_t::gauges</b>, <b
+            >GET_OPTION</b>,
+            <b>keyboard_destroy()</b>, <b>LOG_ERRNO_IF_SET</b>, <b
+            >NS_PER_MS_INT</b>,
+            <b>NS_PER_SEC_INT</b>, <b>platform_isatty()</b>,
+            <b>ui_presentation_state_t::screen</b>, <b>SET_ERRNO</b>,
+            <b>shutdown_is_requested()</b>, <b>STATS_COUNTER_AUDIO_OVERRUNS</b>,
+            <b>STATS_COUNTER_AUDIO_UNDERRUNS</b>, <b
+            >STATS_COUNTER_FRAMES_DECODED</b>,
+            <b>STATS_COUNTER_FRAMES_DROPPED</b>, <b
+            >STATS_COUNTER_FRAMES_ENCODED</b>,
+            <b>STATS_COUNTER_FRAMES_ENQUEUED</b>, <b
+            >STATS_COUNTER_FRAMES_RECEIVED</b>,
+            <b>STATS_COUNTER_FRAMES_SENT</b>, <b
+            >STATS_COUNTER_HOST_MIGRATIONS</b>,
+            <b>STATS_COUNTER_HTTP_BYTES_SENT</b>, <b
+            >STATS_COUNTER_HTTP_REQUESTS</b>,
+            <b>STATS_COUNTER_MCP_HTTP_RESPONSES</b>, <b
+            >STATS_COUNTER_MCP_REQUESTS</b>,
+            <b>STATS_COUNTER_MIGRATION_FAILURES</b>, <b
+            >STATS_COUNTER_QUEUE_DROPS</b>,
+            <b>STATS_COUNTER_RATE_LIMIT_REJECTIONS</b>, <b
+            >STATS_COUNTER_RECONNECTS</b>,
+            <b>STATS_COUNTER_RECORDING_FRAMES</b>, <b
+            >STATS_COUNTER_SESSION_CREATES</b>,
+            <b>STATS_DURATION_AUDIO_MIX</b>, <b
+            >STATS_DURATION_CONNECTION_SETUP</b>,
+            <b>STATS_DURATION_DECODE</b>, <b>STATS_DURATION_ENCODE</b>,
+            <b>STATS_DURATION_HTTP_REQUEST</b>, <b
+            >STATS_DURATION_MCP_RENDER</b>,
+            <b>STATS_DURATION_RECORDING</b>, <b>STATS_DURATION_REQUEST</b>,
+            <b>STATS_DURATION_RTT</b>, <b>STATS_DURATION_TERMINAL_WRITE</b>,
+            <b>STATS_GAUGE_AUDIO_BUFFERED_SAMPLES</b>,
+            <b>STATS_GAUGE_CONNECTIONS_ACTIVE</b>,
+            <b>STATS_GAUGE_HTTP_CONNECTIONS_ACTIVE</b>,
+            <b>STATS_GAUGE_HTTP_STREAMS_ACTIVE</b>,
+            <b>STATS_GAUGE_PARTICIPANTS_ACTIVE</b>, <b
+            >STATS_GAUGE_SESSIONS_ACTIVE</b>,
+            <b>STATS_GAUGE_VIDEO_QUEUE_DEPTH</b>, <b>stats_runtime_media()</b>,
+            <b>stats_sampler_create()</b>, <b>stats_sampler_destroy()</b>,
+            <b>stats_scope_create()</b>, <b>stats_scope_destroy()</b>,
+            <b>ui_controller_screen_live()</b>, <b
+            >ui_controller_start_terminal()</b>,
+            <b>ui_controller_state()</b>, and <b>UI_SCREEN_NOTICE</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_runtime_stop_(void_)">
+            <a class="permalink" href="#void_stats_runtime_stop_(void_)"
+            >void stats_runtime_stop (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>752</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>752                               {
+753   if (!g_started)
+754     return;
+755   atomic_store_bool_impl(&amp;g_stop, true);
+756   thread_join(&amp;g_worker, NULL);
+757   ui_controller_shutdown();
+758   if (g_keyboard)
+759     keyboard_destroy();
+760   g_provider = NULL;
+761   g_provider_data = NULL;
+762   stats_sampler_destroy(g_sampler);
+763   stats_scope_destroy(g_scope);
+764   g_sampler = NULL;
+765   g_scope = NULL;
+766   mutex_destroy(&amp;g_provider_mutex);
+767   mutex_destroy(&amp;g_peers_mutex);
+768   g_started = false;
+769 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>keyboard_destroy()</b>,
+            <b>stats_sampler_destroy()</b>, <b>stats_scope_destroy()</b>, and
+            <b>ui_controller_shutdown()</b>.
+          </p>
+          <p class="Pp">Referenced by <b>asciichat_shared_destroy()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_runtime_toggle_(void_)">
+            <a class="permalink" href="#void_stats_runtime_toggle_(void_)"
+            >void stats_runtime_toggle (void )</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>108</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>108                                 {
+109   if (g_started &amp;&amp; g_keyboard) {
+110     bool active = !stats_runtime_active();
+111     atomic_store_bool_impl(&amp;g_active, active);
+112     ui_controller_select_interactive(active ? UI_SCREEN_STATS : -1);
+113     log_debug(&quot;Statistics TUI requested: %s&quot;, active ? &quot;open&quot; : &quot;closed&quot;);
+114   }
+115 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>log_debug</b>, <b>stats_runtime_active()</b>,
+            <b>ui_controller_select_interactive()</b>, and <b
+            >UI_SCREEN_STATS</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> stats_sampler_create (const
+            <b>stats_sampler_config_t</b> * config, <b>stats_sampler_t</b> **
+            out_sampler)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/stats/stats.c</b>&gt;<b>Bounded history:
+              ceil(window/resolution) must be in [1, 4096]. Both durations must
+              be nonzero and resolution &lt;= window. Each consumer owns its own
+              sampler; sampler operations are not thread-safe. All allocation
+              happens at creation.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>290</b> of file
+            <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>291                                                                       {
+292   if (!out_sampler)
+293     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing stats sampler output&quot;);
+294   *out_sampler = NULL;
+295   if (!config || !config-&gt;resolution_ns ||
+296       config-&gt;window_ns &lt; config-&gt;resolution_ns)
+297     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Invalid stats sampling interval&quot;);
+298   uint64_t slots = config-&gt;window_ns / config-&gt;resolution_ns +
+299                    (config-&gt;window_ns % config-&gt;resolution_ns != 0);
+300   if (slots &gt; 4096)
+301     return SET_ERRNO(ERROR_INVALID_PARAM,
+302                      &quot;Stats sampler exceeds 4096 history intervals&quot;);
+303   stats_sampler_t *sampler =
+304       SAFE_CALLOC(1, sizeof(*sampler), stats_sampler_t *);
+305   if (!sampler)
+306     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate stats sampler&quot;);
+307   sampler-&gt;capacity = (size_t)slots + 2;
+308   sampler-&gt;history = SAFE_CALLOC(sampler-&gt;capacity, sizeof(*sampler-&gt;history),
+309                                  stats_snapshot_t *);
+310   if (!sampler-&gt;history) {
+311     SAFE_FREE(sampler);
+312     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate stats history&quot;);
+313   }
+314   sampler-&gt;config = *config;
+315   *out_sampler = sampler;
+316   return ASCIICHAT_OK;
+317 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>stats_sampler::capacity</b>,
+            <b>stats_sampler::config</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_MEMORY</b>, <b>stats_sampler::history</b>,
+            <b>stats_sampler_config_t::resolution_ns</b>, <b>SAFE_CALLOC</b>,
+            <b>SAFE_FREE</b>, <b>SET_ERRNO</b>, and
+            <b>stats_sampler_config_t::window_ns</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>stats_runtime_peer_open()</b>, and
+            <b>stats_runtime_start()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_sampler_destroy_(">
+            <a class="permalink" href="#void_stats_sampler_destroy_("
+            >void stats_sampler_destroy (<b>stats_sampler_t</b> * sampler)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/stats.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>396</b> of file
+            <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>396                                                      {
+397   if (!sampler)
+398     return;
+399   SAFE_FREE(sampler-&gt;history);
+400   SAFE_FREE(sampler);
+401 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>stats_sampler::history</b>, and
+            <b>SAFE_FREE</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>stats_runtime_peer_close()</b>,
+            <b>stats_runtime_start()</b>, and <b>stats_runtime_stop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> stats_sampler_update (<b
+            >stats_sampler_t</b> * sampler, const <b>stats_snapshot_t</b> *
+            snapshot,
+            <b>stats_rates_t</b> * out_rates)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/stats/stats.c</b>&gt;<b>Samples must be supplied
+              regularly, even while idle. Rates use actual elapsed time from the
+              latest retained sample at/before the window boundary (or the
+              oldest available sample during warmup). Resolution controls
+              history retention, not calls. ready becomes true with a positive
+              interval; elapsed_ns exposes window warmup. Scope/capability
+              changes, nonincreasing timestamps, or decreasing totals reset the
+              baseline and return ready=false. Unsupported values are
+              zero/invalid; consult the snapshot capabilities to distinguish
+              unsupported counters from measured zero.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>339</b> of file
+            <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>341                                                                  {
+342   if (!sampler || !snapshot || !out_rates)
+343     return SET_ERRNO(ERROR_INVALID_PARAM,
+344                      &quot;Missing stats sampler, snapshot, or rates output&quot;);
+345   memset(out_rates, 0, sizeof(*out_rates));
+346   if (!sampler-&gt;count || stats_baseline_changed(&amp;sampler-&gt;latest, snapshot)) {
+347     sampler-&gt;head = 0;
+348     sampler-&gt;count = 1;
+349     sampler-&gt;history[0] = *snapshot;
+350     sampler-&gt;latest = *snapshot;
+351     return ASCIICHAT_OK;
+352   }
+353   uint64_t cutoff = snapshot-&gt;sampled_ns &gt; sampler-&gt;config.window_ns
+354                         ? snapshot-&gt;sampled_ns - sampler-&gt;config.window_ns
+355                         : 0;
+356   while (sampler-&gt;count &gt; 1) {
+357     size_t next = (sampler-&gt;head + 1) % sampler-&gt;capacity;
+358     if (sampler-&gt;history[next].sampled_ns &gt; cutoff)
+359       break;
+360     sampler-&gt;head = next;
+361     sampler-&gt;count--;
+362   }
+363   const stats_snapshot_t *baseline = &amp;sampler-&gt;history[sampler-&gt;head];
+364   out_rates-&gt;elapsed_ns = snapshot-&gt;sampled_ns - baseline-&gt;sampled_ns;
+365   out_rates-&gt;ready = true;
+366   for (size_t i = 0; i &lt; STATS_COUNTER_COUNT; ++i)
+367     if (snapshot-&gt;capabilities.counters[i])
+368       out_rates-&gt;counters_per_second[i] =
+369           (double)(snapshot-&gt;counters[i] - baseline-&gt;counters[i]) * 1e9 /
+370           (double)out_rates-&gt;elapsed_ns;
+371   for (size_t i = 0; i &lt; STATS_DURATION_COUNT; ++i) {
+372     uint64_t observations = snapshot-&gt;durations[i].observations -
+373                             baseline-&gt;durations[i].observations;
+374     if (snapshot-&gt;capabilities.durations[i] &amp;&amp; observations) {
+375       out_rates-&gt;duration_valid[i] = true;
+376       out_rates-&gt;duration_mean_ns[i] =
+377           (double)(snapshot-&gt;durations[i].total_ns -
+378                    baseline-&gt;durations[i].total_ns) /
+379           (double)observations;
+380     }
+381   }
+382   size_t tail = (sampler-&gt;head + sampler-&gt;count - 1) % sampler-&gt;capacity;
+383   if (snapshot-&gt;sampled_ns - sampler-&gt;history[tail].sampled_ns &gt;=
+384       sampler-&gt;config.resolution_ns) {
+385     size_t next = (tail + 1) % sampler-&gt;capacity;
+386     sampler-&gt;history[next] = *snapshot;
+387     if (sampler-&gt;count == sampler-&gt;capacity)
+388       sampler-&gt;head = (sampler-&gt;head + 1) % sampler-&gt;capacity;
+389     else
+390       sampler-&gt;count++;
+391   }
+392   sampler-&gt;latest = *snapshot;
+393   return ASCIICHAT_OK;
+394 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>,
+            <b>stats_snapshot_t::capabilities</b>, <b
+            >stats_sampler::capacity</b>,
+            <b>stats_sampler::config</b>, <b>stats_sampler::count</b>,
+            <b>stats_capabilities_t::counters</b>, <b
+            >stats_snapshot_t::counters</b>,
+            <b>stats_rates_t::counters_per_second</b>,
+            <b>stats_rates_t::duration_mean_ns</b>,
+            <b>stats_rates_t::duration_valid</b>,
+            <b>stats_capabilities_t::durations</b>, <b
+            >stats_snapshot_t::durations</b>,
+            <b>stats_rates_t::elapsed_ns</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>stats_sampler::head</b>, <b>stats_sampler::history</b>,
+            <b>stats_sampler::latest</b>,
+            <b>stats_duration_snapshot_t::observations</b>, <b
+            >stats_rates_t::ready</b>,
+            <b>stats_sampler_config_t::resolution_ns</b>,
+            <b>stats_snapshot_t::sampled_ns</b>, <b>SET_ERRNO</b>,
+            <b>STATS_COUNTER_COUNT</b>, <b>STATS_DURATION_COUNT</b>,
+            <b>stats_duration_snapshot_t::total_ns</b>, and
+            <b>stats_sampler_config_t::window_ns</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> stats_scope_create (const
+            <b>stats_capabilities_t</b> * capabilities, <b>stats_scope_t</b> **
+            out_scope)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/stats/stats.c</b>&gt;<b>Copies capabilities.
+              Create before workers start; destroy after all users join. No
+              reset or automatic parent aggregation. New sessions should get new
+              scopes.</b>
+          </p>
+          <p class="Pp">
+            Definition at line <b>87</b> of file <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>88                                                                 {
+89   if (!out_scope)
+90     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing stats scope output&quot;);
+91   *out_scope = NULL;
+92   if (!capabilities)
+93     return SET_ERRNO(ERROR_INVALID_PARAM, &quot;Missing stats capabilities&quot;);
+94   stats_scope_t *scope = SAFE_CALLOC(1, sizeof(*scope), stats_scope_t *);
+95   if (!scope)
+96     return SET_ERRNO(ERROR_MEMORY, &quot;Cannot allocate stats scope&quot;);
+97   if (mutex_init(&amp;scope-&gt;snapshot_mutex, &quot;stats_snapshot&quot;) != 0) {
+98     SAFE_FREE(scope);
+99     return SET_ERRNO(ERROR_THREAD, &quot;Cannot initialize stats snapshot mutex&quot;);
+100   }
+101   if (mutex_init(&amp;scope-&gt;duration_mutex, &quot;stats_duration&quot;) != 0) {
+102     mutex_destroy(&amp;scope-&gt;snapshot_mutex);
+103     SAFE_FREE(scope);
+104     return SET_ERRNO(ERROR_THREAD, &quot;Cannot initialize stats duration mutex&quot;);
+105   }
+106   scope-&gt;capabilities = *capabilities;
+107   // Bypass debug atomic instrumentation so recording never recursively collects
+108   // or allocates.
+109   scope-&gt;id = atomic_fetch_add_u64_impl(&amp;next_scope_id, 1) + 1;
+110   scope-&gt;started_ns = time_get_ns();
+111   *out_scope = scope;
+112   return ASCIICHAT_OK;
+113 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>stats_scope::capabilities</b>,
+            <b>stats_scope::duration_mutex</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_MEMORY</b>, <b>ERROR_THREAD</b>, <b>stats_scope::id</b>,
+            <b>SAFE_CALLOC</b>, <b>SAFE_FREE</b>, <b>SET_ERRNO</b>,
+            <b>stats_scope::snapshot_mutex</b>, and <b
+            >stats_scope::started_ns</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>stats_runtime_peer_open()</b>, and
+            <b>stats_runtime_start()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_scope_destroy_(">
+            <a class="permalink" href="#void_stats_scope_destroy_("
+            >void stats_scope_destroy (<b>stats_scope_t</b> * scope)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/stats.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>115</b> of file
+            <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>115                                                {
+116   if (!scope)
+117     return;
+118   mutex_destroy(&amp;scope-&gt;duration_mutex);
+119   mutex_destroy(&amp;scope-&gt;snapshot_mutex);
+120   SAFE_FREE(scope);
+121 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>stats_scope::duration_mutex</b>, <b>SAFE_FREE</b>, and
+            <b>stats_scope::snapshot_mutex</b>.
+          </p>
+          <p class="Pp">
+            Referenced by <b>stats_runtime_peer_close()</b>,
+            <b>stats_runtime_peer_open()</b>, <b>stats_runtime_start()</b>, and
+            <b>stats_runtime_stop()</b>.
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_scope_set_observer_(">
+            <a class="permalink" href="#void_stats_scope_set_observer_("
+            >void stats_scope_set_observer (<b>stats_scope_t</b> * scope,
+              <b>stats_observer_fn</b> observer, void * context)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/stats.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>123</b> of file
+            <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>124                                              {
+125   if (scope) {
+126     scope-&gt;observer = observer;
+127     scope-&gt;observer_context = context;
+128   }
+129 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>stats_scope::observer</b>, and
+            <b>stats_scope::observer_context</b>.
+          </p>
+          <p class="Pp">Referenced by <b>ascii_otel_stats_attach()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss">
+            <b>asciichat_error_t</b> stats_scope_snapshot (const
+            <b>stats_scope_t</b> * scope, <b>stats_snapshot_t</b> * out)
+          </h2>
+          <p class="Pp">
+            #include &lt;<b>lib/stats/stats.c</b>&gt;<b>Owned value copy.
+              Concurrent snapshots are serialized. Each duration tuple is</b>
+          </p>
+          <p class="Pp"></p>
+          <p class="Pp">
+            stats rates is intentionally a small, concrete record. Fields such
+            as ready, elapsed_ns give callers the identity and current value
+            they need. It is normally borrowed from, or owned by, the
+            surrounding subsystem&#x2014;not independently managed. coherent,
+            but independent metrics need not describe one atomic application
+            event. Empty durations have observations/min/max/last/total equal to
+            zero.
+          </p>
+          <p class="Pp">
+            Definition at line <b>223</b> of file
+            <b>lib/stats/stats.c</b>.
+          </p>
+          <pre>224                                                               {
+225   if (!scope || !out)
+226     return SET_ERRNO(ERROR_INVALID_PARAM,
+227                      &quot;Missing stats scope or snapshot output&quot;);
+228   // Logical constness: collection is unchanged; only snapshot synchronization
+229   // is mutable.
+230   stats_scope_t *mutable_scope = (stats_scope_t *)scope;
+231   if (mutex_lock(&amp;mutable_scope-&gt;snapshot_mutex) != 0)
+232     return SET_ERRNO(ERROR_THREAD, &quot;Cannot lock stats snapshot&quot;);
+233   memset(out, 0, sizeof(*out));
+234   out-&gt;scope_id = scope-&gt;id;
+235   out-&gt;started_ns = scope-&gt;started_ns;
+236   out-&gt;capabilities = scope-&gt;capabilities;
+237   for (size_t i = 0; i &lt; STATS_COUNTER_COUNT; ++i)
+238     out-&gt;counters[i] = atomic_load_u64_impl(&amp;scope-&gt;counters[i]);
+239   for (size_t i = 0; i &lt; STATS_GAUGE_COUNT; ++i)
+240     out-&gt;gauges[i] = atomic_load_u64_impl(&amp;scope-&gt;gauges[i]);
+241   if (mutex_lock(&amp;mutable_scope-&gt;duration_mutex) != 0) {
+242     mutex_unlock(&amp;mutable_scope-&gt;snapshot_mutex);
+243     return SET_ERRNO(ERROR_THREAD, &quot;Cannot lock stats durations&quot;);
+244   }
+245   memcpy(out-&gt;durations, scope-&gt;durations, sizeof(out-&gt;durations));
+246   uint64_t recorded_ns[STATS_DURATION_COUNT];
+247   memcpy(recorded_ns, scope-&gt;duration_recorded_ns, sizeof(recorded_ns));
+248   mutex_unlock(&amp;mutable_scope-&gt;duration_mutex);
+249   for (size_t i = 0; i &lt; STATS_DURATION_SHARDS; ++i) {
+250     if (!atomic_load(&amp;scope-&gt;shards[i].owner))
+251       continue;
+252     for (size_t id = 0; id &lt; STATS_DURATION_COUNT; ++id) {
+253       const stats_duration_cell_t *cell = &amp;scope-&gt;shards[i].durations[id];
+254       stats_duration_snapshot_t sample;
+255       uint64_t stamp, before;
+256       for (;;) {
+257         before = atomic_load(&amp;cell-&gt;sequence);
+258         if (before &amp; 1)
+259           continue;
+260         sample.observations = atomic_load(&amp;cell-&gt;observations);
+261         sample.total_ns = atomic_load(&amp;cell-&gt;total_ns);
+262         sample.min_ns = atomic_load(&amp;cell-&gt;min_ns);
+263         sample.max_ns = atomic_load(&amp;cell-&gt;max_ns);
+264         sample.last_ns = atomic_load(&amp;cell-&gt;last_ns);
+265         stamp = atomic_load(&amp;cell-&gt;recorded_ns);
+266         if (before == atomic_load(&amp;cell-&gt;sequence))
+267           break;
+268       }
+269       if (!sample.observations)
+270         continue;
+271       stats_duration_snapshot_t *total = &amp;out-&gt;durations[id];
+272       if (!total-&gt;observations || sample.min_ns &lt; total-&gt;min_ns)
+273         total-&gt;min_ns = sample.min_ns;
+274       if (sample.max_ns &gt; total-&gt;max_ns)
+275         total-&gt;max_ns = sample.max_ns;
+276       if (stamp &gt;= recorded_ns[id]) {
+277         recorded_ns[id] = stamp;
+278         total-&gt;last_ns = sample.last_ns;
+279       }
+280       total-&gt;observations =
+281           duration_add(total-&gt;observations, sample.observations);
+282       total-&gt;total_ns = duration_add(total-&gt;total_ns, sample.total_ns);
+283     }
+284   }
+285   out-&gt;sampled_ns = time_get_ns();
+286   mutex_unlock(&amp;mutable_scope-&gt;snapshot_mutex);
+287   return ASCIICHAT_OK;
+288 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">
+            References <b>ASCIICHAT_OK</b>, <b>stats_scope::capabilities</b>,
+            <b>stats_snapshot_t::capabilities</b>, <b>stats_scope::counters</b>,
+            <b>stats_snapshot_t::counters</b>, <b
+            >stats_scope::duration_mutex</b>,
+            <b>stats_scope::duration_recorded_ns</b>,
+            <b>stats_duration_shard_t::durations</b>, <b
+            >stats_scope::durations</b>,
+            <b>stats_snapshot_t::durations</b>, <b>ERROR_INVALID_PARAM</b>,
+            <b>ERROR_THREAD</b>, <b>stats_scope::gauges</b>,
+            <b>stats_snapshot_t::gauges</b>, <b>stats_scope::id</b>,
+            <b>stats_duration_cell_t::last_ns</b>,
+            <b>stats_duration_snapshot_t::last_ns</b>,
+            <b>stats_duration_cell_t::max_ns</b>,
+            <b>stats_duration_snapshot_t::max_ns</b>,
+            <b>stats_duration_cell_t::min_ns</b>,
+            <b>stats_duration_snapshot_t::min_ns</b>,
+            <b>stats_duration_cell_t::observations</b>,
+            <b>stats_duration_snapshot_t::observations</b>,
+            <b>stats_duration_shard_t::owner</b>,
+            <b>stats_duration_cell_t::recorded_ns</b>,
+            <b>stats_snapshot_t::sampled_ns</b>, <b
+            >stats_snapshot_t::scope_id</b>,
+            <b>stats_duration_cell_t::sequence</b>, <b>SET_ERRNO</b>,
+            <b>stats_scope::shards</b>, <b>stats_scope::snapshot_mutex</b>,
+            <b>stats_scope::started_ns</b>, <b>stats_snapshot_t::started_ns</b>,
+            <b>STATS_COUNTER_COUNT</b>, <b>STATS_DURATION_COUNT</b>,
+            <b>STATS_DURATION_SHARDS</b>, <b>STATS_GAUGE_COUNT</b>,
+            <b>stats_duration_cell_t::total_ns</b>, and
+            <b>stats_duration_snapshot_t::total_ns</b>.
+          </p>
+          <p class="Pp">Referenced by <b>update_server_stats()</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_view_add_(">
+            <a class="permalink" href="#void_stats_view_add_("
+            >void stats_view_add (<b>stats_view_t</b> * view, const char *
+              format, ...)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>129</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>129                                                                  {
+130   va_list args;
+131   va_start(args, format);
+132   stats_view_vadd(view, false, format, args);
+133   va_end(args);
+134 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>args</b>.</p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="void_stats_view_add_header_(">
+            <a class="permalink" href="#void_stats_view_add_header_("
+            >void stats_view_add_header (<b>stats_view_t</b> * view, const char
+              * format, ...)</a>
+          </h2>
+          <p class="Pp">#include &lt;<b>lib/stats/runtime.c</b>&gt;<b></b></p>
+          <p class="Pp">
+            Definition at line <b>136</b> of file <b>runtime.c</b>.
+          </p>
+          <pre>136                                                                         {
+137   va_list args;
+138   va_start(args, format);
+139   stats_view_vadd(view, true, format, args);
+140   va_end(args);
+141 }</pre>
+          <pre></pre>
+          <p class="Pp"></p>
+          <p class="Pp">References <b>args</b>.</p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

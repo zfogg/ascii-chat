@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+  <!-- This is an automatically generated file.  Do not edit.
+   -*- nroff -*-
+ -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+    table.head, table.foot { width: 100%; }
+    td.head-rtitle, td.foot-os { text-align: right; }
+    td.head-vol { text-align: center; }
+    .Nd, .Bf, .Op { display: inline; }
+    .Pa, .Ad { font-style: italic; }
+    .Ms { font-weight: bold; }
+    .Bl-diag > dt { font-weight: bold; }
+    code.Nm, .Fl, .Cm, .Ic, code.In, .Fd, .Fn, .Cd { font-weight: bold;
+      font-family: inherit; }
+    </style>
+    <title>agent.h(3)</title>
+  </head>
+  <body>
+    <table class="head">
+      <tr>
+        <td class="head-ltitle">agent.h(3)</td>
+        <td class="head-vol">Library Functions Manual</td>
+        <td class="head-rtitle">agent.h(3)</td>
+      </tr>
+    </table>
+    <div class="manual-text">
+      <section class="Sh">
+        <h1 class="Sh" id="NAME"><a class="permalink" href="#NAME">NAME</a></h1>
+        <p class="Pp">agent.h</p>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="SYNOPSIS">
+          <a class="permalink" href="#SYNOPSIS">SYNOPSIS</a>
+        </h1>
+        <section class="Ss">
+          <h2 class="Ss" id="Typedefs">
+            <a class="permalink" href="#Typedefs">Typedefs</a>
+          </h2>
+          <br />
+          <p class="Pp">
+            typedef struct <b>gpg_agent</b> <b>gpg_agent_t</b>
+            <br />
+            Opaque handle to an active gpg-agent Assuan connection.
+            <br />
+          </p>
+        </section>
+        <section class="Ss">
+          <h2 class="Ss" id="Functions">
+            <a class="permalink" href="#Functions">Functions</a>
+          </h2>
+          <p class="Pp"><b>GPG Agent Connection Management</b></p>
+          <p class="Pp">
+            <br />
+            <br />
+            <b>gpg_agent_t</b> * <b>gpg_agent_connect</b> (void)
+            <br />
+            Connect to gpg-agent. <b>gpg_agent_t</b> * <b
+            >gpg_agent_connect_or_launch</b>
+            (void)
+            <br />
+            Connect to gpg-agent, launching it on demand if not running. void
+            <b>gpg_agent_disconnect</b> (<b>gpg_agent_t</b> *agent)
+            <br />
+            Disconnect from gpg-agent. bool <b>gpg_agent_is_available</b> (void)
+            <br />
+            Check if GPG agent is available.
+            <br />
+            <br />
+          </p>
+          <p class="Pp"><b>GPG Agent Signing Operations</b></p>
+          <p class="Pp">
+            <br />
+            <br />
+            <b>asciichat_error_t</b> <b>gpg_agent_sign</b> (<b>gpg_agent_t</b>
+            *agent, const char *keygrip, const <b>uint8_t</b> *message, size_t
+            message_len,
+            <b>uint8_t</b> *signature_out, size_t *signature_len_out)
+            <br />
+            Sign a message using GPG agent. <b>asciichat_error_t</b>
+            <b>gpg_parse_ed25519_sig_sexp</b> (const <b>uint8_t</b> *data,
+            size_t len,
+            <b>uint8_t</b> sig_out[<b>ED25519_SIGNATURE_SIZE</b>])
+            <br />
+            Parse a canonical/advanced S-expression Ed25519 signature from
+            gpg-agent. bool
+            <b>gpg_agent_has_key</b> (const char *keygrip)
+            <br />
+            Check whether gpg-agent holds the private key for a keygrip.
+            <br />
+            <br />
+          </p>
+        </section>
+      </section>
+      <section class="Sh">
+        <h1 class="Sh" id="Author">
+          <a class="permalink" href="#Author">Author</a>
+        </h1>
+        <p class="Pp">Zachary Fogg &lt;me@zfo.gg&gt;</p>
+      </section>
+    </div>
+    <table class="foot">
+      <tr>
+        <td class="foot-date">Version 0.17.49</td>
+        <td class="foot-os">ascii-chat</td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -353,19 +353,33 @@ static bool config_validate_value(const flags_context_t *context,
                                   const flags_option_spec_t *option,
                                   void *user_data, char *error,
                                   size_t error_size) {
+  const asciichat_mode_t detected_mode =
+      user_data ? *(const asciichat_mode_t *)user_data : MODE_INVALID;
   const registry_entry_t *entry = option->user_data;
-  if (entry->validate_fn && user_data) {
-    const asciichat_errno_scope_t scope = errno_checkpoint();
-    if (!entry->validate_fn(user_data)) {
-      asciichat_error_context_t err_ctx;
-      if (errno_peek_since(scope, &err_ctx) && err_ctx.context_message[0])
-        safe_snprintf(error, error_size, "%s", err_ctx.context_message);
-      else
-        safe_snprintf(error, error_size, "invalid value for '%s'",
-                      option->config_key);
-      errno_scope_end(scope, ASCIICHAT_ERRNO_DISMISSED);
+  if (detected_mode == MODE_MCP_SERVER && entry->type == OPTION_TYPE_STRING &&
+      entry->parse_fn &&
+      (entry->offset == offsetof(options_t, address) ||
+       entry->offset == offsetof(options_t, address6))) {
+    void *storage = flags_context_storage(context);
+    if (!storage)
+      return false;
+    char *field_ptr = (char *)storage + entry->offset;
+    char value_copy[OPTIONS_BUFF_SIZE];
+    SAFE_STRNCPY(value_copy, field_ptr, sizeof(value_copy));
+    const char *text = value_copy;
+    if (entry->offset == offsetof(options_t, address) &&
+        strcmp(text, "localhost") == 0)
+      text = "127.0.0.1";
+    char *callback_error = NULL;
+    bool valid = entry->parse_fn(text, field_ptr, &callback_error);
+    if (!valid) {
+      safe_snprintf(error, error_size, "'%s' %s", option->config_key,
+                    callback_error ? callback_error : "is invalid");
+      free(callback_error);
       return false;
     }
+    free(callback_error);
+    return true;
   }
   if (entry->type != OPTION_TYPE_INT)
     return true;
@@ -432,7 +446,7 @@ asciichat_error_t config_load_and_apply(asciichat_mode_t detected_mode,
   char validation_error[OPTIONS_BUFF_SIZE] = {0};
   if (loaded && strict)
     loaded =
-        flags_validate_explicit(context, config_validate_value, opts,
+        flags_validate_explicit(context, config_validate_value, &detected_mode,
                                 validation_error, sizeof(validation_error));
   if (!opts->mcp_transport[0])
     SAFE_STRNCPY(opts->mcp_transport, previous_transport,
