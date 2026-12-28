@@ -128,21 +128,17 @@ def main():
         ("list-webcams", "action_list_webcams", "action_list_webcams"),
         ("list-microphones", "action_list_microphones", "action_list_microphones"),
         ("list-speakers", "action_list_speakers", "action_list_speakers"),
-        (
-            "show-capabilities",
-            "action_show_capabilities",
-            "action_show_capabilities_immediate",
-        ),
+        ("show-capabilities", "action_show_capabilities", None),
         ("check-update", "action_check_update", "action_check_update_immediate"),
     ]:
         assert (
             callback(name.encode(), False)
             == c.cast(getattr(lib, normal), c.c_void_p).value
         )
-        assert (
-            callback(name.encode(), True)
-            == c.cast(getattr(lib, early), c.c_void_p).value
+        expected_early = (
+            None if early is None else c.cast(getattr(lib, early), c.c_void_p).value
         )
+        assert callback(name.encode(), True) == expected_early
         print(f"PASS action dispatch: {name}")
     assert callback(b"help", True) is None
     assert callback(None, False) is None
