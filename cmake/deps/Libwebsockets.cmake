@@ -155,6 +155,7 @@ function(asciichat_build_libwebsockets)
   endif()
   set(LWS_WITH_SOCKS5 OFF)
   set(LWS_WITHOUT_DAEMONIZE ON)
+  set(LWS_WITH_SPAWN OFF)
   set(LWS_IPV6 ON)
   set(_lws_patch
       "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/patch-libwebsockets-cmake.cmake"
