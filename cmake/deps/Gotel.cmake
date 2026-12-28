@@ -16,7 +16,7 @@ else()
   set(_asciichat_gotel_repo "${CMAKE_SOURCE_DIR}")
 endif()
 asciichat_cached_source_copy(_asciichat_gotel_source "${_asciichat_gotel_repo}/deps/ascii-chat-deps/gotel" gotel)
-set(_asciichat_sequel_revision 27a13152f69de7ac004e1485c85669f88be5160e)
+set(_asciichat_sequel_revision 9c8059871931b43c14903981e11579a36969b816)
 string(SUBSTRING "${_asciichat_sequel_revision}" 0 12 _asciichat_sequel_revision_short)
 
 # Keep telemetry and its generated OTLP/Sequel build graph in one persistent
