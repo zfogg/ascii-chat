@@ -21,12 +21,18 @@ else()
   set(DEPENDENCY_CACHE_DEFER_TARGET_CONFIGURATION ON)
   include(
     "${CMAKE_CURRENT_LIST_DIR}/../../deps/cmake-utils/DependencyCache.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/../../deps/raplace/cmake/Raplace.cmake")
+  set(RAPLACE_MIN_VERSION "0.2.0")
+  if(ASCIICHAT_RAPLACE_EXECUTABLE)
+    set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_EXECUTABLE}")
+  endif()
   if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
     set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
   endif()
-  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/utils/CachedRaplace.cmake")
-  asciichat_prepare_cached_raplace(ASCIICHAT_RAPLACE_HOST
-                                   "${DEPENDENCY_CACHE_SOURCE_DIR}")
+  if(DEFINED ASCIICHAT_USE_INSTALLED_RAPLACE)
+    set(RAPLACE_USE_INSTALLED "${ASCIICHAT_USE_INSTALLED_RAPLACE}")
+  endif()
+  raplace_prepare_host(ASCIICHAT_RAPLACE_HOST)
   set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_HOST}")
   include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/install/Version.cmake")
   version_detect()
@@ -567,8 +573,9 @@ target_compile_definitions(
   wasm-common
   PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 
-# Enable Emscripten's pthread support
-target_compile_options(wasm-common PRIVATE -pthread)
+# Enable Emscripten's pthread and WASM SIMD support across all shared renderers
+target_compile_options(wasm-common PRIVATE -pthread -msimd128
+                                           "$<$<CONFIG:Release>:-O3>")
 # Suppress regparm attribute errors from system pthread.h in Emscripten builds
 target_compile_options(wasm-common PRIVATE -Wno-error -Qunused-arguments)
 target_link_options(
@@ -623,7 +630,8 @@ target_compile_features(mirror-web PRIVATE cxx_std_17)
 target_compile_definitions(mirror-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
 
 # Enable Emscripten's pthread support and SIMD for video processing
-target_compile_options(mirror-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
+target_compile_options(mirror-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1
+                                          "$<$<CONFIG:Release>:-O3>")
 target_link_options(
   mirror-web
   PRIVATE
@@ -780,7 +788,7 @@ target_link_options(
     -sUSE_WEBGL2=1
     -sFULL_ES2=1
     -sGL_ENABLE_GET_PROC_ADDRESS=1
-    -sASSERTIONS=1
+    "$<$<NOT:$<CONFIG:Release>>:-sASSERTIONS=1>"
     -msimd128
     -O3
     ${ASCII_WEB_MEMORY_PACKING}
@@ -807,7 +815,7 @@ target_link_options(
     -sUSE_WEBGL2=1
     -sFULL_ES2=1
     -sGL_ENABLE_GET_PROC_ADDRESS=1
-    -sASSERTIONS=1
+    "$<$<NOT:$<CONFIG:Release>>:-sASSERTIONS=1>"
     -msimd128
     -O3
     ${ASCII_WEB_MEMORY_PACKING}
@@ -821,7 +829,8 @@ add_executable(crypto-web ${CMAKE_CURRENT_SOURCE_DIR}/bindings/key_parser.cpp
                ${LIB_ROOT}/network/browser/client.c ${LIB_SRC_CLIENT_CRYPTO})
 target_compile_features(crypto-web PRIVATE cxx_std_17)
 target_compile_definitions(crypto-web PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
-target_compile_options(crypto-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
+target_compile_options(crypto-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1
+                                          "$<$<CONFIG:Release>:-O3>")
 target_link_libraries(
   crypto-web
   PRIVATE
@@ -926,7 +935,8 @@ target_compile_features(renderer-web PRIVATE cxx_std_17)
 target_compile_definitions(
   renderer-web
   PRIVATE __EMSCRIPTEN__ EMSCRIPTEN_BUILD=1)
-target_compile_options(renderer-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1)
+target_compile_options(renderer-web PRIVATE -pthread -msimd128 -sUSE_FREETYPE=1
+                                            "$<$<CONFIG:Release>:-O3>")
 target_link_libraries(
   renderer-web
   PRIVATE
@@ -962,7 +972,7 @@ target_link_options(
     -sINITIAL_MEMORY=32MB
     -sMAXIMUM_MEMORY=128MB
     -sSTACK_SIZE=2097152
-    -sASSERTIONS=1
+    "$<$<NOT:$<CONFIG:Release>>:-sASSERTIONS=1>"
     -msimd128
     -O3
     ${ASCII_WEB_MEMORY_PACKING}

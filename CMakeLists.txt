@@ -30,6 +30,7 @@ include(${CMAKE_SOURCE_DIR}/deps/cmake-utils/DependencyCache.cmake)
 if(NOT ASCIICHAT_FORMAT_ONLY)
   include("${CMAKE_SOURCE_DIR}/cmake/init/SubmoduleCheck.cmake")
   include("${CMAKE_SOURCE_DIR}/deps/raplace/cmake/Raplace.cmake")
+  set(RAPLACE_MIN_VERSION "0.2.0")
   set(ASCIICHAT_RAPLACE_EXECUTABLE ""
       CACHE FILEPATH "Path to a prebuilt host Raplace executable")
   if(ASCIICHAT_RAPLACE_EXECUTABLE)
@@ -38,8 +39,10 @@ if(NOT ASCIICHAT_FORMAT_ONLY)
   if(ASCIICHAT_CARGO_EXECUTABLE AND NOT RAPLACE_CARGO_EXECUTABLE)
     set(RAPLACE_CARGO_EXECUTABLE "${ASCIICHAT_CARGO_EXECUTABLE}")
   endif()
-  include("${CMAKE_SOURCE_DIR}/cmake/utils/CachedRaplace.cmake")
-  asciichat_prepare_cached_raplace(ASCIICHAT_RAPLACE_HOST "${CMAKE_SOURCE_DIR}")
+  if(DEFINED ASCIICHAT_USE_INSTALLED_RAPLACE)
+    set(RAPLACE_USE_INSTALLED "${ASCIICHAT_USE_INSTALLED_RAPLACE}")
+  endif()
+  raplace_prepare_host(ASCIICHAT_RAPLACE_HOST)
   set(RAPLACE_EXECUTABLE "${ASCIICHAT_RAPLACE_HOST}")
   set(_raplace_verify)
   if(ASCIICHAT_RAPLACE_VERIFY_CONTENT OR DEFINED ENV{CI})
@@ -545,23 +548,18 @@ foreach(_package_manager HOMEBREW SCOOP AUR)
   endif()
 endforeach()
 
-set(RECAST_TOOL_ROOT "${CMAKE_SOURCE_DIR}/deps/recast"
-    CACHE PATH "Recast source tree")
-include("${CMAKE_SOURCE_DIR}/deps/recast/Recast.cmake")
-if(RECAST_BACKEND STREQUAL "NATIVE")
-  # Recast is always a host-side tool. Build it through the shared host-tools
-  # provider for both glibc and musl; never add its executable to the target
-  # build graph.
-  include("${CMAKE_SOURCE_DIR}/cmake/dependencies/Recast.cmake")
+include("${CMAKE_SOURCE_DIR}/deps/recast/cmake/RecastHost.cmake")
+set(RECAST_MIN_VERSION "0.2.0")
+if(DEFINED ASCIICHAT_USE_INSTALLED_RECAST)
+  set(RECAST_USE_INSTALLED "${ASCIICHAT_USE_INSTALLED_RECAST}")
 endif()
-# Native recast_targets() calls must use the target dependency. The pinned
-# Recast.cmake rejects a non-existent RECAST_NATIVE_BINARY during configure,
-# even though the ExternalProject will create that file before compilation.
-if(TARGET recast-native AND NOT TARGET recast)
-  set(_asciichat_recast_native_binary "${RECAST_NATIVE_BINARY}")
-  set(RECAST_NATIVE_BINARY "" CACHE FILEPATH "Recast host executable" FORCE)
-  add_executable(recast ALIAS recast-native)
+if(ASCIICHAT_LLVM_DEV_ROOT)
+  set(RECAST_LLVM_DEV_ROOT "${ASCIICHAT_LLVM_DEV_ROOT}")
+elseif(DEFINED ENV{ASCIICHAT_LLVM_DEV_ROOT}
+       AND NOT "$ENV{ASCIICHAT_LLVM_DEV_ROOT}" STREQUAL "")
+  set(RECAST_LLVM_DEV_ROOT "$ENV{ASCIICHAT_LLVM_DEV_ROOT}")
 endif()
+recast_prepare_host(BINARY_VARIABLE _asciichat_recast_native_binary)
 include(${CMAKE_SOURCE_DIR}/cmake/tooling/Panic.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/tooling/Query.cmake)
 ascii_panic_prepare()
@@ -685,61 +683,10 @@ if(BUILD_WEB)
     if(DEFINED _asciichat_recast_native_binary)
       set(_asciichat_wasm_recast_binary "${_asciichat_recast_native_binary}")
     endif()
-    # The WASM child validates RECAST_NATIVE_BINARY during its own
-    # configure. Build the host tool in an independent CMake tree: the
-    # parent has not generated its Ninja build files yet at this point.
+    # The WASM child validates RECAST_NATIVE_BINARY during its own configure.
     if(NOT EXISTS "${_asciichat_wasm_recast_binary}")
-      find_program(_asciichat_host_cxx NAMES clang++ c++ g++ REQUIRED)
-      set(_asciichat_wasm_recast_host_build
-          "${DEPENDENCY_CACHE_BUILD_DIR}/recast-wasm-host")
-      execute_process(
-        COMMAND
-          "${CMAKE_COMMAND}"
-          -S
-          "${CMAKE_SOURCE_DIR}/deps/recast"
-          -B
-          "${_asciichat_wasm_recast_host_build}"
-          -G
-          "${CMAKE_GENERATOR}"
-          "-DCMAKE_CXX_COMPILER=${_asciichat_host_cxx}"
-          "-DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}"
-          "-DRECAST_DEPS_CACHE_DIR=${DEPENDENCY_CACHE_ROOT}"
-          "-DRECAST_LLVM_DEV_ROOT=${ASCIICHAT_LLVM_DEV_ROOT}"
-          -DRECAST_BUILD_DOCS=OFF
-          -DBUILD_TESTING=OFF
-        RESULT_VARIABLE _asciichat_recast_configure_result
-        OUTPUT_VARIABLE _asciichat_recast_configure_output
-        ERROR_VARIABLE _asciichat_recast_configure_error)
-      if(NOT _asciichat_recast_configure_result EQUAL 0)
-        message(
-          FATAL_ERROR
-            "Native Recast host configure failed before WASM configure:\n"
-            "${_asciichat_recast_configure_output}\n${_asciichat_recast_configure_error}"
-        )
-      endif()
-      execute_process(
-        COMMAND
-          "${CMAKE_COMMAND}"
-          --build
-          "${_asciichat_wasm_recast_host_build}"
-          --target
-          recast
-          --config
-          "${CMAKE_BUILD_TYPE}"
-        RESULT_VARIABLE _asciichat_recast_build_result
-        OUTPUT_VARIABLE _asciichat_recast_build_output
-        ERROR_VARIABLE _asciichat_recast_build_error)
-      set(_asciichat_wasm_recast_binary
-          "${_asciichat_wasm_recast_host_build}/bin/recast${CMAKE_EXECUTABLE_SUFFIX}"
-      )
-      if(NOT _asciichat_recast_build_result EQUAL 0
-         OR NOT EXISTS "${_asciichat_wasm_recast_binary}")
-        message(
-          FATAL_ERROR
-            "Native Recast host build failed before WASM configure:\n"
-            "${_asciichat_recast_build_output}\n${_asciichat_recast_build_error}"
-        )
-      endif()
+      recast_prepare_host(
+        BUILD_IMMEDIATELY BINARY_VARIABLE _asciichat_wasm_recast_binary)
     endif()
     set(WASM_CMAKE_ARGS
         -G
