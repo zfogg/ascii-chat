@@ -2,7 +2,7 @@
 	admin off
 }
 
-discovery.ascii-chat.com {
+discovery-service.ascii-chat.com {
 	handle /acds {
 		reverse_proxy https://discovery:27227 {
 			transport http {
@@ -11,12 +11,10 @@ discovery.ascii-chat.com {
 			}
 		}
 	}
+	handle /ring {
+		reverse_proxy http://ring:8080
+	}
 	handle /health {
 		respond 200
-	}
-	handle {
-		reverse_proxy https://ascii-chat-discovery.vercel.app {
-			header_up Host ascii-chat-discovery.vercel.app
-		}
 	}
 }

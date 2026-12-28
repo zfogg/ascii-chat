@@ -227,6 +227,25 @@ const registry_entry_t g_security_entries[] = {
      OPTION_MODE_DISCOVERY_SVC,
      {0},
      NULL},
+    {"require-client-verify",
+     '\0',
+     OPTION_TYPE_BOOL,
+     offsetof(options_t, require_client_verify),
+     OPT_REQUIRE_CLIENT_VERIFY_DEFAULT,
+     sizeof(bool),
+     "Reject discovery connections that do not prove server identity "
+     "verification",
+     "SECURITY",
+     NULL,
+     false,
+     "ASCII_CHAT_REQUIRE_CLIENT_VERIFY",
+     NULL,
+     NULL,
+     false,
+     false,
+     OPTION_MODE_DISCOVERY_SVC,
+     {0},
+     NULL},
 
     REGISTRY_TERMINATOR()};
 

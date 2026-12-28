@@ -47,9 +47,15 @@
     file_server
   }
 
-  # Rewrites: /, /mirror, /client, /discovery, /404
+  @call path /call-zach
+  header @call {
+    Cross-Origin-Resource-Policy cross-origin
+    Content-Security-Policy "frame-ancestors https://zfo.gg https://www.zfo.gg"
+  }
+
+  # Serve browser routes from the SPA entry point.
   @sparoutes {
-    path / /404 /mirror /client /discovery
+    path / /404 /mirror /client /discovery /call-zach
   }
   handle @sparoutes {
     rewrite * /index.html

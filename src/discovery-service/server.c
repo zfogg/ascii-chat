@@ -1112,6 +1112,8 @@ static asciichat_error_t acds_connection_open(network_connection_t *connection,
       .require_encryption = GET_OPTION(encrypt_enabled),
       .forbid_encryption = GET_OPTION(no_encrypt)};
   handshake->require_client_auth = server->config.require_client_identity;
+  handshake->require_client_server_verification =
+      server->config.require_client_verify;
   handshake->allow_unlisted_client_identity =
       server->config.require_client_identity;
   handshake->server_public_key.type = KEY_TYPE_ED25519;

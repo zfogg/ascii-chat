@@ -523,6 +523,13 @@ asciichat_error_t crypto_handshake_client_key_exchange(
       response_size += 1; // Just the length byte (0)
     }
 
+    bool include_server_verify_proof = ctx->verify_server_key &&
+                                       server_has_identity &&
+                                       ctx->crypto_ctx.key_exchange_complete;
+    if (include_server_verify_proof) {
+      response_size += AUTH_HMAC_SIZE;
+    }
+
     SAFE_MALLOC_DEFER_FREE(key_response, response_size, uint8_t *);
     defer(sodium_memzero(key_response, response_size));
     size_t offset = 0;
@@ -563,6 +570,26 @@ asciichat_error_t crypto_handshake_client_key_exchange(
       offset += gpg_key_id_len;
       log_debug("Including client GPG key ID in KEY_EXCHANGE_RESPONSE: %.*s",
                 gpg_key_id_len, gpg_key_ref);
+    }
+
+    // Prove to servers that require it that this client verified the server's
+    // identity key before proceeding with the handshake.
+    if (include_server_verify_proof) {
+      static const char kVerifyLabel[] =
+          "ascii-chat-server-identity-verified-v1";
+      crypto_auth_hmacsha256_state st;
+      crypto_auth_hmacsha256_init(&st, ctx->crypto_ctx.shared_key,
+                                  CRYPTO_SHARED_KEY_SIZE);
+      crypto_auth_hmacsha256_update(&st, (const unsigned char *)kVerifyLabel,
+                                    sizeof(kVerifyLabel) - 1);
+      crypto_auth_hmacsha256_update(&st, server_identity_key,
+                                    ED25519_PUBLIC_KEY_SIZE);
+      crypto_auth_hmacsha256_update(&st, server_ephemeral_key,
+                                    ctx->crypto_ctx.public_key_size);
+      crypto_auth_hmacsha256_final(&st, key_response + offset);
+      offset += AUTH_HMAC_SIZE;
+      log_debug("Including server identity verification proof in "
+                "KEY_EXCHANGE_RESPONSE");
     }
 
     result = packet_send_via_transport(transport,

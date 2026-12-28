@@ -1,0 +1,39 @@
+.call-preview {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.call-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid transparent;
+  pointer-events: none;
+}
+
+.call-preview[data-call-state="waiting"]::after {
+  border-color: #facc15;
+}
+.call-preview[data-call-state="error"]::after {
+  border-color: #ef4444;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .call-preview[data-call-state="answered"]::after {
+    border-color: #4ade80;
+    animation: call-outline 1.8s ease-out both;
+  }
+}
+
+@keyframes call-outline {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

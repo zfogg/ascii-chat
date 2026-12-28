@@ -19,11 +19,13 @@
  * ## Trust Model
  *
  * **Official ACDS Server (discovery-service.ascii-chat.com)**:
- * - Automatically trusts keys downloaded from
- * https://discovery-service.ascii-chat.com/key.pub or /key.gpg
- * - First connection: downloads and caches key
- * - Subsequent connections: uses cached key
- * - Key changes: requires user verification (prevents MITM attacks)
+ * - Automatically downloads BOTH SSH (/key.pub) and GPG (/key.gpg) public
+ *   keys from https://discovery.ascii-chat.com
+ * - Caches both keyfiles locally under ~/.config/ascii-chat/acds_keys/<host>/
+ * - Verifies the server identity against one of them (SSH preferred, GPG
+ *   fallback) and ensures both agree when both are available
+ * - On key/signature mismatch, instructs the user to delete the cached public
+ *   keys from the app data directory and exits
  *
  * **Third-Party ACDS Servers**:
  * - Requires explicit --discovery-service-key configuration
@@ -164,9 +166,22 @@ discovery_keys_load_file(const char *file_path,
  * @param path_size Size of output buffer
  * @return ASCIICHAT_OK on success, error code otherwise
  */
-asciichat_error_t discovery_keys_get_cache_path(const char *acds_server,
-                                                char *path_out,
-                                                size_t path_size);
+ASCIICHAT_API asciichat_error_t discovery_keys_get_cache_path(
+    const char *acds_server, char *path_out, size_t path_size);
+
+/**
+ * @brief Get cached GPG key path for ACDS server
+ *
+ * Returns the local cache path for a given ACDS server's GPG key.
+ * Path: ~/.config/ascii-chat/acds_keys/<hostname>/key.gpg
+ *
+ * @param acds_server ACDS server hostname
+ * @param path_out Output buffer for cache path
+ * @param path_size Size of output buffer
+ * @return ASCIICHAT_OK on success, error code otherwise
+ */
+ASCIICHAT_API asciichat_error_t discovery_keys_get_gpg_cache_path(
+    const char *acds_server, char *path_out, size_t path_size);
 
 /**
  * @brief Check if cached key exists and load it
