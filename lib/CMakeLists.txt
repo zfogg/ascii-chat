@@ -289,12 +289,10 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
     endforeach()
   endif()
 
-  # Musl builds expose libsodium headers through the generated dependency
-  # prefix. Every module includes common headers, which in turn include
-  # sodium.h, so the external project must finish installing its headers
-  # before any object-library source is compiled.
-  if(USE_MUSL AND DEFINED LIBSODIUM_BUILD_TARGET)
-    add_dependencies(${MODULE_NAME} ${LIBSODIUM_BUILD_TARGET})
+  # Source-built libsodium exposes headers through its staged prefix; ensure
+  # it installs before any object-library source including sodium.h compiles.
+  if(TARGET libsodium-build)
+    add_dependencies(${MODULE_NAME} libsodium-build)
   endif()
 
   # OBJECT libraries need PIC for linking into shared libraries
@@ -331,19 +329,12 @@ macro(create_ascii_chat_module MODULE_NAME MODULE_SRCS)
     set_target_properties(${MODULE_NAME} PROPERTIES UNITY_BUILD ON)
   endif()
 
-  # For musl builds with shared library, disable LTO to avoid TLS relocation
-  # issues
-  # (known LLVM limitation - issue #55909)
+  # Enable LTO when permitted (ASCIICHAT_ENABLE_IPO is already disabled for
+  # musl builds to avoid TPOFF32 TLS relocations).
   if(ASCIICHAT_ENABLE_IPO)
-    if(USE_MUSL)
-      set_property(
-        TARGET ${MODULE_NAME}
-        PROPERTY INTERPROCEDURAL_OPTIMIZATION FALSE)
-    else()
-      set_property(
-        TARGET ${MODULE_NAME}
-        PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
-    endif()
+    set_property(
+      TARGET ${MODULE_NAME}
+      PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
   endif()
 
   # Version dependency
@@ -589,18 +580,19 @@ create_ascii_chat_module(ascii-chat-video "${VIDEO_SRCS}")
 # before external FFmpeg headers are installed; keep this target's include
 # search path explicit instead of relying only on the project interface target.
 target_link_libraries(ascii-chat-video PRIVATE ffmpeg)
-if(USE_MUSL)
-  set(_musl_ffmpeg_include_dir
-      "${DEPENDENCY_CACHE_BUILD_DIR}/ffmpeg/install/include")
-  target_include_directories(
-    ascii-chat-video
-    BEFORE
-    PRIVATE "${_musl_ffmpeg_include_dir}")
-  # Defer copies source properties to transformed sources; target-only include
-  # directories are not present when defer parses the original compilation DB.
-  set_source_files_properties(
-    ${VIDEO_SRCS}
-    PROPERTIES INCLUDE_DIRECTORIES "${_musl_ffmpeg_include_dir}")
+if(TARGET ffmpeg-build)
+  get_target_property(_ffmpeg_include_dirs ffmpeg INTERFACE_INCLUDE_DIRECTORIES)
+  if(_ffmpeg_include_dirs)
+    target_include_directories(
+      ascii-chat-video
+      BEFORE
+      PRIVATE ${_ffmpeg_include_dirs})
+    # Defer copies source properties to transformed sources; target-only include
+    # directories are not present when defer parses the original compilation DB.
+    set_source_files_properties(
+      ${VIDEO_SRCS}
+      PROPERTIES INCLUDE_DIRECTORIES "${_ffmpeg_include_dirs}")
+  endif()
 endif()
 include(${CMAKE_SOURCE_DIR}/cmake/deps/FaceDetection.cmake)
 ascii_chat_add_face_detector(ascii-chat-video)
@@ -741,24 +733,12 @@ target_link_libraries(ascii-chat-logging PRIVATE OpenSSL::SSL libwebsockets)
 if(LIBWEBSOCKETS_BUILD_TARGET)
   add_dependencies(ascii-chat-discovery ${LIBWEBSOCKETS_BUILD_TARGET})
 endif()
-if(USE_MUSL)
+if(TARGET libexecinfo-build)
   add_dependencies(ascii-chat-runtime libexecinfo-build)
 endif()
 
 # yyjson - Fast JSON library for structured logging and JSON parsing
-
-# Add yyjson include directory
 target_link_libraries(ascii-chat-video PRIVATE yyjson)
-
-# Link yyjson library
-if(USE_MUSL)
-  if(DEFINED YYJSON_BUILD_TARGET)
-    add_dependencies(ascii-chat-runtime ${YYJSON_BUILD_TARGET})
-    add_dependencies(ascii-chat-video ${YYJSON_BUILD_TARGET})
-  endif()
-endif()
-
-# Link yyjson (required)
 target_link_libraries(ascii-chat-logging PRIVATE yyjson)
 
 # -----------------------------------------------------------------------------
@@ -997,16 +977,6 @@ if(BUILD_SHARED_LIBS AND NOT USE_MUSL)
   endif()
   if(ASCIICHAT_ENABLE_UNITY_BUILDS)
     set_target_properties(ascii-chat-shared PROPERTIES UNITY_BUILD ON)
-  endif()
-
-  # Disable LTO for musl builds BEFORE other properties - must come first
-  # LTO generates TPOFF32 relocations for TLS variables that cannot be used with
-  # -shared
-  # This is a known LLVM limitation (issue #55909) - LTO ignores TLS model flags
-  if(USE_MUSL)
-    set_target_properties(
-      ascii-chat-shared
-      PROPERTIES INTERPROCEDURAL_OPTIMIZATION FALSE)
   endif()
 
   set_target_properties(

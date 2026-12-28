@@ -7,7 +7,7 @@
 # Usage:
 #   pkg-config --cflags --libs --static ascii-chat-static
 
-prefix=@CMAKE_INSTALL_PREFIX@
+prefix=${pcfiledir}/../..
 exec_prefix=${prefix}
 libdir=${exec_prefix}/lib
 includedir=${prefix}/include

@@ -114,7 +114,6 @@ elseif(USE_MUSL OR PLATFORM_IOS)
     icu
     LANGUAGE
     CXX
-    USE_WRAPPER
     NO_DEFAULT_AUTOTOOLS_ARGS
     SOURCE_DIR
     "${_icu_source}"

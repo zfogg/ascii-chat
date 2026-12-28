@@ -40,7 +40,6 @@ file(MAKE_DIRECTORY "${SYSTEMD_PREFIX}/include")
 set(UTIL_LINUX_VERSION 2.40.4)
 asciichat_external_autotools_project(
   util-linux
-  USE_WRAPPER
   URL
   "https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-${UTIL_LINUX_VERSION}.tar.xz"
   URL_HASH
@@ -93,7 +92,6 @@ asciichat_external_prepare_env(
   _systemd_env
   LANGUAGE
   CXX
-  USE_WRAPPER
   INCLUDE_DIRS
   "${UTIL_LINUX_PREFIX}/include"
   LIB_DIRS

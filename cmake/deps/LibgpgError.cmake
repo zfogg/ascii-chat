@@ -81,7 +81,6 @@ if(
     libgpg-error
     IMPORTED_TARGET
     libgpg-error
-    USE_WRAPPER
     PASS_ENV_TO_BUILD
     URL
     "${_libgpg_error_url}"
@@ -101,7 +100,9 @@ if(
     ARCHIVES
     libgpg-error.a
     READY_FILES
-    include/gpg-error.h)
+    include/gpg-error.h
+    bin/gpgrt-config
+    lib/pkgconfig/gpg-error.pc)
 
   set(LIBGPG_ERROR_BUILD_TARGET libgpg-error-build)
   return()

@@ -50,7 +50,6 @@ function(_asciichat_ffmpeg_tls_project name url sha256)
     "${name}"
     TARGET_NAME
     "ffmpeg-${name}"
-    USE_WRAPPER
     URL
     "${url}"
     URL_HASH

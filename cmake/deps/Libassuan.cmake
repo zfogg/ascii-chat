@@ -101,7 +101,6 @@ if(
     libassuan
     IMPORTED_LINK_LIBRARIES
     libgpg-error
-    USE_WRAPPER
     PASS_ENV_TO_BUILD
     URL
     "${_libassuan_url}"
@@ -117,6 +116,8 @@ if(
     "${LIBGPG_ERROR_PREFIX}/lib"
     PKG_CONFIG_DIRS
     "${LIBGPG_ERROR_PREFIX}/lib/pkgconfig"
+    EXTRA_ENV
+    "GPGRT_CONFIG=${LIBGPG_ERROR_PREFIX}/bin/gpgrt-config"
     ${_libassuan_depends}
     CACHE_INPUTS
     "${_libassuan_script_id}"

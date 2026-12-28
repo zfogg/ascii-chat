@@ -32,8 +32,8 @@ if(NOT TARGET mimalloc AND NOT TARGET mimalloc-static)
       set(MI_LOCAL_DYNAMIC_TLS ON)
       set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
     endif()
-    asciichat_fetchcontent_declare(
-      asciichat_mimalloc
+    dependency_cache_declare(
+      mimalloc
       GIT_REPOSITORY
       https://github.com/microsoft/mimalloc.git
       GIT_TAG
@@ -41,19 +41,48 @@ if(NOT TARGET mimalloc AND NOT TARGET mimalloc-static)
       GIT_SHALLOW
       TRUE
       BINARY_DIR
-      "${ASCIICHAT_DEPS_CACHE_DIR}/build/mimalloc"
+      "${DEPENDENCY_CACHE_BUILD_DIR}/mimalloc"
       EXCLUDE_FROM_ALL)
-    fetchcontent_makeavailable(asciichat_mimalloc)
-    foreach(_target mimalloc-static mimalloc)
-      if(TARGET ${_target})
-        target_compile_options(${_target} PRIVATE -include errno.h)
-        if(UNIX)
-          target_compile_options(
-            ${_target}
-            PRIVATE -fPIC -ftls-model=global-dynamic)
-        endif()
-      endif()
-    endforeach()
+    fetchcontent_getproperties(mimalloc)
+    if(NOT mimalloc_POPULATED)
+      dependency_cache_populate(mimalloc)
+    endif()
+    set(MIMALLOC_CACHE_TRACK_ASAN "${MI_TRACK_ASAN}")
+    set(ASCIICHAT_CACHED_LIBRARY_SHARED "${BUILD_SHARED_LIBS}")
+    if(BUILD_SHARED_LIBS)
+      set(_mimalloc_cached_target mimalloc)
+      set(_mimalloc_cached_definition MI_SHARED_LIB)
+    else()
+      set(_mimalloc_cached_target mimalloc-static)
+      set(_mimalloc_cached_definition MI_STATIC_LIB)
+    endif()
+    include(
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
+    # Preserve the platform libraries upstream selects during configure.
+    set(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY ON)
+    asciichat_cached_child_library(
+      mimalloc
+      "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/mimalloc"
+      "${mimalloc_SOURCE_DIR}"
+      MIMALLOC_SOURCE_DIR
+      "${_mimalloc_cached_target}"
+      "${_mimalloc_cached_target}"
+      mimalloc
+      _mimalloc_child_binary)
+    unset(ASCIICHAT_CACHED_CHILD_CONFIGURE_EARLY)
+    unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+    include("${_mimalloc_child_binary}/mimalloc-link-libraries.cmake")
+    set_target_properties(
+      ${_mimalloc_cached_target}
+      PROPERTIES
+        ASCIICHAT_MIMALLOC_SOURCE_DIR "${mimalloc_SOURCE_DIR}"
+        INTERFACE_INCLUDE_DIRECTORIES "${mimalloc_SOURCE_DIR}/include"
+        INTERFACE_COMPILE_DEFINITIONS "${_mimalloc_cached_definition}")
+    if(MIMALLOC_CACHE_LINK_LIBRARIES)
+      target_link_libraries(
+        ${_mimalloc_cached_target}
+        INTERFACE ${MIMALLOC_CACHE_LINK_LIBRARIES})
+    endif()
   endfunction()
   asciichat_build_mimalloc()
 endif()

@@ -126,6 +126,15 @@ if(NOT PLATFORM_IOS AND NOT EMSCRIPTEN)
 endif()
 _asciichat_wrap_target(rnnoise rnnoise)
 
+if(NOT TARGET abseil)
+  add_library(abseil INTERFACE)
+  foreach(_absl_target IN ITEMS absl::base absl::strings absl::synchronization)
+    if(TARGET "${_absl_target}")
+      target_link_libraries(abseil INTERFACE "${_absl_target}")
+    endif()
+  endforeach()
+endif()
+
 # Export the namespaced spelling alongside the historical target names.  The
 # latter remain for compatibility with existing CMake consumers, while new
 # code can use the same stable namespace for every ascii-chat dependency.
@@ -183,20 +192,6 @@ foreach(
   endif()
 endforeach()
 
-if(NOT TARGET abseil)
-  add_library(abseil INTERFACE)
-  foreach(_absl_target IN ITEMS absl::base absl::strings absl::synchronization)
-    if(TARGET "${_absl_target}")
-      target_link_libraries(abseil INTERFACE "${_absl_target}")
-    endif()
-  endforeach()
-endif()
-
-if(NOT TARGET openssl)
-  add_library(openssl INTERFACE)
-  target_link_libraries(openssl INTERFACE OpenSSL::SSL OpenSSL::Crypto)
-endif()
-
 # The aggregate is also the transitive closure for the executable.  Keep these
 # module-owned targets here so static consumers cannot accidentally drop a
 # dependency merely because its old *_LIBRARIES variable was empty.
@@ -209,24 +204,19 @@ foreach(
   ffmpeg
   quic
   ngtcp2
-  ngtcp2
   ngtcp2_static
   ngtcp2_crypto_ossl_static
   nghttp3
-  nghttp3
   gotel
   gotel::gotel
-  gotel
   gotel-pcre2
   gotel-sqlite
-  utf8proc
   utf8proc
   libplatform-utf8proc
   libflags
   libflags::flags
   nghttp2
   nghttp2::nghttp2
-  nghttp2
   nghttp2_static
   vcpkg-nghttp2
   webrtc-aec3
@@ -244,17 +234,14 @@ foreach(
   bearssl
   sqlite3
   pcre2
+  zlib
   libsodium
   zstd
   portaudio
   opus
-  ffmpeg
-  mimalloc)
+  mimalloc
+  libexecinfo)
   if(TARGET "${_target}")
     target_link_libraries(core-dependencies INTERFACE "${_target}")
   endif()
 endforeach()
-
-if(TARGET libexecinfo)
-  target_link_libraries(core-dependencies INTERFACE libexecinfo)
-endif()

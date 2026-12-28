@@ -48,18 +48,10 @@ if(NOT TARGET libplatform::libplatform)
     set(NDEBUG OFF)
     get_target_property(LIBPLATFORM_UTF8PROC_SOURCE_DIR utf8proc
                         INTERFACE_INCLUDE_DIRECTORIES)
+    set(LIBPLATFORM_EXTRA_INCLUDES)
     if(USE_MUSL)
-      set(LIBPLATFORM_CACHE_MUSL ON)
-      set(LIBPLATFORM_MUSL_FONTCONFIG_INCLUDE "${FONTCONFIG_PREFIX}/include")
-      set(LIBPLATFORM_MUSL_EXECINFO_INCLUDE "${LIBEXECINFO_INCLUDE_DIRS}")
-      set(_libplatform_project
-          "${_ascii_chat_repo_root}/cmake/deps/libplatform-musl")
-      file(
-        SHA256 "${_ascii_chat_repo_root}/cmake/deps/libplatform/CMakeLists.txt"
-        LIBPLATFORM_INTEGRATION_ID)
-    else()
-      set(_libplatform_project "${_ascii_chat_repo_root}/cmake/deps/libplatform"
-      )
+      list(APPEND LIBPLATFORM_EXTRA_INCLUDES "${FONTCONFIG_PREFIX}/include"
+           "${LIBEXECINFO_INCLUDE_DIRS}")
     endif()
     if(NOT EMSCRIPTEN)
       if(DEFINED LIBPLATFORM_BUILD_SHARED)
@@ -82,7 +74,7 @@ if(NOT TARGET libplatform::libplatform)
     endif()
     asciichat_cached_child_library(
       libplatform
-      "${_libplatform_project}"
+      "${_ascii_chat_repo_root}/cmake/deps/libplatform"
       "${_ascii_chat_libplatform_source}"
       LIBPLATFORM_SOURCE_DIR
       libplatform
@@ -179,11 +171,7 @@ if(NOT TARGET libplatform::libplatform)
     unset(LIBPLATFORM_UTF8PROC_SOURCE_DIR)
     unset(ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY)
     unset(NDEBUG)
-    unset(LIBPLATFORM_CACHE_MUSL)
-    unset(LIBPLATFORM_MUSL_FONTCONFIG_INCLUDE)
-    unset(LIBPLATFORM_MUSL_EXECINFO_INCLUDE)
-    unset(LIBPLATFORM_INTEGRATION_ID)
-    unset(_libplatform_project)
+    unset(LIBPLATFORM_EXTRA_INCLUDES)
     unset(_platform_definitions)
   else()
     set(_libplatform_sub_ndebug OFF)

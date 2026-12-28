@@ -6,8 +6,28 @@
 #include <ascii-chat/util/pcre2.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/system.h>
+#include <memory>
 #include <stdlib.h>
 #include <string.h>
+
+namespace {
+struct SymbolBatchDeleter {
+  void operator()(char **symbols) const {
+    if (symbols)
+      symbol_cache_free_symbols(symbols);
+  }
+};
+using ScopedSymbolBatch = std::unique_ptr<char *, SymbolBatchDeleter>;
+
+struct MallocDeleter {
+  void operator()(char *ptr) const { free(ptr); }
+};
+using ScopedMallocString = std::unique_ptr<char, MallocDeleter>;
+
+struct ScopedSymbolCache {
+  ~ScopedSymbolCache() { symbol_cache_destroy(); }
+};
+} // namespace
 
 #ifndef _WIN32
 static char fallback_directory[PLATFORM_MAX_PATH_LENGTH];
@@ -70,22 +90,20 @@ TEST_CASE_METHOD(SymbolFallbackFixture,
   REQUIRE((symbol_cache_init_default()) == (ASCIICHAT_OK));
   void *addresses[] = {(void *)0x1111, (void *)0x2222, (void *)0x3333,
                        (void *)0x4444};
-  char **symbols = symbol_cache_resolve_batch(addresses, 4, NULL);
-  REQUIRE((symbols) != nullptr);
+  ScopedSymbolBatch symbols(symbol_cache_resolve_batch(addresses, 4, NULL));
+  REQUIRE((symbols.get()) != nullptr);
   for (int i = 0; i < 4; ++i)
-    REQUIRE((symbols[i]) != nullptr);
-  REQUIRE((strstr(symbols[0], "source.c:42")) != nullptr);
-  REQUIRE((strstr(symbols[0], "both_known()")) != nullptr);
-  REQUIRE((strstr(symbols[1], "function_only() at 0x2222")) != nullptr);
-  REQUIRE((strstr(symbols[2], "source.c:73")) != nullptr);
-  REQUIRE((strstr(symbols[2], "unknown function")) != nullptr);
-  REQUIRE(std::strcmp((symbols[3]), ("0x4444")) == 0);
-  char **cached = symbol_cache_resolve_batch(addresses, 4, NULL);
-  REQUIRE((cached) != nullptr);
+    REQUIRE((symbols.get()[i]) != nullptr);
+  REQUIRE((strstr(symbols.get()[0], "source.c:42")) != nullptr);
+  REQUIRE((strstr(symbols.get()[0], "both_known()")) != nullptr);
+  REQUIRE((strstr(symbols.get()[1], "function_only() at 0x2222")) != nullptr);
+  REQUIRE((strstr(symbols.get()[2], "source.c:73")) != nullptr);
+  REQUIRE((strstr(symbols.get()[2], "unknown function")) != nullptr);
+  REQUIRE(std::strcmp((symbols.get()[3]), ("0x4444")) == 0);
+  ScopedSymbolBatch cached(symbol_cache_resolve_batch(addresses, 4, NULL));
+  REQUIRE((cached.get()) != nullptr);
   for (int i = 0; i < 4; ++i)
-    REQUIRE(std::strcmp((cached[i]), (symbols[i])) == 0);
-  symbol_cache_free_symbols(cached);
-  symbol_cache_free_symbols(symbols);
+    REQUIRE(std::strcmp((cached.get()[i]), (symbols.get()[i])) == 0);
 }
 #endif
 
@@ -97,40 +115,42 @@ TEST_CASE("symbol_cache_lifecycle/"
           "rather than the POSIX symbolizer names tested here");
   return;
 #endif
+  ScopedSymbolCache cache_guard;
   REQUIRE((symbol_cache_init_default()) == (ASCIICHAT_OK));
   void *addresses[] = {(void *)symbol_cache_init, (void *)symbol_cache_destroy,
                        (void *)symbol_cache_insert};
-  char **first = symbol_cache_resolve_batch(addresses, 3, NULL);
-  REQUIRE((first) != nullptr);
-  REQUIRE((strstr(first[0], "symbol_cache_init")) != nullptr);
-  REQUIRE((strstr(first[1], "symbol_cache_destroy")) != nullptr);
-  char **second = symbol_cache_resolve_batch(addresses, 3, NULL);
-  REQUIRE((second) != nullptr);
+  ScopedSymbolBatch first(symbol_cache_resolve_batch(addresses, 3, NULL));
+  REQUIRE((first.get()) != nullptr);
+  REQUIRE((strstr(first.get()[0], "symbol_cache_init")) != nullptr);
+  REQUIRE((strstr(first.get()[1], "symbol_cache_destroy")) != nullptr);
+  ScopedSymbolBatch second(symbol_cache_resolve_batch(addresses, 3, NULL));
+  REQUIRE((second.get()) != nullptr);
   for (int i = 0; i < 3; ++i)
-    REQUIRE(std::strcmp((first[i]), (second[i])) == 0);
-  symbol_cache_free_symbols(first);
-  symbol_cache_free_symbols(second);
+    REQUIRE(std::strcmp((first.get()[i]), (second.get()[i])) == 0);
   REQUIRE((symbol_cache_resolve_batch(NULL, 0, NULL)) == nullptr);
-  symbol_cache_destroy();
 }
 
 TEST_CASE(
     "symbol_cache_lifecycle/"
     "cached_names_are_copied_and_updates_do_not_invalidate_previous_results",
     "[symbol_cache_lifecycle] [unit]") {
+  ScopedSymbolCache cache_guard;
   REQUIRE((symbol_cache_init_default()) == (ASCIICHAT_OK));
   int key, absent;
   REQUIRE((symbol_cache_lookup(&absent)) == nullptr);
   char name[] = "original_symbol";
   REQUIRE(symbol_cache_insert(&key, name));
   name[0] = 'X';
-  char *before = (char *)symbol_cache_lookup(&key);
-  REQUIRE((before) != nullptr);
-  REQUIRE(std::strcmp((before), ("original_symbol")) == 0);
+  // symbol_cache_lookup returns duplicated strings owned by the caller. The
+  // platform layer uses malloc for these results, so release them via free().
+  ScopedMallocString before((char *)symbol_cache_lookup(&key));
+  REQUIRE((before.get()) != nullptr);
+  REQUIRE(std::strcmp((before.get()), ("original_symbol")) == 0);
   REQUIRE(symbol_cache_insert(&key, "updated_symbol"));
-  char *after = (char *)symbol_cache_lookup(&key);
-  REQUIRE(std::strcmp((after), ("updated_symbol")) == 0);
-  REQUIRE(std::strcmp((before), ("original_symbol")) == 0);
+  ScopedMallocString after((char *)symbol_cache_lookup(&key));
+  REQUIRE((after.get()) != nullptr);
+  REQUIRE(std::strcmp((after.get()), ("updated_symbol")) == 0);
+  REQUIRE(std::strcmp((before.get()), ("original_symbol")) == 0);
   uint64_t hits, misses;
   size_t entries;
   symbol_cache_get_stats(&hits, &misses, &entries);
@@ -139,10 +159,8 @@ TEST_CASE(
   REQUIRE((entries) >= (1));
   REQUIRE(!(symbol_cache_insert(NULL, "invalid")));
   REQUIRE(!(symbol_cache_insert(&key, NULL)));
-  // symbol_cache_lookup returns duplicated strings owned by the caller. The
-  // platform layer uses malloc for these results, so release them directly.
-  free(before);
-  free(after);
+  before.reset();
+  after.reset();
   symbol_cache_destroy();
   REQUIRE((symbol_cache_lookup(&key)) == nullptr);
 }
@@ -159,6 +177,7 @@ TEST_CASE("symbol_cache_lifecycle/"
   const char *project_paths[] = {"ascii-chat", "C:\\tools\\ASCII-CHAT.EXE",
                                  "/opt/libasciichat.so.0.1.0"};
   const char *const owned_dirs[] = {"/tmp/ascii-chat", NULL};
+  ScopedSymbolCache cache_guard;
   REQUIRE((symbol_cache_init_default()) == (ASCIICHAT_OK));
   for (size_t i = 0; i < 3; ++i)
     REQUIRE(symbol_module_matches(project_paths[i], project_basenames, 3));
@@ -181,5 +200,4 @@ TEST_CASE("symbol_cache_lifecycle/"
               "libc.so", "ascii-chat", libraries, "/a/b/source.c", output, 2,
               &external, owned_dirs) != 0);
   REQUIRE(std::strcmp((output), ("unchanged")) == 0);
-  symbol_cache_destroy();
 }

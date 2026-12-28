@@ -525,80 +525,22 @@ if(BUILD_CLI)
     # builds.
   endif()
 
-  # Add musl dependency if building with musl
+  # Musl static-PIE executable adjustments: core-dependencies (linked above)
+  # already supplies all static third-party archives; add only musl-specific
+  # build dependencies, -static, Alpine libc++, and RPATH suppression.
   if(USE_MUSL)
-    # Add dependencies on all musl libraries (they'll build automatically)
-    # Note: Do NOT add ascii-chat-shared as a dependency - we'll link OBJECT
-    # libraries directly
     foreach(_dep IN ITEMS alsa-lib-build libsodium-build libexecinfo-build)
       if(TARGET ${_dep})
         add_dependencies(ascii-chat ${_dep})
       endif()
     endforeach()
-
     # Note: -rdynamic is incompatible with -static and not needed for musl +
     # libexecinfo. Linker selection is controlled by CMAKE_LINKER_TYPE /
     # Linker.cmake.
     target_link_options(ascii-chat PRIVATE -static)
-
-    # Link internal modules directly (OBJECT libraries avoid shared library
-    # dependency)
-    # These are the same modules that make up ascii-chat-shared
-    # Session files are compiled by the dedicated ascii-chat-session module.
-    target_link_libraries(ascii-chat PRIVATE ascii-chat-runtime-objects)
-
-    # Link external dependencies (LTO + dead code elimination removes unused
-    # code)
-    target_link_libraries(
-      ascii-chat
-      PRIVATE
-        portaudio
-        alsa
-        libsodium
-        libexecinfo
-        pcre2
-        zlib
-        utf8proc
-        mimalloc
-        miniupnpc
-        -lm
-        -lpthread)
-
-    # Link libvterm for terminal emulation in render-file
-    target_link_libraries(ascii-chat PRIVATE ${VTERM_LDFLAGS})
-
-    # Link FreeType for font rendering in render-file
-    target_link_libraries(ascii-chat PRIVATE freetype)
-
-    # Link FFmpeg for media file streaming (musl-built static libraries -
-    # required)
-    target_link_libraries(ascii-chat PRIVATE ffmpeg)
-
-    # Link libwebsockets for WebSocket transport (musl-built static library -
-    # required)
-    target_link_libraries(ascii-chat PRIVATE libwebsockets)
-    # libdatachannel and its dependencies (must be linked explicitly for static
-    # builds)
-    # The libdatachannel INTERFACE target's dependencies don't propagate through
-    # the combined static library, so we link them directly here
-    if(TARGET libdatachannel)
-      target_link_libraries(ascii-chat PRIVATE libdatachannel)
-      # OpenSSL for libdatachannel TURN credentials (musl-built)
-      if(OPENSSL_SSL_LIBRARY AND OPENSSL_CRYPTO_LIBRARY)
-        target_link_libraries(
-          ascii-chat
-          PRIVATE ${OPENSSL_SSL_LIBRARY} ${OPENSSL_CRYPTO_LIBRARY})
-      endif()
-    else()
-      message(FATAL_ERROR "libdatachannel is required for musl builds")
-    endif()
-
-    # Link Alpine libc++ for static executable (no -fPIC needed for static)
-    # Function defined in Musl.cmake, contains musl-compatible libc++
+    target_link_libraries(ascii-chat PRIVATE -lm -lpthread)
     link_alpine_libcxx(ascii-chat)
-
-    # Disable RPATH changes for static musl binaries
-    # CPack fails when trying to modify RPATH on static-PIE binaries
+    # CPack fails when trying to rewrite RPATH on static-PIE binaries.
     set_target_properties(
       ascii-chat
       PROPERTIES

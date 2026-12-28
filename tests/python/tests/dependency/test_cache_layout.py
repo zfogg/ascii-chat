@@ -498,36 +498,6 @@ clang $CFLAGS -Werror -x c -c /dev/null -o probe.o
     assert ("-mno-outline-atomics" in flags) == (processor == "aarch64")
 
 
-@pytest.mark.skipif(
-    os.name == "nt", reason="musl compiler wrappers are POSIX shell scripts"
-)
-def test_musl_wrappers_use_dependency_cache_root(tmp_path):
-    source = tmp_path / "Debug/src/Linux-amd64-musl-gcc"
-    binary = source / "gcc/usr/bin"
-    binary.mkdir(parents=True)
-    for name in ("gcc", "g++"):
-        executable = binary / name
-        executable.write_text(
-            f"#!/bin/sh\nprintf '{name} %s\\n' \"$1\"\n", encoding="utf-8"
-        )
-        executable.chmod(0o755)
-    environment = os.environ.copy()
-    environment["DEPENDENCY_CACHE_ROOT"] = str(tmp_path)
-    environment["DEPENDENCY_CACHE_SRC_DIR"] = str(source)
-    for wrapper, expected in (
-        ("musl-gcc-wrapper.sh", "gcc"),
-        ("musl-g++-wrapper.sh", "g++"),
-    ):
-        result = subprocess.run(
-            ["sh", str(ROOT / "cmake/toolchains" / wrapper), "--version"],
-            check=True,
-            capture_output=True,
-            text=True,
-            env=environment,
-        )
-        assert result.stdout == f"{expected} --version\n"
-
-
 @pytest.mark.parametrize("family", ["clang", "gcc"])
 @pytest.mark.skipif(
     os.name == "nt"
@@ -539,19 +509,10 @@ def test_musl_wrappers_use_dependency_cache_root(tmp_path):
 def test_musl_cache_is_resolved_before_compiler_detection(tmp_path, family):
     c_compiler = shutil.which("clang" if family == "clang" else "gcc")
     cxx_compiler = shutil.which("clang++" if family == "clang" else "g++")
-    if (
-        not c_compiler
-        or not cxx_compiler
-        or (family == "gcc" and not shutil.which("musl-gcc"))
-    ):
+    if not c_compiler or not cxx_compiler:
         pytest.skip(f"{family} musl compiler is unavailable")
     cache = tmp_path / "cache with ' quote"
     source_cache = cache / f"Debug/src/Linux-sanitizers-amd64-musl-{family}"
-    if family == "gcc":
-        binary = source_cache / "gcc/usr/bin"
-        binary.mkdir(parents=True)
-        (binary / "gcc").symlink_to(shutil.which("musl-gcc"))
-        (binary / "g++").symlink_to(cxx_compiler)
     source = tmp_path / "source"
     source.mkdir()
     hint = "Clang" if family == "clang" else "GNU"
@@ -788,17 +749,7 @@ def test_musl_libcxx_reuses_staged_packages_offline(tmp_path):
     if not Path(builtins).is_file():
         pytest.skip("musl-target compiler-rt builtins are unavailable")
     source = tmp_path / "source"
-    for relative in (
-        "cmake/platform/Musl.cmake",
-        "cmake/toolchains/MuslFlags.cmake",
-        "cmake/compilers/Linker.cmake",
-    ):
-        src_path = ROOT / relative
-        if not src_path.exists():
-            continue
-        destination = source / relative
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src_path, destination)
+    source.mkdir()
     cache = tmp_path / "cache with ' quote"
     staged = cache / "Debug/src/Linux-amd64-musl-clang/libcxx/usr"
     (staged / "lib").mkdir(parents=True)
@@ -817,7 +768,7 @@ set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
 set(MUSL_LIBDIR /usr/lib/musl/lib)
 add_library(project-options INTERFACE)
 include("{ROOT.as_posix()}/deps/cmake-utils/DependencyCache.cmake")
-include("${{CMAKE_SOURCE_DIR}}/cmake/platform/Musl.cmake")
+include("{ROOT.as_posix()}/cmake/platform/Musl.cmake")
 configure_musl_post_project()
 if(NOT ALPINE_LIBCXX_STATIC STREQUAL "${{DEPENDENCY_CACHE_SRC_DIR}}/libcxx/usr/lib/libc++.a")
   message(FATAL_ERROR "Incorrect cached libc++ path: ${{ALPINE_LIBCXX_STATIC}}")
@@ -1690,19 +1641,30 @@ apply_patch(TARGET_DIR "${{CMAKE_CURRENT_SOURCE_DIR}}/example-dependency"
 )
 def test_musl_prepare_env_custom_args_and_linker_cache_key(tmp_path):
     """Verify asciichat_musl_prepare_env composes custom flags and invalidates cache keys when linker changes."""
+    # Stage a synthetic musl SDK inside tmp_path so the test does not depend on
+    # distro-specific /usr/lib/musl paths or an installed host musl package.
+    fake_musl_inc = tmp_path / "fake-musl" / "include"
+    fake_musl_lib = tmp_path / "fake-musl" / "lib"
+    fake_musl_inc.mkdir(parents=True)
+    fake_musl_lib.mkdir(parents=True)
+    (fake_musl_inc / "stdlib.h").write_text(
+        "/* synthetic musl header */\n", encoding="utf-8"
+    )
+    (fake_musl_lib / "libc.a").write_bytes(b"!<arch>\n")
+
     script = tmp_path / "prepare_env.cmake"
     script.write_text(
         f'''set(USE_MUSL ON)
 set(DEPENDENCY_CACHE_SRC_DIR "{(tmp_path / "src").as_posix()}")
-set(DEPENDENCY_CACHE_BUILD_DIR "{(tmp_path / "build").as_posix()}")
-set(MUSL_DEPS_DIR_STATIC "{(tmp_path / "build").as_posix()}")
+set(DEPENDENCY_CACHE_BUILD_DIR "${{TEST_BUILD_DIR}}")
+set(MUSL_DEPS_DIR_STATIC "${{TEST_BUILD_DIR}}")
 set(CMAKE_SYSTEM_PROCESSOR x86_64)
 set(CMAKE_C_COMPILER "{shutil.which("clang")}")
 set(CMAKE_CXX_COMPILER "{shutil.which("clang++") or shutil.which("clang")}")
 set(CMAKE_C_COMPILER_ID Clang)
 set(CMAKE_CXX_COMPILER_ID Clang)
-set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
-set(MUSL_LIBDIR /usr/lib/musl/lib)
+set(MUSL_INCLUDE_DIR "${{TEST_MUSL_INCLUDE_DIR}}")
+set(MUSL_LIBDIR "${{TEST_MUSL_LIBDIR}}")
 set(MUSL_TARGET x86_64-linux-musl)
 set(MUSL_COMPILER_RT_PATH /tmp/fake-compiler-rt.a)
 set(ASCIICHAT_LINKER_TYPE "${{TEST_LINKER_TYPE}}")
@@ -1711,7 +1673,6 @@ set(ASCIICHAT_LINKER_NAME "${{TEST_LINKER_NAME}}")
 include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
 asciichat_musl_prepare_env(
   _dep
-  USE_WRAPPER
   INCLUDE_DIRS /opt/dep1/include /opt/dep2/include
   LIB_DIRS /opt/dep1/lib
   EXTRA_CFLAGS -Dfcntl64=fcntl -O2
@@ -1741,6 +1702,9 @@ file(WRITE "{(tmp_path / "out.txt").as_posix()}"
         subprocess.run(
             [
                 "cmake",
+                f"-DTEST_BUILD_DIR={(tmp_path / 'build').as_posix()}",
+                f"-DTEST_MUSL_INCLUDE_DIR={fake_musl_inc.as_posix()}",
+                f"-DTEST_MUSL_LIBDIR={fake_musl_lib.as_posix()}",
                 f"-DTEST_LINKER_TYPE={ltype}",
                 f"-DTEST_LINKER_NAME={lname}",
                 f"-DTEST_LINKER_FLAG={lflag}",
@@ -1756,17 +1720,26 @@ file(WRITE "{(tmp_path / "out.txt").as_posix()}"
             for line in (tmp_path / "out.txt").read_text(encoding="utf-8").splitlines()
             if "=" in line
         )
-        assert parsed["CC"].endswith("/musl-toolchain/musl-cc.sh")
-        assert Path(parsed["CC"]).is_file()
-        wrapper_text = Path(parsed["CC"]).read_text(encoding="utf-8")
-        assert lflag in wrapper_text
+        assert parsed["CC"] == shutil.which("clang")
+        assert "--target=x86_64-linux-musl" in parsed["CFLAGS"]
+        assert "--sysroot=" in parsed["CFLAGS"]
+        assert "--rtlib=compiler-rt" in parsed["CFLAGS"]
+        assert "--unwindlib=none" in parsed["CFLAGS"]
+        assert "-static-pie" in parsed["CFLAGS"]
+        assert lflag in parsed["CFLAGS"]
+        assert "-Qunused-arguments" in parsed["CFLAGS"]
         assert "-Dfcntl64=fcntl" in parsed["CFLAGS"]
         assert "-I/opt/dep1/include" in parsed["CFLAGS"]
         assert "-I/opt/dep2/include" in parsed["CFLAGS"]
         assert "-I/opt/dep1/include" in parsed["CPPFLAGS"]
+        assert "--sysroot=" in parsed["LDFLAGS"]
+        assert "--rtlib=compiler-rt" in parsed["LDFLAGS"]
+        assert "--unwindlib=none" in parsed["LDFLAGS"]
+        assert "-static-pie" in parsed["LDFLAGS"]
+        assert lflag in parsed["LDFLAGS"]
         assert "-L/opt/dep1/lib" in parsed["LDFLAGS"]
         assert "-Wl,--as-needed" in parsed["LDFLAGS"]
-        # USE_WRAPPER must keep -nostdlib/CRT out of LDFLAGS so libtool does not embed them.
+        # Direct --sysroot/--rtlib keeps -nostdlib/CRT out of LDFLAGS so libtool does not embed them.
         assert "-nostdlib" not in parsed["LDFLAGS"]
         assert parsed["LIBS"] == "-lfoo"
         assert parsed["HOST"] == "--host=x86_64-linux-musl"
@@ -1782,16 +1755,61 @@ file(WRITE "{(tmp_path / "out.txt").as_posix()}"
         f"Expected distinct cache keys per linker: {keys}"
     )
 
+    # When staged libc.a is absent, MuslDep must not emit --sysroot and must
+    # fall back to explicit -nostdlib link flags.
+    empty_musl_lib = tmp_path / "empty-musl" / "lib"
+    empty_musl_lib.mkdir(parents=True)
+    subprocess.run(
+        [
+            "cmake",
+            f"-DTEST_BUILD_DIR={(tmp_path / 'build-no-libc').as_posix()}",
+            f"-DTEST_MUSL_INCLUDE_DIR={fake_musl_inc.as_posix()}",
+            f"-DTEST_MUSL_LIBDIR={empty_musl_lib.as_posix()}",
+            "-DTEST_LINKER_TYPE=LLD",
+            "-DTEST_LINKER_NAME=lld",
+            "-DTEST_LINKER_FLAG=-fuse-ld=lld",
+            "-P",
+            str(script),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    fallback = dict(
+        line.split("=", 1)
+        for line in (tmp_path / "out.txt").read_text(encoding="utf-8").splitlines()
+        if "=" in line
+    )
+    assert "--sysroot=" not in fallback["CFLAGS"]
+    assert "--sysroot=" not in fallback["LDFLAGS"]
+    assert "-nostdlib" in fallback["LDFLAGS"]
+
+
+def _detect_host_musl_sdk():
+    """Return (include_dir, lib_dir) for an installed x86_64 musl SDK, or None."""
+    candidates = (
+        (Path("/usr/lib/musl/include"), Path("/usr/lib/musl/lib")),
+        (Path("/usr/include/x86_64-linux-musl"), Path("/usr/lib/x86_64-linux-musl")),
+    )
+    for inc_dir, lib_dir in candidates:
+        if (inc_dir / "stdlib.h").exists() and (lib_dir / "libc.a").exists():
+            return inc_dir, lib_dir
+    return None
+
 
 @pytest.mark.skipif(
     platform.system() != "Linux"
     or not Path("/usr/include/linux/types.h").exists()
-    or not Path("/usr/lib/musl/lib/libc.a").exists()
+    or _detect_host_musl_sdk() is None
     or not shutil.which("clang"),
     reason="requires Linux musl SDK, kernel headers, and Clang",
 )
 def test_musl_autotools_project_custom_args_and_cache_hit(tmp_path):
     """Verify asciichat_musl_autotools_project forwards custom configure/build args and hits warm cache."""
+    musl_sdk = _detect_host_musl_sdk()
+    assert musl_sdk is not None
+    musl_inc_dir, musl_lib_dir = musl_sdk
+
     fake_src = tmp_path / "fake-dep"
     fake_src.mkdir()
     (fake_src / "configure").write_text(
@@ -1807,10 +1825,13 @@ for arg in "$@"; do
 done
 test "$custom_seen" -eq 1
 test -n "$prefix"
-# Verify wrapper works in both compile (-c) and link modes
+# Verify direct clang works in compile (-c), full link, and CFLAGS-only link probe
+# modes (the latter is used by GMP's GMP_PROG_CC_WORKS without LDFLAGS).
 printf 'int dep_fn(void) { return 7; }\\n' > lib.c
 printf 'extern int dep_fn(void); int main(void) { return dep_fn() != 7; }\\n' > probe.c
 "$CC" $CFLAGS -c lib.c -o lib.o
+"$CC" $CFLAGS probe.c lib.o -o probe-cflags-only
+./probe-cflags-only
 "$CC" $CFLAGS probe.c lib.o $LDFLAGS -o probe
 ./probe
 cat > Makefile <<EOF
@@ -1855,8 +1876,8 @@ set(CMAKE_C_COMPILER "{shutil.which("clang")}")
 set(CMAKE_CXX_COMPILER "{shutil.which("clang++") or shutil.which("clang")}")
 set(CMAKE_C_COMPILER_ID Clang)
 set(CMAKE_CXX_COMPILER_ID Clang)
-set(MUSL_INCLUDE_DIR /usr/lib/musl/include)
-set(MUSL_LIBDIR /usr/lib/musl/lib)
+set(MUSL_INCLUDE_DIR "{musl_inc_dir.as_posix()}")
+set(MUSL_LIBDIR "{musl_lib_dir.as_posix()}")
 set(MUSL_TARGET x86_64-linux-musl)
 set(MUSL_COMPILER_RT_PATH "{builtins}")
 include("{ROOT.as_posix()}/cmake/toolchains/MuslFlags.cmake")
@@ -1865,7 +1886,6 @@ include("{ROOT.as_posix()}/cmake/utils/MuslDep.cmake")
 asciichat_musl_autotools_project(
   fakedep
   TARGET_NAME fakedep-musl
-  USE_WRAPPER
   SOURCE_DIR "{fake_src.as_posix()}"
   PREFIX_VAR FAKEDEP_PREFIX
   EXTRA_CFLAGS -DTEST_CUSTOM_MACRO=1
@@ -2248,3 +2268,281 @@ file(WRITE "${{CMAKE_BINARY_DIR}}/info.txt"
     )
     assert len(configure_log.read_text(encoding="utf-8").splitlines()) == 1
     assert len(build_log.read_text(encoding="utf-8").splitlines()) == 1
+
+
+@pytest.mark.parametrize("cross", [False, True])
+def test_libdatachannel_child_resolves_target_zlib_before_upstream(tmp_path, cross):
+    """libdatachannel's cached child must expose ZLIB::ZLIB for OpenSSL without host pkg-config on cross builds."""
+    zlib_dir = tmp_path / "target-zlib"
+    (zlib_dir / "include").mkdir(parents=True)
+    (zlib_dir / "lib").mkdir(parents=True)
+    zlib_header = zlib_dir / "include/zlib.h"
+    zlib_header.write_text('#define ZLIB_VERSION "1.3.1"\n', encoding="utf-8")
+    zlib_lib = zlib_dir / "lib/libz.a"
+    zlib_lib.write_bytes(b"!<arch>\n")
+
+    upstream = tmp_path / "upstream"
+    upstream.mkdir()
+    (upstream / "stub.c").write_text("int stub(void) { return 0; }\n", encoding="utf-8")
+    report = tmp_path / f"report-{int(cross)}.txt"
+    (upstream / "CMakeLists.txt").write_text(
+        f'''if(NOT TARGET ZLIB::ZLIB)
+  message(FATAL_ERROR "ZLIB::ZLIB must be resolved before upstream OpenSSL discovery")
+endif()
+get_target_property(_zlib_loc ZLIB::ZLIB IMPORTED_LOCATION)
+if(NOT _zlib_loc)
+  get_target_property(_zlib_loc ZLIB::ZLIB IMPORTED_LOCATION_RELEASE)
+endif()
+get_target_property(_zlib_inc ZLIB::ZLIB INTERFACE_INCLUDE_DIRECTORIES)
+file(WRITE "{report.as_posix()}"
+  "ZLIB_LOC=${{_zlib_loc}}\\n"
+  "ZLIB_INC=${{_zlib_inc}}\\n"
+  "DISABLE_PKGCONFIG=${{CMAKE_DISABLE_FIND_PACKAGE_PkgConfig}}\\n")
+add_library(datachannel STATIC stub.c)
+add_library(juice STATIC stub.c)
+add_library(usrsctp STATIC stub.c)
+''',
+        encoding="utf-8",
+    )
+
+    build_dir = tmp_path / f"build-{int(cross)}"
+    subprocess.run(
+        [
+            "cmake",
+            "-G",
+            "Ninja",
+            "-S",
+            str(ROOT / "cmake/deps/libdatachannel"),
+            "-B",
+            str(build_dir),
+            f"-DLIBDATACHANNEL_SOURCE_DIR={upstream.as_posix()}",
+            "-DLIBDATACHANNEL_CACHE_SHARED=OFF",
+            f"-DLIBDATACHANNEL_CACHE_CROSS={'ON' if cross else 'OFF'}",
+            f"-DLIBDATACHANNEL_CACHE_ZLIB_LIBRARY={zlib_lib.as_posix()}",
+            f"-DLIBDATACHANNEL_CACHE_ZLIB_INCLUDE={(zlib_dir / 'include').as_posix()}",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    info = dict(
+        line.split("=", 1)
+        for line in report.read_text(encoding="utf-8").splitlines()
+        if "=" in line
+    )
+    assert Path(info["ZLIB_LOC"]).resolve() == zlib_lib.resolve()
+    assert Path(info["ZLIB_INC"]).resolve() == (zlib_dir / "include").resolve()
+    assert info["DISABLE_PKGCONFIG"] == ("TRUE" if cross else "")
+
+
+def test_find_zlib_shim_resolves_provider_include_dirs(tmp_path):
+    """FindZLIB shim must resolve provider INTERFACE_INCLUDE_DIRECTORIES and not set ZLIB_FOUND when empty."""
+    custom_inc = tmp_path / "custom-zlib/include"
+    custom_inc.mkdir(parents=True)
+    (custom_inc / "zlib.h").write_text(
+        '#define ZLIB_VERSION "1.3.1"\n', encoding="utf-8"
+    )
+    custom_lib = tmp_path / "custom-zlib/lib/libz.so"
+    custom_lib.parent.mkdir(parents=True)
+    custom_lib.write_bytes(b"stub")
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    report = tmp_path / "find_zlib.txt"
+    (proj / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(test_find_zlib NONE)
+list(PREPEND CMAKE_MODULE_PATH "{(ROOT / "cmake/find").as_posix()}")
+add_library(PkgConfig::_test_zlib INTERFACE IMPORTED)
+set_target_properties(PkgConfig::_test_zlib PROPERTIES
+  INTERFACE_LINK_LIBRARIES "{custom_lib.as_posix()}"
+  INTERFACE_INCLUDE_DIRECTORIES "{custom_inc.as_posix()}")
+add_library(zlib INTERFACE)
+target_link_libraries(zlib INTERFACE PkgConfig::_test_zlib)
+find_package(ZLIB QUIET)
+file(WRITE "{report.as_posix()}"
+  "FOUND=${{ZLIB_FOUND}}\\n"
+  "LIB=${{ZLIB_LIBRARIES}}\\n"
+  "INC=${{ZLIB_INCLUDE_DIRS}}\\n")
+''',
+        encoding="utf-8",
+    )
+    subprocess.run(
+        ["cmake", "-G", "Ninja", "-S", str(proj), "-B", str(tmp_path / "b1")],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    info = dict(
+        line.split("=", 1)
+        for line in report.read_text(encoding="utf-8").splitlines()
+        if "=" in line
+    )
+    assert info["FOUND"] == "TRUE"
+    assert Path(info["LIB"]).resolve() == custom_lib.resolve()
+    assert Path(info["INC"]).resolve() == custom_inc.resolve()
+
+    # In cross-builds, if neither zlib nor its provider exposes headers, ZLIB_FOUND must remain FALSE.
+    proj_empty = tmp_path / "proj_empty"
+    proj_empty.mkdir()
+    report_empty = tmp_path / "find_zlib_empty.txt"
+    (proj_empty / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(test_find_zlib_empty NONE)
+set(USE_MUSL ON)
+list(PREPEND CMAKE_MODULE_PATH "{(ROOT / "cmake/find").as_posix()}")
+add_library(PkgConfig::_test_zlib_empty INTERFACE IMPORTED)
+set_target_properties(PkgConfig::_test_zlib_empty PROPERTIES
+  INTERFACE_LINK_LIBRARIES "{custom_lib.as_posix()}")
+add_library(zlib INTERFACE)
+target_link_libraries(zlib INTERFACE PkgConfig::_test_zlib_empty)
+find_package(ZLIB QUIET)
+file(WRITE "{report_empty.as_posix()}"
+  "FOUND=${{ZLIB_FOUND}}\\n"
+  "INC=${{ZLIB_INCLUDE_DIRS}}\\n")
+''',
+        encoding="utf-8",
+    )
+    subprocess.run(
+        ["cmake", "-G", "Ninja", "-S", str(proj_empty), "-B", str(tmp_path / "b2")],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    info_empty = dict(
+        line.split("=", 1)
+        for line in report_empty.read_text(encoding="utf-8").splitlines()
+        if "=" in line
+    )
+    assert info_empty["FOUND"] == "FALSE"
+    assert info_empty["INC"] == ""
+
+
+@pytest.mark.skipif(
+    platform.system() != "Linux", reason="glibc POSIX/BSD extension test"
+)
+def test_libwebsockets_child_exposes_posix_extensions_under_strict_parent_c_flags(
+    tmp_path,
+):
+    """libwebsockets child must compile POSIX/BSD APIs even when parent passes -std=c2x."""
+    upstream = tmp_path / "upstream"
+    upstream.mkdir()
+    (upstream / "posix_check.c").write_text(
+        """#include <signal.h>
+#include <unistd.h>
+#include <net/if.h>
+
+int lws_posix_probe(siginfo_t *si, char *buf, size_t len) {
+  (void)si;
+  return gethostname(buf, len) + (int)IFF_UP;
+}
+""",
+        encoding="utf-8",
+    )
+    (upstream / "CMakeLists.txt").write_text(
+        """add_library(websockets_shared SHARED posix_check.c)
+""",
+        encoding="utf-8",
+    )
+
+    build_dir = tmp_path / "build"
+    subprocess.run(
+        [
+            "cmake",
+            "-G",
+            "Ninja",
+            "-S",
+            str(ROOT / "cmake/deps/libwebsockets"),
+            "-B",
+            str(build_dir),
+            f"-DLIBWEBSOCKETS_SOURCE_DIR={upstream.as_posix()}",
+            "-DLWS_CACHE_SHARED=ON",
+            "-DLWS_CACHE_CROSS=OFF",
+            "-DCMAKE_C_STANDARD=11",
+            "-DCMAKE_C_FLAGS=-std=c2x",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    subprocess.run(
+        ["cmake", "--build", str(build_dir), "--target", "websockets_shared"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+@pytest.mark.skipif(
+    platform.system() != "Linux"
+    or not Path("/usr/include/linux/types.h").exists()
+    or not shutil.which("clang"),
+    reason="requires Linux kernel headers and Clang",
+)
+def test_libassuan_musl_passes_isolated_gpgrt_config(tmp_path):
+    """libassuan musl builds must pin GPGRT_CONFIG to the staged libgpg-error prefix, never host /usr/bin/gpgrt-config."""
+    fake_musl_inc = tmp_path / "fake-musl" / "include"
+    fake_musl_lib = tmp_path / "fake-musl" / "lib"
+    fake_musl_inc.mkdir(parents=True)
+    fake_musl_lib.mkdir(parents=True)
+    (fake_musl_inc / "stdlib.h").write_text(
+        "/* synthetic musl header */\n", encoding="utf-8"
+    )
+    (fake_musl_lib / "libc.a").write_bytes(b"!<arch>\n")
+
+    gpg_prefix = tmp_path / "fake-gpg-error"
+    (gpg_prefix / "include").mkdir(parents=True)
+    (gpg_prefix / "lib" / "pkgconfig").mkdir(parents=True)
+    (gpg_prefix / "bin").mkdir(parents=True)
+
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "CMakeLists.txt").write_text(
+        f'''cmake_minimum_required(VERSION 3.30)
+project(libassuan_gpgrt_fixture NONE)
+set(USE_MUSL ON)
+set(CMAKE_BUILD_TYPE Release)
+set(DEPENDENCY_CACHE_SRC_DIR "{(tmp_path / "cache/src").as_posix()}")
+set(DEPENDENCY_CACHE_BUILD_DIR "{(tmp_path / "cache/build").as_posix()}")
+set(MUSL_DEPS_DIR_STATIC "{(tmp_path / "cache/build").as_posix()}")
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(CMAKE_C_COMPILER "{shutil.which("clang")}")
+set(CMAKE_CXX_COMPILER "{shutil.which("clang++") or shutil.which("clang")}")
+set(CMAKE_C_COMPILER_ID Clang)
+set(CMAKE_CXX_COMPILER_ID Clang)
+set(MUSL_INCLUDE_DIR "{fake_musl_inc.as_posix()}")
+set(MUSL_LIBDIR "{fake_musl_lib.as_posix()}")
+set(MUSL_TARGET x86_64-linux-musl)
+set(MUSL_COMPILER_RT_PATH /tmp/fake-compiler-rt.a)
+set(ASCIICHAT_LINKER_TYPE LLD)
+set(ASCIICHAT_LINKER_FLAG -fuse-ld=lld)
+set(ASCIICHAT_LINKER_NAME lld)
+add_library(libgpg-error INTERFACE)
+add_custom_target(libgpg-error-build)
+set(LIBGPG_ERROR_PREFIX "{gpg_prefix.as_posix()}")
+set(LIBGPG_ERROR_BUILD_TARGET libgpg-error-build)
+include("{ROOT.as_posix()}/cmake/deps/Libassuan.cmake")
+file(WRITE "${{CMAKE_BINARY_DIR}}/assuan_build_dir.txt" "${{LIBASSUAN_BUILD_DIR}}")
+''',
+        encoding="utf-8",
+    )
+
+    build = tmp_path / "build"
+    subprocess.run(
+        ["cmake", "-G", "Ninja", "-S", str(proj), "-B", str(build)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assuan_build_dir = Path(
+        (build / "assuan_build_dir.txt").read_text(encoding="utf-8").strip()
+    )
+    configure_script = (
+        assuan_build_dir / "stamps" / "libassuan-build-configure-Release.cmake"
+    )
+    assert configure_script.is_file(), f"Missing {configure_script}"
+    text = configure_script.read_text(encoding="utf-8")
+    assert f"GPGRT_CONFIG={gpg_prefix.as_posix()}/bin/gpgrt-config" in text
+    assert f"PKG_CONFIG_LIBDIR={gpg_prefix.as_posix()}/lib/pkgconfig" in text
+    assert "PKG_CONFIG_PATH=" in text
+    assert f"--with-libgpg-error-prefix={gpg_prefix.as_posix()}" in text

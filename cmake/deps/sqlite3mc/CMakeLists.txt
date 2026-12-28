@@ -49,7 +49,7 @@ endforeach()
 if(WIN32)
   target_compile_definitions(sqlite3mc PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
-if(SQLITE_CACHE_MUSL)
+if(USE_MUSL)
   target_compile_definitions(sqlite3mc PRIVATE fcntl64=fcntl)
 endif()
 set_target_properties(

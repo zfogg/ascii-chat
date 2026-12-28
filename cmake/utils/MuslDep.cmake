@@ -10,7 +10,8 @@
 #       for Autoconf/Make/Meson environments.
 #
 #   - asciichat_musl_prepare_env(<OUT_PREFIX>
-#       [LANGUAGE C|CXX] [USE_WRAPPER] [STATIC_LINK]
+#       [LANGUAGE C|CXX] [STATIC_LINK]
+#       [OMIT_STD_LIBS_FROM_LDFLAGS]
 #       [INCLUDE_DIRS ...] [LIB_DIRS ...]
 #       [EXTRA_CFLAGS ...] [EXTRA_CXXFLAGS ...] [EXTRA_CPPFLAGS ...]
 #       [EXTRA_LDFLAGS ...] [EXTRA_LIBS ...]
@@ -105,9 +106,9 @@ asciichat_musl_normalize_flags(
   MUSL_DEP_LDFLAGS "${_asciichat_musl_dep_ld_prefix}"
   "${CMAKE_EXE_LINKER_FLAGS}" "${CMAKE_C_STANDARD_LIBRARIES}")
 
-# Ensure shared wrappers and toolchain cache key exist when invoked standalone.
-if(NOT ASCIICHAT_MUSL_CC_WRAPPER AND DEPENDENCY_CACHE_BUILD_DIR)
-  asciichat_musl_generate_wrappers()
+# Ensure staged sysroot and toolchain cache key exist when invoked standalone.
+if(DEPENDENCY_CACHE_BUILD_DIR)
+  asciichat_musl_stage_sysroot()
 endif()
 if(NOT ASCIICHAT_MUSL_TOOLCHAIN_ID)
   string(
@@ -129,7 +130,7 @@ message(
 # Level 1: asciichat_musl_prepare_env(<OUT_PREFIX> ...)
 # =============================================================================
 function(asciichat_musl_prepare_env out_prefix)
-  set(_options USE_WRAPPER STATIC_LINK OMIT_STD_LIBS_FROM_LDFLAGS)
+  set(_options STATIC_LINK OMIT_STD_LIBS_FROM_LDFLAGS)
   set(_one_value LANGUAGE)
   set(_multi_value
       INCLUDE_DIRS
@@ -150,24 +151,39 @@ function(asciichat_musl_prepare_env out_prefix)
   endif()
   _asciichat_musl_is_gcc(_is_gcc)
 
-  # Select compiler & archiver paths.
-  if(_pe_USE_WRAPPER AND ASCIICHAT_MUSL_CC_WRAPPER)
-    set(_cc "${ASCIICHAT_MUSL_CC_WRAPPER}")
-    set(_cxx "${ASCIICHAT_MUSL_CXX_WRAPPER}")
-  else()
-    set(_cc "${CMAKE_C_COMPILER}")
-    set(_cxx "${CMAKE_CXX_COMPILER}")
-  endif()
+  set(_cc "${CMAKE_C_COMPILER}")
+  set(_cxx "${CMAKE_CXX_COMPILER}")
   set(_ar "${CMAKE_AR}")
   set(_ranlib "${CMAKE_RANLIB}")
 
-  # Base C and C++ compile flags (when USE_WRAPPER is set, the wrapper already
-  # injects --target=<MUSL_TARGET>, so omit it from CFLAGS to avoid
-  # duplication).
-  if(_pe_USE_WRAPPER)
-    asciichat_musl_compile_flags(_base_c _base_cxx)
-  else()
-    asciichat_musl_compile_flags(_base_c _base_cxx INCLUDE_TARGET_FLAG)
+  set(_sysroot "${ASCIICHAT_MUSL_STAGED_SYSROOT}")
+  if(NOT _sysroot AND ASCIICHAT_MUSL_SYSROOT)
+    set(_sysroot "${ASCIICHAT_MUSL_SYSROOT}")
+  endif()
+  set(_use_clang_sysroot FALSE)
+  if(NOT _is_gcc AND _sysroot AND EXISTS "${_sysroot}/usr/lib/libc.a")
+    set(_use_clang_sysroot TRUE)
+  endif()
+
+  asciichat_musl_compile_flags(_base_c _base_cxx INCLUDE_TARGET_FLAG)
+  set(_sysroot_flag "")
+  set(_clang_c_rt_flags)
+  set(_clang_cxx_rt_flags)
+  if(_use_clang_sysroot)
+    set(_sysroot_flag "--sysroot=${_sysroot}")
+    set(_static_flag "-static-pie")
+    if(_pe_STATIC_LINK)
+      set(_static_flag "-static")
+    endif()
+    # Include runtime/linker driver flags in CFLAGS/CXXFLAGS as well as LDFLAGS
+    # (with -Qunused-arguments for -c compiles) so Autoconf compiler probes that
+    # compile and link using only $CC $CFLAGS $CPPFLAGS (such as GMP's
+    # GMP_PROG_CC_WORKS) link against compiler-rt + musl static-PIE instead of
+    # falling back to dynamic libgcc_s.so.1 under --sysroot.
+    set(_clang_common_rt_flags "--rtlib=compiler-rt" "${_static_flag}"
+        "${ASCIICHAT_LINKER_FLAG}" "-Qunused-arguments")
+    set(_clang_c_rt_flags ${_clang_common_rt_flags} "--unwindlib=none")
+    set(_clang_cxx_rt_flags ${_clang_common_rt_flags} "--unwindlib=libunwind")
   endif()
 
   set(_inc_flags)
@@ -184,21 +200,29 @@ function(asciichat_musl_prepare_env out_prefix)
     endif()
   endforeach()
 
-  asciichat_musl_normalize_flags(_cflags "${_base_c}" ${_inc_flags}
-                                 ${_pe_EXTRA_CFLAGS})
-  asciichat_musl_normalize_flags(_cxxflags "${_base_cxx}" ${_inc_flags}
-                                 ${_pe_EXTRA_CXXFLAGS})
+  asciichat_musl_normalize_flags(
+    _cflags "${_sysroot_flag}" "${_base_c}" ${_clang_c_rt_flags} ${_inc_flags}
+    ${_pe_EXTRA_CFLAGS})
+  asciichat_musl_normalize_flags(
+    _cxxflags "${_sysroot_flag}" "${_base_cxx}" ${_clang_cxx_rt_flags}
+    ${_inc_flags} ${_pe_EXTRA_CXXFLAGS})
   asciichat_musl_normalize_flags(_cppflags ${_inc_flags} ${_pe_EXTRA_CPPFLAGS})
 
-  # Linker flags & library closure.
-  if(_pe_USE_WRAPPER)
-    # The link-aware wrapper injects the selected linker, -static-pie,
-    # -nostdlib, CRT startup/teardown objects, and runtime archives only in link
-    # mode. Keep LDFLAGS strictly to dependency search dirs + custom flags so
-    # Libtool never embeds CRT/compiler-rt archives into static libraries.
-    asciichat_musl_normalize_flags(_ldflags ${_lib_dir_flags}
+  # Linker flags & library closure (no shell wrappers needed: Clang uses
+  # --sysroot + --rtlib=compiler-rt directly so LDFLAGS contains zero .o/.a
+  # CRT objects that could confuse Libtool; GCC uses explicit musl flags).
+  if(_use_clang_sysroot)
+    set(_rt_ld_flags "--target=${MUSL_TARGET}" "--sysroot=${_sysroot}")
+    set(_rt_libs)
+    if(_pe_LANGUAGE STREQUAL "CXX")
+      list(APPEND _rt_ld_flags ${_clang_cxx_rt_flags} "--stdlib=libc++")
+      list(APPEND _rt_libs "-lc++abi")
+    else()
+      list(APPEND _rt_ld_flags ${_clang_c_rt_flags})
+    endif()
+    asciichat_musl_normalize_flags(_ldflags ${_rt_ld_flags} ${_lib_dir_flags}
                                    ${_pe_EXTRA_LDFLAGS})
-    asciichat_musl_normalize_flags(_libs ${_pe_EXTRA_LIBS})
+    asciichat_musl_normalize_flags(_libs ${_pe_EXTRA_LIBS} ${_rt_libs})
   else()
     set(_link_opts INCLUDE_LINKER_FLAG)
     if(_pe_STATIC_LINK)
@@ -257,7 +281,7 @@ function(asciichat_musl_prepare_env out_prefix)
   # Compute deterministic cache key covering toolchain + all dependency inputs.
   string(
     SHA256 _cache_key
-    "${ASCIICHAT_MUSL_TOOLCHAIN_ID}|${_pe_LANGUAGE}|${_pe_USE_WRAPPER}|${_pe_STATIC_LINK}|${_cc}|${_cxx}|${_cflags}|${_cxxflags}|${_cppflags}|${_ldflags}|${_libs}|${_pe_PKG_CONFIG_DIRS}|${_pe_EXTRA_ENV}|${_pe_CACHE_INPUTS}"
+    "${ASCIICHAT_MUSL_TOOLCHAIN_ID}|${_pe_LANGUAGE}|${_use_clang_sysroot}|${_pe_STATIC_LINK}|${_cc}|${_cxx}|${_cflags}|${_cxxflags}|${_cppflags}|${_ldflags}|${_libs}|${_pe_PKG_CONFIG_DIRS}|${_pe_EXTRA_ENV}|${_pe_CACHE_INPUTS}"
   )
   string(SUBSTRING "${_cache_key}" 0 16 _cache_key)
 

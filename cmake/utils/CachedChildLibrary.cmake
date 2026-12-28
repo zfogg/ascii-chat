@@ -21,8 +21,7 @@ function(
       endif()
     endforeach()
   endif()
-  set(_asciichat_first_party_deps
-      libflags gotel sequel libplatform libplatform-musl ascii-chat)
+  set(_asciichat_first_party_deps libflags gotel sequel libplatform ascii-chat)
   if(WIN32 AND NOT MINGW AND NOT name IN_LIST _asciichat_first_party_deps)
     foreach(_language C CXX)
       if(NOT "${CMAKE_${_language}_FLAGS}" MATCHES
@@ -265,7 +264,7 @@ function(
       APPEND _variables FREETYPE_CACHE_SHARED ASCIICHAT_CACHED_LIBRARY_SHARED)
   endif()
   if(name STREQUAL "libuv")
-    list(APPEND _variables LIBUV_MUSL_INCLUDE_DIR LIBUV_KERNEL_HEADERS_DIR
+    list(APPEND _variables LIBUV_SYSROOT_INCLUDE_DIR LIBUV_KERNEL_HEADERS_DIR
          LIBUV_CLANG_ISOLATE)
   endif()
   if(name STREQUAL "fontconfig")
@@ -282,7 +281,6 @@ function(
       FONTCACHE_HOST
       FONTCACHE_BUILD
       FONTCACHE_CC_FOR_BUILD
-      FONTCACHE_MUSL
       FONTCACHE_INTEGRATION_ID)
   endif()
   if(name STREQUAL "alsa-lib")
@@ -309,6 +307,8 @@ function(
       LIBDATACHANNEL_CACHE_CROSS
       LIBDATACHANNEL_CACHE_SHARED
       ASCIICHAT_CACHED_LIBRARY_SHARED
+      LIBDATACHANNEL_CACHE_ZLIB_LIBRARY
+      LIBDATACHANNEL_CACHE_ZLIB_INCLUDE
       OPENSSL_ROOT_DIR
       OPENSSL_INCLUDE_DIR
       OPENSSL_SSL_LIBRARY
@@ -318,7 +318,7 @@ function(
       CMAKE_TRY_COMPILE_TARGET_TYPE)
   endif()
   if(name STREQUAL "mimalloc")
-    list(APPEND _variables MIMALLOC_CACHE_MUSL MIMALLOC_CACHE_TRACK_ASAN
+    list(APPEND _variables MIMALLOC_CACHE_TRACK_ASAN
          ASCIICHAT_CACHED_LIBRARY_SHARED)
   endif()
   if(name STREQUAL "abseil")
@@ -395,12 +395,10 @@ function(
       SQLITE_CODEC_SOURCE
       SQLITE_CODEC_HASH
       SQLITE_SODIUM_INCLUDE_DIRS
-      SQLITE_SODIUM_LIBRARIES
-      SQLITE_CACHE_MUSL)
+      SQLITE_SODIUM_LIBRARIES)
   endif()
   if(name STREQUAL "zstd")
-    list(APPEND _variables ZSTD_CACHE_MUSL ZSTD_CACHE_SHARED
-         ASCIICHAT_CACHED_LIBRARY_SHARED)
+    list(APPEND _variables ZSTD_CACHE_SHARED ASCIICHAT_CACHED_LIBRARY_SHARED)
   endif()
   if(name STREQUAL "yyjson")
     list(APPEND _variables ASCIICHAT_YYJSON_DISABLE_UTILS)
@@ -413,10 +411,7 @@ function(
       LIBPLATFORM_UTF8PROC_SOURCE_DIR
       ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY
       NDEBUG
-      LIBPLATFORM_CACHE_MUSL
-      LIBPLATFORM_MUSL_FONTCONFIG_INCLUDE
-      LIBPLATFORM_MUSL_EXECINFO_INCLUDE
-      LIBPLATFORM_INTEGRATION_ID
+      LIBPLATFORM_EXTRA_INCLUDES
       PLATFORM_IOS
       CMAKE_OBJC_COMPILER
       CMAKE_OBJC_FLAGS

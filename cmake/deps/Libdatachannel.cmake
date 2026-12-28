@@ -123,6 +123,54 @@ function(asciichat_build_libdatachannel)
     set(LIBDATACHANNEL_CACHE_CROSS TRUE)
     set(OPENSSL_USE_STATIC_LIBS TRUE)
   endif()
+  set(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY "")
+  set(LIBDATACHANNEL_CACHE_ZLIB_INCLUDE "")
+  if(TARGET zlib)
+    get_target_property(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY zlib
+                        ASCIICHAT_PROVIDER_LIBRARY)
+    get_target_property(LIBDATACHANNEL_CACHE_ZLIB_INCLUDE zlib
+                        ASCIICHAT_PROVIDER_INCLUDE)
+    if(NOT LIBDATACHANNEL_CACHE_ZLIB_INCLUDE)
+      get_target_property(LIBDATACHANNEL_CACHE_ZLIB_INCLUDE zlib
+                          INTERFACE_INCLUDE_DIRECTORIES)
+    endif()
+    if(NOT LIBDATACHANNEL_CACHE_ZLIB_LIBRARY
+       OR NOT LIBDATACHANNEL_CACHE_ZLIB_INCLUDE)
+      if(NOT LIBDATACHANNEL_CACHE_CROSS)
+        # System providers without provider metadata fall back to FindZLIB.
+        find_package(ZLIB QUIET)
+        if(ZLIB_FOUND AND ZLIB_INCLUDE_DIRS)
+          set(LIBDATACHANNEL_CACHE_ZLIB_INCLUDE "${ZLIB_INCLUDE_DIRS}")
+          if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND ZLIB_LIBRARY_DEBUG)
+            set(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY "${ZLIB_LIBRARY_DEBUG}")
+          elseif(ZLIB_LIBRARY_RELEASE)
+            set(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY "${ZLIB_LIBRARY_RELEASE}")
+          else()
+            set(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY "${ZLIB_LIBRARIES}")
+          endif()
+        endif()
+      endif()
+    endif()
+    # Child initial.cmake cannot evaluate generator expressions or pair an
+    # explicit library with a missing header directory.
+    if(
+      NOT
+      LIBDATACHANNEL_CACHE_ZLIB_LIBRARY
+      OR
+      NOT
+      LIBDATACHANNEL_CACHE_ZLIB_INCLUDE
+      OR
+      LIBDATACHANNEL_CACHE_ZLIB_LIBRARY
+      MATCHES
+      "\\$<[^>]+>"
+      OR
+      LIBDATACHANNEL_CACHE_ZLIB_INCLUDE
+      MATCHES
+      "\\$<[^>]+>")
+      set(LIBDATACHANNEL_CACHE_ZLIB_LIBRARY "")
+      set(LIBDATACHANNEL_CACHE_ZLIB_INCLUDE "")
+    endif()
+  endif()
   include(
     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../utils/CachedChildLibrary.cmake")
   set(LIBDATACHANNEL_CACHE_SHARED "${BUILD_SHARED_LIBS}")
@@ -139,6 +187,9 @@ function(asciichat_build_libdatachannel)
     juice
     usrsctp)
   unset(ASCIICHAT_CACHED_LIBRARY_SHARED)
+  if(TARGET zlib-build)
+    add_dependencies(libdatachannel-build zlib-build)
+  endif()
   if(TARGET openssl-build)
     add_dependencies(libdatachannel-build openssl-build)
   endif()

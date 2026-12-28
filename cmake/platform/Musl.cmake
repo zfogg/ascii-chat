@@ -4,9 +4,10 @@
 # Single authority for Linux musl libc configuration:
 #   - configure_musl_pre_project():  Declares USE_MUSL and wires the toolchain
 #   - asciichat_musl_stage_kernel_headers(): Stages Linux UAPI kernel headers
-#   - asciichat_musl_generate_wrappers():    Generates shared musl-cc/cxx.sh
+#   - asciichat_musl_stage_sysroot():        Stages symlink musl sysroot for
+#                                            direct clang/clang++ builds
 #   - configure_musl_post_project(): Finalizes SDK paths, runtimes, linker,
-#                                    flags, wrappers, and cache identity
+#                                    flags, sysroot, and cache identity
 #   - link_alpine_libcxx():          Links static musl C++ runtime to exes
 # =============================================================================
 
@@ -119,159 +120,80 @@ function(asciichat_musl_stage_kernel_headers)
   endif()
 endfunction()
 
-# Shell-quote each token in a CMake-parsed flag string for safe embedding into
-# a POSIX /bin/sh wrapper script.
-function(_asciichat_musl_shell_quote_flags flag_string out_var)
-  separate_arguments(_tokens UNIX_COMMAND "${flag_string}")
-  set(_quoted "")
-  foreach(_tok IN LISTS _tokens)
-    string(REPLACE "'" "'\"'\"'" _esc "${_tok}")
-    string(APPEND _quoted " '${_esc}'")
-  endforeach()
-  set(${out_var} "${_quoted}" PARENT_SCOPE)
-endfunction()
-
-# Write a file only when its contents differ (preserving mtime for build
-# caches).
-function(_asciichat_musl_write_exec_if_changed path content)
-  set(_existing "")
-  if(EXISTS "${path}")
-    file(READ "${path}" _existing)
-  endif()
-  if(NOT _existing STREQUAL content)
-    get_filename_component(_dir "${path}" DIRECTORY)
-    file(MAKE_DIRECTORY "${_dir}")
-    file(WRITE "${path}" "${content}")
-  endif()
-  file(
-    CHMOD
-    "${path}"
-    PERMISSIONS
-    OWNER_READ
-    OWNER_WRITE
-    OWNER_EXECUTE
-    GROUP_READ
-    GROUP_EXECUTE
-    WORLD_READ
-    WORLD_EXECUTE)
-endfunction()
-
-# Generate ONE shared pair of link-aware compiler wrappers (musl-cc.sh and
-# musl-cxx.sh) for non-CMake dependencies (Autotools, GMP, x264, Fontconfig,
-# libgpg-error, etc.) whose configure link probes ignore $LDFLAGS/$LIBS or fail
-# with shell-quoted flag strings.
-function(asciichat_musl_generate_wrappers)
-  if(NOT DEPENDENCY_CACHE_BUILD_DIR)
+# Stage a lightweight symlink sysroot
+# (${DEPENDENCY_CACHE_BUILD_DIR}/musl-sysroot)
+# combining musl headers/libs, UAPI kernel headers, and Alpine static libc++ so
+# clang/clang++ can target musl directly via `--sysroot=... --rtlib=compiler-rt`
+# without any shell wrapper scripts or manual CRT object injection in LDFLAGS.
+function(asciichat_musl_stage_sysroot)
+  if(ASCIICHAT_MUSL_SYSROOT)
+    set(ASCIICHAT_MUSL_STAGED_SYSROOT "${ASCIICHAT_MUSL_SYSROOT}"
+        CACHE PATH "Staged musl sysroot for direct compiler invocations" FORCE)
     return()
   endif()
-  set(_wrapper_dir "${DEPENDENCY_CACHE_BUILD_DIR}/musl-toolchain")
-  file(MAKE_DIRECTORY "${_wrapper_dir}")
-
-  asciichat_musl_target_flag(_target_flag)
-  set(_target_quoted "")
-  if(_target_flag)
-    _asciichat_musl_shell_quote_flags("${_target_flag}" _target_quoted)
+  if(NOT DEPENDENCY_CACHE_BUILD_DIR OR NOT MUSL_INCLUDE_DIR OR NOT MUSL_LIBDIR)
+    return()
   endif()
 
-  set(_linker_quoted "")
-  if(ASCIICHAT_LINKER_FLAG)
-    _asciichat_musl_shell_quote_flags("${ASCIICHAT_LINKER_FLAG}" _linker_quoted)
+  set(_sysroot "${DEPENDENCY_CACHE_BUILD_DIR}/musl-sysroot")
+  set(_stamp "${_sysroot}/.stamp")
+  set(_sig
+      "${MUSL_INCLUDE_DIR}|${MUSL_LIBDIR}|${KERNEL_HEADERS_DIR}|${ALPINE_LIBCXX_STATIC}|${ALPINE_LIBCXXABI_STATIC}|${ALPINE_LIBUNWIND_STATIC}"
+  )
+
+  file(MAKE_DIRECTORY "${DEPENDENCY_CACHE_BUILD_DIR}")
+  file(LOCK "${DEPENDENCY_CACHE_BUILD_DIR}/.musl-sysroot.lock" GUARD FUNCTION
+       TIMEOUT 1200)
+
+  set(_existing "")
+  if(EXISTS "${_stamp}")
+    file(READ "${_stamp}" _existing)
+    string(STRIP "${_existing}" _existing)
+  endif()
+  if(NOT _existing STREQUAL _sig)
+    file(REMOVE_RECURSE "${_sysroot}")
+    file(MAKE_DIRECTORY "${_sysroot}/usr/include" "${_sysroot}/usr/lib")
+
+    file(GLOB _inc_entries "${MUSL_INCLUDE_DIR}/*")
+    foreach(_e IN LISTS _inc_entries)
+      get_filename_component(_name "${_e}" NAME)
+      file(CREATE_LINK "${_e}" "${_sysroot}/usr/include/${_name}" SYMBOLIC)
+    endforeach()
+
+    if(KERNEL_HEADERS_DIR)
+      foreach(_kdir IN ITEMS linux asm asm-generic)
+        if(EXISTS "${KERNEL_HEADERS_DIR}/${_kdir}")
+          file(REMOVE "${_sysroot}/usr/include/${_kdir}")
+          file(CREATE_LINK "${KERNEL_HEADERS_DIR}/${_kdir}"
+               "${_sysroot}/usr/include/${_kdir}" SYMBOLIC)
+        endif()
+      endforeach()
+    endif()
+
+    file(GLOB _lib_entries "${MUSL_LIBDIR}/*")
+    foreach(_e IN LISTS _lib_entries)
+      get_filename_component(_name "${_e}" NAME)
+      file(CREATE_LINK "${_e}" "${_sysroot}/usr/lib/${_name}" SYMBOLIC)
+    endforeach()
+
+    foreach(
+      _pair IN ITEMS "ALPINE_LIBCXX_STATIC:libc++.a"
+      "ALPINE_LIBCXXABI_STATIC:libc++abi.a"
+      "ALPINE_LIBUNWIND_STATIC:libunwind.a")
+      string(REPLACE ":" ";" _parts "${_pair}")
+      list(GET _parts 0 _var)
+      list(GET _parts 1 _dest)
+      if(${_var} AND EXISTS "${${_var}}")
+        file(REMOVE "${_sysroot}/usr/lib/${_dest}")
+        file(CREATE_LINK "${${_var}}" "${_sysroot}/usr/lib/${_dest}" SYMBOLIC)
+      endif()
+    endforeach()
+
+    file(WRITE "${_stamp}" "${_sig}\n")
   endif()
 
-  asciichat_musl_link_flags(_exe_link _shared_link _c_std_libs _cxx_std_libs
-                            INCLUDE_LINKER_FLAG)
-  _asciichat_musl_shell_quote_flags("${_exe_link}" _exe_link_quoted)
-
-  # Runtime libraries placed AFTER user objects/libs in link mode.
-  _asciichat_musl_is_gcc(_is_gcc)
-  set(_c_tail_raw "-Wl,--start-group")
-  set(_cxx_tail_raw "-Wl,--start-group")
-  if(_is_gcc)
-    if(MUSL_LIBSTDCPP_PATH)
-      string(APPEND _cxx_tail_raw " \"${MUSL_LIBSTDCPP_PATH}\"")
-    endif()
-    if(MUSL_LIBSUPCXX_PATH)
-      string(APPEND _cxx_tail_raw " \"${MUSL_LIBSUPCXX_PATH}\"")
-    endif()
-    if(ALPINE_LIBUNWIND_STATIC)
-      string(APPEND _cxx_tail_raw " \"${ALPINE_LIBUNWIND_STATIC}\"")
-    endif()
-    if(MUSL_LIBGCC_PATH)
-      string(APPEND _c_tail_raw " \"${MUSL_LIBGCC_PATH}\"")
-      string(APPEND _cxx_tail_raw " \"${MUSL_LIBGCC_PATH}\"")
-    endif()
-  else()
-    if(ALPINE_LIBCXX_STATIC)
-      string(APPEND _cxx_tail_raw " \"${ALPINE_LIBCXX_STATIC}\"")
-    endif()
-    if(ALPINE_LIBCXXABI_STATIC)
-      string(APPEND _cxx_tail_raw " \"${ALPINE_LIBCXXABI_STATIC}\"")
-    endif()
-    if(ALPINE_LIBUNWIND_STATIC)
-      string(APPEND _cxx_tail_raw " \"${ALPINE_LIBUNWIND_STATIC}\"")
-    endif()
-    if(MUSL_COMPILER_RT_PATH)
-      string(APPEND _c_tail_raw " \"${MUSL_COMPILER_RT_PATH}\"")
-      string(APPEND _cxx_tail_raw " \"${MUSL_COMPILER_RT_PATH}\"")
-    endif()
-  endif()
-  string(
-    APPEND _c_tail_raw " -lc -lm -Wl,--end-group \"${MUSL_LIBDIR}/crtn.o\"")
-  string(APPEND _cxx_tail_raw
-         " -lc -lm -Wl,--end-group \"${MUSL_LIBDIR}/crtn.o\"")
-  _asciichat_musl_shell_quote_flags("${_c_tail_raw}" _c_tail_quoted)
-  _asciichat_musl_shell_quote_flags("${_cxx_tail_raw}" _cxx_tail_quoted)
-
-  string(REPLACE "'" "'\"'\"'" _cc_esc "${CMAKE_C_COMPILER}")
-  string(REPLACE "'" "'\"'\"'" _cxx_esc "${CMAKE_CXX_COMPILER}")
-
-  foreach(_lang IN ITEMS c cxx)
-    if(_lang STREQUAL "c")
-      set(_comp_esc "${_cc_esc}")
-      set(_tail_quoted "${_c_tail_quoted}")
-      set(_out_path "${_wrapper_dir}/musl-cc.sh")
-      set(_out_var ASCIICHAT_MUSL_CC_WRAPPER)
-    else()
-      set(_comp_esc "${_cxx_esc}")
-      set(_tail_quoted "${_cxx_tail_quoted}")
-      set(_out_path "${_wrapper_dir}/musl-cxx.sh")
-      set(_out_var ASCIICHAT_MUSL_CXX_WRAPPER)
-    endif()
-
-    set(_script
-        "#!/bin/sh
-set -eu
-is_compile=0
-has_nostdlib=0
-has_linker=0
-for arg in \"\$@\"; do
-  case \"\$arg\" in
-    -c|-E|-S|-M|-MM|--version|-v|-dumpversion|-dumpmachine|-print-*)
-      is_compile=1
-      ;;
-    -nostdlib)
-      has_nostdlib=1
-      ;;
-    -fuse-ld=*|--ld-path=*)
-      has_linker=1
-      ;;
-  esac
-done
-if [ \"\$is_compile\" -eq 1 ]; then
-  exec '${_comp_esc}'${_target_quoted} \"\$@\"
-fi
-if [ \"\$has_nostdlib\" -eq 1 ]; then
-  if [ \"\$has_linker\" -eq 1 ]; then
-    exec '${_comp_esc}'${_target_quoted} \"\$@\"${_tail_quoted}
-  fi
-  exec '${_comp_esc}'${_target_quoted}${_linker_quoted} \"\$@\"${_tail_quoted}
-fi
-exec '${_comp_esc}'${_target_quoted}${_exe_link_quoted} \"\$@\"${_tail_quoted}
-")
-    _asciichat_musl_write_exec_if_changed("${_out_path}" "${_script}")
-    set(${_out_var} "${_out_path}"
-        CACHE FILEPATH "Shared link-aware musl ${_lang} wrapper" FORCE)
-  endforeach()
+  set(ASCIICHAT_MUSL_STAGED_SYSROOT "${_sysroot}"
+      CACHE PATH "Staged musl sysroot for direct compiler invocations" FORCE)
 endfunction()
 
 # =============================================================================
@@ -577,8 +499,9 @@ function(configure_musl_post_project)
   set(CMAKE_C_STANDARD_LIBRARIES "${_final_c_std_libs}")
   set(CMAKE_CXX_STANDARD_LIBRARIES "${_final_c_std_libs}")
 
-  # Generate ONE shared link-aware compiler wrapper pair for all external deps.
-  asciichat_musl_generate_wrappers()
+  # Stage lightweight symlink sysroot so clang/clang++ target musl directly
+  # without shell wrappers.
+  asciichat_musl_stage_sysroot()
 
   # Canonical toolchain cache identity shared by all musl external deps.
   string(

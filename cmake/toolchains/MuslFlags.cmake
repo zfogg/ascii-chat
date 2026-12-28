@@ -28,14 +28,14 @@ function(_asciichat_musl_is_gcc out_var)
     OR
     CMAKE_C_COMPILER
     MATCHES
-    "musl-gcc|musl-gcc-wrapper|(^|/)(gcc|g(cc)?-[0-9]+)$")
+    "(^|/)(musl-gcc|gcc|g(cc)?-[0-9]+)$")
     set(_is_gcc TRUE)
   endif()
   set(${out_var} "${_is_gcc}" PARENT_SCOPE)
 endfunction()
 
 # Resolve the target flag for the active musl compiler (--target=<triple> for
-# Clang; empty for GCC, which already targets musl via the Alpine wrapper).
+# Clang; empty for GCC, which gets explicit musl sysroot/CRT flags).
 function(asciichat_musl_target_flag out_var)
   _asciichat_musl_is_gcc(_is_gcc)
   if(_is_gcc OR NOT MUSL_TARGET)
@@ -493,6 +493,7 @@ function(asciichat_musl_cmake_args out_var)
       DEPENDENCY_CACHE_SRC_DIR
       DEPENDENCY_CACHE_BUILD_DIR
       ASCIICHAT_MUSL_SYSROOT
+      ASCIICHAT_MUSL_STAGED_SYSROOT
       CMAKE_SYSTEM_PROCESSOR
       MUSL_TARGET
       MUSL_INCLUDE_DIR
