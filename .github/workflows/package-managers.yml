@@ -82,10 +82,13 @@ jobs:
         with:
           ref: master
 
+      - name: Set up cached Raplace binary
+        if: steps.selection.outputs.run == 'true'
+        uses: ./.github/actions/setup-raplace
+
       - name: Render package metadata with Raplace
         if: steps.selection.outputs.run == 'true'
         run: |
-          git submodule update --init -- deps/raplace
           cmake -DSCOPE=packaging -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P deps/raplace/cmake/Raplace.cmake
 
       - name: Install gomplate

@@ -93,7 +93,10 @@ jobs:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with:
-          cache-dependency-glob: tests/python/ascii_chat_tests/{pyproject.toml,uv.lock}
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
       - name: Configure Windows linker environment
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
@@ -108,7 +111,10 @@ jobs:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with:
-          cache-dependency-glob: "{pyproject.toml,uv.lock}"
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
       - run: uv python install 3.15
       - run: uv sync --frozen
       - run: uv run --frozen python .github/scripts/test_generate_coverage.py
@@ -146,38 +152,27 @@ jobs:
         run: git submodule update --init --recursive --depth 1
 
       - name: Install dependencies with caching
+        id: install-deps
         uses: ./.github/actions/install-deps
         with:
           os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
+          cache-deps-profile: ${{ matrix.build_type }}
+          auto-save: "false"
           extra-packages: ${{ startsWith(matrix.os, 'ubuntu') && 'lcov gcovr libc6-dbg' || '' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
-          cache-dependency-glob: "{pyproject.toml,uv.lock}"
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
 
       - name: Install Python test dependencies
         run: uv python install 3.15 && uv sync --frozen
 
-      - name: Cache build, dependencies, and ccache
-        id: cache-build
-        uses: ./.github/actions/cache-build
-        with:
-          cache-version: v7
-          build-cache-key: ${{ matrix.build_type }}
-
-      - name: Clean test executables and libraries only
-        shell: bash
-        run: |
-          rm -f build/coverage.xml build/Testing/ctest-results.xml
-          rm -rf build/Testing/xml
-          # Only clean test executables and old libraries
-          # Keep CMakeCache.txt and CMakeFiles to preserve configure cache across build type changes
-          rm -rf build/bin/test_*
-          rm -rf build/lib/*.a
-
-      - name: Build test suite (${{ matrix.build_type }})
+      - name: Configure test suite (${{ matrix.build_type }})
         run: |
           # Use CMake build system
           BUILD_TYPE=${{ matrix.build_type == 'release' && 'Release' || 'Debug' }}
@@ -224,8 +219,6 @@ jobs:
             cmake_args+=(-DASCIICHAT_SKIP_HARDENING_VALIDATION=ON)
           fi
 
-          # Clean configure (cached builds may have USE_MUSL=ON or stale settings)
-          rm -rf build/
           cmake -B build -G Ninja "${cmake_args[@]}"
           if [[ "${{ matrix.os }}" == ubuntu* ]]; then
             if [ "${BUILD_TYPE}" = "Release" ]; then
@@ -242,27 +235,6 @@ jobs:
             fi
           fi
 
-      - name: Save configure cache (unit-tests)
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
-
-      - name: Clear cached coverage counters
-        run: find build -name '*.gcda' -type f -delete
-
       - name: Build test suite
         run: |
           # The unit label also includes standalone and contract executables,
@@ -273,6 +245,9 @@ jobs:
           ls -la build/bin/test_* 2>/dev/null || echo "No test executables found in build/bin/"
           echo "All files in build/bin:"
           ls -la build/bin/ 2>/dev/null || echo "build/bin/ directory not found"
+
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
 
       - name: Configure Windows crash dumps and non-modal error reporting
         if: runner.os == 'Windows'
@@ -293,7 +268,7 @@ jobs:
       - name: Run unit tests
         env:
           BUILD_DIR: ${{ github.workspace }}/build
-          DEPS_CACHE_PATH: ${{ steps.cache-build.outputs['deps-cache-path'] }}
+          DEPS_CACHE_PATH: ${{ steps.install-deps.outputs['deps-cache-path'] }}
         run: |
           echo "Running tests with build type: ${{ matrix.build_type }}"
 
@@ -334,40 +309,6 @@ jobs:
         uses: ./.github/actions/generate-coverage
         with:
           os-type: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
-
-      - name: Save build caches
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
-
-      - name: Save build cache (unit-tests)
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
       - name: Publish Test Results and Coverage
         uses: ./.github/actions/publish-test-results
@@ -437,34 +378,18 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
+          cache-deps-profile: ${{ matrix.instrumentation == 'sanitizers' && 'sanitizers' || 'debug' }}
+          auto-save: "false"
           extra-packages: ${{ startsWith(matrix.os, 'ubuntu') && 'lcov gcovr pulseaudio pulseaudio-utils' || '' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
-          cache-dependency-glob: "{pyproject.toml,uv.lock}"
-
-      - name: Cache build, dependencies, and ccache
-        id: cache-build
-        uses: ./.github/actions/cache-build
-        with:
-          cache-version: v7-${{ matrix.instrumentation }}
-
-      - name: Clean test executables and libraries only
-        shell: bash
-        run: |
-          # Only clean test executables and old libraries
-          # Keep CMakeCache.txt and CMakeFiles to preserve configure cache
-          rm -rf build/bin/test_*
-          rm -rf build/lib/*.a
-
-      - name: Clear stale integration executables and libraries
-        run: |
-          rm -f build/coverage.xml build/Testing/ctest-results.xml
-          rm -rf build/Testing/xml
-          # macOS debug symbol bundles matching these paths are directories.
-          rm -rf build/bin/test_* build/bin/ascii-chat build/bin/ascii-chat.dSYM build/lib/libasciichat*
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
 
       - name: Install terminal test dependencies
         run: uv python install 3.15 && uv sync --frozen
@@ -491,7 +416,7 @@ jobs:
             CLANGXX_BIN="clang++"
           fi
 
-          cmake --fresh -B build --preset github --debug-output \
+          cmake -B build --preset github --debug-output \
             -DCMAKE_C_COMPILER="${CLANG_BIN}" -DCMAKE_CXX_COMPILER="${CLANGXX_BIN}" \
             -DCMAKE_BUILD_TYPE=Debug \
             -DPython3_EXECUTABLE="${{ startsWith(matrix.os, 'windows') && format('{0}/.venv/Scripts/python.exe', github.workspace) || format('{0}/.venv/bin/python', github.workspace) }}" \
@@ -513,26 +438,11 @@ jobs:
             fi
           fi
 
-      - name: Save configure cache (integration-tests)
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
+      - name: Build integration tests
+        run: cmake --build build --target ascii-chat tests
 
-      - name: Clear cached coverage counters
-        run: find build -name '*.gcda' -type f -delete
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
 
       - name: Start private headless audio service
         if: startsWith(matrix.os, 'ubuntu')
@@ -563,9 +473,8 @@ jobs:
           New-ItemProperty -Path $dumpsKey -Name "DumpCount" -Value 10 -PropertyType DWord -Force | Out-Null
           New-ItemProperty -Path $dumpsKey -Name "DumpType" -Value 1 -PropertyType DWord -Force | Out-Null
 
-      - name: Build and run integration tests
+      - name: Run integration tests
         run: |
-          cmake --build build --target ascii-chat tests
           if [ "${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}" = "macos" ]; then
             export ASAN_SYMBOLIZER_PATH="$(brew --prefix llvm)/bin/llvm-symbolizer"
           fi
@@ -588,24 +497,6 @@ jobs:
         uses: ./.github/actions/generate-coverage
         with:
           os-type: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
-
-      - name: Save build cache (integration-tests)
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
       - name: Publish Test Results and Coverage
         uses: ./.github/actions/publish-test-results
@@ -679,21 +570,20 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}
+          cache-deps-profile: release
+          auto-save: "false"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
-          cache-dependency-glob: "{pyproject.toml,uv.lock}"
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
 
       - name: Install Python test dependencies
         run: uv python install 3.15 && uv sync --frozen
-
-      - name: Cache build, dependencies, and ccache
-        id: cache-build
-        uses: ./.github/actions/cache-build
-        with:
-          cache-version: v10-benchmarks
 
       - name: Configure optimized benchmarks
         shell: bash
@@ -721,30 +611,15 @@ jobs:
             -DCMAKE_C_COMPILER="$CLANG_BIN" \
             -DCMAKE_CXX_COMPILER="$CLANGXX_BIN"
 
-      - name: Save configure cache (benchmark-tests)
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
-
       - name: Build Benchmark Tests
         shell: bash
         run: |
           cmake --build build --target benchmark-tests
           echo "Benchmarks test executables built:"
           ls -la build/benchmarks/bin/benchmarks 2>/dev/null || echo "No Catch2 benchmark executable found"
+
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
 
       - name: Run Benchmark Tests
         shell: bash
@@ -756,24 +631,6 @@ jobs:
           ctest --test-dir build/benchmarks --label-regex "^benchmarks$" --no-tests=error --output-junit Testing/ctest-results.xml --output-on-failure | tee benchmark-tests-${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || startsWith(matrix.os, 'windows') && 'windows' || 'macos' }}.log
 
           echo "Benchmark Tests completed successfully"
-
-      - name: Save build cache (benchmark-tests)
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
       - name: Publish Benchmark Results
         uses: ./.github/actions/publish-test-results
@@ -807,7 +664,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
-      - uses: actions/download-artifact@v4
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
+      - uses: actions/download-artifact@v5
         with:
           pattern: "{test-results-*,integration-test-results-*}"
           path: coverage-reports
@@ -869,6 +731,8 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
+          cache-deps-profile: ${{ matrix.detector == 'valgrind' && 'valgrind' || 'sanitizers' }}
+          auto-save: "false"
           extra-packages: ${{ matrix.extra-packages }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -876,24 +740,26 @@ jobs:
         if: matrix.detector == 'valgrind'
         uses: astral-sh/setup-uv@v6
         with:
-          cache-dependency-glob: "{pyproject.toml,uv.lock}"
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
+
+      - name: Cache Valgrind PortAudio build
+        if: matrix.detector == 'valgrind'
+        uses: actions/cache@v5
+        with:
+          path: .valgrind-portaudio
+          key: valgrind-portaudio-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/valgrind-build-portaudio.sh') }}
 
       - name: Install Valgrind session dependencies
         if: matrix.detector == 'valgrind'
         run: |
           uv python install 3.15
           uv sync --frozen
-          bash scripts/valgrind-build-portaudio.sh "$PWD/.valgrind-portaudio"
-
-      - name: Cache build, dependencies, and ccache
-        id: cache-build
-        uses: ./.github/actions/cache-build
-        with:
-          cache-version: memory-${{ matrix.detector }}-v2
-          deps-cache-directory: .cmake-cache
-          build-directory: build-memory-${{ matrix.detector }}
-          build-cache-key: ${{ matrix.detector }}
-          ccache-cache-key: ${{ matrix.detector }}
+          if [ ! -e "$PWD/.valgrind-portaudio/lib/libportaudio.so.2" ]; then
+            bash scripts/valgrind-build-portaudio.sh "$PWD/.valgrind-portaudio"
+          fi
 
       - name: Configure ascii-chat for ${{ matrix.detector }}
         run: |
@@ -906,7 +772,7 @@ jobs:
             )
           fi
           cmake --preset github -B "build-memory-${{ matrix.detector }}" \
-            -DDEPENDENCY_CACHE_ROOT="$PWD/.cmake-cache" \
+            -DDEPENDENCY_CACHE_ROOT="$PWD/.deps-cache" \
             -DBZIP2_INCLUDE_DIR=/usr/include \
             -DBZIP2_LIBRARIES=/usr/lib/x86_64-linux-gnu/libbz2.so \
             -DBZIP2_LIBRARY_RELEASE=/usr/lib/x86_64-linux-gnu/libbz2.so \
@@ -916,32 +782,17 @@ jobs:
             -DUSE_MIMALLOC=OFF \
             -DBUILD_TESTS=OFF "${extra_args[@]}"
 
-      - name: Save configure cache (memory-tests)
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
-
       - name: Build ascii-chat
         run: |
           cmake --build "build-memory-${{ matrix.detector }}" --target ascii-chat
 
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
+
       - name: Verify detector and run ASan checks
         if: matrix.detector == 'asan'
         run: |
-          library_dirs=$(find "$PWD/.cmake-cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
+          library_dirs=$(find "$PWD/.deps-cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
           test -n "$library_dirs"
           export LD_LIBRARY_PATH="$PWD/build-memory-asan/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
           bash .github/scripts/check-memory.sh "${{ matrix.detector }}" \
@@ -951,7 +802,7 @@ jobs:
         if: matrix.detector == 'valgrind'
         run: |
           set -euo pipefail
-          cache="$PWD/.cmake-cache"
+          cache="$PWD/.deps-cache"
           library_dirs=$(find "$cache" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u | paste -sd: -)
           test -n "$library_dirs"
           export LD_LIBRARY_PATH="$PWD/.valgrind-portaudio/lib:$PWD/build-memory-valgrind/lib:$library_dirs:${LD_LIBRARY_PATH:-}"
@@ -966,24 +817,6 @@ jobs:
           uv run --frozen python scripts/valgrind-sessions.py \
             --binary "$PWD/build-memory-valgrind/bin/ascii-chat" \
             --logs "$PWD/memory-logs/sessions" --scenario all
-
-      - name: Save build cache (memory-tests)
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
       - name: Upload memory reports
         if: always()
@@ -1014,21 +847,10 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ${{ startsWith(matrix.os, 'ubuntu') && 'ubuntu' || 'macos' }}
+          cache-deps-profile: debug
+          auto-save: "false"
           extra-packages: ${{ startsWith(matrix.os, 'macos') && 'coreutils' || '' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Cache build, dependencies, and ccache
-        id: cache-build
-        uses: ./.github/actions/cache-build
-        with:
-          cache-version: v8
-
-      - name: Clean test executables and libraries only
-        run: |
-          # Only clean test executables and old libraries
-          # Keep CMakeCache.txt and CMakeFiles to preserve configure cache
-          rm -rf build/bin/test_*
-          rm -rf build/lib/*.a
 
       - name: Configure project
         run: |
@@ -1055,26 +877,19 @@ jobs:
           FLAGS="-std=c2x"
 
           # Disable coverage for functional tests - not needed and causes llvm_gcov_init symbol errors
-          cmake --fresh -B build --preset github \
+          cmake -B build --preset github \
             -DCMAKE_C_COMPILER="${CLANG_BIN}" -DCMAKE_CXX_COMPILER="${CLANGXX_BIN}" \
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_C_FLAGS="${FLAGS}" \
             -DBUILD_TESTS=OFF \
             -DASCIICHAT_ENABLE_COVERAGE=OFF
 
-      - name: Save configure cache (functional-tests)
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ""
-          cache-deps-enabled: "false"
-          cache-ccache-enabled: "false"
-
       - name: Build project
         run: |
           cmake --build build
+
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
 
       - name: Test binary help and modes
         env:
@@ -1096,20 +911,3 @@ jobs:
           # Test client capabilities detection
           ./build/bin/ascii-chat --show-capabilities client
           echo "✅ Client capability detection test passed"
-
-      - name: Save build cache (functional-tests)
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}

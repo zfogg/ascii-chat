@@ -66,3 +66,33 @@ jobs:
                 core.info(`Run ${run.id} already finished.`);
               }
             }
+
+      - name: Delete GitHub Actions caches for this closed PR
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+            const prRef = `refs/pull/${prNumber}/merge`;
+            const caches = await github.paginate(github.rest.actions.getActionsCacheList, {
+              ...context.repo,
+              ref: prRef,
+              per_page: 100,
+            });
+            let deletedCount = 0;
+            let reclaimedBytes = 0;
+            for (const cache of caches) {
+              try {
+                await github.rest.actions.deleteActionsCacheById({
+                  ...context.repo,
+                  cache_id: cache.id,
+                });
+                deletedCount += 1;
+                reclaimedBytes += cache.size_in_bytes || 0;
+              } catch (error) {
+                if (error.status !== 404) {
+                  core.warning(`Failed to delete cache ${cache.id} (${cache.key}): ${error.message}`);
+                }
+              }
+            }
+            const reclaimedMb = (reclaimedBytes / (1024 * 1024)).toFixed(1);
+            core.info(`Deleted ${deletedCount} cache(s) for ${prRef} (reclaimed ${reclaimedMb} MB).`);

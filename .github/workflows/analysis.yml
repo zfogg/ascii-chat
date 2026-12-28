@@ -70,43 +70,15 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
+          cache-deps-profile: debug
+          auto-save: "false"
           extra-packages: clang-tools
-
-      - name: Cache build, dependencies, and ccache
-        id: cache-build
-        uses: ./.github/actions/cache-build
-        with:
-          cache-version: v8 # Bumped to discard dependency trees from before the Recast migration merge
-
-      - name: Clean cached build outputs
-        run: |
-          # Keep dependency and compiler caches, but configure the build tree
-          # from scratch so stale linker flags and binaries cannot leak in.
-          rm -rf build
 
       - name: Configure for static analysis
         run: |
           # Configure with CMake for static analysis
           # Disable PCH to avoid clang-tidy issues with missing PCH files
           cmake --preset github -DBUILD_TESTS=OFF -DASCIICHAT_USE_PCH=OFF
-
-      - name: Save configure cache
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
 
       - name: Run static analysis
         run: |
@@ -117,20 +89,5 @@ jobs:
           scan-build --use-cc="$SCAN_CC" --use-c++="$SCAN_CXX" cmake --build build
           cmake --build build --target clang-tidy
 
-      - name: Save build cache
-        if: always()
-        uses: ./.github/actions/cache-build-save
-        with:
-          build-directory: ${{ steps.cache-build.outputs['build-directory-path'] }}
-          configure-cache-key: ${{ steps.cache-build.outputs['configure-cache-key'] }}
-          configure-cache-hit: ${{ steps.cache-build.outputs['configure-cache-hit'] }}
-          build-cache-key: ${{ steps.cache-build.outputs['build-cache-key'] }}
-          build-cache-hit: ${{ steps.cache-build.outputs['build-cache-hit'] }}
-          cache-deps-enabled: ${{ steps.cache-build.outputs['cache-deps-enabled'] }}
-          deps-cache-directory: ${{ steps.cache-build.outputs['deps-cache-path'] }}
-          deps-cache-key: ${{ steps.cache-build.outputs['deps-cache-key'] }}
-          deps-cache-hit: ${{ steps.cache-build.outputs['deps-cache-hit'] }}
-          cache-ccache-enabled: ${{ steps.cache-build.outputs['cache-ccache-enabled'] }}
-          ccache-directory: ${{ steps.cache-build.outputs['ccache-directory-path'] }}
-          ccache-cache-key: ${{ steps.cache-build.outputs['ccache-cache-key'] }}
-          ccache-cache-hit: ${{ steps.cache-build.outputs['ccache-cache-hit'] }}
+      - name: Save build caches
+        uses: ./.github/actions/save-caches

@@ -22,10 +22,19 @@ jobs:
         with:
           go-version: "1.25"
           cache: false
+      - name: Cache actionlint binary
+        id: actionlint-cache
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/actionlint
+          key: actionlint-v1.7.12-${{ runner.os }}-${{ runner.arch }}
       - name: Validate Actions workflows
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
-          "$(go env GOPATH)/bin/actionlint" -shellcheck='' .github/workflows/*.yml
+          mkdir -p "${RUNNER_TEMP}/actionlint"
+          if [ ! -x "${RUNNER_TEMP}/actionlint/actionlint" ]; then
+            GOBIN="${RUNNER_TEMP}/actionlint" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          fi
+          "${RUNNER_TEMP}/actionlint/actionlint" -shellcheck='' .github/workflows/*.yml
       - name: Check patch whitespace
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -47,9 +56,10 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up cached Raplace binary
+        uses: ./.github/actions/setup-raplace
       - name: Check generated template snapshots
         run: |
-          git submodule update --init -- deps/raplace
           cmake -DCHECK=ON -DCONFIG_TYPES=project -DVERIFY_CONTENT=ON -DPACKAGE_DIR=deps/raplace -P deps/raplace/cmake/Raplace.cmake
       - name: Install dprint
         env:

@@ -182,7 +182,7 @@ jobs:
             fi
             while IFS= read -r changed_file; do
               case "$changed_file" in
-                .github/workflows/release.yml|.github/actions/install-deps/action.yml) ;;
+                .github/workflows/release.yml|.github/actions/install-deps/action.yml|.github/actions/save-caches/action.yml|.github/cache-versions.env) ;;
                 *)
                   echo "::error::Tag $VERSION points to $EXISTING_TAG and the release source contains changes beyond the release workflow and dependency action."
                   exit 1
@@ -352,6 +352,8 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
+          cache-deps-profile: release-dist
+          auto-save: "false"
           extra-packages: "rpm dpkg-dev fakeroot"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -387,7 +389,7 @@ jobs:
           RELEASE_TAG="${{ needs.create-release.outputs.version }}"
           # The preset's unversioned compilers can resolve to the runner's
           # preinstalled LLVM. Use the pair selected by install-deps instead.
-          cmake --fresh --preset release \
+          cmake --preset release \
             -DCMAKE_C_COMPILER="$CC" -DCMAKE_CXX_COMPILER="$CXX" \
             -DASCIICHAT_LLVM_CONFIG_EXECUTABLE="${CC%/*}/llvm-config" \
             -DPROJECT_VERSION_FROM_GIT="${RELEASE_TAG#v}" -DCMAKE_INSTALL_PREFIX=/usr \
@@ -396,13 +398,9 @@ jobs:
           python3 scripts/verify-linker-ninja.py build_release --expect-one-of WILD,MOLD
 
       - name: Save CMake dependency cache
-        if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: ./.github/actions/save-caches
         with:
-          path: |
-            .deps-cache
-            deps/ascii-chat-deps/bearssl/build
-          key: ${{ steps.install-deps.outputs.cmake-cache-key }}
+          save-sccache: "false"
 
       - name: Build and package with CPack
         run: |
@@ -503,23 +501,8 @@ jobs:
           echo "=== Musl toolchain/link flags ==="
           grep -E 'CMAKE_(C|EXE_LINKER)_FLAGS|CMAKE_SYSROOT|CMAKE_C_COMPILER' build_release/CMakeCache.txt 2>/dev/null || true
 
-      - name: Print sccache stats
-        if: success()
-        run: sccache --show-stats || true
-
-      - name: Save sccache directory
-        if: success()
-        uses: actions/cache/save@v5
-        with:
-          path: ~/.cache/sccache
-          key: ${{ steps.install-deps.outputs.ccache-key }}
-
-      - name: Save build directory
-        if: success()
-        uses: actions/cache/save@v5
-        with:
-          path: build_release
-          key: ${{ steps.install-deps.outputs.build-cache-key }}
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
 
       - name: Collect artifacts
         run: |
@@ -654,8 +637,16 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: macos
+          cache-deps-profile: release-dist
+          auto-save: "false"
           extra-packages: ""
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Cache LLVM static libraries (macOS)
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/llvm-static
+          key: llvm-static-v2-${{ runner.os }}-${{ runner.arch }}-arm64-21.1.8-x64-19.1.6
 
       - name: Download LLVM static libraries
         id: llvm-static
@@ -671,28 +662,40 @@ jobs:
             LLVM_ARCH="X64"
           fi
           LLVM_URL="https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/LLVM-${LLVM_VERSION}-macOS-${LLVM_ARCH}.tar.xz"
-          LLVM_DIR="${PWD}/.deps-cache/llvm-static"
+          LLVM_DIR="${RUNNER_TEMP}/llvm-static"
           LLVM_ARCHIVE="${RUNNER_TEMP}/LLVM-${LLVM_VERSION}-macOS-${LLVM_ARCH}.tar.xz"
 
-          echo "Downloading LLVM ${LLVM_VERSION} for macOS ${LLVM_ARCH}..."
-          mkdir -p "${LLVM_DIR}"
-          curl --fail --location --show-error --retry 5 --retry-all-errors \
-            --retry-delay 10 --connect-timeout 30 --max-time 1800 \
-            --output "${LLVM_ARCHIVE}" "${LLVM_URL}"
-          tar -xJf "${LLVM_ARCHIVE}" -C "${LLVM_DIR}" --strip-components=1
-
-          # Verify static libs exist
-          ls -la "${LLVM_DIR}/lib/libc++.a" "${LLVM_DIR}/lib/libc++abi.a" "${LLVM_DIR}/lib/libunwind.a"
-
-          if [[ "$(uname -m)" == "x86_64" ]]; then
-            rm -f "${LLVM_DIR}/lib"/libc++* "${LLVM_DIR}/lib"/libunwind*
-            if [[ -d "${LLVM_DIR}/bin" ]]; then
-              echo "${LLVM_DIR}/bin" >> "$GITHUB_PATH"
+          if [[ "$(uname -m)" == "arm64" && -f "${LLVM_DIR}/lib/libc++.a" && -f "${LLVM_DIR}/lib/libc++abi.a" && -f "${LLVM_DIR}/lib/libunwind.a" ]] || \
+             [[ "$(uname -m)" == "x86_64" && -x "${LLVM_DIR}/bin/clang" ]]; then
+            echo "Reusing cached LLVM ${LLVM_VERSION} static libraries from ${LLVM_DIR}"
+          else
+            echo "Downloading LLVM ${LLVM_VERSION} for macOS ${LLVM_ARCH}..."
+            mkdir -p "${LLVM_DIR}"
+            curl --fail --location --show-error --retry 5 --retry-all-errors \
+              --retry-delay 10 --connect-timeout 30 --max-time 1800 \
+              --output "${LLVM_ARCHIVE}" "${LLVM_URL}"
+            if [[ "$(uname -m)" == "arm64" ]]; then
+              # ARM64 only needs the three static libc++/libunwind archives (~5 MB vs ~900 MB full LLVM).
+              tar -xJf "${LLVM_ARCHIVE}" -C "${LLVM_DIR}" --strip-components=1 \
+                "LLVM-${LLVM_VERSION}-macOS-${LLVM_ARCH}/lib/libc++.a" \
+                "LLVM-${LLVM_VERSION}-macOS-${LLVM_ARCH}/lib/libc++abi.a" \
+                "LLVM-${LLVM_VERSION}-macOS-${LLVM_ARCH}/lib/libunwind.a"
+            else
+              tar -xJf "${LLVM_ARCHIVE}" -C "${LLVM_DIR}" --strip-components=1
+              rm -f "${LLVM_DIR}/lib"/libc++* "${LLVM_DIR}/lib"/libunwind*
+            fi
+            rm -f "${LLVM_ARCHIVE}"
+            if [[ "$(uname -m)" == "arm64" ]]; then
+              ls -la "${LLVM_DIR}/lib/libc++.a" "${LLVM_DIR}/lib/libc++abi.a" "${LLVM_DIR}/lib/libunwind.a"
             fi
           fi
 
-          echo "llvm-static-dir=${LLVM_DIR}" >> $GITHUB_OUTPUT
-          echo "LLVM static libraries downloaded to ${LLVM_DIR}"
+          if [[ "$(uname -m)" == "x86_64" && -d "${LLVM_DIR}/bin" ]]; then
+            echo "${LLVM_DIR}/bin" >> "$GITHUB_PATH"
+          fi
+
+          echo "llvm-static-dir=${LLVM_DIR}" >> "$GITHUB_OUTPUT"
+          echo "LLVM static libraries ready at ${LLVM_DIR}"
 
       - name: Validate CMake dependency cache
         shell: bash
@@ -720,7 +723,7 @@ jobs:
           if [ "${{ matrix.os }}" != "macos-26-intel" ]; then
             REQUIRE_HVF=ON
           fi
-          CMAKE_ARGS="--fresh --preset release -DASCIICHAT_REQUIRE_HVF=$REQUIRE_HVF -DASCIICHAT_USE_SYSTEM_FFMPEG=OFF -DPROJECT_VERSION_FROM_GIT=$RELEASE_VERSION -DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }} -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON"
+          CMAKE_ARGS="--preset release -DASCIICHAT_REQUIRE_HVF=$REQUIRE_HVF -DASCIICHAT_USE_SYSTEM_FFMPEG=OFF -DPROJECT_VERSION_FROM_GIT=$RELEASE_VERSION -DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }} -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON"
           if [ -n "$LLVM_STATIC_DIR" ]; then
             echo "Using LLVM static libraries from: $LLVM_STATIC_DIR"
             CMAKE_ARGS="$CMAKE_ARGS -DASCIICHAT_LIBCXX_STATIC_ROOT=$LLVM_STATIC_DIR"
@@ -743,13 +746,9 @@ jobs:
           fi
 
       - name: Save CMake dependency cache
-        if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: ./.github/actions/save-caches
         with:
-          path: |
-            .deps-cache
-            deps/ascii-chat-deps/bearssl/build
-          key: ${{ steps.install-deps.outputs.cmake-cache-key }}
+          save-sccache: "false"
 
       - name: Build and package with CPack
         run: |
@@ -831,23 +830,8 @@ jobs:
             test "$("$consumer")" = "$version"
           done
 
-      - name: Print sccache stats
-        if: success()
-        run: sccache --show-stats || true
-
-      - name: Save sccache directory
-        if: success()
-        uses: actions/cache/save@v5
-        with:
-          path: ~/Library/Caches/Mozilla.sccache
-          key: ${{ steps.install-deps.outputs.ccache-key }}
-
-      - name: Save build directory
-        if: success()
-        uses: actions/cache/save@v5
-        with:
-          path: build_release
-          key: ${{ steps.install-deps.outputs.build-cache-key }}
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
 
       - name: Collect artifacts
         run: |
@@ -991,6 +975,9 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: windows
+          # Share the static Windows release dependency cache with build.yml and test.yml.
+          cache-deps-profile: release
+          auto-save: "false"
           vcpkg-packages: "zstd portaudio libsodium fftw3 opus"
           vcpkg-static-packages: "zstd portaudio libsodium fftw3 opus mimalloc"
           vcpkg-triplet: ${{ matrix.vcpkg-triplet }}
@@ -1019,9 +1006,7 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ needs.create-release.outputs.version }}".TrimStart("v")
-          # The build directory and dependency caches can expire independently.
-          # Refresh CMake's dependency stamps when reusing a build directory.
-          $args = @("--fresh", "--preset", "windows-release", "-B", "build_release",
+          $args = @("--preset", "windows-release", "-B", "build_release",
             "-DPROJECT_VERSION_FROM_GIT=$version",
             "-DASCIICHAT_LIB_VERSION=${{ needs.create-release.outputs.library_version }}",
             "-DASCIICHAT_ENABLE_ANALYZERS=OFF",
@@ -1033,25 +1018,14 @@ jobs:
           # ARM64 CRT path fix is handled in cmake/platform/WindowsWorkarounds.cmake
           cmake @args
 
-      - name: Save vcpkg cache
-        if: success() && steps.install-deps.outputs.vcpkg-cache-hit != 'true'
-        uses: actions/cache/save@v5
+      - name: Save dependency and vcpkg caches
+        uses: ./.github/actions/save-caches
         with:
-          path: .vcpkg
-          key: ${{ steps.install-deps.outputs.vcpkg-cache-key }}
-
-      - name: Save CMake dependency cache
-        if: success() && steps.install-deps.outputs.cmake-cache-hit != 'true'
-        uses: actions/cache/save@v5
-        with:
-          path: |
-            .deps-cache
-            deps/ascii-chat-deps/bearssl/build
-          key: ${{ steps.install-deps.outputs.cmake-cache-key }}
+          save-sccache: "false"
 
       - name: Download manual for Windows ARM
         if: matrix.arch == 'arm64'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: release-man1
           path: build_release/share/man/man1
@@ -1111,17 +1085,8 @@ jobs:
           }
           Write-Host "Runtime archive contains no DLL dependencies; development archive contains libasciichat.a"
 
-      - name: Print sccache stats
-        if: success()
-        shell: bash
-        run: sccache --show-stats || true
-
-      - name: Save build directory
-        if: success()
-        uses: actions/cache/save@v5
-        with:
-          path: build_release
-          key: ${{ steps.install-deps.outputs.build-cache-key }}
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
 
       - name: Collect artifacts
         shell: pwsh
@@ -1184,7 +1149,7 @@ jobs:
           fetch-depth: 0
 
       - name: Download verified release artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           pattern: release-*
           path: release-assets

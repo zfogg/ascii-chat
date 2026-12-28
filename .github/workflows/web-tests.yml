@@ -67,14 +67,20 @@ jobs:
           submodules: recursive
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
-      - uses: astral-sh/setup-uv@v6
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
       - uses: voidzero-dev/setup-vp@v1.21.2
         with:
           version: "1.3.0"
           node-version: "24"
           cache: true
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: .turbo/cache
           key: turbo-web-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
@@ -86,12 +92,15 @@ jobs:
         uses: ./.github/actions/install-deps
         with:
           os: ubuntu
+          cache-deps-profile: wasm
+          auto-save: "false"
           extra-packages: lld
 
       - name: Set up Emscripten
         uses: emscripten-core/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984
         with:
           version: "7.0.1"
+          actions-cache-folder: emsdk-cache
 
       - name: Install dprint
         env:
@@ -104,6 +113,9 @@ jobs:
         run: |
           cmake --preset default-clang -B build -DBUILD_WEB=ON -DBUILD_TESTING=OFF
           cmake --build build --target mirror-web client-web renderer-web crypto-web --parallel 4
+
+      - name: Save build caches
+        uses: ./.github/actions/save-caches
 
       - name: Stage regenerated website WASM bundle
         run: |
@@ -137,18 +149,35 @@ jobs:
         working-directory: web/packages/ascii-chat
         run: vp run test:package
 
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'web/packages/ascii-chat/examples/*/package.json') }}
+
       - name: Run all three npm examples in Playwright
         working-directory: web/packages/ascii-chat
+        env:
+          PLAYWRIGHT_CACHE_HIT: ${{ steps.playwright-cache.outputs.cache-hit }}
         run: |
           tarball=$(npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" --json | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))[0].filename')
+          installed_browser=false
           for example in simple network crypto; do
             cp -r "examples/$example" "$RUNNER_TEMP/$example"
             (
               cd "$RUNNER_TEMP/$example"
               npm install --no-save --package-lock=false "$RUNNER_TEMP/$tarball"
-              npx --no-install playwright install --with-deps chromium
+              if [ "$installed_browser" = "false" ]; then
+                if [ "$PLAYWRIGHT_CACHE_HIT" = "true" ]; then
+                  npx --no-install playwright install-deps chromium
+                else
+                  npx --no-install playwright install --with-deps chromium
+                fi
+              fi
               npm test
             )
+            installed_browser=true
           done
 
       - name: Upload Turborepo run summaries
@@ -175,7 +204,13 @@ jobs:
           # The checked-in WASM manifest describes the PR head, as in preflight.
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
-      - uses: astral-sh/setup-uv@v6
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
 
       - name: Set up Vite+ and Node.js
         uses: voidzero-dev/setup-vp@v1.21.2
@@ -222,7 +257,13 @@ jobs:
           # Match the source revision used by web-build.
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
-      - uses: astral-sh/setup-uv@v6
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
 
       - name: Set up Vite+ and Node.js
         uses: voidzero-dev/setup-vp@v1.21.2
@@ -248,8 +289,20 @@ jobs:
       - name: Verify and publish the freshly built WASM bundle
         run: vp exec node scripts/wasm-build.mjs --publish-only
 
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'web/packages/ascii-chat/examples/*/package.json') }}
+
       - name: Install Chromium and system dependencies
-        run: vp exec playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = "true" ]; then
+            vp exec playwright install-deps chromium
+          else
+            vp exec playwright install --with-deps chromium
+          fi
 
       - name: Prepare moving-face camera and fallback fixtures
         working-directory: .
