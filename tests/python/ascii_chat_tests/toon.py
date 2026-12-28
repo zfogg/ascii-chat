@@ -24,12 +24,18 @@ def _get_libc() -> ctypes.CDLL:
 
 def _find_ctoon_library(binary: str | Path | None = None) -> Path:
     candidates: list[Path] = []
-    target = binary or os.environ.get("ASCII_CHAT_TEST_BINARY") or os.environ.get("ASCII_CHAT_BINARY")
+    target = (
+        binary
+        or os.environ.get("ASCII_CHAT_TEST_BINARY")
+        or os.environ.get("ASCII_CHAT_BINARY")
+    )
     if target:
         binary_path = Path(target).resolve()
         if sys.platform == "darwin":
             try:
-                out = subprocess.check_output(["otool", "-L", str(binary_path)], text=True)
+                out = subprocess.check_output(
+                    ["otool", "-L", str(binary_path)], text=True
+                )
                 for line in out.splitlines():
                     token = line.strip().split(" ", 1)[0]
                     if "ctoon" in token and Path(token).is_file():

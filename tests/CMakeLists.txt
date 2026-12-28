@@ -1680,12 +1680,15 @@ if(TARGET ascii-chat-shared)
         if(EXISTS "${ASAN_RUNTIME_LIBRARY}")
           set_tests_properties(
             shared-lib-runtime
-            PROPERTIES ENVIRONMENT
-                       "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY};ASCIICHAT_ASAN_RUNTIME_LIBRARY=${ASAN_RUNTIME_LIBRARY}")
+            PROPERTIES
+              ENVIRONMENT
+              "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY};ASCIICHAT_ASAN_RUNTIME_LIBRARY=${ASAN_RUNTIME_LIBRARY}"
+          )
         endif()
       else()
         execute_process(
-          COMMAND ${CMAKE_C_COMPILER} --print-file-name=libclang_rt.asan-x86_64.so
+          COMMAND
+            ${CMAKE_C_COMPILER} --print-file-name=libclang_rt.asan-x86_64.so
           OUTPUT_VARIABLE ASAN_RUNTIME_LIBRARY OUTPUT_STRIP_TRAILING_WHITESPACE)
         if(EXISTS "${ASAN_RUNTIME_LIBRARY}")
           set_tests_properties(
@@ -3843,29 +3846,23 @@ if(BUILD_TESTS AND TARGET ascii-chat AND TARGET ascii-chat-shared)
     --ascii-chat-binary=$<TARGET_FILE:ascii-chat>
     --shared-library=$<TARGET_FILE:ascii-chat-shared>)
   set_tests_properties(python-pattern PROPERTIES LABELS "integration;python")
-  if(
-    ASCIICHAT_SANITIZER_COMPILE_FLAGS
-    MATCHES
-    "fsanitize=address"
-    AND
-    EXISTS
-    "${ASAN_RUNTIME_LIBRARY}")
+  if(ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address"
+     AND EXISTS "${ASAN_RUNTIME_LIBRARY}")
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
       set_property(
         TEST python-pattern
         APPEND
         PROPERTY
-          ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+          ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc"
+      )
     elseif(APPLE)
       set_property(
         TEST python-pattern
         APPEND
         PROPERTY
-          ENVIRONMENT
-          "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY}"
+          ENVIRONMENT "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY}"
           "ASCIICHAT_ASAN_RUNTIME_LIBRARY=${ASAN_RUNTIME_LIBRARY}"
-          "PYTHONMALLOC=malloc"
-          "ASAN_OPTIONS=detect_leaks=0")
+          "PYTHONMALLOC=malloc" "ASAN_OPTIONS=detect_leaks=0")
     endif()
   endif()
 endif()
@@ -3897,13 +3894,8 @@ if(BUILD_TESTS AND TARGET ascii-chat-shared)
     endif()
     # Python hosts the instrumented library, so load ASan before Python's
     # allocator.
-    if(
-      ASCIICHAT_SANITIZER_COMPILE_FLAGS
-      MATCHES
-      "fsanitize=address"
-      AND
-      EXISTS
-      "${ASAN_RUNTIME_LIBRARY}")
+    if(ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address"
+       AND EXISTS "${ASAN_RUNTIME_LIBRARY}")
       if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         set_property(
           TEST ${api_test}
@@ -3916,11 +3908,9 @@ if(BUILD_TESTS AND TARGET ascii-chat-shared)
           TEST ${api_test}
           APPEND
           PROPERTY
-            ENVIRONMENT
-            "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY}"
+            ENVIRONMENT "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY}"
             "ASCIICHAT_ASAN_RUNTIME_LIBRARY=${ASAN_RUNTIME_LIBRARY}"
-            "PYTHONMALLOC=malloc"
-            "ASAN_OPTIONS=detect_leaks=0")
+            "PYTHONMALLOC=malloc" "ASAN_OPTIONS=detect_leaks=0")
       endif()
     endif()
   endforeach()
@@ -4230,29 +4220,23 @@ if(BUILD_TESTS AND TARGET ascii-panic-report AND NOT EMSCRIPTEN)
   set_tests_properties(
     python-panic
     PROPERTIES LABELS "integration;python;tooling")
-  if(
-    ASCIICHAT_SANITIZER_COMPILE_FLAGS
-    MATCHES
-    "fsanitize=address"
-    AND
-    EXISTS
-    "${ASAN_RUNTIME_LIBRARY}")
+  if(ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address"
+     AND EXISTS "${ASAN_RUNTIME_LIBRARY}")
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
       set_property(
         TEST python-panic
         APPEND
         PROPERTY
-          ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+          ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc"
+      )
     elseif(APPLE)
       set_property(
         TEST python-panic
         APPEND
         PROPERTY
-          ENVIRONMENT
-          "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY}"
+          ENVIRONMENT "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY}"
           "ASCIICHAT_ASAN_RUNTIME_LIBRARY=${ASAN_RUNTIME_LIBRARY}"
-          "PYTHONMALLOC=malloc"
-          "ASAN_OPTIONS=detect_leaks=0")
+          "PYTHONMALLOC=malloc" "ASAN_OPTIONS=detect_leaks=0")
     endif()
   endif()
   foreach(_test_build_target IN ITEMS tests-lib-build tests)

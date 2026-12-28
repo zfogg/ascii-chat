@@ -92,7 +92,7 @@ if(
   if(PLATFORM_IOS)
     # Skip tests/doc subdirectories when cross-compiling for iOS.
     set(_libassuan_ios_make_args BUILD_ARGS SUBDIRS=src INSTALL_ARGS install
-                                 SUBDIRS=src)
+        SUBDIRS=src)
   endif()
 
   asciichat_external_autotools_project(

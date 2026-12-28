@@ -25,9 +25,9 @@
  * @date September 2025
  */
 
-#include <stdio.h>
-#include <stddef.h>
 #include <stdarg.h>
+#include <stddef.h>
+#include <stdio.h>
 #include <time.h>
 #ifdef _WIN32
 #include <basetsd.h>
@@ -92,9 +92,9 @@ void platform_destroy(void);
  * @brief Forcefully terminate the process immediately without cleanup
  * @param exit_code Exit code to return to the operating system
  *
- * Forcefully terminates the current process immediately without running atexit handlers
- * or cleanup code. Used when normal exit() won't suffice (e.g., handling
- * second Ctrl+C during shutdown).
+ * Forcefully terminates the current process immediately without running atexit
+ * handlers or cleanup code. Used when normal exit() won't suffice (e.g.,
+ * handling second Ctrl+C during shutdown).
  *
  * Platform-specific implementations:
  *   - Windows: ExitProcess(exit_code)
@@ -143,18 +143,21 @@ uint64_t platform_get_monotonic_time_us(void);
  * and improving system responsiveness at the cost of lower timer accuracy.
  *
  * Platform-specific implementations:
- *   - Windows: Calls timeBeginPeriod(1) to reduce timer resolution from ~15ms to ~1ms
+ *   - Windows: Calls timeBeginPeriod(1) to reduce timer resolution from ~15ms
+ * to ~1ms
  *   - POSIX: No-op (POSIX systems don't provide this feature)
  *
- * This is typically called during application startup if you need timer precision
- * (e.g., for real-time audio/video). Must be balanced with platform_restore_timer_resolution().
+ * This is typically called during application startup if you need timer
+ * precision (e.g., for real-time audio/video). Must be balanced with
+ * platform_restore_timer_resolution().
  *
  * @param precision Desired timer precision in milliseconds (typically 1)
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * @note On Windows, this increases power consumption slightly
  * @note POSIX systems return ASCIICHAT_OK but do nothing
- * @note Must call platform_restore_timer_resolution() to restore default behavior
+ * @note Must call platform_restore_timer_resolution() to restore default
+ * behavior
  *
  * @ingroup platform_system
  */
@@ -183,12 +186,15 @@ asciichat_error_t platform_restore_timer_resolution(void);
  * @brief Enable system sleep prevention (keepawake mode)
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * Prevents the operating system from entering sleep mode while the application is running.
+ * Prevents the operating system from entering sleep mode while the application
+ * is running.
  *
  * Platform-specific implementations:
  *   - macOS: Uses IOKit power assertions (IOPMAssertionCreateWithName)
- *   - Linux: Uses systemd-inhibit if available, gracefully degrades if unavailable
- *   - Windows: Uses SetThreadExecutionState with ES_SYSTEM_REQUIRED and ES_DISPLAY_REQUIRED
+ *   - Linux: Uses systemd-inhibit if available, gracefully degrades if
+ * unavailable
+ *   - Windows: Uses SetThreadExecutionState with ES_SYSTEM_REQUIRED and
+ * ES_DISPLAY_REQUIRED
  *
  * @note Logs warning and returns OK if platform doesn't support keepawake
  * @note Safe to call multiple times (checks for already-enabled state)
@@ -217,9 +223,10 @@ asciichat_error_t platform_enable_keepawake(void);
 void platform_disable_keepawake(void);
 
 #ifdef _WIN32
-// usleep macro - only define if not already declared (GCC's unistd.h declares it as a function)
-// On Windows with GCC/Clang, usleep may be available via unistd.h, so we check for that
-// If it's not available, we provide our macro wrapper
+// usleep macro - only define if not already declared (GCC's unistd.h declares
+// it as a function) On Windows with GCC/Clang, usleep may be available via
+// unistd.h, so we check for that If it's not available, we provide our macro
+// wrapper
 #ifndef _WIN32_USLEEP_AVAILABLE
 // Check if usleep is declared (GCC's unistd.h provides it)
 #if defined(__GNUC__) && !defined(__clang__)
@@ -318,7 +325,9 @@ typedef struct {
  *
  * @ingroup platform_system
  */
-asciichat_error_t platform_register_signal_handlers(const platform_signal_handler_t *handlers, int count);
+asciichat_error_t
+platform_register_signal_handlers(const platform_signal_handler_t *handlers,
+                                  int count);
 
 /**
  * @brief Get an environment variable value
@@ -373,7 +382,8 @@ void platform_raise_fd_limit(unsigned int limit);
  * @ingroup platform_system
  */
 typedef struct {
-  int original_fd; /**< Original stderr file descriptor (-1 if not redirected) */
+  int original_fd; /**< Original stderr file descriptor (-1 if not redirected)
+                    */
   int devnull_fd;  /**< /dev/null file descriptor (-1 if not opened) */
 } platform_stderr_redirect_handle_t;
 
@@ -386,13 +396,14 @@ typedef struct {
  * @return Handle for restoring stderr, or {-1, -1} on failure
  *
  * @note On Windows, this function returns {-1, -1} and has no effect
- * @note You must call platform_stderr_restore() with the returned handle to restore stderr
+ * @note You must call platform_stderr_restore() with the returned handle to
+ * restore stderr
  *
  * Example:
  * @code
- * platform_stderr_redirect_handle_t handle = platform_stderr_redirect_to_null();
- * noisy_third_party_function(); // stderr output suppressed
- * platform_stderr_restore(handle);        // stderr restored
+ * platform_stderr_redirect_handle_t handle =
+ * platform_stderr_redirect_to_null(); noisy_third_party_function(); // stderr
+ * output suppressed platform_stderr_restore(handle);        // stderr restored
  * @endcode
  *
  * @ingroup platform_system
@@ -402,7 +413,8 @@ platform_stderr_redirect_handle_t platform_stderr_redirect_to_null(void);
 /**
  * @brief Restore stderr from a redirect handle
  *
- * Restores stderr to its original destination and closes the /dev/null file descriptor.
+ * Restores stderr to its original destination and closes the /dev/null file
+ * descriptor.
  *
  * @param handle Handle returned by platform_stderr_redirect_to_null()
  *
@@ -416,8 +428,9 @@ void platform_stderr_restore(platform_stderr_redirect_handle_t handle);
 /**
  * @brief Redirect both stdout and stderr to /dev/null (restorable)
  *
- * Suppresses output from both stdout and stderr. This is useful when initializing
- * libraries that may output diagnostic messages that would corrupt terminal rendering.
+ * Suppresses output from both stdout and stderr. This is useful when
+ * initializing libraries that may output diagnostic messages that would corrupt
+ * terminal rendering.
  *
  * @return Handle to pass to platform_stdout_stderr_restore() to restore streams
  *
@@ -429,7 +442,8 @@ void platform_stderr_restore(platform_stderr_redirect_handle_t handle);
 platform_stderr_redirect_handle_t platform_stdout_stderr_redirect_to_null(void);
 
 /**
- * @brief Restore stdout and stderr after platform_stdout_stderr_redirect_to_null()
+ * @brief Restore stdout and stderr after
+ * platform_stdout_stderr_redirect_to_null()
  *
  * Restores both stdout and stderr to their original destinations.
  *
@@ -444,8 +458,8 @@ void platform_stdout_stderr_restore(platform_stderr_redirect_handle_t handle);
 /**
  * @brief Permanently redirect stderr and stdout to /dev/null
  *
- * This is used before exit() to prevent cleanup handlers from writing to the console
- * after we've already displayed final messages to the user.
+ * This is used before exit() to prevent cleanup handlers from writing to the
+ * console after we've already displayed final messages to the user.
  *
  * @note On Windows, this function has no effect
  * @note This is a one-way operation - streams cannot be restored
@@ -480,7 +494,8 @@ void platform_install_crash_handler(void);
  * @param buffer_size Size of output buffer
  * @param format Format string
  * @param ... Variable arguments
- * @return Number of characters written (excluding null terminator) or negative on error
+ * @return Number of characters written (excluding null terminator) or negative
+ * on error
  *
  * @ingroup platform_system
  */
@@ -510,11 +525,13 @@ int safe_fprintf(FILE *stream, const char *format, ...);
  * @param buffer_size Size of output buffer
  * @param format Format string
  * @param ap Variable argument list
- * @return Number of characters written (excluding null terminator) or negative on error
+ * @return Number of characters written (excluding null terminator) or negative
+ * on error
  *
  * @ingroup platform_system
  */
-int safe_vsnprintf(char *buffer, size_t buffer_size, const char *format, va_list ap);
+int safe_vsnprintf(char *buffer, size_t buffer_size, const char *format,
+                   va_list ap);
 
 /**
  * Check return value of snprintf/fprintf and cast to void if needed
@@ -531,8 +548,8 @@ int safe_vsnprintf(char *buffer, size_t buffer_size, const char *format, va_list
 /**
  * @brief Platform-safe memcpy wrapper
  *
- * Uses memcpy_s on Windows when available (C11) and memcpy with bounds checking on POSIX.
- * Provides consistent interface across platforms.
+ * Uses memcpy_s on Windows when available (C11) and memcpy with bounds checking
+ * on POSIX. Provides consistent interface across platforms.
  *
  * @param dest Destination buffer
  * @param dest_size Size of destination buffer
@@ -542,13 +559,14 @@ int safe_vsnprintf(char *buffer, size_t buffer_size, const char *format, va_list
  *
  * @ingroup platform_system
  */
-asciichat_error_t platform_memcpy(void *dest, size_t dest_size, const void *src, size_t count);
+asciichat_error_t platform_memcpy(void *dest, size_t dest_size, const void *src,
+                                  size_t count);
 
 /**
  * @brief Platform-safe memset wrapper
  *
- * Uses memset_s on Windows when available (C11) and memset with bounds checking on POSIX.
- * Provides consistent interface across platforms.
+ * Uses memset_s on Windows when available (C11) and memset with bounds checking
+ * on POSIX. Provides consistent interface across platforms.
  *
  * @param dest Destination buffer
  * @param dest_size Size of destination buffer
@@ -558,13 +576,14 @@ asciichat_error_t platform_memcpy(void *dest, size_t dest_size, const void *src,
  *
  * @ingroup platform_system
  */
-asciichat_error_t platform_memset(void *dest, size_t dest_size, int ch, size_t count);
+asciichat_error_t platform_memset(void *dest, size_t dest_size, int ch,
+                                  size_t count);
 
 /**
  * @brief Platform-safe memmove wrapper
  *
- * Uses memmove_s on Windows when available (C11) and memmove with bounds checking on POSIX.
- * Handles overlapping memory regions safely.
+ * Uses memmove_s on Windows when available (C11) and memmove with bounds
+ * checking on POSIX. Handles overlapping memory regions safely.
  *
  * @param dest Destination buffer
  * @param dest_size Size of destination buffer
@@ -574,13 +593,14 @@ asciichat_error_t platform_memset(void *dest, size_t dest_size, int ch, size_t c
  *
  * @ingroup platform_system
  */
-asciichat_error_t platform_memmove(void *dest, size_t dest_size, const void *src, size_t count);
+asciichat_error_t platform_memmove(void *dest, size_t dest_size,
+                                   const void *src, size_t count);
 
 /**
  * @brief Platform-safe strcpy wrapper
  *
- * Uses strcpy_s on Windows when available (C11) and strncpy with bounds checking on POSIX.
- * Always null-terminates the destination string.
+ * Uses strcpy_s on Windows when available (C11) and strncpy with bounds
+ * checking on POSIX. Always null-terminates the destination string.
  *
  * @param dest Destination buffer
  * @param dest_size Size of destination buffer
@@ -589,7 +609,8 @@ asciichat_error_t platform_memmove(void *dest, size_t dest_size, const void *src
  *
  * @ingroup platform_system
  */
-asciichat_error_t platform_strcpy(char *dest, size_t dest_size, const char *src);
+asciichat_error_t platform_strcpy(char *dest, size_t dest_size,
+                                  const char *src);
 
 /**
  * @brief Get the last system error code
@@ -611,7 +632,8 @@ int platform_get_last_error(void);
  * Uses strerror_r on POSIX and FormatMessageA on Windows.
  *
  * @param errnum System error code
- * @return Pointer to error message string (may be static, do not modify or free)
+ * @return Pointer to error message string (may be static, do not modify or
+ * free)
  *
  * @note The returned string may be a static buffer. Do not modify or free it.
  * @note On POSIX, uses strerror_r with thread-local storage
@@ -628,13 +650,16 @@ const char *platform_strerror(int errnum);
  * Handles platform-specific networking initialization and cleanup.
  *
  * @param hostname Hostname to resolve (e.g., "example.com")
- * @param ipv4_out Buffer to store the resolved IPv4 address (e.g., "192.168.1.1")
+ * @param ipv4_out Buffer to store the resolved IPv4 address (e.g.,
+ * "192.168.1.1")
  * @param ipv4_out_size Size of the output buffer
  * @return ASCIICHAT_OK on success, error code on failure
  *
  * @ingroup platform_system
  */
-asciichat_error_t platform_resolve_hostname_to_ipv4(const char *hostname, char *ipv4_out, size_t ipv4_out_size);
+asciichat_error_t platform_resolve_hostname_to_ipv4(const char *hostname,
+                                                    char *ipv4_out,
+                                                    size_t ipv4_out_size);
 
 /**
  * @brief Load system CA certificates for TLS/HTTPS
@@ -652,7 +677,8 @@ asciichat_error_t platform_resolve_hostname_to_ipv4(const char *hostname, char *
  * @param pem_size_out Pointer to receive size of PEM data
  * @return ASCIICHAT_OK on success, error code on failure
  *
- * @note The caller must free the allocated PEM data with SAFE_FREE() or ALLOC_FREE().
+ * @note The caller must free the allocated PEM data with SAFE_FREE() or
+ * ALLOC_FREE().
  *
  * @par Example:
  * @code{.c}
@@ -666,10 +692,12 @@ asciichat_error_t platform_resolve_hostname_to_ipv4(const char *hostname, char *
  *
  * @ingroup platform_system
  */
-asciichat_error_t platform_load_system_ca_certs(char **pem_data_out, size_t *pem_size_out);
+asciichat_error_t platform_load_system_ca_certs(char **pem_data_out,
+                                                size_t *pem_size_out);
 
 #if defined(PLATFORM_IOS)
-/** Return the bundled PEM CA bundle path for libraries that require a file path. */
+/** Return the bundled PEM CA bundle path for libraries that require a file
+ * path. */
 const char *platform_system_ca_certs_path(void);
 #endif
 
@@ -680,8 +708,10 @@ const char *platform_system_ca_certs_path(void);
 /**
  * @brief Execute a subprocess and optionally capture its output
  * @param executable Path to executable to run (e.g., "gpg", "/usr/bin/yt-dlp")
- * @param argv NULL-terminated array of arguments (argv[0] should be executable name or path)
- * @param output_buffer Optional buffer to store captured stdout (NULL to skip output capture)
+ * @param argv NULL-terminated array of arguments (argv[0] should be executable
+ * name or path)
+ * @param output_buffer Optional buffer to store captured stdout (NULL to skip
+ * output capture)
  * @param output_size Size of output buffer (ignored if output_buffer is NULL)
  * @param cancel Optional callback to terminate the child and its descendants
  * @param data Context passed to cancel
@@ -689,7 +719,8 @@ const char *platform_system_ca_certs_path(void);
  *
  * Executes a subprocess using platform-specific mechanisms:
  *   - POSIX: fork() + execvp(), with a pipe when capturing output
- *   - Windows: CreateProcess() (no output), or piped output capture (with output)
+ *   - Windows: CreateProcess() (no output), or piped output capture (with
+ * output)
  *
  * If output_buffer is NULL or output_size is 0, stdout and stderr are inherited
  * from the parent process. Otherwise, stdout is captured into output_buffer.
@@ -698,13 +729,14 @@ const char *platform_system_ca_certs_path(void);
  * @code
  * // No output capture
  * const char *argv[] = {"gpg", "--version", NULL};
- * int exit_code = platform_execute_subprocess("gpg", argv, NULL, 0, NULL, NULL);
+ * int exit_code = platform_execute_subprocess("gpg", argv, NULL, 0, NULL,
+ * NULL);
  *
  * // With output capture
  * char output[1024];
  * const char *argv[] = {"gpg", "--list-secret-keys", "--with-colons", NULL};
- * int exit_code = platform_execute_subprocess("gpg", argv, output, sizeof(output), NULL, NULL);
- * if (exit_code == 0) {
+ * int exit_code = platform_execute_subprocess("gpg", argv, output,
+ * sizeof(output), NULL, NULL); if (exit_code == 0) {
  *     // Parse output (null-terminated)
  * }
  * @endcode
@@ -717,7 +749,8 @@ const char *platform_system_ca_certs_path(void);
  *
  * @ingroup platform_system
  */
-int platform_execute_subprocess(const char *executable, const char **argv, char *output_buffer, size_t output_size,
+int platform_execute_subprocess(const char *executable, const char **argv,
+                                char *output_buffer, size_t output_size,
                                 bool (*cancel)(void *), void *data);
 
 // ============================================================================
@@ -729,15 +762,18 @@ int platform_execute_subprocess(const char *executable, const char **argv, char 
  * @param fd File descriptor to write to
  * @param buf Buffer containing data to write
  * @param count Number of bytes to write
- * @return Number of bytes successfully written (may be less than count on failure)
+ * @return Number of bytes successfully written (may be less than count on
+ * failure)
  *
  * Handles partial writes, EINTR, and EAGAIN, retrying transient failures up to
  * 1000 times before giving up. Permanent failures return immediately.
- * This ensures that data is fully written even when dealing with non-blocking I/O or
- * interrupted syscalls.
+ * This ensures that data is fully written even when dealing with non-blocking
+ * I/O or interrupted syscalls.
  *
- * @note On EAGAIN/EWOULDBLOCK, sleeps 100us before retrying instead of busy-waiting
- * @note Does not log failures: logging may itself be using the failed descriptor
+ * @note On EAGAIN/EWOULDBLOCK, sleeps 100us before retrying instead of
+ * busy-waiting
+ * @note Does not log failures: logging may itself be using the failed
+ * descriptor
  * @note If NULL buffer or 0 count is passed, returns 0 immediately
  *
  * @ingroup platform_system
@@ -761,7 +797,8 @@ size_t platform_write_all(int fd, const void *buf, size_t count);
  */
 ssize_t platform_write(int fd, const void *buf, size_t count);
 
-/** Duplicate a file descriptor, retaining its current destination across stdio redirection. */
+/** Duplicate a file descriptor, retaining its current destination across stdio
+ * redirection. */
 int platform_dup(int fd);
 
 /** Get the file descriptor associated with a stream. */
@@ -775,8 +812,8 @@ asciichat_error_t platform_dup2(int source_fd, int target_fd);
  *
  * Platform-independent interface to scan the runtime memory map and find
  * which loaded binary owns a given address. Used by backtrace symbol resolution
- * to map runtime addresses to binaries, which are then passed to llvm-symbolizer
- * or addr2line for function name lookup.
+ * to map runtime addresses to binaries, which are then passed to
+ * llvm-symbolizer or addr2line for function name lookup.
  *
  * **Implementations:**
  * - Linux: Scans `/proc/self/maps` to find executable segments
@@ -806,15 +843,18 @@ typedef struct {
  * platform_binary_match_t matches[2];
  * int count = get_binary_file_address_offsets(backtrace_address, matches, 2);
  * for (int i = 0; i < count; i++) {
- *     // Call llvm-symbolizer with matches[i].path and matches[i].symbolizer_address
- *     printf("Address %p is in %s at symbolizer address %lx\n",
- *            backtrace_address, matches[i].path, matches[i].symbolizer_address);
+ *     // Call llvm-symbolizer with matches[i].path and
+ * matches[i].symbolizer_address printf("Address %p is in %s at symbolizer
+ * address %lx\n", backtrace_address, matches[i].path,
+ * matches[i].symbolizer_address);
  * }
  * @endcode
  *
  * @ingroup platform_system
  */
-int get_binary_file_address_offsets(const void *addr, platform_binary_match_t *matches, int max_matches);
+int get_binary_file_address_offsets(const void *addr,
+                                    platform_binary_match_t *matches,
+                                    int max_matches);
 
 #ifdef __cplusplus
 }

@@ -1,16 +1,16 @@
 #include <ascii-chat/os/ios/render_bridge.h>
 
-#include <ascii-chat/common.h>
-#include <ascii-chat/media/render/renderer.h>
-#include <ascii-chat/font.h>
-#include <libplatform/font.h>
-#include <libplatform/mutex.h>
 #include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/font.h>
 #include <ascii-chat/log/log.h>
+#include <ascii-chat/media/render/renderer.h>
+#include <libplatform/font.h>
 #include <libplatform/frame_flush.h>
+#include <libplatform/mutex.h>
 
-#include <string.h>
 #include <stdatomic.h>
+#include <string.h>
 #include <unistd.h>
 
 static terminal_renderer_t *g_renderer;
@@ -37,7 +37,8 @@ static char g_requested_font_spec[1024];
 static atomic_bool g_fail_next_create_for_test;
 
 void ios_render_bridge_fail_next_create_for_test(void) {
-  atomic_store_explicit(&g_fail_next_create_for_test, true, memory_order_release);
+  atomic_store_explicit(&g_fail_next_create_for_test, true,
+                        memory_order_release);
 }
 #endif
 
@@ -59,7 +60,8 @@ static bool ios_render_bridge_init(void) {
   bool font_is_path = false;
   const uint8_t *font_data = NULL;
   size_t font_data_size = 0;
-  if (platform_font_resolve(g_requested_font_spec, resolved_font, sizeof(resolved_font), &font_is_path, &font_data,
+  if (platform_font_resolve(g_requested_font_spec, resolved_font,
+                            sizeof(resolved_font), &font_is_path, &font_data,
                             &font_data_size) != ASCIICHAT_OK) {
     strlcpy(resolved_font, "default", sizeof(resolved_font));
     font_data = g_font_default;
@@ -82,7 +84,8 @@ static bool ios_render_bridge_init(void) {
   config.font_is_path = font_is_path;
   g_renderer_initialized = true;
 #if defined(ASCIICHAT_IOS_SIMULATOR) && !defined(NDEBUG)
-  if (atomic_exchange_explicit(&g_fail_next_create_for_test, false, memory_order_acq_rel)) {
+  if (atomic_exchange_explicit(&g_fail_next_create_for_test, false,
+                               memory_order_acq_rel)) {
     log_warn("iOS bridge simulating renderer allocation failure for test");
     g_renderer = NULL;
     return false;
@@ -93,8 +96,9 @@ static bool ios_render_bridge_init(void) {
     // A user-selected font must never turn a live native session into a black
     // surface. Keep the option persisted, but recover through the same
     // bundled default used by the rest of the shared renderer.
-    log_warn("iOS render font '%s' could not be initialized; falling back to bundled default: %s", resolved_font,
-             asciichat_error_format(NULL, create_result));
+    log_warn("iOS render font '%s' could not be initialized; falling back to "
+             "bundled default: %s",
+             resolved_font, asciichat_error_format(NULL, create_result));
     config.font_data = g_font_default;
     config.font_data_size = g_font_default_size;
     config.font_is_path = false;
@@ -110,7 +114,8 @@ void ios_render_bridge_configure(int cols, int rows, double font_size_pt) {
   (void)ios_render_bridge_configure_font(cols, rows, font_size_pt, NULL);
 }
 
-bool ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, const char *font_spec) {
+bool ios_render_bridge_configure_font(int cols, int rows, double font_size_pt,
+                                      const char *font_spec) {
   if (cols <= 0 || rows <= 0 || font_size_pt <= 0.0)
     return false;
   platform_frame_flush_set_callback(ios_render_bridge_flush_callback);
@@ -121,9 +126,10 @@ bool ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, c
   }
   mutex_lock(&g_renderer_mutex);
   const char *requested_font = font_spec ? font_spec : "";
-  const bool changed =
-      (g_requested_cols != cols || g_requested_rows != rows || g_requested_font_size_pt != font_size_pt ||
-       strncmp(g_requested_font_spec, requested_font, sizeof(g_requested_font_spec)) != 0);
+  const bool changed = (g_requested_cols != cols || g_requested_rows != rows ||
+                        g_requested_font_size_pt != font_size_pt ||
+                        strncmp(g_requested_font_spec, requested_font,
+                                sizeof(g_requested_font_spec)) != 0);
   if (changed) {
     const int prev_cols = g_requested_cols;
     const int prev_rows = g_requested_rows;
@@ -134,7 +140,8 @@ bool ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, c
     g_requested_cols = cols;
     g_requested_rows = rows;
     g_requested_font_size_pt = font_size_pt;
-    strlcpy(g_requested_font_spec, requested_font, sizeof(g_requested_font_spec));
+    strlcpy(g_requested_font_spec, requested_font,
+            sizeof(g_requested_font_spec));
 
     // Match the web/WASM handleContainerResize lifecycle: create the
     // replacement renderer first and keep the old renderer intact until the
@@ -143,7 +150,8 @@ bool ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, c
     g_renderer = NULL;
     g_renderer_initialized = false;
     const bool ok = ios_render_bridge_init();
-    if (!ok || term_renderer_width_px(g_renderer) <= 0 || term_renderer_height_px(g_renderer) <= 0) {
+    if (!ok || term_renderer_width_px(g_renderer) <= 0 ||
+        term_renderer_height_px(g_renderer) <= 0) {
       if (g_renderer) {
         term_renderer_destroy(g_renderer);
       }
@@ -152,8 +160,10 @@ bool ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, c
       g_requested_cols = prev_cols;
       g_requested_rows = prev_rows;
       g_requested_font_size_pt = prev_font_size;
-      strlcpy(g_requested_font_spec, prev_font_spec, sizeof(g_requested_font_spec));
-      log_warn("iOS bridge resize failed for cols=%d rows=%d font=%.1f; keeping cols=%d rows=%d font=%.1f",
+      strlcpy(g_requested_font_spec, prev_font_spec,
+              sizeof(g_requested_font_spec));
+      log_warn("iOS bridge resize failed for cols=%d rows=%d font=%.1f; "
+               "keeping cols=%d rows=%d font=%.1f",
                cols, rows, font_size_pt, prev_cols, prev_rows, prev_font_size);
       mutex_unlock(&g_renderer_mutex);
       return false;
@@ -170,7 +180,8 @@ bool ios_render_bridge_configure_font(int cols, int rows, double font_size_pt, c
   }
   mutex_unlock(&g_renderer_mutex);
   if (ready) {
-    log_info("iOS bridge configured cols=%d rows=%d font=%.1f spec=%s", cols, rows, font_size_pt,
+    log_info("iOS bridge configured cols=%d rows=%d font=%.1f spec=%s", cols,
+             rows, font_size_pt,
              requested_font[0] ? requested_font : "default");
   }
   return ready;
@@ -205,7 +216,9 @@ ssize_t ios_render_bridge_write(int fd, const void *data, size_t length) {
   }
   const size_t required = g_pending_frame_length + length;
   if (required > g_pending_frame_capacity) {
-    size_t next_capacity = g_pending_frame_capacity > 0 ? g_pending_frame_capacity : IOS_RENDER_PENDING_CAPACITY;
+    size_t next_capacity = g_pending_frame_capacity > 0
+                               ? g_pending_frame_capacity
+                               : IOS_RENDER_PENDING_CAPACITY;
     while (next_capacity < required) {
       if (next_capacity > SIZE_MAX / 2) {
         next_capacity = required;
@@ -228,10 +241,11 @@ void ios_render_bridge_flush(void) {
   mutex_lock(&g_renderer_mutex);
   size_t flushed_length = g_pending_frame_length;
   if (g_pending_frame_length > 0) {
-    asciichat_error_t result = term_renderer_feed(g_renderer, g_pending_frame, g_pending_frame_length);
+    asciichat_error_t result =
+        term_renderer_feed(g_renderer, g_pending_frame, g_pending_frame_length);
     if (result != ASCIICHAT_OK)
-      log_error("iOS render bridge rejected %zu-byte frame: %s", g_pending_frame_length,
-                asciichat_error_format(NULL, result));
+      log_error("iOS render bridge rejected %zu-byte frame: %s",
+                g_pending_frame_length, asciichat_error_format(NULL, result));
     g_pending_frame_length = 0;
   }
   // The Swift display link also polls this function. Do not publish a new
@@ -243,12 +257,14 @@ void ios_render_bridge_flush(void) {
     static uint64_t flush_count;
     flush_count++;
     if ((flush_count % 60) == 0)
-      log_debug("iOS bridge flush count=%llu bytes=%zu", (unsigned long long)flush_count, flushed_length);
+      log_debug("iOS bridge flush count=%llu bytes=%zu",
+                (unsigned long long)flush_count, flushed_length);
   }
   mutex_unlock(&g_renderer_mutex);
 }
 
-int ios_render_bridge_read_frame(uint8_t *pixels, size_t capacity, int *width, int *height, int *pitch) {
+int ios_render_bridge_read_frame(uint8_t *pixels, size_t capacity, int *width,
+                                 int *height, int *pitch) {
   if (!pixels || !width || !height || !pitch || !ios_render_bridge_init())
     return 0;
   mutex_lock(&g_renderer_mutex);
@@ -256,7 +272,8 @@ int ios_render_bridge_read_frame(uint8_t *pixels, size_t capacity, int *width, i
   const int frame_height = term_renderer_height_px(g_renderer);
   const int frame_pitch = term_renderer_pitch(g_renderer);
   const size_t frame_size = (size_t)frame_pitch * (size_t)frame_height;
-  if (frame_width <= 0 || frame_height <= 0 || frame_pitch <= 0 || frame_size > capacity) {
+  if (frame_width <= 0 || frame_height <= 0 || frame_pitch <= 0 ||
+      frame_size > capacity) {
     mutex_unlock(&g_renderer_mutex);
     return 0;
   }
@@ -309,8 +326,10 @@ int term_renderer_calculate_surface_grid(int pixel_width, int pixel_height,
   }
   double cell_w = font_size_pt * 0.83;
   double cell_h = font_size_pt * 1.67;
-  int cols = configured_cols > 0 ? configured_cols : (int)(pixel_width / cell_w);
-  int rows = configured_rows > 0 ? configured_rows : (int)(pixel_height / cell_h);
+  int cols =
+      configured_cols > 0 ? configured_cols : (int)(pixel_width / cell_w);
+  int rows =
+      configured_rows > 0 ? configured_rows : (int)(pixel_height / cell_h);
   if (cols < 20)
     cols = 20;
   if (rows < 8)

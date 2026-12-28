@@ -635,13 +635,13 @@ asciichat_error_t ui_controller_write(int fd, const char *data, size_t len) {
       ui_controller_current_screen() == UI_SCREEN_MEDIA || help_media_overlay;
   bool wrap_sync_only = !protect_media_wrap && synchronized && g_owner;
   const char *begin_sequence =
-      protect_media_wrap ? (synchronized ? begin_media_frame : begin_media_write)
-                         : begin_sync_only;
-  size_t begin_length =
       protect_media_wrap
-          ? (synchronized ? sizeof(begin_media_frame) - 1
-                          : sizeof(begin_media_write) - 1)
-          : sizeof(begin_sync_only) - 1;
+          ? (synchronized ? begin_media_frame : begin_media_write)
+          : begin_sync_only;
+  size_t begin_length = protect_media_wrap
+                            ? (synchronized ? sizeof(begin_media_frame) - 1
+                                            : sizeof(begin_media_write) - 1)
+                            : sizeof(begin_sync_only) - 1;
   bool started =
       (!protect_media_wrap && !wrap_sync_only) ||
       write_output_chunk(fd, begin_sequence, begin_length) == begin_length;
@@ -700,19 +700,16 @@ asciichat_error_t ui_controller_write(int fd, const char *data, size_t len) {
   static const char end_frame[] = "\033[1G\033[?7h\033[?2026l";
   static const char end_media[] = "\033[1G\033[?7h";
   static const char end_sync_only[] = "\033[?2026l";
-  const char *end_sequence =
-      !protect_media_wrap ? end_sync_only
-      : probe             ? end_with_query
-      : synchronized      ? end_frame
-                          : end_media;
-  size_t end_length =
-      !protect_media_wrap ? sizeof(end_sync_only) - 1
-      : probe             ? sizeof(end_with_query) - 1
-      : synchronized      ? sizeof(end_frame) - 1
-                          : sizeof(end_media) - 1;
-  bool ended =
-      (!protect_media_wrap && !wrap_sync_only) ||
-      write_output_chunk(fd, end_sequence, end_length) == end_length;
+  const char *end_sequence = !protect_media_wrap ? end_sync_only
+                             : probe             ? end_with_query
+                             : synchronized      ? end_frame
+                                                 : end_media;
+  size_t end_length = !protect_media_wrap ? sizeof(end_sync_only) - 1
+                      : probe             ? sizeof(end_with_query) - 1
+                      : synchronized      ? sizeof(end_frame) - 1
+                                          : sizeof(end_media) - 1;
+  bool ended = (!protect_media_wrap && !wrap_sync_only) ||
+               write_output_chunk(fd, end_sequence, end_length) == end_length;
   if (superseded && ended && written > 0 && !shutdown_is_requested() &&
       !GET_OPTION(snapshot_mode)) {
     // A prompt can take ownership while a large media frame is being sent.
@@ -1606,7 +1603,8 @@ static void *presentation_main(void *unused) {
                   ? (ui_notice_is_first_use(screen->snapshot)
                          ? 0
                          : 250 * NS_PER_MS_INT)
-              : active == UI_SCREEN_ERROR ? 0
+              : active == UI_SCREEN_ERROR
+                  ? 0
                   : (active != UI_SCREEN_MEDIA && active != UI_SCREEN_STATS &&
                              active != UI_SCREEN_HELP
                          ? 16 * NS_PER_MS_INT

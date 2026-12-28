@@ -515,8 +515,9 @@ function(configure_clang_post_project)
   # For self-contained LLVM (Homebrew, git-built), clear CMAKE_OSX_SYSROOT.
   # CMake's project() auto-sets it via xcrun, but these compilers find system
   # headers on their own. The extra -isysroot breaks include ordering.
-  if(NOT PLATFORM_IOS
-     AND (LLVM_SOURCE_NAME MATCHES "Homebrew"
+  if(
+    NOT PLATFORM_IOS AND
+    (LLVM_SOURCE_NAME MATCHES "Homebrew"
           OR LLVM_SOURCE_NAME MATCHES "git-built"))
     if(CMAKE_OSX_SYSROOT)
       message(
@@ -534,7 +535,8 @@ function(configure_clang_post_project)
   # On Linux with musl, this is handled separately in Musl.cmake.
   set(_need_llvm_libs FALSE)
   if(PLATFORM_IOS)
-    # Never link macOS Homebrew libc++/libunwind into iOS Simulator/Device binaries
+    # Never link macOS Homebrew libc++/libunwind into iOS Simulator/Device
+    # binaries
     set(_need_llvm_libs FALSE)
   elseif(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
     set(_need_llvm_libs TRUE)

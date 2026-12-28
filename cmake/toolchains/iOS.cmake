@@ -33,7 +33,8 @@ if(NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_SYSTEM_PROCESSOR "${CMAKE_OSX_ARCHITECTURES}")
 set(CMAKE_CROSSCOMPILING TRUE)
-# CMake's iOS platform toolchain uses Apple ld and does not support LINKER_TYPE MOLD.
+# CMake's iOS platform toolchain uses Apple ld and does not support LINKER_TYPE
+# MOLD.
 if(NOT CMAKE_LINKER_TYPE)
   set(CMAKE_LINKER_TYPE "SYSTEM" CACHE STRING "iOS linker type")
 endif()
@@ -43,7 +44,8 @@ if(CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
   if(NOT CMAKE_OSX_SYSROOT)
     set(CMAKE_OSX_SYSROOT "iphonesimulator")
   endif()
-  set(CMAKE_C_COMPILER_TARGET x86_64-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}-simulator)
+  set(CMAKE_C_COMPILER_TARGET
+      x86_64-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}-simulator)
 else()
   set(CMAKE_C_COMPILER_TARGET arm64-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET})
 endif()

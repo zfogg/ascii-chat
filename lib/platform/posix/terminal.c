@@ -14,27 +14,27 @@
 #ifndef _WIN32
 
 #include "terminal.h"
-#include <ascii-chat/platform/terminal.h>
-#include <ascii-chat/platform/filesystem.h>
-#include <ascii-chat/platform/internal.h>
+#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/common.h>
+#include <ascii-chat/log/log.h>
 #include <ascii-chat/options/options.h>
 #include <ascii-chat/options/rcu.h> // For RCU-based options access
-#include <ascii-chat/common.h>
-#include <ascii-chat/asciichat_errno.h>
+#include <ascii-chat/platform/filesystem.h>
+#include <ascii-chat/platform/internal.h>
+#include <ascii-chat/platform/terminal.h>
 #include <ascii-chat/util/parsing.h>
-#include <ascii-chat/log/log.h>
-#include <errno.h>
 #include <ctype.h>
-#include <unistd.h>
-#include <getopt.h>
-#include <sys/ioctl.h>
-#include <termios.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stdio.h>
+#include <errno.h>
 #include <fcntl.h>
+#include <getopt.h>
 #include <limits.h>
 #include <locale.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <termios.h>
+#include <unistd.h>
 
 #ifndef __APPLE__
 #include <langinfo.h>
@@ -87,7 +87,8 @@ asciichat_error_t terminal_get_size_fd(int fd, terminal_size_t *size) {
   *size = (terminal_size_t){0};
   struct winsize ws = {0};
   if (ioctl(fd, TIOCGWINSZ, &ws) != 0)
-    return SET_ERRNO_SYS(ERROR_TERMINAL, "Cannot query terminal descriptor %d", fd);
+    return SET_ERRNO_SYS(ERROR_TERMINAL, "Cannot query terminal descriptor %d",
+                         fd);
   size->cols = ws.ws_col;
   size->rows = ws.ws_row;
   return ASCIICHAT_OK;
@@ -109,7 +110,8 @@ asciichat_error_t terminal_get_size(terminal_size_t *size) {
     return ASCIICHAT_OK;
   }
   // return SET_ERRNO_SYS(ERROR_TERMINAL, "Failed to get terminal size");
-  // NOTE: this might be called from wasm or when piping in the terminal so we needn't error here.
+  // NOTE: this might be called from wasm or when piping in the terminal so we
+  // needn't error here.
   return ASCIICHAT_OK;
 #endif
 }
@@ -118,9 +120,7 @@ asciichat_error_t terminal_get_size(terminal_size_t *size) {
  * @brief Get the TTY device path
  * @return Path to TTY device (typically "/dev/tty")
  */
-const char *get_tty_path(void) {
-  return "/dev/tty";
-}
+const char *get_tty_path(void) { return "/dev/tty"; }
 
 /**
  * @brief Set terminal raw mode
@@ -134,7 +134,8 @@ asciichat_error_t terminal_set_raw_mode(bool enable) {
   terminal_input_lock();
   if (isatty(STDIN_FILENO) && tcgetpgrp(STDIN_FILENO) != getpgrp()) {
     terminal_input_unlock();
-    return SET_ERRNO(ERROR_TERMINAL, "Terminal input is owned by another process");
+    return SET_ERRNO(ERROR_TERMINAL,
+                     "Terminal input is owned by another process");
   }
 
   if (enable) {
@@ -174,7 +175,8 @@ asciichat_error_t terminal_set_echo(bool enable) {
   terminal_input_lock();
   if (isatty(STDIN_FILENO) && tcgetpgrp(STDIN_FILENO) != getpgrp()) {
     terminal_input_unlock();
-    return SET_ERRNO(ERROR_TERMINAL, "Terminal input is owned by another process");
+    return SET_ERRNO(ERROR_TERMINAL,
+                     "Terminal input is owned by another process");
   }
   if (tcgetattr(STDIN_FILENO, &tty) != 0) {
     terminal_input_unlock();
@@ -224,8 +226,10 @@ static void _init_terminal_cache(void) {
 
   // Detect color support
   const char *term = SAFE_GETENV("TERM");
-  if (term && (strstr(term, "color") != NULL || strstr(term, "xterm") != NULL || strstr(term, "screen") != NULL ||
-               strstr(term, "vt100") != NULL || strstr(term, "linux") != NULL)) {
+  if (term &&
+      (strstr(term, "color") != NULL || strstr(term, "xterm") != NULL ||
+       strstr(term, "screen") != NULL || strstr(term, "vt100") != NULL ||
+       strstr(term, "linux") != NULL)) {
     g_terminal_cache.color_support = 1;
   } else {
     g_terminal_cache.color_support = 0;
@@ -245,7 +249,8 @@ static void _init_terminal_cache(void) {
     check = lang;
   }
 
-  if (check && (strstr(check, "UTF-8") != NULL || strstr(check, "utf8") != NULL)) {
+  if (check &&
+      (strstr(check, "UTF-8") != NULL || strstr(check, "utf8") != NULL)) {
     g_terminal_cache.unicode_support = 1;
   } else {
     g_terminal_cache.unicode_support = 0;
@@ -272,9 +277,7 @@ bool terminal_supports_unicode(void) {
  * @brief Check if terminal supports UTF-8 output (alias for unicode)
  * @return True if UTF-8 is supported, false otherwise
  */
-bool terminal_supports_utf8(void) {
-  return terminal_supports_unicode();
-}
+bool terminal_supports_utf8(void) { return terminal_supports_unicode(); }
 
 /**
  * @brief Clear the terminal screen
@@ -468,8 +471,10 @@ tty_info_t get_current_tty(void) {
   // Method 1: Check $TTY environment variable first (most specific on macOS)
   const char *tty_env = SAFE_GETENV("TTY");
   if (tty_env && strlen(tty_env) > 0 && is_valid_tty_path(tty_env)) {
-    // Strict validation: path must start with "/dev/", and not contain ".." or extra slashes after "/dev/"
-    if (strncmp(tty_env, "/dev/", 5) == 0 && strstr(tty_env, "..") == NULL && strchr(tty_env + 5, '/') == NULL) {
+    // Strict validation: path must start with "/dev/", and not contain ".." or
+    // extra slashes after "/dev/"
+    if (strncmp(tty_env, "/dev/", 5) == 0 && strstr(tty_env, "..") == NULL &&
+        strchr(tty_env + 5, '/') == NULL) {
       result.fd = platform_open("terminal_tty", tty_env, PLATFORM_O_WRONLY);
       if (result.fd >= 0) {
         result.path = tty_env;
@@ -485,7 +490,8 @@ tty_info_t get_current_tty(void) {
     result.fd = STDIN_FILENO;
     result.path = ttyname(STDIN_FILENO);
     result.owns_fd = false;
-    log_dev("POSIX TTY from stdin: %s (fd=%d)", result.path ? result.path : "unknown", result.fd);
+    log_dev("POSIX TTY from stdin: %s (fd=%d)",
+            result.path ? result.path : "unknown", result.fd);
     return result;
   }
   if (platform_isatty(STDOUT_FILENO)) {
@@ -496,9 +502,11 @@ tty_info_t get_current_tty(void) {
   }
 
   // If stdout is not a TTY (piped/redirected), don't use stderr as a fallback
-  // This respects the user's intent to pipe output without mixing ASCII art into stderr
-  // log_dev is safe to call here since logging doesn't require a TTY
-  log_dev("POSIX TTY: stdout is not a TTY - no fallback to stderr to keep piped output clean");
+  // This respects the user's intent to pipe output without mixing ASCII art
+  // into stderr log_dev is safe to call here since logging doesn't require a
+  // TTY
+  log_dev("POSIX TTY: stdout is not a TTY - no fallback to stderr to keep "
+          "piped output clean");
   return result; // No TTY available
 }
 
@@ -538,7 +546,8 @@ bool is_valid_tty_path(const char *path) {
  * @param height Pointer to store terminal height
  * @return 0 on success, -1 on failure
  */
-asciichat_error_t get_terminal_size(unsigned short int *width, unsigned short int *height) {
+asciichat_error_t get_terminal_size(unsigned short int *width,
+                                    unsigned short int *height) {
   if (!width || !height) {
     return SET_ERRNO(ERROR_INVALID_PARAM, "Invalid parameters");
   }
@@ -550,7 +559,8 @@ asciichat_error_t get_terminal_size(unsigned short int *width, unsigned short in
   int stdout_is_tty = platform_isatty(STDOUT_FILENO);
 
   // Method 1: Try ioctl on stdout first (most common case)
-  if (stdout_is_tty && ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0 && ws.ws_row > 0) {
+  if (stdout_is_tty && ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == 0 &&
+      ws.ws_col > 0 && ws.ws_row > 0) {
     *width = ws.ws_col;
     *height = ws.ws_row;
     log_dev("POSIX terminal size from stdout ioctl: %dx%d", *width, *height);
@@ -558,11 +568,12 @@ asciichat_error_t get_terminal_size(unsigned short int *width, unsigned short in
   }
 
   // When stdout is NOT a TTY (piped/redirected), skip stdin/stderr checks
-  // because stdin might be a TTY connected to terminal, giving inconsistent results
-  // Only try stdin/stderr if stdout IS a TTY (interactive terminal)
+  // because stdin might be a TTY connected to terminal, giving inconsistent
+  // results Only try stdin/stderr if stdout IS a TTY (interactive terminal)
   if (stdout_is_tty) {
     // Method 2b: Try ioctl on stdin (only if stdout is TTY)
-    if (ioctl(STDIN_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0 && ws.ws_row > 0) {
+    if (ioctl(STDIN_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0 &&
+        ws.ws_row > 0) {
       *width = ws.ws_col;
       *height = ws.ws_row;
       log_dev("POSIX terminal size from stdin ioctl: %dx%d", *width, *height);
@@ -570,7 +581,8 @@ asciichat_error_t get_terminal_size(unsigned short int *width, unsigned short in
     }
 
     // Method 2c: Try ioctl on stderr (only if stdout is TTY)
-    if (ioctl(STDERR_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0 && ws.ws_row > 0) {
+    if (ioctl(STDERR_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0 &&
+        ws.ws_row > 0) {
       *width = ws.ws_col;
       *height = ws.ws_row;
       log_dev("POSIX terminal size from stderr ioctl: %dx%d", *width, *height);
@@ -586,30 +598,37 @@ asciichat_error_t get_terminal_size(unsigned short int *width, unsigned short in
   if (lines_env && cols_env) {
     uint32_t env_height = 0, env_width = 0;
     // Parse height and width with safe range validation (1 to USHRT_MAX)
-    if (parse_uint32(lines_env, &env_height, 1, (uint32_t)USHRT_MAX) == ASCIICHAT_OK &&
-        parse_uint32(cols_env, &env_width, 1, (uint32_t)USHRT_MAX) == ASCIICHAT_OK) {
+    if (parse_uint32(lines_env, &env_height, 1, (uint32_t)USHRT_MAX) ==
+            ASCIICHAT_OK &&
+        parse_uint32(cols_env, &env_width, 1, (uint32_t)USHRT_MAX) ==
+            ASCIICHAT_OK) {
       *width = (unsigned short int)env_width;
       *height = (unsigned short int)env_height;
       log_dev("POSIX terminal size from env: %dx%d", *width, *height);
       return ASCIICHAT_OK;
     }
-    log_dev("Invalid environment terminal dimensions: %s x %s", lines_env, cols_env);
+    log_dev("Invalid environment terminal dimensions: %s x %s", lines_env,
+            cols_env);
   }
 
   if (!stdout_is_tty) {
     // stdout is piped/redirected - skip /dev/tty detection and use defaults
-    log_dev("POSIX: stdout is redirected (not a TTY), skipping terminal detection and using defaults");
+    log_dev("POSIX: stdout is redirected (not a TTY), skipping terminal "
+            "detection and using defaults");
   }
 
-  // Method 2d: Try opening /dev/tty directly (only if stdout IS a TTY - skip for piped output)
+  // Method 2d: Try opening /dev/tty directly (only if stdout IS a TTY - skip
+  // for piped output)
   if (stdout_is_tty) {
     tty_fd = open("/dev/tty", O_RDONLY);
     if (tty_fd >= 0) {
-      if (ioctl(tty_fd, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0 && ws.ws_row > 0) {
+      if (ioctl(tty_fd, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0 &&
+          ws.ws_row > 0) {
         *width = ws.ws_col;
         *height = ws.ws_row;
         close(tty_fd);
-        log_dev("POSIX terminal size from /dev/tty ioctl: %dx%d", *width, *height);
+        log_dev("POSIX terminal size from /dev/tty ioctl: %dx%d", *width,
+                *height);
         return ASCIICHAT_OK;
       }
       close(tty_fd);
@@ -642,7 +661,8 @@ terminal_capabilities_t detect_terminal_capabilities(void) {
   const char *colorterm = SAFE_GETENV("COLORTERM");
 
   SAFE_STRNCPY(caps.term_type, term ? term : "unknown", sizeof(caps.term_type));
-  SAFE_STRNCPY(caps.colorterm, colorterm ? colorterm : "", sizeof(caps.colorterm));
+  SAFE_STRNCPY(caps.colorterm, colorterm ? colorterm : "",
+               sizeof(caps.colorterm));
 
   // Detect color support level
   caps.color_level = TERM_COLOR_NONE;
@@ -654,14 +674,16 @@ terminal_capabilities_t detect_terminal_capabilities(void) {
   // surface capability explicitly to every shared TUI renderer.
   caps.color_level = TERM_COLOR_TRUECOLOR;
   caps.color_count = 16777216;
-  caps.capabilities |= TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16;
+  caps.capabilities |=
+      TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16;
 #endif
 
   if (colorterm) {
     if (strstr(colorterm, "truecolor") || strstr(colorterm, "24bit")) {
       caps.color_level = TERM_COLOR_TRUECOLOR;
       caps.color_count = 16777216; // 2^24
-      caps.capabilities |= TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16;
+      caps.capabilities |=
+          TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16;
       log_dev("POSIX color detection: truecolor from $COLORTERM");
     }
   }
@@ -672,7 +694,8 @@ terminal_capabilities_t detect_terminal_capabilities(void) {
       caps.color_count = 256;
       caps.capabilities |= TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16;
       log_dev("POSIX color detection: 256-color from $TERM");
-    } else if (strstr(term, "color") || strstr(term, "xterm") || strstr(term, "screen") || strstr(term, "vt100") ||
+    } else if (strstr(term, "color") || strstr(term, "xterm") ||
+               strstr(term, "screen") || strstr(term, "vt100") ||
                strstr(term, "linux")) {
       caps.color_level = TERM_COLOR_16;
       caps.color_count = 16;
@@ -714,7 +737,8 @@ terminal_capabilities_t detect_terminal_capabilities(void) {
 #endif
 
   // Determine render mode preference - default to foreground
-  // Half-block mode should only be used when explicitly requested via --render-mode
+  // Half-block mode should only be used when explicitly requested via
+  // --render-mode
   caps.render_mode = RENDER_MODE_FOREGROUND;
 
   // Check if background colors are supported for potential future use
@@ -726,7 +750,8 @@ terminal_capabilities_t detect_terminal_capabilities(void) {
   caps.detection_reliable = true;
 
   // Don't log here - log after colors are initialized to avoid color changes
-  // The log will be done in log_redetect_terminal_capabilities() after detection
+  // The log will be done in log_redetect_terminal_capabilities() after
+  // detection
 
   return caps;
 }
@@ -771,7 +796,8 @@ const char *terminal_capabilities_summary(const terminal_capabilities_t *caps) {
     render_mode_str = "foreground";
   }
 
-  SAFE_SNPRINTF(summary, sizeof(summary), "%s, %s, %s, %s", terminal_color_level_name(caps->color_level),
+  SAFE_SNPRINTF(summary, sizeof(summary), "%s, %s, %s, %s",
+                terminal_color_level_name(caps->color_level),
                 caps->utf8_support ? "UTF-8" : "ASCII", render_mode_str,
                 caps->detection_reliable ? "reliable" : "fallback");
   return summary;
@@ -819,23 +845,28 @@ void test_terminal_output_modes(void) {
  * @param caps Original detected capabilities
  * @return Modified capabilities with overrides applied
  */
-terminal_capabilities_t apply_color_mode_override(terminal_capabilities_t caps) {
+terminal_capabilities_t
+apply_color_mode_override(terminal_capabilities_t caps) {
   // Check if stdout is a TTY - disable colors when piping unless --color=true.
   if (!terminal_is_stdout_tty() && GET_OPTION(color) != COLOR_SETTING_TRUE) {
     caps.color_level = TERM_COLOR_NONE;
-    caps.capabilities &= ~(uint32_t)(TERM_CAP_COLOR_16 | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_TRUE);
+    caps.capabilities &= ~(uint32_t)(TERM_CAP_COLOR_16 | TERM_CAP_COLOR_256 |
+                                     TERM_CAP_COLOR_TRUE);
     caps.color_count = 0;
     return caps;
   }
 
 #ifndef NDEBUG
-  // In debug builds, force no-color mode for Claude Code (LLM doesn't need colors, saves tokens)
-  // However, respect --color=true which explicitly forces colors ON
-  if (GET_OPTION(color_mode) == COLOR_MODE_AUTO && platform_getenv("CLAUDECODE") &&
+  // In debug builds, force no-color mode for Claude Code (LLM doesn't need
+  // colors, saves tokens) However, respect --color=true which explicitly forces
+  // colors ON
+  if (GET_OPTION(color_mode) == COLOR_MODE_AUTO &&
+      platform_getenv("CLAUDECODE") &&
       GET_OPTION(color) != COLOR_SETTING_TRUE) {
     log_debug("CLAUDECODE detected: forcing no color mode");
     caps.color_level = TERM_COLOR_NONE;
-    caps.capabilities &= ~(uint32_t)(TERM_CAP_COLOR_16 | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_TRUE);
+    caps.capabilities &= ~(uint32_t)(TERM_CAP_COLOR_16 | TERM_CAP_COLOR_256 |
+                                     TERM_CAP_COLOR_TRUE);
     caps.color_count = 0;
     return caps;
   }
@@ -843,7 +874,8 @@ terminal_capabilities_t apply_color_mode_override(terminal_capabilities_t caps) 
 
   // Apply color mode override if specified in options (not auto mode)
   if (GET_OPTION(color_mode) != COLOR_MODE_AUTO) {
-    // Map terminal_color_mode_t to terminal_color_mode_t (enum values don't align)
+    // Map terminal_color_mode_t to terminal_color_mode_t (enum values don't
+    // align)
     terminal_color_mode_t override_level;
     switch (GET_OPTION(color_mode)) {
     case COLOR_MODE_NONE:
@@ -864,15 +896,18 @@ terminal_capabilities_t apply_color_mode_override(terminal_capabilities_t caps) 
     }
 
     if (override_level != caps.color_level) {
-      log_debug("Color override: %s -> %s", terminal_color_level_name(caps.color_level),
+      log_debug("Color override: %s -> %s",
+                terminal_color_level_name(caps.color_level),
                 terminal_color_level_name(override_level));
       caps.color_level = override_level;
 
       // Update capabilities flags and count
-      caps.capabilities &= ~(uint32_t)(TERM_CAP_COLOR_16 | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_TRUE);
+      caps.capabilities &= ~(uint32_t)(TERM_CAP_COLOR_16 | TERM_CAP_COLOR_256 |
+                                       TERM_CAP_COLOR_TRUE);
       switch (override_level) {
       case TERM_COLOR_TRUECOLOR:
-        caps.capabilities |= TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16;
+        caps.capabilities |=
+            TERM_CAP_COLOR_TRUE | TERM_CAP_COLOR_256 | TERM_CAP_COLOR_16;
         caps.color_count = 16777216;
         break;
       case TERM_COLOR_256:
@@ -943,14 +978,16 @@ bool terminal_has_dark_background(void) {
     return true;
   }
 
-  // Don't query terminal during interactive grep mode (avoids PTY state issues causing spurious ESC bytes in stdin)
-  // Use forward declaration since we can't include log_search.h here (circular dependency through
+  // Don't query terminal during interactive grep mode (avoids PTY state issues
+  // causing spurious ESC bytes in stdin) Use forward declaration since we can't
+  // include log_search.h here (circular dependency through
   // session/session_log_buffer.h)
   extern bool log_search_is_active(void);
 
   // Try to query actual terminal background color via OSC 11
   uint8_t bg_r, bg_g, bg_b;
-  if (!log_search_is_active() && terminal_query_background_color(&bg_r, &bg_g, &bg_b)) {
+  if (!log_search_is_active() &&
+      terminal_query_background_color(&bg_r, &bg_g, &bg_b)) {
     // Calculate luminance from actual background color
     float luminance = _calculate_luminance(bg_r, bg_g, bg_b);
     return (luminance < 0.5f); // Dark if luminance < 50%
@@ -1011,7 +1048,8 @@ bool terminal_has_dark_background(void) {
 /**
  * Query terminal background color using OSC 11
  */
-bool terminal_query_background_color(uint8_t *bg_r, uint8_t *bg_g, uint8_t *bg_b) {
+bool terminal_query_background_color(uint8_t *bg_r, uint8_t *bg_g,
+                                     uint8_t *bg_b) {
   if (keyboard_is_initialized())
     return keyboard_query_background(bg_r, bg_g, bg_b);
   // Try to open /dev/tty directly (works even when stdin/stdout are redirected)
@@ -1056,7 +1094,8 @@ bool terminal_query_background_color(uint8_t *bg_r, uint8_t *bg_g, uint8_t *bg_b
     return false;
   }
 
-  // Read response (format: ESC]11;rgb:RRRR/GGGG/BBBBESC\ or ESC]11;rgb:RRRR/GGGG/BBBBBEL)
+  // Read response (format: ESC]11;rgb:RRRR/GGGG/BBBBESC\ or
+  // ESC]11;rgb:RRRR/GGGG/BBBBBEL)
   char response[PLATFORM_POSIX_TERMINAL_RESPONSE_BUFFER_SIZE];
   ssize_t total = 0;
   ssize_t n;
@@ -1067,7 +1106,8 @@ bool terminal_query_background_color(uint8_t *bg_r, uint8_t *bg_g, uint8_t *bg_b
     if (n > 0) {
       total += n;
       // Check if we have a complete response
-      if (total >= 2 && (response[total - 1] == '\\' || response[total - 1] == '\007')) {
+      if (total >= 2 &&
+          (response[total - 1] == '\\' || response[total - 1] == '\007')) {
         break;
       }
     }
@@ -1107,7 +1147,8 @@ bool terminal_query_background_color(uint8_t *bg_r, uint8_t *bg_g, uint8_t *bg_b
       if (*end != '/')
         return false;
       cursor = end + 1;
-    } else if (!((*end == '\007' && end[1] == '\0') || (*end == '\033' && end[1] == '\\' && end[2] == '\0'))) {
+    } else if (!((*end == '\007' && end[1] == '\0') ||
+                 (*end == '\033' && end[1] == '\\' && end[2] == '\0'))) {
       return false;
     }
   }
@@ -1127,8 +1168,9 @@ static asciichat_error_t title_write(int fd, const char *text) {
   if (!platform_isatty(fd) || (term && strcmp(term, "dumb") == 0))
     return ASCIICHAT_OK;
   size_t length = strlen(text);
-  return platform_write_all(fd, text, length) == length ? ASCIICHAT_OK
-                                                        : SET_ERRNO_SYS(ERROR_TERMINAL, "Cannot write terminal title");
+  return platform_write_all(fd, text, length) == length
+             ? ASCIICHAT_OK
+             : SET_ERRNO_SYS(ERROR_TERMINAL, "Cannot write terminal title");
 }
 asciichat_error_t terminal_set_title_fd(int fd, const char *title) {
   if (!title)

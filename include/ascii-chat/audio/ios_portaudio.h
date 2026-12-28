@@ -11,7 +11,8 @@ typedef struct PaStreamCallbackTimeInfo {
   double currentTime;
   double outputBufferDacTime;
 } PaStreamCallbackTimeInfo;
-typedef int PaStreamCallback(const void *, void *, unsigned long, const PaStreamCallbackTimeInfo *,
+typedef int PaStreamCallback(const void *, void *, unsigned long,
+                             const PaStreamCallbackTimeInfo *,
                              PaStreamCallbackFlags, void *);
 typedef struct PaDeviceInfo {
   int structVersion;
@@ -52,13 +53,15 @@ PaDeviceIndex Pa_GetDefaultInputDevice(void);
 PaDeviceIndex Pa_GetDefaultOutputDevice(void);
 int Pa_GetDeviceCount(void);
 const PaDeviceInfo *Pa_GetDeviceInfo(PaDeviceIndex device);
-PaError Pa_OpenStream(PaStream **stream, const PaStreamParameters *input, const PaStreamParameters *output,
-                      double sample_rate, unsigned long frames_per_buffer, unsigned long flags,
+PaError Pa_OpenStream(PaStream **stream, const PaStreamParameters *input,
+                      const PaStreamParameters *output, double sample_rate,
+                      unsigned long frames_per_buffer, unsigned long flags,
                       PaStreamCallback *callback, void *user_data);
 PaError Pa_StartStream(PaStream *stream);
 PaError Pa_StopStream(PaStream *stream);
 PaError Pa_CloseStream(PaStream *stream);
-PaError Pa_WriteStream(PaStream *stream, const void *buffer, unsigned long frames);
+PaError Pa_WriteStream(PaStream *stream, const void *buffer,
+                       unsigned long frames);
 int asciichat_ios_audio_device_count(void);
 const char *asciichat_ios_audio_device_name(int index);
 int asciichat_ios_audio_select_device(int index);
