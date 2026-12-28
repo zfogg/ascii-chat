@@ -397,7 +397,7 @@ char *mirror_convert_frame(mirror_render_context_t *context, uint8_t *rgba_data,
         size_t kept = 0;
         for (size_t i = 0;
              i < detected_count && kept < FACE_FOLLOW_MAX_DETECTIONS; i++) {
-          if (detected[i].confidence >= 65.0f) {
+          if (detected[i].confidence >= 0.65f) {
             context->rain_faces[kept++] = detected[i].box;
           }
         }

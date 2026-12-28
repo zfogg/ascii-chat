@@ -166,7 +166,11 @@ TEST_CASE_METHOD(DisplayConversionFixture,
   REQUIRE((options_set_bool("matrix_rain", true)) == (ASCIICHAT_OK));
   char *rain = session_display_convert_to_ascii_reuse(display, image);
   asciichat_error_context_t error{};
-  errno_has(&error);
+  const bool has_error = errno_has(&error);
+  INFO("digital rain conversion failed: has_error="
+       << has_error << " code=" << static_cast<int>(error.code) << " ("
+       << asciichat_error_string(error.code) << ") msg=\""
+       << error.context_message << "\"");
   REQUIRE((rain) != nullptr);
   session_display_release_ascii(display, rain);
   REQUIRE((options_set_bool("matrix_rain", false)) == (ASCIICHAT_OK));
@@ -234,4 +238,38 @@ TEST_CASE_METHOD(
   REQUIRE(std::strcmp((session_display_get_palette_chars(fallback)),
                       (get_builtin_palette(PALETTE_STANDARD)->chars)) == 0);
   session_display_destroy(fallback);
+}
+
+TEST_CASE_METHOD(
+    DisplayConversionFixture,
+    "session_display_conversion/"
+    "matrix_rain_respects_custom_unicode_and_half_block_frame_contracts",
+    "[session_display_conversion] [unit]") {
+  REQUIRE((options_set_bool("matrix_rain", true)) == (ASCIICHAT_OK));
+  const char *palettes[] = {".#", " .", "01", "░▒▓█"};
+  for (const char *palette : palettes) {
+    REQUIRE((options_set_int("render_mode", RENDER_MODE_FOREGROUND)) ==
+            (ASCIICHAT_OK));
+    REQUIRE((options_set_int("palette_type", PALETTE_CUSTOM)) ==
+            (ASCIICHAT_OK));
+    REQUIRE((options_set_string("palette_custom", palette)) == (ASCIICHAT_OK));
+    char *rain = session_display_convert_to_ascii_reuse(display, image);
+    asciichat_error_context_t error{};
+    const bool has_error = errno_has(&error);
+    INFO("palette=\"" << palette << "\" has_error=" << has_error
+                      << " code=" << static_cast<int>(error.code) << " msg=\""
+                      << error.context_message << "\"");
+    REQUIRE((rain) != nullptr);
+    session_display_release_ascii(display, rain);
+  }
+  REQUIRE((options_set_int("render_mode", RENDER_MODE_HALF_BLOCK)) ==
+          (ASCIICHAT_OK));
+  char *half = session_display_convert_to_ascii_reuse(display, image);
+  asciichat_error_context_t error{};
+  const bool has_error = errno_has(&error);
+  INFO("half-block matrix has_error="
+       << has_error << " code=" << static_cast<int>(error.code) << " msg=\""
+       << error.context_message << "\"");
+  REQUIRE((half) != nullptr);
+  session_display_release_ascii(display, half);
 }

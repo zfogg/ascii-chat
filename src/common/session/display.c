@@ -942,7 +942,7 @@ static char *convert_to_ascii(session_display_ctx_t *ctx, const image_t *image,
           size_t kept = 0;
           for (size_t i = 0;
                i < detected_count && kept < FACE_FOLLOW_MAX_DETECTIONS; i++) {
-            if (detected[i].confidence >= 65.0f) {
+            if (detected[i].confidence >= 0.65f) {
               ctx->rain_faces[kept++] = detected[i].box;
             }
           }

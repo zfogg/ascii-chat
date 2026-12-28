@@ -934,6 +934,7 @@ add_executable(
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/terminal_renderer.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/bindings/test_pattern.cpp
   ${LIB_SRC_MIRROR_ONLY})
+ascii_chat_add_face_detector(renderer-web)
 target_compile_features(renderer-web PRIVATE cxx_std_17)
 target_compile_definitions(
   renderer-web

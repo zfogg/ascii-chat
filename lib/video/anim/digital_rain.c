@@ -880,7 +880,8 @@ static inline void emit_rain_cell(
     outbuf_t *out, digital_rain_t *rain, const rain_column_frame_t *col_frames,
     int col, int row, float sim_time, float alpha_attack, float alpha_decay,
     float fg_luma_sqrt, float background_luminance, bool has_background,
-    const char *glyph_bytes, int glyph_len, uint32_t codepoint, bool *colored) {
+    const char *glyph_bytes, int glyph_len, uint32_t codepoint,
+    uint32_t promo_hi, uint32_t promo_lo, bool *colored) {
   float head = 0.0f;
   float distance = 100.0f;
   int64_t drop_gen = 0;
@@ -930,16 +931,21 @@ static inline void emit_rain_cell(
   }
 
   // In subject-aware webcam mode, promote spaces and faint dots inside active
-  // falling background raindrops to rich Matrix symbols (groups 3/4, valid in
-  // all standard palettes) so dark rooms still display bold vertical Matrix
-  // streams instead of tiny specks, while inter-drop gaps remain pure black.
+  // falling background raindrops to richer Matrix symbols chosen strictly from
+  // glyph groups already present in the input frame so dark rooms still display
+  // bold vertical streams while custom, Unicode, and half-block frame contracts
+  // never receive off-palette glyphs.
   uint32_t emit_cp = codepoint;
   int emit_len = glyph_len;
   if (rain->has_subject_masks && !has_background && subject_w < 0.35f &&
       (rain_val > 0.14f || head > 0.12f) && emit_len == 1 &&
       (emit_cp == ' ' ||
        (emit_cp > 32 && emit_cp < 127 && glyph_group_lut[emit_cp] <= 1))) {
-    emit_cp = (rain_val > 0.45f || head > 0.30f) ? 'o' : 'x';
+    uint32_t promoted =
+        (rain_val > 0.45f || head > 0.30f) ? promo_hi : promo_lo;
+    if (promoted != 0) {
+      emit_cp = promoted;
+    }
   }
 
   if (emit_len == 1 && emit_cp == ' ' && !has_background) {
@@ -1045,6 +1051,46 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
 
   init_glyph_group_lut();
 
+  uint32_t promo_hi = 0;
+  uint32_t promo_lo = 0;
+  if (rain->has_subject_masks) {
+    unsigned present_groups = 0;
+    for (const char *p = frame; *p;) {
+      if (*p == '\033') {
+        p = skip_ansi_sequence(p);
+        continue;
+      }
+      unsigned char ch = (unsigned char)*p++;
+      if (ch > 32 && ch < 127) {
+        int g = glyph_group_lut[ch];
+        if (g >= 0) {
+          present_groups |= 1u << (unsigned)g;
+          if ((present_groups & ((1u << 3) | (1u << 4))) ==
+              ((1u << 3) | (1u << 4))) {
+            break;
+          }
+        }
+      }
+    }
+    if (present_groups & (1u << 4))
+      promo_hi = 'o';
+    else if (present_groups & (1u << 5))
+      promo_hi = '#';
+    else if (present_groups & (1u << 3))
+      promo_hi = 'x';
+    else if (present_groups & (1u << 2))
+      promo_hi = '!';
+
+    if (present_groups & (1u << 3))
+      promo_lo = 'x';
+    else if (present_groups & (1u << 4))
+      promo_lo = 'o';
+    else if (present_groups & (1u << 2))
+      promo_lo = '!';
+    else if (present_groups & (1u << 5))
+      promo_lo = '#';
+  }
+
   // Precompute per-column wave parameters once per frame instead of per cell.
   rain_column_frame_t stack_cols[512];
   rain_column_frame_t *col_frames = stack_cols;
@@ -1126,7 +1172,8 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
             emit_rain_cell(&out, rain, col_frames, col, row, sim_time,
                            alpha_attack, alpha_decay, fg_luma_sqrt,
                            background_luminance, has_background, last_glyph,
-                           last_glyph_len, last_codepoint, &colored);
+                           last_glyph_len, last_codepoint, promo_hi, promo_lo,
+                           &colored);
             col++;
             emitted_cells++;
           }
@@ -1172,7 +1219,7 @@ char *digital_rain_render_at(digital_rain_t *rain, const char *frame,
     emit_rain_cell(&out, rain, col_frames, col, row, sim_time, alpha_attack,
                    alpha_decay, fg_luma_sqrt, background_luminance,
                    has_background, last_glyph, last_glyph_len, last_codepoint,
-                   &colored);
+                   promo_hi, promo_lo, &colored);
     src += bytes;
     col++;
     emitted_cells++;
