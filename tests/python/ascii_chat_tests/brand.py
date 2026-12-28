@@ -1,4 +1,11 @@
 """Public terminal copy generated from .raplace/brand.toml."""
 
+NAME = "ascii-chat"
+REPOSITORY = "https://github.com/zfogg/ascii-chat"
+MAINTAINER_NAME = "Zachary Fogg"
+MAINTAINER_EMAIL = "me@zfo.gg"
+MAINTAINER_URL = "https://zfo.gg/"
+GITHUB_PROFILE = "https://github.com/zfogg"
+TWITTER_HANDLE = "@zfogg_"
 MOTTO = "Video chat in your terminal"
 MOTTO_LOWER = "video chat in your terminal"

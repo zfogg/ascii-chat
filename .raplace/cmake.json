@@ -42,7 +42,8 @@
     "sdk": [
       "rust/src/catalog.rs",
       "tests/python/ascii_chat_tests/service.py",
-      "tests/python/ascii_chat_tests/brand.py"
+      "tests/python/ascii_chat_tests/brand.py",
+      "tests/python/ascii_chat_tests/defaults.py"
     ],
     "packaging": [
       "deploy/package-managers/brand.sh",

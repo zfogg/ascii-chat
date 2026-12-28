@@ -20,7 +20,7 @@ const app = express();
 // API server configuration
 // When NODE_ENV != production, api runs on localhost:3001
 // The vite dev servers (port 5173, 5174, 3000) proxy /api requests to this
-const PORT = process.env["API_PORT"] || 3001;
+const PORT = process.env["API_PORT"] || service.webApiDevPort;
 const NODE_ENV = process.env["NODE_ENV"] || "development";
 
 // Configure logger

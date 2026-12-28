@@ -64,14 +64,14 @@ export default defineConfig({
     dedupe: ["react", "react-dom"],
   },
   server: {
-    port: 5174,
+    port: service.discoveryDevPort,
     proxy: {
       "/api": {
-        target: `http://localhost:${process.env.API_PORT || 3001}`,
+        target: `http://localhost:${process.env.API_PORT || service.webApiDevPort}`,
         changeOrigin: true,
       },
       "/fonts": {
-        target: "http://localhost:5173",
+        target: `http://localhost:${service.wwwDevPort}`,
         changeOrigin: true,
       },
     },
