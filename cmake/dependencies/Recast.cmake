@@ -17,8 +17,7 @@ function(asciichat_check_recast_version executable min_version out_ok
       COMMAND "${executable}" --version
       OUTPUT_VARIABLE _out
       ERROR_VARIABLE _err
-      RESULT_VARIABLE _rc
-      OUTPUT_STRIP_TRAILING_WHITESPACE)
+      RESULT_VARIABLE _rc OUTPUT_STRIP_TRAILING_WHITESPACE)
     if(_rc EQUAL 0 AND _out MATCHES "recast[ \t]+([0-9]+\\.[0-9]+\\.[0-9]+)")
       set(_ver "${CMAKE_MATCH_1}")
       if(_ver VERSION_GREATER_EQUAL "${min_version}")
@@ -89,8 +88,7 @@ if(RECAST_NATIVE_BINARY
     )
   endif()
   message(
-    STATUS
-      "Using configured recast ${_explicit_ver}: ${RECAST_NATIVE_BINARY}")
+    STATUS "Using configured recast ${_explicit_ver}: ${RECAST_NATIVE_BINARY}")
   set(_asciichat_need_recast_host_build FALSE)
 elseif(ASCIICHAT_USE_INSTALLED_RECAST)
   set(_recast_hints)
@@ -109,8 +107,8 @@ elseif(ASCIICHAT_USE_INSTALLED_RECAST)
   find_program(
     _installed_recast
     NAMES recast
-    HINTS ${_recast_hints}
-    NO_CMAKE_FIND_ROOT_PATH NO_CACHE)
+    HINTS ${_recast_hints} NO_CMAKE_FIND_ROOT_PATH
+    NO_CACHE)
   if(_installed_recast)
     asciichat_check_recast_version(
       "${_installed_recast}" "${ASCIICHAT_RECAST_MIN_VERSION}" _installed_ok

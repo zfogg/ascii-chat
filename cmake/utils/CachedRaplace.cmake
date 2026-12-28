@@ -15,8 +15,7 @@ function(asciichat_check_raplace_version executable min_version out_ok
       COMMAND "${executable}" --version
       OUTPUT_VARIABLE _out
       ERROR_VARIABLE _err
-      RESULT_VARIABLE _rc
-      OUTPUT_STRIP_TRAILING_WHITESPACE)
+      RESULT_VARIABLE _rc OUTPUT_STRIP_TRAILING_WHITESPACE)
     if(_rc EQUAL 0 AND _out MATCHES "raplace[ \t]+([0-9]+\\.[0-9]+\\.[0-9]+)")
       set(_ver "${CMAKE_MATCH_1}")
       if(_ver VERSION_GREATER_EQUAL "${min_version}")
@@ -70,12 +69,12 @@ function(asciichat_prepare_cached_raplace result source_root)
     find_program(
       _installed_raplace
       NAMES raplace
-      HINTS ${_raplace_hints}
-      NO_CMAKE_FIND_ROOT_PATH NO_CACHE)
+      HINTS ${_raplace_hints} NO_CMAKE_FIND_ROOT_PATH
+      NO_CACHE)
     if(_installed_raplace)
       asciichat_check_raplace_version(
-        "${_installed_raplace}" "${ASCIICHAT_RAPLACE_MIN_VERSION}"
-        _installed_ok _installed_ver)
+        "${_installed_raplace}" "${ASCIICHAT_RAPLACE_MIN_VERSION}" _installed_ok
+        _installed_ver)
       if(_installed_ok)
         message(
           STATUS
