@@ -153,7 +153,7 @@ void ui_status_display(const ui_status_t *status) {
   ui_status_t rendered = *status;
   if (!rendered.detail && !rendered.ipv4_bound && !rendered.ipv6_bound &&
       rendered.session_string[0] == '\0')
-    rendered.detail = ui_status_log_controls();
+    rendered.show_log_controls = true;
   terminal_screen_config_t config = {
       .screen = UI_SCREEN_STATUS,
       .output_fd =
@@ -212,7 +212,7 @@ bool ui_status_display_interactive(const ui_status_t *status) {
   ui_status_t rendered = *status;
   if (!rendered.detail && !rendered.ipv4_bound && !rendered.ipv6_bound &&
       rendered.session_string[0] == '\0')
-    rendered.detail = ui_status_log_controls();
+    rendered.show_log_controls = true;
   terminal_screen_config_t config = {
       .screen = UI_SCREEN_STATUS,
       .output_fd = output_fd,

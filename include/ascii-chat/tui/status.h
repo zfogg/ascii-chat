@@ -61,6 +61,8 @@ typedef struct {
   bool ipv4_bound;           ///< Whether IPv4 socket is bound
   bool ipv6_bound;           ///< Whether IPv6 socket is bound
   bool session_is_mdns_only; ///< Whether session is mDNS-only or ACDS
+  bool show_log_controls;    ///< Render default log-viewer controls in address
+                             ///< row on the presentation thread
   time_t start_time;         ///< Server start time (for uptime calculation)
   const char *detail;        ///< Optional client controls in the address row
   const char *mode_name; ///< Mode name (e.g., "Server", "Discovery Service")

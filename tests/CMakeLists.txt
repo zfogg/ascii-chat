@@ -2124,6 +2124,24 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND BUILD_TESTS)
   asciichat_add_contract_test(mcp-requests test-mcp-requests)
   set_property(TEST mcp-requests APPEND PROPERTY LABELS unit)
 
+  add_executable(
+    test-mcp-http-concurrency contracts/mcp/http_concurrency_test.cpp ${CMAKE_SOURCE_DIR}/src/common/http_renderer.c
+    ${CMAKE_SOURCE_DIR}/src/mcp-server/http.c ${CMAKE_SOURCE_DIR}/src/mcp-server/protocol.c
+    ${CMAKE_SOURCE_DIR}/src/mcp-server/request.c ${CMAKE_SOURCE_DIR}/src/mcp-server/downloads.c
+    ${CMAKE_SOURCE_DIR}/src/mcp-server/stdio.c)
+  asciichat_configure_contract(test-mcp-http-concurrency)
+  target_link_libraries(
+    test-mcp-http-concurrency PRIVATE ascii-chat-static mimalloc ffmpeg yyjson ctoon::ctoon libuv libwebsockets
+                                      libsodium)
+  target_include_directories(
+    test-mcp-http-concurrency PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/common
+                                      ${CMAKE_BINARY_DIR}/generated ${_asciichat_mimalloc_include})
+  apply_sanitizers_to_target(test-mcp-http-concurrency)
+  set_target_properties(
+    test-mcp-http-concurrency PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+  asciichat_add_contract_test(mcp-http-concurrency test-mcp-http-concurrency)
+  set_property(TEST mcp-http-concurrency APPEND PROPERTY LABELS "unit;mcp")
+
   add_executable(test-discovery-media contracts/discovery/media_callbacks_test.cpp)
   asciichat_configure_contract(test-discovery-media)
   target_link_libraries(test-discovery-media PRIVATE ascii-chat-static mimalloc ffmpeg)

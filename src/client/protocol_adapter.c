@@ -228,6 +228,8 @@ static bool handle_error_message_packet(client_connection_t *connection,
   }
 
   remote_error = network_error_public_code(remote_error);
+  if (network_error_action(remote_error) != NETWORK_ERROR_CONTINUE)
+    server_connection_set_remote_error(connection, remote_error);
   log_error("Server reported %s", asciichat_error_format(NULL, remote_error));
   asciichat_errno_scope_t notification = errno_scope_begin();
   SET_ERRNO(remote_error, "Server notification: %s",
@@ -237,7 +239,6 @@ static bool handle_error_message_packet(client_connection_t *connection,
     errno_scope_end(notification, ASCIICHAT_ERRNO_HANDLED);
     return true;
   }
-  server_connection_set_remote_error(connection, remote_error);
   if (network_error_action(remote_error) == NETWORK_ERROR_STOP) {
     errno_request_exit(remote_error);
     signal_exit();
@@ -411,9 +412,32 @@ static void *data_reception_thread_func(void *arg) {
 static asciichat_error_t
 client_startup_peer_error(client_connection_t *connection,
                           asciichat_error_t send_error) {
+  if (!connection)
+    return send_error;
+  asciichat_error_t remote_error =
+      server_connection_get_remote_error(connection);
+  if (remote_error != ASCIICHAT_OK)
+    return remote_error;
+  if (send_error != ERROR_NETWORK && send_error != ERROR_NETWORK_CONNECT)
+    return send_error;
+  if (connection->client_worker_pool != NULL) {
+    // The live receive worker is already running and owns transport reads.
+    // Wait briefly for it to publish a peer rejection instead of racing its
+    // recv loop or returning a bare send failure.
+    uint64_t deadline = time_get_ns() + 500 * NS_PER_MS_INT;
+    while (time_get_ns() < deadline) {
+      remote_error = server_connection_get_remote_error(connection);
+      if (remote_error != ASCIICHAT_OK)
+        return remote_error;
+      if (atomic_load_bool(&connection->data_thread_exited))
+        break;
+      platform_sleep_ms(5);
+    }
+    remote_error = server_connection_get_remote_error(connection);
+    return remote_error != ASCIICHAT_OK ? remote_error : send_error;
+  }
   acip_transport_t *transport = server_connection_get_transport(connection);
-  if (!transport ||
-      (send_error != ERROR_NETWORK && send_error != ERROR_NETWORK_CONNECT))
+  if (!transport)
     return send_error;
   uint64_t previous_timeout = transport->receive_timeout_ns;
   uint64_t deadline = time_get_ns() + 500 * NS_PER_MS_INT;

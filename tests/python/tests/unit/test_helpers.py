@@ -161,7 +161,7 @@ class HelperTests(unittest.TestCase):
                 Path(directory) / "stderr",
             )
             try:
-                with self.assertRaisesRegex(ValueError, "Non-JSON stdout"):
+                with self.assertRaisesRegex(ValueError, "Invalid MCP stdout response"):
                     rpc.receive(5)
                 with self.assertRaises(EOFError):
                     rpc.receive(5)

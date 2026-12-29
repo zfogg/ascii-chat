@@ -33,6 +33,7 @@ class JsonRpcProcess:
         self.stdout = cast(IO[bytes], self.process.stdout)
         assert self.stdin is not None and self.stdout is not None
         self.lines = queue.Queue()
+        self._eof = False
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()
         self.sequence = 0
@@ -50,6 +51,8 @@ class JsonRpcProcess:
         self.stdin.flush()
 
     def receive(self, timeout=90):
+        if self._eof:
+            raise EOFError(f"JSON-RPC process exited (status {self.process.poll()})")
         deadline = time.monotonic() + timeout
         chunks: list[bytes] = []
         while True:
@@ -65,6 +68,7 @@ class JsonRpcProcess:
                     break
                 raise TimeoutError("Timed out waiting for JSON-RPC response") from exc
             if line is None:
+                self._eof = True
                 if chunks:
                     self.lines.put(None)
                     break
@@ -84,9 +88,9 @@ class JsonRpcProcess:
         try:
             decoded = toon.loads(payload)
         except (ValueError, UnicodeDecodeError) as exc:
-            raise ValueError(f"Non-JSON stdout: {payload!r}") from exc
+            raise ValueError(f"Invalid MCP stdout response: {payload!r}") from exc
         if not isinstance(decoded, dict):
-            raise ValueError(f"Non-JSON stdout: {payload!r}")
+            raise ValueError(f"Invalid MCP stdout response: {payload!r}")
         return decoded
 
     def request(

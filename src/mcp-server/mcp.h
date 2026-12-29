@@ -19,6 +19,7 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/util/string.h>
 #include <libplatform/atomic.h>
+#include <libplatform/cond.h>
 #include <libplatform/filesystem.h>
 #include <libplatform/mutex.h>
 #include <libplatform/system.h>
@@ -100,16 +101,22 @@ typedef struct mcp_job {
  * data is valid. Keep the object with its parent operation and use the parent
  * cleanup path.
  * @brief mcp server keeps the values that move through the subsystem: `policy`,
- * `jobs`, `output_mutex`, `shared_http`. Some members are pointers into caller-
- * or subsystem-owned memory, so lifetime follows the API that populated them
- * rather than the struct copy itself.
+ * `jobs`, `output_mutex`, `shared_http`. In hosted HTTP mode, the HTTP I/O
+ * loop has sole ownership of `jobs` while `shared_http` is running; external
+ * threads (such as the status screen loop) read `active_jobs` atomically and
+ * coordinate shutdown through `stopping`, `shutdown_mutex`, and
+ * `shutdown_cond`.
  */
 typedef struct mcp_server {
   mcp_policy_t policy;
   mcp_job_t *jobs;
   mutex_t output_mutex;
+  mutex_t shutdown_mutex;
+  cond_t shutdown_cond;
   http_server_t *shared_http;
+  atomic_t active_jobs;
   atomic_t stopping;
+  bool shutdown_done;
   bool initialized;
 } mcp_server_t;
 

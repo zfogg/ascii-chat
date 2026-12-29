@@ -209,12 +209,15 @@ static void run_job(void *arg, atomic_t *cancelled) {
     yyjson_mut_doc_free(job->response);
     job->response = NULL;
   }
+  atomic_fetch_sub_u64(&job->server->active_jobs, 1);
   if (job->server->policy.hosted) {
     // The HTTP wakeup runs on the server loop and must observe completion.
     atomic_store_bool(&job->renderer_job.done, true);
     mcp_http_wake(job->server);
   }
 }
+// Callers must hold sole ownership of s->jobs (the HTTP I/O thread while
+// shared_http is running, or the stdio/main thread when no HTTP loop runs).
 void mcp_jobs_reap(mcp_server_t *s, bool all) {
   for (unsigned i = 0; i < s->policy.max_jobs; ++i) {
     mcp_job_t *j = &s->jobs[i];
@@ -397,8 +400,10 @@ yyjson_mut_doc *mcp_dispatch(mcp_server_t *s, yyjson_doc *message,
   j->connection = connection;
   if (session_id)
     SAFE_STRNCPY(j->session_id, session_id, sizeof(j->session_id));
+  atomic_fetch_add_u64(&s->active_jobs, 1);
   if (http_renderer_job_start(&j->renderer_job, "mcp-render", run_job, j) !=
       ASCIICHAT_OK) {
+    atomic_fetch_sub_u64(&s->active_jobs, 1);
     mcp_request_destroy(&j->request);
     yyjson_doc_free(j->message);
     memset(j, 0, sizeof(*j));

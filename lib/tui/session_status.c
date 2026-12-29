@@ -82,7 +82,8 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
                     sizeof(uptime_str));
   bool has_mode = status->mode_name && status->mode_name[0] != '\0';
   bool is_log_controls =
-      status->detail && strstr(status->detail, "keyboard controls") != NULL;
+      status->show_log_controls ||
+      (status->detail && strstr(status->detail, "keyboard controls") != NULL);
   bool generic_log_header = !has_mode && is_log_controls;
   if (generic_log_header)
     snprintf(status_line, sizeof(status_line),
@@ -155,6 +156,8 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
 
   if (status->detail)
     SAFE_STRNCPY(addr_line, status->detail, sizeof(addr_line));
+  else if (status->show_log_controls)
+    SAFE_STRNCPY(addr_line, ui_status_log_controls(), sizeof(addr_line));
 
   // Truncate if needed (ANSI-aware)
   truncate_with_ellipsis(addr_line, addr_line_truncated,

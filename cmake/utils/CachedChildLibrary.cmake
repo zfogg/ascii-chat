@@ -267,8 +267,9 @@ function(asciichat_cached_child_library name project source source_variable buil
   if(name STREQUAL "libplatform")
     list(
       APPEND _variables LIBPLATFORM_UTF8PROC_ARCHIVE LIBPLATFORM_UTF8PROC_SOURCE_DIR ASCIICHAT_LIBPLATFORM_DEBUG_MEMORY
-      NDEBUG LIBPLATFORM_EXTRA_INCLUDES PLATFORM_IOS CMAKE_OBJC_COMPILER CMAKE_OBJC_FLAGS CMAKE_OBJC_FLAGS_DEBUG
-      CMAKE_OBJC_FLAGS_RELEASE CMAKE_OBJC_FLAGS_RELWITHDEBINFO CMAKE_OBJC_FLAGS_MINSIZEREL KERNEL_HEADERS_DIR)
+      NDEBUG LIBPLATFORM_EXTRA_INCLUDES LIBPLATFORM_SANITIZER_COMPILE_FLAGS PLATFORM_IOS CMAKE_OBJC_COMPILER
+      CMAKE_OBJC_FLAGS CMAKE_OBJC_FLAGS_DEBUG CMAKE_OBJC_FLAGS_RELEASE CMAKE_OBJC_FLAGS_RELWITHDEBINFO
+      CMAKE_OBJC_FLAGS_MINSIZEREL KERNEL_HEADERS_DIR)
   endif()
   if(name STREQUAL "rnp")
     list(
@@ -495,7 +496,7 @@ function(asciichat_cached_child_library name project source source_variable buil
   endif()
   list(REMOVE_DUPLICATES _byproducts)
   set(_byproducts_arg)
-  if(NOT _source_override_active AND NOT name STREQUAL "icu" AND _byproducts)
+  if(NOT _source_override_active AND _byproducts)
     string(JOIN "|" _byproducts_pipe ${_byproducts})
     set(_byproducts_arg "-DCACHED_DEPENDENCY_BYPRODUCTS=${_byproducts_pipe}")
   endif()
