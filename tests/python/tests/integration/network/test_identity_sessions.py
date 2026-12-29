@@ -89,6 +89,7 @@ def test_identity_sessions(binary, tmp_path, with_password, transport):
                     USERPROFILE=str(root),
                     APPDATA=str(root),
                     XDG_CONFIG_HOME=str(root),
+                    ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK="0",
                 )
                 result = run_cli(
                     str(binary),

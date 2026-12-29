@@ -25,6 +25,9 @@
 #include <ascii-chat/otel.h>
 #include <ascii-chat/stats/runtime.h>
 #include <ascii-chat/tui/controller.h>
+#if ASCIICHAT_PLATFORM_IOS
+#include <ascii-chat/os/ios/render_bridge.h>
+#endif
 #include <ascii-chat/tui/errno_stacks.h>
 #include <ascii-chat/tui/error_popup.h>
 #include <ascii-chat/tui/invitation.h>
@@ -142,6 +145,7 @@ static uint64_t g_render_completed;
 static platform_thread_t g_thread;
 static atomic_t g_presentation_stop_requested = {0};
 static atomic_t g_shutdown_output_blocked = {0};
+static atomic_t g_presentation_exited = {0};
 static _Atomic bool g_sync_finishing;
 static _Atomic bool g_sync_rendering;
 static _Thread_local bool g_owner;
@@ -516,7 +520,12 @@ static size_t write_output_chunk(int fd, const void *data, size_t length) {
                  (unsigned long long)time_get_ns());
   }
   uint64_t write_started_ns = trace ? time_get_ns() : 0;
+#if ASCIICHAT_PLATFORM_IOS
+  ssize_t ios_written = ios_render_bridge_write(fd, data, length);
+  size_t written = ios_written > 0 ? (size_t)ios_written : 0;
+#else
   size_t written = platform_write_all(fd, data, length);
+#endif
   uint64_t returned_ns = trace ? time_get_ns() : 0;
   if (trace) {
     log_file_msg(
@@ -615,23 +624,30 @@ asciichat_error_t ui_controller_write(int fd, const char *data, size_t len) {
   uint64_t stats_start = g_stats_media ? time_get_ns() : 0;
   bool help_media_overlay = ui_controller_current_screen() == UI_SCREEN_HELP &&
                             keyboard_help_parent_screen() == UI_SCREEN_MEDIA;
+  bool help_overlay = ui_controller_current_screen() == UI_SCREEN_HELP;
   // Terminals supporting synchronized output present the art and its overlays
   // together, even when a large UTF-8 frame requires several writes.
-  bool synchronized = g_render_snapshot != NULL || help_media_overlay;
+  bool synchronized = g_render_snapshot != NULL || help_overlay;
   g_help_sync_open = help_media_overlay;
   // A frame can legitimately occupy the terminal's last column and row.
   // Disable DECAWM while presenting it so writing the bottom-right cell does
   // not trigger an implicit wrap/scroll before the synchronized update ends.
   static const char begin_media_frame[] = "\033[?2026h\033[?7l";
   static const char begin_media_write[] = "\033[?7l";
+  static const char begin_sync_only[] = "\033[?2026h";
   bool protect_media_wrap =
       ui_controller_current_screen() == UI_SCREEN_MEDIA || help_media_overlay;
+  bool wrap_sync_only = !protect_media_wrap && synchronized && g_owner;
   const char *begin_sequence =
-      synchronized ? begin_media_frame : begin_media_write;
-  size_t begin_length = synchronized ? sizeof(begin_media_frame) - 1
-                                     : sizeof(begin_media_write) - 1;
+      protect_media_wrap
+          ? (synchronized ? begin_media_frame : begin_media_write)
+          : begin_sync_only;
+  size_t begin_length = protect_media_wrap
+                            ? (synchronized ? sizeof(begin_media_frame) - 1
+                                            : sizeof(begin_media_write) - 1)
+                            : sizeof(begin_sync_only) - 1;
   bool started =
-      !protect_media_wrap ||
+      (!protect_media_wrap && !wrap_sync_only) ||
       write_output_chunk(fd, begin_sequence, begin_length) == begin_length;
   uint64_t sync_started_ns = g_stats_media && synchronized ? time_get_ns() : 0;
   size_t written = 0;
@@ -687,15 +703,19 @@ asciichat_error_t ui_controller_write(int fd, const char *data, size_t len) {
     g_probe_requested_ns = time_get_ns();
   static const char end_frame[] = "\033[1G\033[?7h\033[?2026l";
   static const char end_media[] = "\033[1G\033[?7h";
-  const char *end_sequence = probe          ? end_with_query
-                             : synchronized ? end_frame
-                                            : end_media;
-  size_t end_length = probe          ? sizeof(end_with_query) - 1
-                      : synchronized ? sizeof(end_frame) - 1
-                                     : sizeof(end_media) - 1;
-  bool ended = !protect_media_wrap ||
+  static const char end_sync_only[] = "\033[?2026l";
+  const char *end_sequence = !protect_media_wrap ? end_sync_only
+                             : probe             ? end_with_query
+                             : synchronized      ? end_frame
+                                                 : end_media;
+  size_t end_length = !protect_media_wrap ? sizeof(end_sync_only) - 1
+                      : probe             ? sizeof(end_with_query) - 1
+                      : synchronized      ? sizeof(end_frame) - 1
+                                          : sizeof(end_media) - 1;
+  bool ended = (!protect_media_wrap && !wrap_sync_only) ||
                write_output_chunk(fd, end_sequence, end_length) == end_length;
-  if (superseded && ended) {
+  if (superseded && ended && written > 0 && !shutdown_is_requested() &&
+      !GET_OPTION(snapshot_mode)) {
     // A prompt can take ownership while a large media frame is being sent.
     // The frame is deliberately allowed to stop at a row boundary, but its
     // already-presented rows must not remain underneath the prompt.
@@ -1498,14 +1518,18 @@ static void *presentation_main(void *unused) {
             layer_count == 0;
       }
       // The active frame already has its own lifetime reference.
+      bool backdrop_dirty = false;
       for (size_t i = 0; i < layer_count; ++i) {
         atomic_fetch_add(&layers[i].owned->references, 1);
+        backdrop_dirty |= layers[i].dirty;
       }
       g_rendering_layers = 1u << (unsigned int)active;
       for (int i = 0; i < UI_SCREEN_COUNT; ++i)
         for (size_t j = 0; j < layer_count; ++j)
-          if (g_screens[i].owned == layers[j].owned)
+          if (g_screens[i].owned == layers[j].owned) {
             g_rendering_layers |= 1u << (unsigned int)i;
+            g_screens[i].dirty = false;
+          }
       mutex_unlock(&g_mutex);
       layers[layer_count++] = frame;
       if ((resized || changed) && (active == UI_SCREEN_MEDIA || overlay)) {
@@ -1574,15 +1598,19 @@ static void *presentation_main(void *unused) {
                          ? (terminal_size_t){1, 1}
                          : minimum,
           .host_draws_help_logo = context.help_over_media,
-          .dirty = redraw || screen->dirty || errors_changed ||
-                   volume_changed || help_changed,
+          .dirty = redraw || screen->dirty || backdrop_dirty ||
+                   errors_changed || volume_changed || help_changed,
           .refresh_ns =
               active == UI_SCREEN_PROMPT ? 50 * NS_PER_MS_INT
               : active == UI_SCREEN_LOGS ? 100 * NS_PER_MS_INT
               : active == UI_SCREEN_UPDATE
                   ? (update_banner_is_checking() ? 100 * NS_PER_MS_INT : 0)
               : active == UI_SCREEN_RENDER_PROGRESS ? 125 * NS_PER_MS_INT
-              : active == UI_SCREEN_NOTICE || active == UI_SCREEN_ERROR
+              : active == UI_SCREEN_NOTICE
+                  ? (ui_notice_is_first_use(screen->snapshot)
+                         ? 0
+                         : 250 * NS_PER_MS_INT)
+              : active == UI_SCREEN_ERROR
                   ? 0
                   : (active != UI_SCREEN_MEDIA && active != UI_SCREEN_STATS &&
                              active != UI_SCREEN_HELP
@@ -1608,7 +1636,8 @@ static void *presentation_main(void *unused) {
         // cancellation and FPS accounting. Help and other modal screens can
         // be rendered over a media backdrop, but their own output must not be
         // treated as a supersedable media frame.
-        bool fresh_media = context.fresh && context.drew;
+        bool fresh_media =
+            active == UI_SCREEN_MEDIA && context.fresh && context.drew;
         stats_media_begin(fresh_media);
         // Probe terminal acknowledgement support during startup only. Once a
         // frontend has answered (or timed out), media presentation must not
@@ -1728,7 +1757,9 @@ static void *presentation_main(void *unused) {
         can_render &&
         (g_redraw || pending_screen != g_active ||
          (pending_screen >= 0 && g_screens[pending_screen].dirty) ||
-         (ui_error_popup_visible() && g_screens[UI_SCREEN_MEDIA].dirty));
+         ((ui_error_popup_visible() || pending_screen == UI_SCREEN_UPDATE ||
+           pending_screen == UI_SCREEN_HELP) &&
+          g_screens[UI_SCREEN_MEDIA].dirty));
     uint64_t now = time_get_ns();
     if (!pending && !atomic_load_bool(&g_presentation_stop_requested)) {
       if (shutdown_is_requested())
@@ -1755,6 +1786,7 @@ static void *presentation_main(void *unused) {
   fps_counter_destroy(g_fps);
   g_fps = NULL;
   g_owner = false;
+  atomic_store_bool(&g_presentation_exited, true);
   return NULL;
 }
 
@@ -1813,6 +1845,7 @@ static asciichat_error_t controller_start(void) {
     NAMED_REGISTER_ATOMIC(&g_presentation_stop_requested,
                           "ui_presentation_stop_requested", NULL);
     NAMED_REGISTER_ATOMIC(&g_blocked, "ui_controller_blocked", NULL);
+    atomic_store_bool(&g_presentation_exited, false);
     if (platform_thread_create(&g_thread, "ui_controller", presentation_main,
                                NULL) != ASCIICHAT_OK) {
       ui_session_destroy(g_session);
@@ -2380,9 +2413,21 @@ void ui_controller_shutdown(void) {
   atomic_store_bool(&g_presentation_stop_requested, true);
   cond_signal(&g_render_requested);
   mutex_unlock(&g_mutex);
-  int joined = shutdown_is_requested()
-                   ? thread_join_timeout(&g_thread, NULL, 3 * NS_PER_SEC_INT)
-                   : thread_join(&g_thread, NULL);
+  int joined = 0;
+  if (shutdown_is_requested()) {
+    // On macOS thread_join_timeout falls back to blocking pthread_join; poll
+    // the explicit exit flag with a 3s bound so a blocked PTY writer cannot
+    // hang teardown.
+    uint64_t deadline = time_get_ns() + 3 * NS_PER_SEC_INT;
+    while (!atomic_load_bool(&g_presentation_exited) &&
+           time_get_ns() < deadline)
+      platform_sleep_ms(10);
+    joined = atomic_load_bool(&g_presentation_exited)
+                 ? thread_join(&g_thread, NULL)
+                 : -2;
+  } else {
+    joined = thread_join(&g_thread, NULL);
+  }
   if (joined != 0) {
     // A blocked terminal can keep the presentation thread in write(). It
     // still owns its snapshots and descriptor, so leave them alive at exit.
@@ -2431,6 +2476,10 @@ asciichat_error_t ui_controller_printf(int fd, const char *format, ...) {
   return ui_controller_write(fd, buffer, bytes);
 }
 
+bool ui_controller_output_blocked(void) {
+  return atomic_load_bool(&g_shutdown_output_blocked);
+}
+
 void ui_controller_restore_terminal(void) {
   ui_controller_shutdown();
   ui_controller_restore_terminal_output();
@@ -2446,6 +2495,7 @@ void ui_controller_restore_terminal_output(void) {
   terminal_screen_leave();
   static const char sequence[] = "\033[0m\033[?25h";
   (void)platform_write_all(STDOUT_FILENO, sequence, sizeof(sequence) - 1);
+  (void)terminal_set_echo(true);
 }
 
 static void render_logs(terminal_size_t size, const void *snapshot) {

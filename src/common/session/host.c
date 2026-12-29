@@ -1751,6 +1751,8 @@ asciichat_error_t session_host_remove_client(session_host_t *host,
       if (host->render_target.client_id == client_id)
         host->render_target = (session_host_render_target_t){0};
 
+      log_debug("Client removed: client_id=%u, remaining clients: %d",
+                client_id, host->client_count);
       mutex_unlock(&host->clients_mutex);
       return ASCIICHAT_OK;
     }
@@ -1936,7 +1938,8 @@ native_display_config(void *context, session_host_render_config_t *config) {
   config->caps.render_mode = GET_OPTION(render_mode);
   config->caps.text_renderer = GET_OPTION(renderer);
   config->caps.stabilize = GET_OPTION(stabilize);
-  config->caps.palette_explicit = GET_OPTION(palette_explicit);
+  config->caps.palette_explicit =
+      caps->palette_explicit || GET_OPTION(palette_explicit);
   config->caps.wants_background =
       config->caps.render_mode == RENDER_MODE_BACKGROUND;
   if (GET_OPTION(color_mode) != TERM_COLOR_AUTO)

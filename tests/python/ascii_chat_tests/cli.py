@@ -22,6 +22,7 @@ def prepare_test_command(command):
     # Preserve deliberately incomplete option-validation cases.  Appending the
     # test log flags would otherwise supply a following token to --log-level
     # and change the parser path under test into a different invocation.
+    requested_log = _requested_log(command)
     if (
         any(value == "--log-level" for value in command)
         or any(value == "--log-file" for value in command)
@@ -31,6 +32,16 @@ def prepare_test_command(command):
             for value in command
         )
     ):
+        if (
+            requested_log
+            and requested_log.parent.exists()
+            and os.environ.get("PYTEST_CURRENT_TEST")
+            and is_test_binary(command)
+        ):
+            test_id = os.environ["PYTEST_CURRENT_TEST"].split(" ", 1)[0]
+            logs = _CLI_LOGS.setdefault(test_id, [])
+            if requested_log not in logs:
+                logs.append(requested_log)
         return command
     if (
         "--no-check-update" in command
@@ -87,7 +98,11 @@ def prepare_test_command(command):
             filtered.append(value)
         command = filtered
         flags = ["--no-check-update", "--log-level=debug", "--log-file", str(log)]
-        if effective_mode in {"client", "mirror", "discovery"}:
+        has_splash = any(
+            value == "--splash-screen" or value.startswith("--splash-screen=")
+            for value in command
+        )
+        if effective_mode in {"client", "mirror", "discovery"} and not has_splash:
             flags.insert(1, "--splash-screen=false")
         mode_index = next(
             (index for index, value in enumerate(command[1:], 1) if value in _MODES), 1

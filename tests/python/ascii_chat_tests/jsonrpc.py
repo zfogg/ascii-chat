@@ -70,6 +70,7 @@ class JsonRpcProcess:
             if line is None:
                 self._eof = True
                 if chunks:
+                    self.lines.put(None)
                     break
                 raise EOFError(
                     f"JSON-RPC process exited (status {self.process.poll()})"
@@ -85,9 +86,12 @@ class JsonRpcProcess:
                 break
         payload = b"".join(chunks)
         try:
-            return toon.loads(payload)
+            decoded = toon.loads(payload)
         except (ValueError, UnicodeDecodeError) as exc:
             raise ValueError(f"Invalid MCP stdout response: {payload!r}") from exc
+        if not isinstance(decoded, dict):
+            raise ValueError(f"Invalid MCP stdout response: {payload!r}")
+        return decoded
 
     def request(
         self, method, params=None, *, notification=False, timeout=90, on_message=None

@@ -62,12 +62,16 @@
  * @date October 2025
  */
 
+#include "../common.h"
+#include "../ringbuffer.h"
 #include <ascii-chat/api.h>
 #include <ascii-chat/audio/format.h>
 #include <libplatform/atomic.h>
 #include <stdbool.h>
 #ifdef __EMSCRIPTEN__
 #include <ascii-chat/wasm/stubs/portaudio.h>
+#elif ASCIICHAT_PLATFORM_IOS
+#include <ascii-chat/audio/ios_portaudio.h>
 #else
 #include <portaudio.h>
 #endif
@@ -80,8 +84,6 @@
 #include <mach/thread_policy.h>
 #endif
 
-#include "../common.h"
-#include "../ringbuffer.h"
 #include <ascii-chat/options/options.h>
 #include <libplatform/cond.h>
 #include <libplatform/mutex.h>

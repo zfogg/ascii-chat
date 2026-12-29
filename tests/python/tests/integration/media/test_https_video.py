@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import ssl
+import struct
 import subprocess
 from threading import Thread
 
@@ -26,8 +27,14 @@ def test_mirror_decodes_seekable_https_mp4(binary, tmp_path, test_environment):
         pytest.skip("openssl is required to generate the loopback TLS certificate")
 
     # The MP4 metadata is at the end of the file, beyond the demuxer's read buffer.
+    # Insert a 512 KB free box between mdat and moov so mdat chunk offsets stay
+    # intact while placing moov past FFmpeg 9's short-seek read-ahead threshold.
     clip = Path(__file__).resolve().parents[5] / "web/web/tests/fixtures/media/tone.mp4"
-    media = clip.read_bytes()
+    raw_media = clip.read_bytes()
+    moov_offset = raw_media.index(b"moov") - 4
+    pad_size = 512 * 1024
+    padding = struct.pack(">I4s", pad_size, b"free") + b"\x00" * (pad_size - 8)
+    media = raw_media[:moov_offset] + padding + raw_media[moov_offset:]
     cert = tmp_path / "cert.pem"
     key = tmp_path / "key.pem"
     subprocess.run(
@@ -46,6 +53,8 @@ def test_mirror_decodes_seekable_https_mp4(binary, tmp_path, test_environment):
             "1",
             "-subj",
             "/CN=localhost",
+            "-addext",
+            "subjectAltName=IP:127.0.0.1,DNS:localhost",
         ],
         check=True,
         capture_output=True,
@@ -105,7 +114,7 @@ def test_mirror_decodes_seekable_https_mp4(binary, tmp_path, test_environment):
             ],
             capture_output=True,
             timeout=20,
-            env=test_environment,
+            env={**test_environment, "SSL_CERT_FILE": str(cert)},
             cwd=tmp_path,
         )
         assert result.returncode == 0, result.stderr.decode(errors="replace")

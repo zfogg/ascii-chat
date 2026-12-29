@@ -288,7 +288,7 @@ int colored_string_set_output_fd(int fd) {
 }
 
 const char *colored_string(log_color_t color, const char *text) {
-#define COLORED_BUFFERS 4
+#define COLORED_BUFFERS 16
 #define COLORED_BUFFER_SIZE 256
   static _Thread_local char buffers[COLORED_BUFFERS][COLORED_BUFFER_SIZE];
   static _Thread_local int buffer_idx = 0;

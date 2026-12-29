@@ -143,12 +143,12 @@ static void *discovery_session_server(void *data) {
                           len == sizeof(protocol_version_packet_t));
   ASCIICHAT_WORKER_ASSERT(
       (((protocol_version_packet_t *)payload)->supports_encryption) ==
-      (ACIP_CRYPTO_FULL));
+      (ACIP_CRYPTO_ENCRYPT));
   buffer_release(payload);
   payload = NULL;
   protocol_version_packet_t version;
   protocol_version_packet_init(
-      &version, server->scenario == 3 ? ACIP_CRYPTO_NONE : ACIP_CRYPTO_FULL);
+      &version, server->scenario == 3 ? ACIP_CRYPTO_NONE : ACIP_CRYPTO_ENCRYPT);
   packet_type_t response_type =
       server->scenario == 1 ? PACKET_TYPE_PONG : PACKET_TYPE_PROTOCOL_VERSION;
   size_t response_size = server->scenario == 2 ? 1 : sizeof(version);

@@ -56,6 +56,8 @@ acip_outbound_create(acip_transport_t *transport);
 /** Stop admission and wake queued producers without joining the worker or
  * releasing backend resources. */
 ASCIICHAT_API void acip_outbound_stop(acip_transport_t *transport);
+/** Wake the outbound worker without queuing a packet (e.g., pending rekey). */
+ASCIICHAT_API void acip_outbound_wake(acip_transport_t *transport);
 /** Stop admission, interrupt writes, join the worker, and release every queued
  * owner. */
 ASCIICHAT_API void acip_outbound_destroy(acip_transport_t *transport);

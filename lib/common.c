@@ -296,6 +296,7 @@ void asciichat_shared_destroy(void) {
     stats_runtime_stop();
     ui_controller_shutdown();
     ui_controller_restore_terminal_output();
+    ui_error_popup_flush();
     return;
   }
 
@@ -307,13 +308,16 @@ void asciichat_shared_destroy(void) {
   stats_runtime_stop();
   ui_controller_shutdown();
   ui_input_shutdown();
-  keyboard_destroy();
+  if (!ui_controller_output_blocked())
+    keyboard_destroy();
   symbol_cache_destroy();
   // A signal-driven exit has already stopped all application workers. Do not
   // enter the late atexit cleanup graph, whose debug-registry locks can be
   // held by the console runtime; the OS reclaims process-owned resources.
-  if (shutdown_is_requested())
+  if (shutdown_is_requested()) {
+    ui_error_popup_flush();
     return;
+  }
 
   // Cleanup in reverse order of initialization (LIFO)
   // This ensures dependencies are properly handled
@@ -386,6 +390,7 @@ void asciichat_shared_destroy(void) {
 
   // 13. Mutex stack cleanup - must be before memory report so stacks are freed
 #ifndef NDEBUG
+  platform_mutex_stack_set_callbacks(NULL);
   mutex_stack_cleanup();
   // Final cleanup: free the main thread's debug allocations
   debug_sync_final_cleanup();

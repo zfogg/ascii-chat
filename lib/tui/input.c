@@ -410,7 +410,8 @@ keyboard_key_t ui_input_read_key(ui_screen_t screen) {
     input_unlock();
     return KEY_NONE;
   }
-  if (state.screen == UI_SCREEN_ERROR && terminal_screen_logs_help_open()) {
+  if ((state.screen == UI_SCREEN_ERROR || ui_error_popup_visible()) &&
+      terminal_screen_logs_help_open()) {
     keyboard_key_t key = input_next_key();
     if (key != KEY_NONE)
       terminal_screen_logs_handle_key(key);
@@ -419,18 +420,14 @@ keyboard_key_t ui_input_read_key(ui_screen_t screen) {
     input_unlock();
     return KEY_NONE;
   }
-  if (state.screen == UI_SCREEN_ERROR) {
+  if (state.screen == UI_SCREEN_ERROR || ui_error_popup_visible()) {
     keyboard_key_t key = input_next_key();
     if (key == KEY_QUESTION)
       keyboard_help_toggle_terminal(ui_controller_active_fd());
     else if (key != KEY_NONE && key != KEY_PASTE && key != 3) {
+      /* The first q dismisses the modal error. Only a later q, after the
+       * error screen is gone, reaches the session exit handler. */
       ui_error_popup_key(key);
-      /* The first q dismisses the modal error.  Only a later q, after the
-       * final error is gone, is allowed to reach the session exit handler. */
-      if (key == 'q' && !ui_error_popup_visible()) {
-        input_unlock();
-        return key;
-      }
     }
     if (key == KEY_PASTE)
       g_events.ready = false;

@@ -84,8 +84,10 @@ network_server_config(network_server_t *);
 
 /** Adopt an authenticated peer transport on success; the caller retains it on
  * failure. */
-asciichat_error_t network_server_adopt(network_server_t *, acip_transport_t *,
-                                       const char *peer, bool secure);
+ASCIICHAT_API asciichat_error_t network_server_adopt(network_server_t *,
+                                                     acip_transport_t *,
+                                                     const char *peer,
+                                                     bool secure);
 /** Adopt a connected transport before application authentication. The caller
  * retains it on failure; on success the server owns it and drives negotiation.
  */

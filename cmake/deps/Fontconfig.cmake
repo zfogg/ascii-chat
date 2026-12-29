@@ -12,7 +12,7 @@
 #   - _asciichat_fontconfig_include_dirs: Fontconfig include directories
 # =============================================================================
 
-if(PLATFORM_IOS AND NOT BUILD_EXECUTABLES)
+if(PLATFORM_IOS AND NOT BUILD_CLI)
   return()
 endif()
 if(EMSCRIPTEN)

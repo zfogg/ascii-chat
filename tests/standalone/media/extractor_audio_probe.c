@@ -45,7 +45,13 @@ bool extractor_cpp_linkage_probe(void);
 
 static bool cancel_after_polling(void *data) {
   int *count = data;
-  return ++*count > 20;
+  ++*count;
+#ifndef _WIN32
+  const char *child_pid = getenv("FAKE_YTDLP_CHILD_PID");
+  if (child_pid && access(child_pid, F_OK) != 0)
+    return *count > 2000;
+#endif
+  return *count > 20;
 }
 
 static bool never_cancel(void *data) {

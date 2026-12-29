@@ -4,6 +4,8 @@
 include(CheckCSourceCompiles)
 include(CMakePushCheckState)
 
+set(_ASCIICHAT_QUIC_CMAKE_DIR "${CMAKE_CURRENT_LIST_DIR}")
+
 function(asciichat_check_quic_tls)
   if(NOT TARGET OpenSSL::SSL)
     message(FATAL_ERROR "QUIC requires the selected OpenSSL::SSL target")
@@ -144,7 +146,7 @@ function(asciichat_configure_quic)
   # locations through the arguments below and do not need vcpkg's toolchain.
   list(APPEND _quic_common_args "-DCMAKE_TOOLCHAIN_FILE:FILEPATH=")
   # Forward selected linker (wild/mold/lld/bfd) and musl toolchain variables.
-  include("${CMAKE_SOURCE_DIR}/cmake/toolchains/MuslFlags.cmake")
+  include("${_ASCIICHAT_QUIC_CMAKE_DIR}/../toolchains/MuslFlags.cmake")
   asciichat_musl_cmake_args(_quic_linker_and_musl_args AS_DEFINE_ARGS)
   list(APPEND _quic_common_args ${_quic_linker_and_musl_args})
   if(USE_MUSL)

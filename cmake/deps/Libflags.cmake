@@ -157,7 +157,11 @@ if(
     endif()
   endforeach()
   if(NOT BUILD_SHARED_LIBS)
-    get_target_property(_tomlc17_type tomlc17 TYPE)
+    if(TARGET tomlc17)
+      get_target_property(_tomlc17_type tomlc17 TYPE)
+    else()
+      set(_tomlc17_type "")
+    endif()
     if(NOT _tomlc17_type STREQUAL "STATIC_LIBRARY")
       set(_asciichat_use_cached_libflags FALSE)
     endif()
@@ -192,6 +196,9 @@ if(_asciichat_use_cached_libflags)
   target_include_directories(
     libflags INTERFACE "${_ascii_chat_libflags_source}/include" "${_asciichat_libflags_platform_source}/include"
                        "${TOMLC17_SOURCE_DIR}/src")
+  # Keep workspace libflags headers ahead of -isystem /usr/local/include so
+  # an older installed Homebrew SDK cannot shadow them.
+  set_target_properties(libflags PROPERTIES SYSTEM FALSE)
   target_compile_definitions(libflags INTERFACE LIBFLAGS_HAS_PCRE2=1 PCRE2_STATIC=1 LIBFLAGS_HAS_YYJSON=1)
   target_link_libraries(libflags INTERFACE libplatform::libplatform utf8proc pcre2 yyjson)
   if(WIN32)

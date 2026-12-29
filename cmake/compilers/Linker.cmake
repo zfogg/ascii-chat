@@ -56,10 +56,15 @@ function(_asciichat_sync_linker_vars)
 endfunction()
 
 function(asciichat_configure_linker_order)
+  if(CMAKE_SYSTEM_NAME STREQUAL "iOS" AND NOT DEFINED CMAKE_UTILS_LINKER_ORDER)
+    set(CMAKE_UTILS_LINKER_ORDER "SYSTEM;LD"
+        CACHE STRING "iOS linker preference (Apple ld)")
+  endif()
   cmake_utils_init_default_orders()
 endfunction()
 
 function(asciichat_select_linker)
+  asciichat_configure_linker_order()
   if(ASCIICHAT_MSVC_LINK_EXECUTABLE AND EXISTS "${ASCIICHAT_MSVC_LINK_EXECUTABLE}")
     set(CMAKE_UTILS_MSVC_LINK_EXECUTABLE "${ASCIICHAT_MSVC_LINK_EXECUTABLE}" CACHE FILEPATH "MSVC link.exe path" FORCE)
   endif()

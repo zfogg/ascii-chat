@@ -179,7 +179,7 @@ typedef struct {
  * - ICE candidate exchange
  * - ACIP transport wrapping when DataChannel opens
  */
-asciichat_error_t webrtc_peer_manager_create(
+ASCIICHAT_API asciichat_error_t webrtc_peer_manager_create(
     const webrtc_peer_manager_config_t *config,
     const webrtc_signaling_callbacks_t *signaling_callbacks,
     webrtc_peer_manager_t **manager_out);

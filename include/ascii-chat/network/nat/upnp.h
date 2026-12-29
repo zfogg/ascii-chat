@@ -131,8 +131,8 @@ bool nat_upnp_matches_bind_address(const nat_upnp_context_t *ctx,
 
 /** @brief Copy the unexpired mapped IP and external port for discovery
  * advertisement. */
-asciichat_error_t nat_upnp_get_endpoint(const nat_upnp_context_t *ctx, char *ip,
-                                        size_t ip_len, uint16_t *port);
+ASCIICHAT_API asciichat_error_t nat_upnp_get_endpoint(
+    const nat_upnp_context_t *ctx, char *ip, size_t ip_len, uint16_t *port);
 
 /**
  * @brief Refresh port mapping (e.g., for long-running servers)

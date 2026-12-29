@@ -116,7 +116,7 @@ int prompt_password(const char *prompt, char *password, size_t max_len) {
         "Password contains invalid UTF-8 sequence, input may be corrupted");
   }
 
-  return result;
+  return result == 0 ? 0 : -1;
 }
 
 int prompt_password_simple(const char *prompt, char *password, size_t max_len) {
@@ -152,7 +152,7 @@ int prompt_password_simple_kind(const char *prompt, char *password,
         "Password contains invalid UTF-8 sequence, input may be corrupted");
   }
 
-  return result;
+  return result == 0 ? 0 : -1;
 }
 
 /**

@@ -82,7 +82,8 @@ void ui_status_render_header(frame_buffer_t *buf, terminal_size_t term_size,
                     sizeof(uptime_str));
   bool has_mode = status->mode_name && status->mode_name[0] != '\0';
   bool is_log_controls =
-      status->detail && strstr(status->detail, "keyboard controls") != NULL;
+      status->show_log_controls ||
+      (status->detail && strstr(status->detail, "keyboard controls") != NULL);
   bool generic_log_header = !has_mode && is_log_controls;
   if (generic_log_header)
     snprintf(status_line, sizeof(status_line),
@@ -457,10 +458,10 @@ void terminal_screen_compose(frame_buffer_t *output, terminal_size_t size,
 void terminal_screen_logs_render_help(frame_buffer_t *output,
                                       terminal_size_t size) {
   const ui_help_entry_t entries[] = {
-      {"Down", "newer log"},      {"Up", "older log"},
-      {"PageDown", "newer page"}, {"PageUp", "older page"},
-      {"End", "newest log"},      {"Home", "oldest log"},
-      {"/", "search logs"},       {"q / Esc", "close viewer"}};
+      {"Up / Down", "older / newer log"},
+      {"PageUp / PageDown", "older / newer page"},
+      {"Home / End", "oldest / newest log"},
+      {"/  |  q / Esc", "search logs / close viewer"}};
   char footer[TUI_SESSION_STATUS_FOOTER_BUFFER_SIZE],
       keys[TUI_SESSION_STATUS_KEYS_BUFFER_SIZE];
   ui_help_keys(keys, sizeof(keys), "? / Esc");

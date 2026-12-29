@@ -376,7 +376,13 @@ discovery_keys_verify(const char *acds_server, const char *key_spec,
   // ===========================================================================
 
   uint8_t cached_pubkey[ED25519_PUBLIC_KEY_SIZE] = {0};
+  // Missing cache on a first connection is an expected fallback, not a
+  // user-facing error notification.
+  bool cache_suppressed = errno_notifications_suppress(true);
+  asciichat_errno_scope_t cache_scope = errno_scope_begin();
   result = discovery_keys_load_cached(acds_server, cached_pubkey);
+  errno_scope_end(cache_scope, ASCIICHAT_ERRNO_HANDLED);
+  errno_notifications_suppress(cache_suppressed);
 
   if (result == ASCIICHAT_OK) {
     // Cached key exists - compare

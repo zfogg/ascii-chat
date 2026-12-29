@@ -43,6 +43,20 @@ function(configure_libuv)
                          "${ASCIICHAT_LIBUV_INCLUDE_DIR}" INTERFACE_LINK_LIBRARIES userenv)
       set(ASCIICHAT_LIBUV_TARGET libuv)
     endif()
+  elseif(PLATFORM_IOS)
+    include(FetchContent)
+    set(LIBUV_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(LIBUV_BUILD_BENCH OFF CACHE BOOL "" FORCE)
+    set(LIBUV_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+    fetchcontent_declare(
+      asciichat_libuv
+      BINARY_DIR "${CMAKE_BINARY_DIR}/_deps/asciichat_libuv"
+      EXCLUDE_FROM_ALL
+      GIT_REPOSITORY https://github.com/libuv/libuv.git
+      GIT_TAG v1.53.0
+      GIT_SHALLOW TRUE)
+    fetchcontent_makeavailable(asciichat_libuv)
+    set(ASCIICHAT_LIBUV_TARGET uv_a)
   elseif(USE_MUSL)
     include(FetchContent)
     set(LIBUV_BUILD_TESTS OFF CACHE BOOL "" FORCE)

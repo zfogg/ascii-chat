@@ -24,6 +24,10 @@
 include(CheckCSourceCompiles)
 include(CheckCSourceRuns)
 
+if(NOT CMAKE_SYSTEM_PROCESSOR AND CMAKE_OSX_ARCHITECTURES)
+  list(GET CMAKE_OSX_ARCHITECTURES 0 CMAKE_SYSTEM_PROCESSOR)
+endif()
+
 if(NOT CMAKE_SYSTEM_PROCESSOR)
   message(FATAL_ERROR "CPUDetection.cmake must be included after project() so CMAKE_SYSTEM_PROCESSOR is set")
 endif()

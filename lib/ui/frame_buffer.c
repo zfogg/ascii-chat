@@ -131,18 +131,32 @@ void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...) {
     return;
   }
 
-  // Ensure we have space for a formatted string
-  // Start with a reasonable buffer size
-  size_t remaining = buf->capacity - buf->len;
-  if (remaining < 256) {
-    // Grow buffer to have at least 512 bytes of space
-    size_t new_capacity;
-    if (ckd_add(&new_capacity, buf->capacity, 512)) {
-      SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Formatted terminal frame is too large");
-      return;
+  va_list args;
+  va_start(args, fmt);
+  va_list args_copy;
+  va_copy(args_copy, args);
+  int needed = vsnprintf(NULL, 0, fmt, args_copy);
+  va_end(args_copy);
+  if (needed < 0) {
+    va_end(args);
+    return;
+  }
+
+  size_t required_capacity;
+  if (ckd_add(&required_capacity, buf->len, (size_t)needed + 1)) {
+    va_end(args);
+    SET_ERRNO(ERROR_BUFFER_OVERFLOW, "Formatted terminal frame is too large");
+    return;
+  }
+  if (required_capacity > buf->capacity) {
+    size_t new_capacity = buf->capacity ? buf->capacity : 512;
+    while (new_capacity < required_capacity) {
+      if (ckd_mul(&new_capacity, new_capacity, 2))
+        new_capacity = required_capacity;
     }
     char *new_data = SAFE_MALLOC(new_capacity, char *);
     if (!new_data) {
+      va_end(args);
       return;
     }
 
@@ -153,19 +167,15 @@ void frame_buffer_printf(frame_buffer_t *buf, const char *fmt, ...) {
     SAFE_FREE(buf->data);
     buf->data = new_data;
     buf->capacity = new_capacity;
-    remaining = buf->capacity - buf->len;
   }
 
-  // Format the string into the buffer
-  va_list args;
-  va_start(args, fmt);
+  size_t remaining = buf->capacity - buf->len;
   int written = vsnprintf(buf->data + buf->len, remaining, fmt, args);
   va_end(args);
 
   if (written > 0 && (size_t)written < remaining) {
     buf->len += (size_t)written;
   }
-  // If vsnprintf failed or truncated, we silently ignore (buffer may be full)
 }
 
 void frame_buffer_cursor_home(frame_buffer_t *buf) {

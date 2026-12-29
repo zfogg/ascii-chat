@@ -74,6 +74,9 @@ if(NOT TARGET libplatform::libplatform)
     endif()
     target_include_directories(
       libplatform INTERFACE "${_ascii_chat_libplatform_source}/include" "${CMAKE_BINARY_DIR}/generated/include")
+    # Keep workspace libplatform headers ahead of -isystem /usr/local/include so
+    # an older installed Homebrew libasciichat SDK cannot shadow them.
+    set_target_properties(libplatform PROPERTIES SYSTEM FALSE)
     if(NOT ASCIICHAT_CACHED_LIBRARY_SHARED)
       target_compile_definitions(libplatform INTERFACE PLATFORM_STATIC)
     endif()

@@ -163,6 +163,18 @@ def pytest_configure(config):
     os.environ["TESTING"] = "1"
     os.environ["ASCII_CHAT_OTEL_ENABLED_TELEMETRY"] = "none"
     os.environ["ASCII_CHAT_DISABLE_FIRST_USE"] = "1"
+    if sys.platform == "darwin":
+        asan_runtime = os.environ.get("ASCIICHAT_ASAN_RUNTIME_LIBRARY")
+        if asan_runtime and Path(asan_runtime).is_file():
+            os.environ.setdefault("DYLD_INSERT_LIBRARIES", asan_runtime)
+        llvm_cxx_dir = "/usr/local/opt/llvm/lib/c++"
+        if Path(llvm_cxx_dir).is_dir():
+            existing = os.environ.get("DYLD_FALLBACK_LIBRARY_PATH", "")
+            parts = [part for part in existing.split(":") if part]
+            if llvm_cxx_dir not in parts:
+                os.environ["DYLD_FALLBACK_LIBRARY_PATH"] = ":".join(
+                    [llvm_cxx_dir, *parts]
+                )
     configured_binary = config.getoption("ascii_chat_binary")
     if configured_binary:
         os.environ["ASCII_CHAT_TEST_BINARY"] = configured_binary

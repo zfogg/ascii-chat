@@ -91,6 +91,7 @@ if(PLATFORM_IOS)
   set(LIBSODIUM_BCRYPT_PBKDF_PREFIX "${IOS_DEPS_CACHE_DIR}/libsodium-bcrypt-pbkdf")
   set(LIBSODIUM_BCRYPT_PBKDF_LIBRARY "${LIBSODIUM_BCRYPT_PBKDF_PREFIX}/lib/libsodium-bcrypt-pbkdf.a")
   set(LIBSODIUM_BCRYPT_PBKDF_INCLUDE_DIR "${LIBSODIUM_BCRYPT_PBKDF_PREFIX}/include")
+  file(MAKE_DIRECTORY "${LIBSODIUM_BCRYPT_PBKDF_INCLUDE_DIR}")
 
   if(NOT EXISTS "${LIBSODIUM_BCRYPT_PBKDF_LIBRARY}")
     message(STATUS "  libsodium-bcrypt-pbkdf library not found in cache, will build from source")
@@ -102,9 +103,11 @@ if(PLATFORM_IOS)
     externalproject_add(
       libsodium-bcrypt-pbkdf-build
       SOURCE_DIR "${DEP_DIR}"
+      BUILD_IN_SOURCE TRUE
       CONFIGURE_COMMAND ""
       BUILD_COMMAND ${CMAKE_COMMAND} -E env "CC=${CMAKE_C_COMPILER}" "AR=${CMAKE_AR}"
-                    "CFLAGS=-fPIC ${_bcrypt_ios_FLAGS}" HAVE_EXPLICIT_BZERO=0 make lib
+                    "CFLAGS=-fPIC ${_bcrypt_ios_FLAGS}" HAVE_EXPLICIT_BZERO=0 make clean lib "NO_REDEFINE_SYM=1"
+                    "CC=${CMAKE_C_COMPILER} ${_bcrypt_ios_FLAGS}"
       INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory "${LIBSODIUM_BCRYPT_PBKDF_PREFIX}/lib"
                       "${LIBSODIUM_BCRYPT_PBKDF_INCLUDE_DIR}"
       COMMAND ${CMAKE_COMMAND} -E copy "${DEP_DIR}/src/libsodium-bcrypt-pbkdf.a" "${LIBSODIUM_BCRYPT_PBKDF_LIBRARY}"

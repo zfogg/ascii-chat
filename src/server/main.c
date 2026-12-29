@@ -1867,15 +1867,8 @@ static void server_register_discovery(server_discovery_startup_t *startup,
    * setup remains easy to extend, but do not connect to ACDS or create a
    * session from server mode.
    */
-  (void)startup;
-  (void)port;
-  (void)upnp_ctx;
-  (void)upnp_succeeded;
-  return;
-
-#if 0
   if (!GET_OPTION(discovery)) {
-    log_info("ACDS registration disabled (use --acds to enable)");
+    log_info("ACDS registration disabled (use --discovery to enable)");
     return;
   }
   const char *password = GET_OPTION(password);
@@ -1894,10 +1887,12 @@ static void server_register_discovery(server_discovery_startup_t *startup,
   const char *acds_server = GET_OPTION(discovery_server);
   uint16_t acds_port = ACIP_DISCOVERY_DEFAULT_PORT;
   if (GET_OPTION(discovery_port) != ACIP_DISCOVERY_DEFAULT_PORT) {
-    asciichat_error_t override_result = connection_endpoint_override_port(acds_server, (uint16_t)GET_OPTION(discovery_port),
-                                                                          discovery_url, sizeof(discovery_url));
+    asciichat_error_t override_result = connection_endpoint_override_port(
+        acds_server, (uint16_t)GET_OPTION(discovery_port), discovery_url,
+        sizeof(discovery_url));
     if (override_result != ASCIICHAT_OK) {
-      log_error("Invalid --discovery-service URL for --discovery-service-port override");
+      log_error("Invalid --discovery-service URL for --discovery-service-port "
+                "override");
       return;
     }
     acds_server = discovery_url;
@@ -1907,7 +1902,8 @@ static void server_register_discovery(server_discovery_startup_t *startup,
 
   acds_client_config_t acds_config;
   acds_client_config_init_defaults(&acds_config);
-  SAFE_STRNCPY(acds_config.server_address, acds_server, sizeof(acds_config.server_address));
+  SAFE_STRNCPY(acds_config.server_address, acds_server,
+               sizeof(acds_config.server_address));
   acds_config.server_port = acds_port;
   acds_config.timeout_ms = 5 * MS_PER_SEC_INT;
   acds_config.identity_key = GET_OPTION(encrypt_key);
@@ -1919,23 +1915,29 @@ static void server_register_discovery(server_discovery_startup_t *startup,
     return;
   }
 
-  asciichat_error_t acds_connect_result = acds_client_connect(g_acds_client, &acds_config);
+  asciichat_error_t acds_connect_result =
+      acds_client_connect(g_acds_client, &acds_config);
   if (acds_connect_result != ASCIICHAT_OK) {
-    log_error("Failed to connect to ACDS server at %s:%d: %s", acds_server, acds_port,
-              asciichat_error_format(NULL, acds_connect_result));
+    log_error("Failed to connect to ACDS server at %s:%d: %s", acds_server,
+              acds_port, asciichat_error_format(NULL, acds_connect_result));
     return;
   }
   acds_session_create_params_t create_params = {0};
-  if ((GET_OPTION(webtransport_bind_address)[0] || GET_OPTION(webtransport_origin)[0]) &&
-      strlen(GET_OPTION(webtransport_public_url)) >= sizeof(create_params.webtransport_url)) {
+  if ((GET_OPTION(webtransport_bind_address)[0] ||
+       GET_OPTION(webtransport_origin)[0]) &&
+      strlen(GET_OPTION(webtransport_public_url)) >=
+          sizeof(create_params.webtransport_url)) {
     log_error("WebTransport public URL exceeds the discovery endpoint limit");
     return;
   }
-  server_prepare_discovery_request(&create_params, &policy, port, upnp_ctx, upnp_succeeded);
+  server_prepare_discovery_request(&create_params, &policy, port, upnp_ctx,
+                                   upnp_succeeded);
   acds_session_create_result_t create_result;
-  asciichat_error_t result = acds_session_create(g_acds_client, &create_params, &create_result);
+  asciichat_error_t result =
+      acds_session_create(g_acds_client, &create_params, &create_result);
   if (result != ASCIICHAT_OK) {
-    log_warn("Failed to create session on ACDS server (server will run without discovery)");
+    log_warn("Failed to create session on ACDS server (server will run without "
+             "discovery)");
     if (g_acds_client) {
       acds_client_disconnect(g_acds_client);
       SAFE_FREE(g_acds_client);
@@ -1943,26 +1945,40 @@ static void server_register_discovery(server_discovery_startup_t *startup,
     }
     return;
   }
-  SAFE_STRNCPY(startup->session_string, create_result.session_string, sizeof(startup->session_string));
-  SAFE_STRNCPY(g_session_string, create_result.session_string, sizeof(g_session_string));
+  SAFE_STRNCPY(startup->session_string, create_result.session_string,
+               sizeof(startup->session_string));
+  SAFE_STRNCPY(g_session_string, create_result.session_string,
+               sizeof(g_session_string));
   startup->mdns_only = false;
   log_info("Session created: %s", startup->session_string);
-  server_join_discovery_session(&create_params, &create_result, startup->session_string, &policy);
+  server_join_discovery_session(&create_params, &create_result,
+                                startup->session_string, &policy);
   server_start_discovery_keepalive();
   if (create_params.session_type == SESSION_TYPE_WEBRTC) {
     server_init_webrtc();
   } else {
-    log_debug("Session type is DIRECT_TCP, skipping WebRTC peer_manager initialization");
+    log_debug("Session type is DIRECT_TCP, skipping WebRTC peer_manager "
+              "initialization");
   }
   advertise_mdns_with_session(startup->session_string, (uint16_t)port);
-#endif
 }
 
 static asciichat_error_t
 server_announce_session(server_discovery_startup_t *startup, int port) {
-  (void)startup;
-  (void)port;
-  /* Discovery-mode owns session creation and the share-code announcement. */
+  /* Discovery-mode owns ACDS session creation and the share-code announcement.
+   * Direct server mode still advertises itself over LAN mDNS when enabled. */
+  if (startup && session_server_like_get_mdns_ctx() != NULL) {
+    if (startup->session_string[0] == '\0') {
+      if (acds_string_generate(startup->session_string,
+                               sizeof(startup->session_string)) !=
+          ASCIICHAT_OK) {
+        log_warn("Failed to generate session string for mDNS advertisement");
+        return ASCIICHAT_OK;
+      }
+      startup->mdns_only = true;
+    }
+    advertise_mdns_with_session(startup->session_string, (uint16_t)port);
+  }
   return ASCIICHAT_OK;
 }
 

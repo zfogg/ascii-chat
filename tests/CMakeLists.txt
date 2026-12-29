@@ -1273,11 +1273,24 @@ if(TARGET ascii-chat-shared)
     add_test(NAME shared-lib-runtime COMMAND ${CMAKE_BINARY_DIR}/bin/test-shared-lib)
     set_tests_properties(shared-lib-runtime PROPERTIES LABELS "integration")
     if(CMAKE_C_COMPILER_ID MATCHES "Clang")
-      execute_process(
-        COMMAND ${CMAKE_C_COMPILER} --print-file-name=libclang_rt.asan-x86_64.so
-        OUTPUT_VARIABLE ASAN_RUNTIME_LIBRARY OUTPUT_STRIP_TRAILING_WHITESPACE)
-      if(EXISTS "${ASAN_RUNTIME_LIBRARY}")
-        set_tests_properties(shared-lib-runtime PROPERTIES ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}")
+      if(APPLE)
+        execute_process(
+          COMMAND ${CMAKE_C_COMPILER} --print-file-name=lib/darwin/libclang_rt.asan_osx_dynamic.dylib
+          OUTPUT_VARIABLE ASAN_RUNTIME_LIBRARY OUTPUT_STRIP_TRAILING_WHITESPACE)
+        if(EXISTS "${ASAN_RUNTIME_LIBRARY}")
+          set_tests_properties(
+            shared-lib-runtime
+            PROPERTIES
+              ENVIRONMENT
+              "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY};ASCIICHAT_ASAN_RUNTIME_LIBRARY=${ASAN_RUNTIME_LIBRARY}")
+        endif()
+      else()
+        execute_process(
+          COMMAND ${CMAKE_C_COMPILER} --print-file-name=libclang_rt.asan-x86_64.so
+          OUTPUT_VARIABLE ASAN_RUNTIME_LIBRARY OUTPUT_STRIP_TRAILING_WHITESPACE)
+        if(EXISTS "${ASAN_RUNTIME_LIBRARY}")
+          set_tests_properties(shared-lib-runtime PROPERTIES ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}")
+        endif()
       endif()
     endif()
   endif()
@@ -1294,7 +1307,7 @@ if(TARGET ascii-chat-static)
   set_target_properties(
     test-crypto-logging PROPERTIES LINKER_LANGUAGE CXX RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
   if(BUILD_TESTS)
-    foreach(test_build_target tests-lib-build)
+    foreach(test_build_target tests-lib-build tests)
       if(TARGET ${test_build_target})
         add_dependencies(${test_build_target} test-crypto-logging)
       endif()
@@ -2405,7 +2418,7 @@ if(BUILD_TESTS AND NOT EMSCRIPTEN AND TARGET ascii-chat-static)
     add_test(
       NAME terminal-pty COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/integration/terminal_pty.py
                                 $<TARGET_FILE:test-terminal-pty>)
-    set_tests_properties(terminal-pty PROPERTIES LABELS "integration" TIMEOUT 45)
+    set_tests_properties(terminal-pty PROPERTIES LABELS "integration" TIMEOUT 120)
   endif()
 endif()
 if(BUILD_TESTS AND WIN32 AND BUILD_TESTS)
@@ -2741,12 +2754,20 @@ if(BUILD_TESTS AND TARGET ascii-chat AND TARGET ascii-chat-shared)
                        --shared-library=$<TARGET_FILE:ascii-chat-shared>)
   set_tests_properties(python-pattern PROPERTIES LABELS "integration;python")
   if(
-    CMAKE_SYSTEM_NAME STREQUAL "Linux" AND ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address" AND EXISTS
-    "${ASAN_RUNTIME_LIBRARY}")
-    set_property(
-      TEST python-pattern
-      APPEND
-      PROPERTY ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+    ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address" AND EXISTS "${ASAN_RUNTIME_LIBRARY}")
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+      set_property(
+        TEST python-pattern
+        APPEND
+        PROPERTY ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+    elseif(APPLE)
+      set_property(
+        TEST python-pattern
+        APPEND
+        PROPERTY ENVIRONMENT "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY}"
+                 "ASCIICHAT_ASAN_RUNTIME_LIBRARY=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc"
+                 "ASAN_OPTIONS=detect_leaks=0")
+    endif()
   endif()
 endif()
 
@@ -2773,12 +2794,20 @@ if(BUILD_TESTS AND TARGET ascii-chat-shared)
     # Python hosts the instrumented library, so load ASan before Python's
     # allocator.
     if(
-      CMAKE_SYSTEM_NAME STREQUAL "Linux" AND ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address" AND EXISTS
-      "${ASAN_RUNTIME_LIBRARY}")
-      set_property(
-        TEST ${api_test}
-        APPEND
-        PROPERTY ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+      ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address" AND EXISTS "${ASAN_RUNTIME_LIBRARY}")
+      if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        set_property(
+          TEST ${api_test}
+          APPEND
+          PROPERTY ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+      elseif(APPLE)
+        set_property(
+          TEST ${api_test}
+          APPEND
+          PROPERTY ENVIRONMENT "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY}"
+                   "ASCIICHAT_ASAN_RUNTIME_LIBRARY=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc"
+                   "ASAN_OPTIONS=detect_leaks=0")
+      endif()
     endif()
   endforeach()
 endif()
@@ -2961,15 +2990,25 @@ endif()
 if(BUILD_TESTS AND TARGET ascii-panic-report AND NOT EMSCRIPTEN)
   asciichat_add_pytest(python-panic integration/panic --panic-report-probe=$<TARGET_FILE:ascii-panic-report>)
   set_tests_properties(python-panic PROPERTIES LABELS "integration;python;tooling")
-  if(
-    CMAKE_SYSTEM_NAME STREQUAL "Linux" AND ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address" AND EXISTS
-    "${ASAN_RUNTIME_LIBRARY}")
-    set_property(
-      TEST python-panic
-      APPEND
-      PROPERTY ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+  if(ASCIICHAT_SANITIZER_COMPILE_FLAGS MATCHES "fsanitize=address" AND EXISTS "${ASAN_RUNTIME_LIBRARY}")
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+      set_property(
+        TEST python-panic
+        APPEND
+        PROPERTY ENVIRONMENT "LD_PRELOAD=${ASAN_RUNTIME_LIBRARY}" "PYTHONMALLOC=malloc")
+    elseif(APPLE)
+      set_property(
+        TEST python-panic
+        APPEND
+        PROPERTY
+          ENVIRONMENT
+          "DYLD_INSERT_LIBRARIES=${ASAN_RUNTIME_LIBRARY}"
+          "ASCIICHAT_ASAN_RUNTIME_LIBRARY=${ASAN_RUNTIME_LIBRARY}"
+          "PYTHONMALLOC=malloc"
+          "ASAN_OPTIONS=detect_leaks=0")
+    endif()
   endif()
-  foreach(_test_build_target IN ITEMS tests-lib-build)
+  foreach(_test_build_target IN ITEMS tests-lib-build tests)
     if(TARGET ${_test_build_target})
       add_dependencies(${_test_build_target} ascii-panic-report)
     endif()

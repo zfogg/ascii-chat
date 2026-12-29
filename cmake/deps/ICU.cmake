@@ -91,6 +91,7 @@ elseif(USE_MUSL OR PLATFORM_IOS)
     ${_icu_extra_env}
     CONFIGURE_ARGS
     ${_icu_options}
+    --disable-tools
     "<HOST>"
     "--with-cross-build=${_icu_host_build}"
     "--prefix=<PREFIX>"

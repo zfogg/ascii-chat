@@ -213,7 +213,11 @@ def test_terminal_titles(binary, tmp_path):
                 ),
             )
             peer, _ = accept_while_pumping(listener, pending)
-            status = "[⠋⠙⠴⠦]" + re.escape("  ascii-chat • client • connecting...")
+            status = (
+                "[⠋⠙⠴⠦]"
+                + re.escape("  ascii-chat • client • ")
+                + r"(?:connecting|secure handshake)\.\.\."
+            )
             try:
                 title_pattern(pending, status, "No connecting spinner")
                 pending.write("]")
@@ -229,8 +233,14 @@ def test_terminal_titles(binary, tmp_path):
                     "Connecting status lost under help",
                 )
                 peer.close()
-                pending.expect_title(
-                    "‼️ ascii-chat • ERROR code=40 - Network error", timeout=20
+                reconnecting = "[⠋⠙⠴⠦]" + re.escape(
+                    "  ascii-chat • client • reconnecting... • log viewer • help"
+                )
+                title_pattern(
+                    pending,
+                    reconnecting,
+                    "Reconnecting status lost under log viewer and help",
+                    timeout=20,
                 )
             finally:
                 peer.close()

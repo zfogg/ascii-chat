@@ -104,9 +104,12 @@ def test_password_prompt(binary, tmp_path, monkeypatch):
         # Identity prompts have separate coverage; this fixture isolates password entry.
         environment = dict(
             os.environ,
+            HOME=str(root),
+            XDG_CONFIG_HOME=str(root / ".config"),
             TERM="xterm-256color",
             COLORTERM="truecolor",
             ASCII_CHAT_INSECURE_NO_HOST_IDENTITY_CHECK="1",
+            ASCII_CHAT_DISABLE_FIRST_USE="1",
         )
         for key in ("ASCII_CHAT_QUESTION_PROMPT_RESPONSE", "ASCII_CHAT_PASSWORD"):
             environment.pop(key, None)
@@ -524,6 +527,7 @@ def test_password_prompt(binary, tmp_path, monkeypatch):
             stun_thread = threading.Thread(target=respond_to_stun, daemon=True)
             stun_thread.start()
             discovery = [
+                "--discovery-insecure",
                 "--discovery-service",
                 "127.0.0.1",
                 "--discovery-service-port",

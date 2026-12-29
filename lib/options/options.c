@@ -1152,6 +1152,10 @@ static asciichat_error_t scan_binary_actions(int argc, char **argv,
         break; // Unreachable, but for clarity
       }
       if (strncmp(argv[i], "--", 2) == 0) {
+        if (strcmp(argv[i], "--show-capabilities") == 0) {
+          actions->has_action = true;
+          continue;
+        }
         option_action_fn action = options_action_callback(argv[i] + 2, true);
         if (action) {
           actions->has_action = true;

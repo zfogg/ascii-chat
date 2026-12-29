@@ -12,6 +12,7 @@
 #include <ascii-chat/crypto/handshake/client.h>
 #include <ascii-chat/crypto/handshake/server.h>
 #include <ascii-chat/crypto/session.h>
+#include <ascii-chat/network/acip/backpressure.h>
 #include <ascii-chat/network/acip/security.h>
 #include <ascii-chat/network/acip/send.h>
 #include <ascii-chat/network/errors.h>
@@ -279,6 +280,12 @@ asciichat_error_t acip_security_decrypt(crypto_context_t *crypto, unsigned flow,
         session, session->records.last_receive_channel, delivery,
         rekey_message(NET_TO_HOST_U16(header.type)), *output + sizeof(header),
         *written - sizeof(header), time_get_ns(), consumed);
+    if (result == ASCIICHAT_OK &&
+        (session->count > 0 || session->rotation.requested ||
+         session->rotation.remote_requested ||
+         session->rotation.deferred_request)) {
+      atomic_store_bool(&session->pending_control, true);
+    }
   }
   crypto_session_unlock(session);
   if (result != ASCIICHAT_OK) {
@@ -314,7 +321,18 @@ asciichat_error_t acip_security_next_control(crypto_context_t *crypto,
       --session->count;
     }
   }
+  atomic_store_bool(&session->pending_control,
+                    session->count > 0 || session->rotation.requested ||
+                        session->rotation.remote_requested ||
+                        session->rotation.deferred_request);
   return result;
+}
+
+bool acip_security_has_pending(const acip_transport_t *transport) {
+  if (!transport || !atomic_load_bool(&transport->packet_security_active) ||
+      !transport->crypto_ctx || !transport->crypto_ctx->session)
+    return false;
+  return atomic_load_bool(&transport->crypto_ctx->session->pending_control);
 }
 
 asciichat_error_t acip_security_flush(acip_transport_t *transport) {
@@ -355,7 +373,11 @@ asciichat_error_t acip_security_request_rekey(acip_transport_t *transport) {
       crypto_session_lock(transport->crypto_ctx, &session);
   if (result == ASCIICHAT_OK) {
     result = crypto_rekey_session_request(&session->rotation, time_get_ns());
+    if (result == ASCIICHAT_OK)
+      atomic_store_bool(&session->pending_control, true);
     crypto_session_unlock(session);
+    if (result == ASCIICHAT_OK)
+      acip_outbound_wake(transport);
   }
   return result;
 }

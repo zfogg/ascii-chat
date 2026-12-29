@@ -65,14 +65,12 @@ def test_stabilization_reduces_flicker_in_every_mode(
         renderer,
         "--splash-screen=false",
     ]
-    # Glyph matching carries the sample signal in its foreground color even in
-    # background mode; its background is a separately quantized estimate.
-    color = b"48" if render_mode == "background" and renderer != "glyph" else b"38"
+    color = b"48" if render_mode == "background" else b"38"
     pattern = rb"\x1b\[" + color + rb";2;(\d+);\d+;\d+m"
     changes = []
     for enabled in (False, True):
         result = subprocess.run(
-            command + (["--stabilize"] if enabled else []),
+            command + [f"--stabilize={'true' if enabled else 'false'}"],
             env=test_environment,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

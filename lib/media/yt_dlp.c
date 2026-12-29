@@ -394,8 +394,10 @@ static bool yt_dlp_parse_request(yyjson_val *format, yyjson_val *root,
                        !platform_strcasecmp(token, "httponly");
       if (!attribute && !strchr(token, '='))
         return false;
-      // FFmpeg compares cookie domains against its Host header, including a
-      // non-default port. Preserve domain scoping when that port is present.
+      // Older FFmpeg (< 9.x / libavformat < 63) compared cookie domains against
+      // its Host header including a non-default port. FFmpeg 9.x strips the
+      // port before matching, so appending :port breaks cookie delivery there.
+#if defined(LIBAVFORMAT_VERSION_MAJOR) && LIBAVFORMAT_VERSION_MAJOR < 63
       bool domain = !platform_strncasecmp(token, "domain=", 7);
       int n = port && domain && !strchr(token + 7, ':')
                   ? snprintf(request->cookies + used,
@@ -407,6 +409,15 @@ static bool yt_dlp_parse_request(yyjson_val *format, yyjson_val *root,
                              : attribute ? "; "
                                          : "\n",
                              token);
+#else
+      (void)port;
+      int n = snprintf(request->cookies + used, sizeof(request->cookies) - used,
+                       "%s%s",
+                       first       ? ""
+                       : attribute ? "; "
+                                   : "\n",
+                       token);
+#endif
       if (n < 0 || (size_t)n >= sizeof(request->cookies) - used)
         return false;
       used += (size_t)n;

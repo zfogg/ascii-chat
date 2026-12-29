@@ -123,6 +123,8 @@ class Terminal:
         self.stream = CaptureStream(self.screen)
         self.output = queue.Queue()
         self.raw = []
+        self._sync_depth = 0
+        self._sync_buffer = ""
         child_environment = os.environ.copy()
         child_environment.update(environment or {})
         if os.name == "nt":
@@ -173,13 +175,54 @@ class Terminal:
                 if remaining:
                     self.output.put(remaining)
 
+    def _feed_synchronized(self, chunk):
+        # Honor DEC synchronized output (CSI ? 2026 h / l) so pyte presents
+        # multi-chunk PTY frames atomically like a real terminal.
+        begin = "\x1b[?2026h"
+        end = "\x1b[?2026l"
+        data = self._sync_buffer + chunk
+        self._sync_buffer = ""
+        while data:
+            if self._sync_depth == 0:
+                idx = data.find(begin)
+                if idx == -1:
+                    # Keep a possible partial CSI ? 2026 h prefix across chunks.
+                    keep = 0
+                    for n in range(min(len(begin) - 1, len(data)), 0, -1):
+                        if begin.startswith(data[-n:]):
+                            keep = n
+                            break
+                    if keep:
+                        self.stream.feed(data[:-keep])
+                        self._sync_buffer = data[-keep:]
+                    else:
+                        self.stream.feed(data)
+                    return
+                if idx > 0:
+                    self.stream.feed(data[:idx])
+                self._sync_depth = 1
+                data = data[idx + len(begin) :]
+            else:
+                idx = data.find(end)
+                if idx == -1:
+                    # Guard against an unclosed synchronized block on crash/EOF.
+                    if len(data) > 1024 * 1024:
+                        self.stream.feed(data)
+                        self._sync_depth = 0
+                    else:
+                        self._sync_buffer = data
+                    return
+                self.stream.feed(data[:idx])
+                self._sync_depth = 0
+                data = data[idx + len(end) :]
+
     def pump(self, seconds=0.2):
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
             try:
                 chunk = self.output.get(timeout=0.02)
                 self.raw.append(chunk)
-                self.stream.feed(chunk)
+                self._feed_synchronized(chunk)
                 if self.terminal_replies:
                     queries = self.query_tail + chunk
                     query = "\x1b]11;?\x1b\\"

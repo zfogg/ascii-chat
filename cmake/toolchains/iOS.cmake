@@ -16,12 +16,39 @@
 # =============================================================================
 
 set(CMAKE_SYSTEM_NAME iOS)
-set(CMAKE_OSX_DEPLOYMENT_TARGET "16.0")
-set(CMAKE_OSX_ARCHITECTURES "arm64")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "17.0")
+# Host macOS compiler/linker environment variables (e.g. Homebrew LLVM
+# -L/usr/local/opt/llvm/lib/unwind -lunwind) target macOS and break iOS
+# Simulator and device links.
+unset(ENV{LDFLAGS})
+unset(ENV{CPPFLAGS})
+unset(ENV{CFLAGS})
+unset(ENV{CXXFLAGS})
+if(NOT CMAKE_OSX_ARCHITECTURES)
+  if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|i686)$")
+    set(CMAKE_OSX_ARCHITECTURES "x86_64")
+  else()
+    set(CMAKE_OSX_ARCHITECTURES "arm64")
+  endif()
+endif()
+set(CMAKE_SYSTEM_PROCESSOR "${CMAKE_OSX_ARCHITECTURES}")
 set(CMAKE_CROSSCOMPILING TRUE)
+# CMake's iOS platform toolchain uses Apple ld and does not support LINKER_TYPE
+# MOLD.
+if(NOT CMAKE_LINKER_TYPE)
+  set(CMAKE_LINKER_TYPE "SYSTEM" CACHE STRING "iOS linker type")
+endif()
 
 # Use Clang (project default)
-set(CMAKE_C_COMPILER_TARGET arm-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET})
+if(CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
+  if(NOT CMAKE_OSX_SYSROOT)
+    set(CMAKE_OSX_SYSROOT "iphonesimulator")
+  endif()
+  set(CMAKE_C_COMPILER_TARGET
+      x86_64-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET}-simulator)
+else()
+  set(CMAKE_C_COMPILER_TARGET arm64-apple-ios${CMAKE_OSX_DEPLOYMENT_TARGET})
+endif()
 
 # Bitcode is deprecated in Xcode 14+
 set(CMAKE_XCODE_ATTRIBUTE_ENABLE_BITCODE NO)

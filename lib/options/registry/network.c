@@ -46,6 +46,20 @@ static bool parse_mcp_bind6(const char *arg, void *field, char **error) {
   SAFE_STRNCPY((char *)field, arg, OPTIONS_BUFF_SIZE);
   return true;
 }
+static bool validate_mcp_bind(const void *data) {
+  const char *address = ((const options_t *)data)->address;
+  if (!address[0] || is_valid_ipv4(address) || is_valid_ipv6(address))
+    return true;
+  SET_ERRNO(ERROR_USAGE, "Bind address must be a numeric IPv4 or IPv6 address");
+  return false;
+}
+static bool validate_mcp_bind6(const void *data) {
+  const char *address = ((const options_t *)data)->address6;
+  if (!address[0] || is_valid_ipv4(address) || is_valid_ipv6(address))
+    return true;
+  SET_ERRNO(ERROR_USAGE, "Bind address must be a numeric IPv4 or IPv6 address");
+  return false;
+}
 static bool validate_webrtc_bind_address(const void *data) {
   const char *address = ((const options_t *)data)->webrtc_bind_address;
   if (!address[0] || is_valid_ipv4(address) ||
@@ -66,6 +80,7 @@ const registry_entry_t g_network_entries[] = {
      .group = "NETWORK",
      .env_var_name = "ASCII_CHAT_ADDRESS",
      .parse_fn = parse_mcp_bind,
+     .validate_fn = validate_mcp_bind,
      .mode_bitmask = OPTION_MODE_MCP_SERVER | OPTION_MODE_API_SERVER},
     {.long_name = "address6",
      .type = OPTION_TYPE_STRING,
@@ -76,6 +91,7 @@ const registry_entry_t g_network_entries[] = {
      .group = "NETWORK",
      .env_var_name = "ASCII_CHAT_ADDRESS6",
      .parse_fn = parse_mcp_bind6,
+     .validate_fn = validate_mcp_bind6,
      .mode_bitmask = OPTION_MODE_MCP_SERVER | OPTION_MODE_API_SERVER},
     // NETWORK GROUP - port and client management
     {"port",

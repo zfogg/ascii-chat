@@ -344,8 +344,8 @@ void ui_session_logs_render(frame_buffer_t *output, terminal_size_t size,
   char offset_text[TUI_SESSION_OFFSET_TEXT_BUFFER_SIZE];
   snprintf(offset_text, sizeof(offset_text), "%zu", offset);
   const char *colored_offset = colored_string(LOG_COLOR_FATAL, offset_text);
-  snprintf(detail, sizeof(detail), "%s | %s rows from tail",
-           ui_status_log_controls(), colored_offset);
+  snprintf(detail, sizeof(detail), "%s rows from tail | %s", colored_offset,
+           ui_status_log_controls());
   ui_status_t status = {
       .mode_name = "", .start_time = s->started, .detail = detail};
   terminal_screen_config_t config = {.fixed_header_lines = 4,

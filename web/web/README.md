@@ -149,7 +149,7 @@ etc).
 Activate the Emscripten SDK environment, then configure from the repository root:
 
 ```bash
-cmake --preset default -B build -DBUILD_WEB=ON
+cmake --preset default -B build -DBUILD_WASM=ON
 cmake --build build --target mirror-web client-web
 ```
 

@@ -69,6 +69,13 @@ if(
     set(_libassuan_depends DEPENDS libgpg-error-build)
   endif()
 
+  set(_libassuan_ios_make_args)
+  if(PLATFORM_IOS)
+    # Skip tests/doc subdirectories when cross-compiling for iOS.
+    set(_libassuan_ios_make_args BUILD_ARGS SUBDIRS=src INSTALL_ARGS install
+        SUBDIRS=src)
+  endif()
+
   asciichat_external_autotools_project(
     libassuan
     IMPORTED_TARGET
@@ -100,6 +107,7 @@ if(
     --with-pic
     --disable-doc
     "--with-libgpg-error-prefix=${LIBGPG_ERROR_PREFIX}"
+    ${_libassuan_ios_make_args}
     ARCHIVES
     libassuan.a
     READY_FILES

@@ -9,6 +9,7 @@ Exports terminal cells and ANSI streams alongside screenshots when requested.
 from ascii_chat_tests.cli import cli_command
 
 from pathlib import Path
+import re
 import tempfile
 import time
 
@@ -149,8 +150,8 @@ def test_tui_mode_shortcuts(binary, tmp_path, terminal_factory, profile):
                     show("?", "Keyboard Shortcuts", "help")
                     text = term.pump()
                     if mode == "mirror":
-                        assert "Shift-r  Cycle text renderer" in text, text
-                        assert "Shift-s  Toggle stabilization" in text, text
+                        assert re.search(r"Shift-r\s+Cycle text renderer", text), text
+                        assert re.search(r"Shift-s\s+Toggle stabilization", text), text
                         assert "Renderer: Glyph" in text, text
                         renderer_values = []
                         expected_renderers = [
@@ -168,13 +169,16 @@ def test_tui_mode_shortcuts(binary, tmp_path, terminal_factory, profile):
                                 ),
                                 "Renderer value did not update",
                             )
-                            renderer_values.append(
-                                next(
-                                    line.strip()
-                                    for line in term.screen.display
-                                    if "Renderer:" in line
-                                )
+                            renderer_line = next(
+                                line
+                                for line in term.screen.display
+                                if "Renderer:" in line
                             )
+                            renderer_match = re.search(
+                                r"Renderer:\s+\w+", renderer_line
+                            )
+                            assert renderer_match, renderer_line
+                            renderer_values.append(renderer_match.group(0))
                         assert renderer_values == [
                             f"Renderer: {value}" for value in expected_renderers
                         ], renderer_values

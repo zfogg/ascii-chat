@@ -416,6 +416,7 @@ asciichat_error_t update_check_perform(update_check_result_t *result) {
   const char *test_latest =
       SAFE_GETENV("ASCII_CHAT_TEST_UPDATE_LATEST_VERSION");
   if (test_latest && test_latest[0]) {
+    log_info("Checking for updates from GitHub releases...");
     SAFE_STRNCPY(result->latest_version, test_latest,
                  sizeof(result->latest_version));
     const char *test_slow = SAFE_GETENV("ASCII_CHAT_TEST_UPDATE_SLOW");

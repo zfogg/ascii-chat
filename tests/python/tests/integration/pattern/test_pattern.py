@@ -157,6 +157,7 @@ def test_webcam_200x100_has_stable_vertical_bounds(binary, test_environment):
             "mirror",
             "--test-pattern",
             "--audio=false",
+            "--splash-screen=false",
             "--width",
             "200",
             "--height",

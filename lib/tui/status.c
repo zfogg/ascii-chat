@@ -151,7 +151,8 @@ void ui_status_display(const ui_status_t *status) {
 
   // Use terminal_screen abstraction for rendering
   ui_status_t rendered = *status;
-  if (!rendered.detail)
+  if (!rendered.detail && !rendered.ipv4_bound && !rendered.ipv6_bound &&
+      rendered.session_string[0] == '\0')
     rendered.show_log_controls = true;
   terminal_screen_config_t config = {
       .screen = UI_SCREEN_STATUS,
@@ -209,7 +210,8 @@ bool ui_status_display_interactive(const ui_status_t *status) {
 
   // Use terminal_screen abstraction for rendering
   ui_status_t rendered = *status;
-  if (!rendered.detail)
+  if (!rendered.detail && !rendered.ipv4_bound && !rendered.ipv6_bound &&
+      rendered.session_string[0] == '\0')
     rendered.show_log_controls = true;
   terminal_screen_config_t config = {
       .screen = UI_SCREEN_STATUS,
@@ -230,6 +232,8 @@ bool ui_status_display_interactive(const ui_status_t *status) {
     keyboard_key_t key = ui_input_read_key(UI_SCREEN_STATUS);
     if (ui_errno_stacks_handle_key(key)) {
       return true;
+    } else if (key == ']') {
+      ui_controller_toggle_logs();
     } else if (key == KEY_BACKTICK) {
       ui_errno_stacks_toggle();
     } else if (key == KEY_ESCAPE) {

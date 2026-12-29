@@ -36,6 +36,7 @@
 
 #pragma once
 
+#include <ascii-chat/api.h>
 #include <ascii-chat/options/service.h>
 #include <stdint.h>
 
@@ -121,8 +122,9 @@ typedef struct ASCIICHAT_STUN_PACKED {
  *
  * @ingroup stun
  */
-int stun_servers_parse(const char *csv_servers, const char *default_csv,
-                       stun_server_t *out_servers, int max_count);
+ASCIICHAT_API int stun_servers_parse(const char *csv_servers,
+                                     const char *default_csv,
+                                     stun_server_t *out_servers, int max_count);
 
 #ifdef _WIN32
 #pragma pack(pop)

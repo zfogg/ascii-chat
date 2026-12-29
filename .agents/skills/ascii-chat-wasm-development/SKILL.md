@@ -80,7 +80,7 @@ renderer surface. The site is deliberately built on these APIs so a browser
 can use much of ascii-chat's real feature set while remaining compatible with
 native CLI and iOS peers.
 
-`BUILD_WEB=OFF` is the default. The normal native build therefore does not
+`BUILD_WASM=OFF` is the default. The normal native build therefore does not
 require Emscripten or browser dependencies. Enable it through CMake and let
 CMake configure the nested Emscripten project. Do not invoke `emcmake` or
 `emmake` manually; this repository's CMake files select the toolchain and run
@@ -91,7 +91,7 @@ Typical commands are:
 ```powershell
 cmake --preset default -B build
 cmake --build build
-cmake --preset default -B build -DBUILD_WEB=ON
+cmake --preset default -B build -DBUILD_WASM=ON
 cmake --build build --target client-web
 cmake --build build --target web
 cmake --build build --target mirror-web
@@ -101,7 +101,7 @@ cmake --build build --target renderer-web client-web crypto-web
 Use the current preset and `cmake --build` output as the authority if these
 examples drift. Publish site WASM after relevant C or build changes with
 `bash scripts/web-release-assets.sh --update` from the main worktree. It
-uses the Release preset with `BUILD_WEB=ON` and defaults to `build_release/`.
+uses the Release preset with `BUILD_WASM=ON` and defaults to `build_release/`.
 On Windows, activate the Emscripten SDK before running the script. With a
 standalone SDK installation, set `EM_LLVM_ROOT` to that SDK's `upstream/bin`
 so Emscripten uses its matching LLVM tools.

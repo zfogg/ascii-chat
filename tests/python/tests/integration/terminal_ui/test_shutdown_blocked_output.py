@@ -23,6 +23,7 @@ def test_shutdown_with_blocked_terminal(binary, test_environment, tmp_path):
     command = [
         str(binary),
         "--no-check-update",
+        "--quiet",
         "--log-level",
         "debug",
         "--log-file",
@@ -34,8 +35,9 @@ def test_shutdown_with_blocked_terminal(binary, test_environment, tmp_path):
         "truecolor",
         "--splash-screen=false",
     ]
+    env = {**test_environment, "ASCII_CHAT_DISABLE_FIRST_USE": "1"}
     process = subprocess.Popen(
-        command, stdin=slave, stdout=slave, stderr=slave, env=test_environment
+        command, stdin=slave, stdout=slave, stderr=slave, env=env
     )
     os.close(slave)
     try:

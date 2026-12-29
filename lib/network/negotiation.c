@@ -88,7 +88,10 @@ static asciichat_error_t media_receive(network_negotiation_t *n,
     if (mode > ACIP_CRYPTO_FULL)
       return SET_ERRNO(ERROR_CRYPTO, "Unsupported crypto mode");
     bool requires_auth = n->require_auth;
-    if (requires_auth && !ACIP_CRYPTO_HAS_AUTH(mode))
+    bool password_prompt_allowed =
+        n->password && n->password[0] && ACIP_CRYPTO_HAS_ENCRYPT(mode);
+    if (requires_auth && !ACIP_CRYPTO_HAS_AUTH(mode) &&
+        !password_prompt_allowed)
       return SET_ERRNO(ERROR_CRYPTO_AUTH, "Server requires authentication");
     if ((n->require_encryption && !ACIP_CRYPTO_HAS_ENCRYPT(mode)) ||
         (n->forbid_encryption && ACIP_CRYPTO_HAS_ENCRYPT(mode)))

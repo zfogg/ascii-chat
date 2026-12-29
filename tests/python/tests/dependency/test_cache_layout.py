@@ -14,6 +14,12 @@ ROOT = Path(__file__).resolve().parents[4]
 pytestmark = pytest.mark.unit
 
 
+def _assert_cached_build_reused(stdout: str) -> None:
+    assert (
+        "ninja: no work to do" in stdout or "Cached dependency artifact hit (" in stdout
+    ), stdout
+
+
 @pytest.mark.parametrize("shared", [False, True])
 @pytest.mark.skipif(
     platform.system() != "Linux" or not shutil.which("clang"),
@@ -900,7 +906,7 @@ target_link_libraries(smoke PRIVATE cached-demo)
     configure_and_build("first", 1)
     configure_and_build("second", 2)
     archives[1][0].rename(tmp_path / "v2.offline")
-    assert "ninja: no work to do." in configure_and_build("third", 2)
+    _assert_cached_build_reused(configure_and_build("third", 2))
     configure_and_build("first", 1)
     cached_sources = list((tmp_path / "cache" / "Debug" / "src").glob("*/demo/value.c"))
     assert len(cached_sources) == 1
@@ -1350,7 +1356,7 @@ endif()
             ["cmake", "--build", str(build)], check=True, capture_output=True, text=True
         )
         if name == "second":
-            assert "ninja: no work to do." in result.stdout
+            _assert_cached_build_reused(result.stdout)
             assert "CMakeFiles/ctoon.dir" not in result.stdout
         app = build / ("app.exe" if os.name == "nt" else "app")
         # Use the fixture's RUNPATH, not the parent CLI's cached libctoon.
@@ -1479,7 +1485,7 @@ endif()
             ["cmake", "--build", str(build)], check=True, capture_output=True, text=True
         )
         if name == "second":
-            assert "ninja: no work to do." in result.stdout
+            _assert_cached_build_reused(result.stdout)
             assert "CMakeFiles/vterm.dir" not in result.stdout
         app = build / ("app.exe" if os.name == "nt" else "app")
         subprocess.run([str(app)], check=True)
@@ -1591,7 +1597,7 @@ endif()
             ["cmake", "--build", str(build)], check=True, capture_output=True, text=True
         )
         if name == "second":
-            assert "ninja: no work to do." in result.stdout
+            _assert_cached_build_reused(result.stdout)
             assert "CMakeFiles/yyjson.dir" not in result.stdout
         app = build / ("app.exe" if os.name == "nt" else "app")
         subprocess.run([str(app)], check=True)

@@ -151,9 +151,9 @@ static int journal_contract(void) {
         NULL);
   CHECK(strstr(rejection_context.context_message,
                "PRIVATE_REMOTE_PASSWORD_DETAIL") != NULL);
+  CHECK(HAS_ERRNO_CODE(ERROR_INVALID_PASSWORD));
   errno_scope_end(rejection_scope, ASCIICHAT_ERRNO_HANDLED);
   CHECK(!errno_notifications_pending());
-  CHECK(HAS_ERRNO_CODE(ERROR_INVALID_PASSWORD));
   CLEAR_ERRNO();
   SET_ERRNO(ERROR_NETWORK_TIMEOUT, "First batch");
   CHECK(errno_notifications_snapshot(entries, ARRAY_SIZE(entries), &dropped) ==

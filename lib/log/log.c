@@ -685,8 +685,28 @@ static session_log_buffer_t *g_history;
 
 session_log_buffer_t *log_get_history_buffer(void) { return g_history; }
 
+static const char *log_backtrace_colorize(backtrace_color_t color,
+                                          const char *text) {
+  switch (color) {
+  case BACKTRACE_COLOR_DEV:
+    return colored_string(LOG_COLOR_DEV, text);
+  case BACKTRACE_COLOR_DEBUG:
+    return colored_string(LOG_COLOR_DEBUG, text);
+  case BACKTRACE_COLOR_ERROR:
+    return colored_string(LOG_COLOR_ERROR, text);
+  case BACKTRACE_COLOR_FATAL:
+    return colored_string(LOG_COLOR_FATAL, text);
+  case BACKTRACE_COLOR_GREY:
+    return colored_string(LOG_COLOR_GREY, text);
+  case BACKTRACE_COLOR_RESET:
+  default:
+    return colored_string(LOG_COLOR_RESET, text);
+  }
+}
+
 void log_init(const char *filename, log_level_t level, bool force_stderr,
               bool use_mmap) {
+  backtrace_set_color_fn(log_backtrace_colorize);
 #if defined(DEBUG_MEMORY)
   debug_memory_set_report_writer(log_write_debug_memory_report, NULL);
   debug_memory_set_owned_source_dirs(ASCIICHAT_OWNED_SOURCE_DIRS);

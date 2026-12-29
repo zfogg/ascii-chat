@@ -107,7 +107,7 @@ void ui_error_popup_key(keyboard_key_t key) {
   case '\n':
     /* Dismiss all notifications currently shown.  The popup may receive the
      * first key before its presentation-thread snapshot has been rendered. */
-    dismiss = UINT64_MAX;
+    dismiss = g_displayed_latest ? g_displayed_latest : g_latest;
     break;
   case KEY_LEFT:
     if (g_selected)
