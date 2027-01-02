@@ -183,8 +183,8 @@ importers:
         specifier: ^0.66.3
         version: 0.66.3
       raplace:
-        specifier: github:zfogg/raplace#v0.2.2
-        version: https://codeload.github.com/zfogg/raplace/tar.gz/41c11b4ba6c381669d03fdc609995be62879db09
+        specifier: github:zfogg/raplace#v0.2.3
+        version: https://codeload.github.com/zfogg/raplace/tar.gz/6e7343a7d8c3462edd2c1175c00b965b77771710
       turbo:
         specifier: 2.11.14
         version: 2.11.14
@@ -3266,9 +3266,9 @@ packages:
     resolution: {integrity: sha512-Hrgsx+orqoygnmhFbKaHE6c296J+HTAQXoxEF6gNupROmmGJRoyzfG3ccAveqCBrwr/2yxQ5BVd/GTl5agOwSg==}
     engines: {node: '>= 0.6'}
 
-  raplace@https://codeload.github.com/zfogg/raplace/tar.gz/41c11b4ba6c381669d03fdc609995be62879db09:
-    resolution: {gitHosted: true, integrity: sha512-aPZ9PS4iPxYmSIdcmGZItMiJAohl1jV3EP+hIVQo3Io0F3HO9arg7xgzT1C7smBYAPloitosMToWomC2Ot3noQ==, tarball: https://codeload.github.com/zfogg/raplace/tar.gz/41c11b4ba6c381669d03fdc609995be62879db09}
-    version: 0.2.2
+  raplace@https://codeload.github.com/zfogg/raplace/tar.gz/6e7343a7d8c3462edd2c1175c00b965b77771710:
+    resolution: {gitHosted: true, integrity: sha512-KXAWuwSKutVheeF5K5hH2PRoIC/cWXJc4aeNOZEHv5QonbjKA9jj8GmrtCw0uHltew/Mtwgl/C9OMkN8IXl8qQ==, tarball: https://codeload.github.com/zfogg/raplace/tar.gz/6e7343a7d8c3462edd2c1175c00b965b77771710}
+    version: 0.2.3
     engines: {node: '>=20.0.0'}
     hasBin: true
 
@@ -6491,7 +6491,7 @@ snapshots:
 
   range-parser@1.2.1: {}
 
-  raplace@https://codeload.github.com/zfogg/raplace/tar.gz/41c11b4ba6c381669d03fdc609995be62879db09: {}
+  raplace@https://codeload.github.com/zfogg/raplace/tar.gz/6e7343a7d8c3462edd2c1175c00b965b77771710: {}
 
   raw-body@2.5.3:
     dependencies:
