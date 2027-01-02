@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Fragment } from "react";
+import { brand } from "../brand";
 import { CommitLink } from "./CommitLink";
 import { Link } from "./Link";
 
@@ -52,12 +53,12 @@ export function Footer({
       <p className="text-xs md:text-sm text-gray-400 mt-2">
         made with ❤️ by{" "}
         <Link
-          href="https://zfo.gg/"
+          href={brand.maintainerUrl}
           target="_blank"
           rel="noopener noreferrer"
           className={authorLinkColor}
         >
-          zfo.gg/
+          {brand.maintainerUrl.replace(/^https?:\/\//, "")}
         </Link>
         {" · "}
         <CommitLink

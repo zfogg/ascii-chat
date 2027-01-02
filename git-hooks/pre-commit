@@ -48,7 +48,7 @@ fi
 # 2. Raplace snapshot check — only run when a raplace input, output, or [import] is staged.
 if [ -f deps/raplace/cmake/Raplace.cmake ] && [ -f scripts/check-raplace-staged.sh ]; then
 	case "$staged" in
-	*.raplace/* | .raplace/* | *template/* | template/* | *deps/raplace* | *scripts/check-raplace-staged.sh* | *deploy/* | *rust/src/catalog.rs* | *tests/python/ascii_chat_tests/service.py* | *tests/python/ascii_chat_tests/brand.py* | *docker/Dockerfile* | *docker/release.dockerfile* | *scripts/service.sh* | *web/discovery/* | *web/packages/ascii-chat/src/catalog.ts* | *web/packages/ascii-chat/src/codecs.ts* | *web/packages/ascii-chat/src/service.ts* | *web/packages/shared/src/brand.ts* | *web/www/index.html* | *web/www/public/install.ps1* | *web/www/public/install.sh*)
+	*.raplace/* | .raplace/* | *template/* | template/* | *deps/raplace* | *scripts/check-raplace-staged.sh* | *deploy/* | *rust/src/catalog.rs* | *tests/python/ascii_chat_tests/service.py* | *tests/python/ascii_chat_tests/brand.py* | *tests/python/ascii_chat_tests/defaults.py* | *docker/Dockerfile* | *docker/release.dockerfile* | *scripts/service.sh* | *web/discovery/* | *web/packages/ascii-chat/src/catalog.ts* | *web/packages/ascii-chat/src/codecs.ts* | *web/packages/ascii-chat/src/defaults.ts* | *web/packages/ascii-chat/src/service.ts* | *web/packages/shared/src/brand.ts* | *web/web/404.html* | *web/web/index.html* | *web/www/index.html* | *web/www/public/install.ps1* | *web/www/public/install.sh*)
 		sh scripts/check-raplace-staged.sh
 		;;
 	esac

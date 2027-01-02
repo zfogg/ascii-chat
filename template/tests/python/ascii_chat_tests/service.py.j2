@@ -1,4 +1,35 @@
-"""Default service endpoints generated from .raplace/service.toml."""
+"""Default service endpoints and ports generated from .raplace/service.toml."""
+
+APEX_SITE = {{ service.apex_site|tojson }}
+PROJECT_HOMEPAGE = {{ service.project_homepage|tojson }}
+WEB_SITE = {{ service.web_site|tojson }}
+DISCOVERY_SITE = {{ service.discovery_site|tojson }}
+DOCS_SITE = {{ service.docs_site|tojson }}
+ACDS_HOST = {{ service.acds_host|tojson }}
+MCP_ORIGIN = {{ service.mcp_origin|tojson }}
+SSH_KEY_PATH = {{ service.ssh_key_path|tojson }}
+GPG_KEY_PATH = {{ service.gpg_key_path|tojson }}
+WEBTRANSPORT_PATH = {{ service.webtransport_path|tojson }}
 
 ACIP_PORT = {{ service.acip_port }}
 ACDS_PORT = {{ service.acds_port }}
+SERVER_WEBSOCKET_PORT = {{ service.server_websocket_port }}
+ACDS_WEBSOCKET_PORT = {{ service.acds_websocket_port }}
+MCP_PORT = {{ service.mcp_port }}
+API_PORT = {{ service.api_port }}
+STUN_PORT = {{ service.stun_port }}
+STUN_TLS_PORT = {{ service.stun_tls_port }}
+STUN_FALLBACK_PORT = {{ service.stun_fallback_port }}
+STATIC_TURN_PORT = {{ service.static_turn_port }}
+WWW_DEV_PORT = {{ service.www_dev_port }}
+DISCOVERY_DEV_PORT = {{ service.discovery_dev_port }}
+WEB_DEV_PORT = {{ service.web_dev_port }}
+WEB_API_DEV_PORT = {{ service.web_api_dev_port }}
+
+STUN_HOST = {{ service.stun_host|tojson }}
+STUN_FALLBACK_HOST = {{ service.stun_fallback_host|tojson }}
+TURN_HOST = {{ service.turn_host|tojson }}
+STATIC_TURN_HOST = {{ service.static_turn_host|tojson }}
+STUN_SERVERS = {{ ("stun:" ~ service.stun_host ~ ":" ~ service.stun_port ~ ",stun:" ~ service.stun_fallback_host ~ ":" ~ service.stun_fallback_port)|tojson }}
+TURN_SERVERS = {{ ("turn:" ~ service.turn_host ~ ":" ~ service.stun_port)|tojson }}
+STATIC_TURN_SERVERS = {{ ("turn:" ~ service.static_turn_host ~ ":" ~ service.static_turn_port)|tojson }}

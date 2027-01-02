@@ -24,10 +24,9 @@ declare global {
 }
 
 const isDev = import.meta.env.DEV;
-const mainSite = isDev ? "http://localhost:5173" : service.projectHomepage;
-const discoverySite = isDev ? "http://localhost:5174" : service.discoverySite;
-const webBaseUrl = isDev ? "http://localhost" : "https://web.ascii-chat.com";
-const webPort = isDev ? 3000 : 443;
+const mainSite = isDev ? `http://localhost:${service.wwwDevPort}` : service.projectHomepage;
+const discoverySite = isDev ? `http://localhost:${service.discoveryDevPort}` : service.discoverySite;
+const webSite = isDev ? `http://localhost:${service.webDevPort}` : service.webSite;
 
 /**
  * Site base URLs
@@ -37,7 +36,7 @@ const webPort = isDev ? 3000 : 443;
 export const SITES = {
   MAIN: mainSite,
   DISCOVERY: discoverySite,
-  WEB: `${webBaseUrl}:${webPort}`,
+  WEB: webSite,
   CRYPTO_DOCS: `${mainSite}/docs/crypto`,
 } as const;
 
@@ -46,7 +45,7 @@ export const SITES = {
  * In dev: localhost:3001 (Vite will proxy /api to this)
  * In prod: same domain (uses relative URLs)
  */
-export const API_BASE = isDev ? "http://localhost:3001" : "";
+export const API_BASE = isDev ? `http://localhost:${service.webApiDevPort}` : "";
 
 /**
  * Canonical session-string API. Every website uses this endpoint. The www host
@@ -54,7 +53,7 @@ export const API_BASE = isDev ? "http://localhost:3001" : "";
  * responses.
  */
 export const SESSION_STRINGS_API_BASE = isDev
-  ? "http://localhost:3001"
+  ? `http://localhost:${service.webApiDevPort}`
   : service.projectHomepage;
 
 /**

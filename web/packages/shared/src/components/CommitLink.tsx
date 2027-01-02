@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes } from "react";
+import { brand } from "../brand";
 
 interface CommitLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   commitSha: string;
@@ -16,7 +17,7 @@ export function CommitLink({
     <a
       href={isUnknown
         ? undefined
-        : `https://github.com/zfogg/ascii-chat/commit/${commitSha}`}
+        : `${brand.repository}/commit/${commitSha}`}
       target={isUnknown ? undefined : "_blank"}
       rel={isUnknown ? undefined : "noopener noreferrer"}
       className={className + (isUnknown ? " cursor-default" : "")}

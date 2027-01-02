@@ -1,4 +1,4 @@
-import { defaultBrowserSettings } from "ascii-chat/wasm";
+import { defaultBrowserSettings, optionDefaults } from "ascii-chat/wasm";
 import type { AsciiChatSettingsState } from "../components";
 
 export const DEFAULT_PALETTE_CHARS = defaultBrowserSettings.paletteChars;
@@ -16,14 +16,14 @@ export const DEFAULT_SETTINGS: AsciiChatSettingsState = {
   stabilize: defaultBrowserSettings.stabilize,
   paletteExplicit: false,
   paletteChars: DEFAULT_PALETTE_CHARS,
-  matrixRain: false,
+  matrixRain: optionDefaults.matrixRain,
   zalgo: 0,
   animationEnabled: false,
   animation: "matrix",
   faceFollow: false,
   faceFollowDebug: false,
-  flipX: true,
-  flipY: false,
+  flipX: optionDefaults.flipX,
+  flipY: optionDefaults.flipY,
   renderMode: defaultBrowserSettings.renderMode,
 };
 

@@ -182,6 +182,9 @@ importers:
       dprint:
         specifier: ^0.66.3
         version: 0.66.3
+      raplace:
+        specifier: github:zfogg/raplace#v0.2.3
+        version: https://codeload.github.com/zfogg/raplace/tar.gz/6e7343a7d8c3462edd2c1175c00b965b77771710
       turbo:
         specifier: 2.11.14
         version: 2.11.14
@@ -3262,6 +3265,12 @@ packages:
   range-parser@1.2.1:
     resolution: {integrity: sha512-Hrgsx+orqoygnmhFbKaHE6c296J+HTAQXoxEF6gNupROmmGJRoyzfG3ccAveqCBrwr/2yxQ5BVd/GTl5agOwSg==}
     engines: {node: '>= 0.6'}
+
+  raplace@https://codeload.github.com/zfogg/raplace/tar.gz/6e7343a7d8c3462edd2c1175c00b965b77771710:
+    resolution: {gitHosted: true, integrity: sha512-KXAWuwSKutVheeF5K5hH2PRoIC/cWXJc4aeNOZEHv5QonbjKA9jj8GmrtCw0uHltew/Mtwgl/C9OMkN8IXl8qQ==, tarball: https://codeload.github.com/zfogg/raplace/tar.gz/6e7343a7d8c3462edd2c1175c00b965b77771710}
+    version: 0.2.3
+    engines: {node: '>=20.0.0'}
+    hasBin: true
 
   raw-body@2.5.3:
     resolution: {integrity: sha512-s4VSOf6yN0rvbRZGxs8Om5CWj6seneMwK3oDb4lWDH0UPhWcxwOWw5+qk24bxq87szX1ydrwylIOp2uG1ojUpA==}
@@ -6481,6 +6490,8 @@ snapshots:
   quick-format-unescaped@4.0.4: {}
 
   range-parser@1.2.1: {}
+
+  raplace@https://codeload.github.com/zfogg/raplace/tar.gz/6e7343a7d8c3462edd2c1175c00b965b77771710: {}
 
   raw-body@2.5.3:
     dependencies:

@@ -1,6 +1,9 @@
 import { Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 import { SITES } from "@ascii-chat/shared/utils";
 import TrackedLink from "../../TrackedLink";
+
+const discoverySiteHost = new URL(service.discoverySite).host;
 
 export default function DesignPhilosophySection() {
   return (
@@ -114,7 +117,7 @@ export default function DesignPhilosophySection() {
             <li>
               Client connects to{" "}
               <code className="text-purple-400 bg-gray-950 px-2 py-1 rounded">
-                discovery-service.ascii-chat.com:27225
+                {service.discoveryHost}:{service.acdsPort}
               </code>{" "}
               (raw TCP) and looks up session
             </li>
@@ -142,7 +145,7 @@ export default function DesignPhilosophySection() {
                 rel="noopener noreferrer"
                 className="text-cyan-400 hover:text-cyan-300 transition-colors underline"
               >
-                discovery.ascii-chat.com
+                {discoverySiteHost}
               </TrackedLink>
               .
             </p>

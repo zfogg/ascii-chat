@@ -1,6 +1,8 @@
-import { Heading } from "@ascii-chat/shared/components";
-import { CodeBlock } from "@ascii-chat/shared/components";
+import { CodeBlock, Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 import TrackedLink from "../../TrackedLink";
+
+const discoverySiteHost = new URL(service.discoverySite).host;
 
 export default function DiscoveryModeSection() {
   return (
@@ -15,13 +17,13 @@ export default function DiscoveryModeSection() {
         ). No port forwarding, no technical knowledge required. When you run the server without specifying a connection
         mode, it automatically generates a session string and registers with the discovery service. Clients connect
         using that session string. The official ascii-chat discovery-service is hosted at{" "}
-        <code className="code-inline">discovery-service.ascii-chat.com</code>, with keys available at{" "}
+        <code className="code-inline">{service.discoveryHost}</code>, with keys available at{" "}
         <TrackedLink
-          to="https://discover.ascii-chat.com"
-          label="discover.ascii-chat.com"
+          to={service.discoverySite}
+          label={discoverySiteHost}
           className="text-cyan-400 hover:text-cyan-300 transition-colors"
         >
-          discover.ascii-chat.com
+          {discoverySiteHost}
         </TrackedLink>
         . The ascii-chat client downloads these keys over HTTPS, trusts them, and uses this ACDS server by default.
       </p>

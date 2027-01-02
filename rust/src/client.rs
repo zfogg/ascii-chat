@@ -628,7 +628,12 @@ mod tests {
     fn starts_a_handshake_and_queues_a_protocol_version() {
         let mut client = ClientSession::new(Protocol::Session).unwrap();
         assert_eq!(client.state(), ConnectionState::Disconnected);
-        client.set_server("localhost", 27224).unwrap();
+        client
+            .set_server(
+                crate::catalog::DEFAULT_ADDRESS,
+                crate::catalog::DEFAULT_ACIP_PORT,
+            )
+            .unwrap();
         client
             .begin(
                 SecurityOptions {

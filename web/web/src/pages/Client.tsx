@@ -200,12 +200,12 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   const [stunUrls, setStunUrls] = useUrlOption(
     "stunUrls",
     "stun_servers",
-    "stun:stun.ascii-chat.com:3478,stun:stun.l.google.com:19302",
+    service.stunServers,
   );
   const [turnUrls, setTurnUrls] = useUrlOption(
     "turnUrls",
     "turn_servers",
-    "turn:turn.ascii-chat.com:3478",
+    service.turnServers,
   );
   const [webcamDisabledByUser, setWebcamDisabledByUser] = useState(false);
   const [displayInput, setDisplayInput] = useState(false);
@@ -393,7 +393,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
   const [serverUrl, setServerUrl] = useUrlOption(
     "serverUrl",
     "serverUrl",
-    params.get("testServerUrl") || "https://localhost:27224/acip",
+    params.get("testServerUrl") || `https://localhost:${service.acipPort}${service.webTransportPath}`,
     false,
     true,
   );
@@ -1557,7 +1557,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                           <label>
                             <HelpLabel
                               label="STUN URLs"
-                              text="Enter one or more comma-separated STUN URLs, each starting with stun: or stuns:. Example: stun:stun.example.com:3478."
+                              text={`Enter one or more comma-separated STUN URLs, each starting with stun: or stuns:. Example: stun:stun.example.com:${service.stunPort}.`}
                             />
                             <Tooltip text={disabledSettingsHelp} className="block">
                               <input
@@ -1682,7 +1682,7 @@ function ClientPageContent({ discoveryMode = false }: { discoveryMode?: boolean 
                           disabled={settingsDisabled}
                           value={serverUrl}
                           onChange={(event) => setServerUrl(event.target.value)}
-                          placeholder="quic://chat.example:27224"
+                          placeholder={`quic://chat.example:${service.acipPort}`}
                           className="bg-terminal-bg border border-terminal-8 rounded px-3 py-2 w-full font-mono"
                         />
                       </Tooltip>

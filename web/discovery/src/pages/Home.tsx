@@ -1,4 +1,6 @@
+import { brand } from "@ascii-chat/shared/brand";
 import { Footer } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 import { fetchSessionStrings, SITES, useScrollToHash } from "@ascii-chat/shared/utils";
 import { useEffect, useState } from "react";
 import { ACDSHead } from "../components";
@@ -94,26 +96,26 @@ function Home() {
         <Footer
           links={[
             {
-              href: "https://github.com/zfogg/ascii-chat",
+              href: brand.repository,
               label: "📦 GitHub",
               color: "text-cyan-400 hover:text-cyan-300",
               target: "_blank",
               rel: "noopener noreferrer",
               onClick: () =>
                 handleLinkClick(
-                  "https://github.com/zfogg/ascii-chat",
+                  brand.repository,
                   "GitHub (footer)",
                 ),
             },
             {
-              href: "https://zfogg.github.io/ascii-chat/group__module__acds.html",
+              href: `${service.docsSite}/group__module__acds.html`,
               label: "📚 Documentation",
               color: "text-teal-400 hover:text-teal-300",
               target: "_blank",
               rel: "noopener noreferrer",
               onClick: () =>
                 handleLinkClick(
-                  "https://zfogg.github.io/ascii-chat/group__module__acds.html",
+                  `${service.docsSite}/group__module__acds.html`,
                   "Documentation (footer)",
                 ),
             },
@@ -137,12 +139,12 @@ function Home() {
           commitSha={__COMMIT_SHA__}
           onCommitClick={() =>
             handleLinkClick(
-              `https://github.com/zfogg/ascii-chat/commit/${__COMMIT_SHA__}`,
+              `${brand.repository}/commit/${__COMMIT_SHA__}`,
               "Commit SHA",
             )}
           extraLine={
             <>
-              ascii-chat Discovery Service · Hosted at{" "}
+              {brand.name} Discovery Service · Hosted at{" "}
               <code className="bg-gray-800 px-1 rounded">
                 {window.location.hostname}
               </code>

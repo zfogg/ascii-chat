@@ -1,6 +1,8 @@
-import { Heading } from "@ascii-chat/shared/components";
-import { CodeBlock } from "@ascii-chat/shared/components";
+import { CodeBlock, Heading } from "@ascii-chat/shared/components";
+import { service } from "@ascii-chat/shared/service";
 import TrackedLink from "../../TrackedLink";
+
+const discoverySiteHost = new URL(service.discoverySite).host;
 
 export default function ACIPProtocolSection() {
   return (
@@ -286,11 +288,11 @@ export default function ACIPProtocolSection() {
             <p className="text-gray-400 text-sm mb-3">
               Used in P2P WebRTC mode to establish connections through discovery service. Find server keys at{" "}
               <TrackedLink
-                to="https://discover.ascii-chat.com"
-                label="discover.ascii-chat.com"
+                to={service.discoverySite}
+                label={discoverySiteHost}
                 className="text-cyan-400 hover:text-cyan-300 transition-colors"
               >
-                discover.ascii-chat.com
+                {discoverySiteHost}
               </TrackedLink>
             </p>
 

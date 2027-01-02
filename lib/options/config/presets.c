@@ -228,16 +228,16 @@ options_config_t *options_preset_unified(const char *program_name,
       b, "mcp-server",
       "[--transport http|stdio] [--server] [bind-address] [bind-address]", true,
       "MCP rendering tools (stdio locally, HTTP with --transport http, default "
-      "port 27228)");
+      "port " OPT_MCP_PORT_DEFAULT_STRING ")");
   options_builder_add_usage(b, NULL, "[mode] --help", false,
                             "Show help for a specific mode");
 
   options_builder_add_example(b, OPTION_MODE_MCP_SERVER, "",
                               "Local MCP tools over stdio", false);
-  options_builder_add_example(
-      b, OPTION_MODE_MCP_SERVER,
-      "--transport http --address 127.0.0.1 --port 27228",
-      "Local MCP tools over Streamable HTTP", false);
+  options_builder_add_example(b, OPTION_MODE_MCP_SERVER,
+                              "--transport http --address 127.0.0.1 "
+                              "--port " OPT_MCP_PORT_DEFAULT_STRING,
+                              "Local MCP tools over Streamable HTTP", false);
 
   // Add examples for binary-level help and discovery mode
   options_builder_add_example(b, OPTION_MODE_BINARY, NULL,

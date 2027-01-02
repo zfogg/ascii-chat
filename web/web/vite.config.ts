@@ -5,6 +5,7 @@ import { cpSync, readFileSync } from "node:fs";
 import path from "path";
 import sitemap from "vite-plugin-sitemap";
 import { defaultClientConditions, defineConfig } from "vite-plus";
+import { service } from "../packages/shared/src/service.ts";
 
 // Static checks load this config too. Publish only when Vite serves or builds the app.
 function publishWasmAssets() {
@@ -87,7 +88,7 @@ export default defineConfig({
     },
     react(),
     sitemap({
-      hostname: "https://web.ascii-chat.com",
+      hostname: service.webSite,
       dynamicRoutes: ["/", "/mirror", "/client", "/discovery"],
       changefreq: "daily",
       priority: 1.0,
@@ -107,7 +108,7 @@ export default defineConfig({
     // Development: http://localhost:3000
     // Production: https://web.ascii-chat.com
     // API proxy: /api requests route to localhost:3001 (via API_PORT env var)
-    port: 3000,
+    port: service.webDevPort,
     headers: {
       "Cross-Origin-Embedder-Policy": "require-corp",
       "Cross-Origin-Opener-Policy": "same-origin",
@@ -116,11 +117,11 @@ export default defineConfig({
     },
     proxy: {
       "/api": {
-        target: `http://localhost:${process.env.API_PORT || 3001}`,
+        target: `http://localhost:${process.env.API_PORT || service.webApiDevPort}`,
         changeOrigin: true,
       },
       "/fonts": {
-        target: "http://localhost:5173",
+        target: `http://localhost:${service.wwwDevPort}`,
         changeOrigin: true,
       },
     },

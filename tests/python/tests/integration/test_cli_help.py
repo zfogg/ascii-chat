@@ -5,6 +5,16 @@ import subprocess
 import pytest
 
 from ascii_chat_tests.cli import cli_command
+from ascii_chat_tests.defaults import ADDRESS
+from ascii_chat_tests.service import (
+    ACDS_PORT,
+    ACDS_WEBSOCKET_PORT,
+    ACIP_PORT,
+    APEX_SITE,
+    API_PORT,
+    MCP_PORT,
+    WEBTRANSPORT_PATH,
+)
 
 
 pytestmark = pytest.mark.integration
@@ -33,7 +43,7 @@ def test_help_respects_output_preferences(binary, test_environment, color, utf8)
         assert text.isascii()
     lines = re.sub(r"\x1b\[[0-9;]*m", "", text).splitlines()
     assert lines[0].startswith("  __ _ ___")
-    assert "https://ascii-chat.com" in text
+    assert APEX_SITE in text
     assert {"USAGE", "MODES", "EXAMPLES", "GENERAL", "ENVIRONMENT"} <= set(lines)
 
 
@@ -44,13 +54,13 @@ def test_help_respects_output_preferences(binary, test_environment, color, utf8)
             "50",
             "  ascii-chat client [address] [options...]\n"
             "    Connect to server (defaults to\n"
-            "    localhost:27224)",
+            f"    {ADDRESS}:{ACIP_PORT})",
         ),
         (
             "140",
             "  ascii-chat client [address] [options...]"
             + (" " * (6 if os.name == "nt" else 2))
-            + "Connect to server (defaults to localhost:27224)",
+            + f"Connect to server (defaults to {ADDRESS}:{ACIP_PORT})",
         ),
     ],
 )
@@ -162,18 +172,18 @@ def test_help_default_uses_theme_orange(
         rf"\(\x1b\[38;2;[0-9;]+mdefault\x1b\[0m: \x1b\[38;2;{orange}mfalse\x1b\[0m\)",
         text,
     )
-    assert f"\x1b[38;2;{orange}m/acip\x1b[0m)." in text
+    assert f"\x1b[38;2;{orange}m{WEBTRANSPORT_PATH}\x1b[0m)." in text
 
 
 @pytest.mark.parametrize(
     ("mode", "default_port"),
     [
-        (None, 27224),
-        ("server", 27224),
-        ("client", 27224),
-        ("discovery-service", 27225),
-        ("api-server", 27229),
-        ("mcp-server", 27228),
+        (None, ACIP_PORT),
+        ("server", ACIP_PORT),
+        ("client", ACIP_PORT),
+        ("discovery-service", ACDS_PORT),
+        ("api-server", API_PORT),
+        ("mcp-server", MCP_PORT),
     ],
 )
 def test_help_port_default(binary, test_environment, mode, default_port):
@@ -193,4 +203,4 @@ def test_help_port_default(binary, test_environment, mode, default_port):
     assert "api-server" in description and "mcp-server" in description
     assert description.endswith(f"(default: {default_port})")
     if mode is None:
-        assert "ws://host:27227" in result.stdout
+        assert f"ws://host:{ACDS_WEBSOCKET_PORT}" in result.stdout

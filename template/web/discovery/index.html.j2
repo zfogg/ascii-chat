@@ -53,29 +53,29 @@
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      "name": "ascii-chat Discovery Service",
-      "url": "{{ service.discovery_site }}",
+      "name": "{{ brand.name }} Discovery Service",
+      "url": {{ service.discovery_site|tojson }},
       "logo": "{{ service.discovery_site }}/og-image.png",
-      "description": "Official ACDS (ascii-chat Discovery Service) for session discovery and NAT traversal",
+      "description": "Official ACDS ({{ brand.name }} Discovery Service) for session discovery and NAT traversal",
       "parentOrganization": {
         "@type": "Organization",
-        "name": "ascii-chat",
-        "url": "https://ascii-chat.com",
-        "sameAs": "https://github.com/zfogg/ascii-chat"
+        "name": {{ brand.name|tojson }},
+        "url": {{ service.apex_site|tojson }},
+        "sameAs": {{ brand.repository|tojson }}
       },
       "contactPoint": {
         "@type": "ContactPoint",
-        "url": "https://github.com/zfogg/ascii-chat/issues"
+        "url": "{{ brand.repository }}/issues"
       },
       "sameAs": [
-        "https://github.com/zfogg/ascii-chat",
-        "https://github.com/zfogg"
+        {{ brand.repository|tojson }},
+        {{ brand.github_profile|tojson }}
       ]
     }
     </script>
 
     <!-- Default title (overridden by Helmet) -->
-    <title>ascii-chat Discovery Service | {{ brand.motto.title|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }}</title>
+    <title>{{ brand.name|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }} Discovery Service | {{ brand.motto.title|replace("&", "&amp;")|replace("<", "&lt;")|replace(">", "&gt;")|replace('"', "&quot;") }}</title>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->

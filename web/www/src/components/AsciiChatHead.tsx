@@ -15,8 +15,8 @@ export function AsciiChatHead({
     "ascii-chat, terminal video chat, ascii art, video conferencing, terminal, command line, encryption, webrtc, end-to-end encryption, real-time communication",
   url = `${SITES.MAIN}/`,
   ogImage = `${SITES.MAIN}/og-image.png`,
-  ogImageAlt = "ascii-chat terminal video chat application",
-  twitterCreator = "@zfogg_",
+  ogImageAlt = `${brand.name} terminal video chat application`,
+  twitterCreator = brand.twitterHandle,
   ...props
 }: AsciiChatHeadProps) {
   return (

@@ -1,3 +1,4 @@
+import { brand } from "@ascii-chat/shared/brand";
 import { Heading, Link } from "@ascii-chat/shared/components";
 import { useEffect, useState } from "react";
 
@@ -95,7 +96,7 @@ export default function ServerStatusSection() {
           ascii-chat’s official WebRTC signaling, STUN, and TURN services are offline while the developer arranges
           suitable hosting. ascii-chat is{" "}
           <Link
-            href="https://github.com/zfogg/ascii-chat"
+            href={brand.repository}
             target="_blank"
             rel="noopener noreferrer"
             underline

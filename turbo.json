@@ -1,6 +1,8 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "globalDependencies": [
+    ".raplace/**",
+    "template/web/**",
     "scripts/build-web.mjs",
     "vite.config.ts",
     "web/vite.config.ts",

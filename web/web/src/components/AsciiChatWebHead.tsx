@@ -1,3 +1,4 @@
+import { brand } from "@ascii-chat/shared/brand";
 import { Head } from "@ascii-chat/shared/components/Head";
 import { HeadProps } from "@ascii-chat/shared/components/Head";
 import { SITES } from "@ascii-chat/shared/utils";
@@ -9,14 +10,14 @@ type AsciiChatWebHeadProps = Partial<HeadProps> & {
 };
 
 export function AsciiChatWebHead({
-  title = "ascii-chat Web Client",
+  title = `${brand.name} Web Client`,
   description =
     "Real-time video chat with ASCII art rendering, end-to-end encryption, and WebRTC support. Experience the terminal aesthetic in your browser.",
   keywords =
     "ascii-chat, webassembly, wasm, browser video chat, ascii art, video conferencing, terminal, encryption, webrtc, real-time communication, mirror mode",
   url = `${SITES.WEB}/`,
   ogImage = `${SITES.WEB}/og-image.png`,
-  ogImageAlt = "ascii-chat web client",
+  ogImageAlt = `${brand.name} web client`,
   ...props
 }: AsciiChatWebHeadProps) {
   return (

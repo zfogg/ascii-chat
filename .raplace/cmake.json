@@ -27,10 +27,13 @@
   "snapshots": {
     "web": [
       "web/packages/ascii-chat/src/catalog.ts",
+      "web/packages/ascii-chat/src/defaults.ts",
       "web/packages/ascii-chat/src/service.ts",
       "web/discovery/src/config/key.ts",
       "web/discovery/index.html",
       "web/packages/shared/src/brand.ts",
+      "web/web/index.html",
+      "web/web/404.html",
       "web/www/index.html",
       "web/www/public/install.sh",
       "web/www/public/install.ps1",
@@ -39,7 +42,8 @@
     "sdk": [
       "rust/src/catalog.rs",
       "tests/python/ascii_chat_tests/service.py",
-      "tests/python/ascii_chat_tests/brand.py"
+      "tests/python/ascii_chat_tests/brand.py",
+      "tests/python/ascii_chat_tests/defaults.py"
     ],
     "packaging": [
       "deploy/package-managers/brand.sh",

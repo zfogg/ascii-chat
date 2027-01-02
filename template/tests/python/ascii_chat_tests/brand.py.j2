@@ -1,4 +1,11 @@
 """Public terminal copy generated from .raplace/brand.toml."""
 
+NAME = {{ brand.name|tojson }}
+REPOSITORY = {{ brand.repository|tojson }}
+MAINTAINER_NAME = {{ brand.maintainer_name|tojson }}
+MAINTAINER_EMAIL = {{ brand.maintainer_email|tojson }}
+MAINTAINER_URL = {{ brand.maintainer_url|tojson }}
+GITHUB_PROFILE = {{ brand.github_profile|tojson }}
+TWITTER_HANDLE = {{ brand.twitter_handle|tojson }}
 MOTTO = {{ brand.motto.title|tojson }}
 MOTTO_LOWER = {{ brand.motto.lower|tojson }}

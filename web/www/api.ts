@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import winston from "winston";
+import { service } from "../packages/shared/src/service.js";
 import { generateSessionStrings } from "../packages/shared/src/utils/sessionStrings.js";
 
 dotenv.config();
@@ -19,7 +20,7 @@ const app = express();
 // API server configuration
 // When NODE_ENV != production, api runs on localhost:3001
 // The vite dev servers (port 5173, 5174, 3000) proxy /api requests to this
-const PORT = process.env["API_PORT"] || 3001;
+const PORT = process.env["API_PORT"] || service.webApiDevPort;
 const NODE_ENV = process.env["NODE_ENV"] || "development";
 
 // Configure logger
@@ -522,12 +523,7 @@ app.get(
     if (NODE_ENV === "production") {
       // In production, only allow ascii-chat subdomains
       const origin = req.get("origin");
-      const allowedOrigins = [
-        "https://ascii-chat.com",
-        "https://www.ascii-chat.com",
-        "https://web.ascii-chat.com",
-        "https://discovery.ascii-chat.com",
-      ];
+      const allowedOrigins: readonly string[] = service.allowedOrigins;
 
       if (origin && allowedOrigins.includes(origin)) {
         res.header("Access-Control-Allow-Origin", origin);

@@ -137,8 +137,8 @@ pub struct Options {
 impl Default for Options {
     fn default() -> Self {
         Self {
-            columns: 80,
-            rows: 24,
+            columns: catalog::DEFAULT_WEB_TERMINAL_WIDTH,
+            rows: catalog::DEFAULT_WEB_TERMINAL_HEIGHT,
             renderer: Renderer::default(),
             color: Color::default(),
             mode: Mode::default(),
@@ -148,9 +148,9 @@ impl Default for Options {
             backend: Backend::default(),
             dither: false,
             stabilize: false,
-            matrix: false,
+            matrix: catalog::DEFAULT_MATRIX_RAIN,
             flip_x: false,
-            flip_y: false,
+            flip_y: catalog::DEFAULT_FLIP_Y,
             zalgo: 0,
         }
     }

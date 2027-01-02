@@ -5,6 +5,7 @@ export {
   defaultBrowserSettings,
   defaultGlyphPalette,
   defaultPalettes,
+  optionDefaults,
   paletteName,
   paletteTypes,
   TextRenderer,

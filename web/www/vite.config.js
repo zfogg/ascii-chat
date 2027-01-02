@@ -69,7 +69,7 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
-    port: 5173,
+    port: service.wwwDevPort,
     allowedHosts: ["manjaro-twopal"],
     headers: {
       // COEP/COOP needed for WASM threading in dev, but breaks video on production HTTPS
@@ -84,7 +84,7 @@ export default defineConfig({
     // API proxy: /api requests route to localhost:3001 (via API_PORT env var)
     proxy: {
       "/api": {
-        target: `http://localhost:${process.env.API_PORT || 3001}`,
+        target: `http://localhost:${process.env.API_PORT || service.webApiDevPort}`,
         changeOrigin: true,
       },
     },
