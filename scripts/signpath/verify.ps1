@@ -129,6 +129,20 @@ function Test-IsolatedChain([System.Security.Cryptography.X509Certificates.X509C
     }
 }
 
+$llvmReadobjCmd = Get-Command llvm-readobj -ErrorAction SilentlyContinue
+if (-not $llvmReadobjCmd) {
+    $found = @(
+        'C:\Program Files\LLVM\bin\llvm-readobj.exe'
+    ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $found -and (Test-Path 'C:\Program Files\Microsoft Visual Studio')) {
+        $found = Get-ChildItem 'C:\Program Files\Microsoft Visual Studio' -Filter llvm-readobj.exe -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty FullName
+    }
+    if ($found) { $llvmReadobjCmd = Get-Command $found }
+}
+if (-not $llvmReadobjCmd) { throw 'llvm-readobj not found in PATH or standard Visual Studio/LLVM locations' }
+$llvmReadobj = $llvmReadobjCmd.Source
+
 function Test-OwnedFile([string]$Path, [string]$Label = $Path) {
     $file = Get-Item -LiteralPath $Path
     if ($file.Extension -in '.exe', '.dll') {
@@ -137,7 +151,7 @@ function Test-OwnedFile([string]$Path, [string]$Label = $Path) {
             throw "Wrong product metadata on $Path (ProductName=$($v.ProductName), ProductVersion=$($v.ProductVersion), OriginalFilename=$($v.OriginalFilename))"
         }
         $machine = if ($Arch -eq 'arm64') { 'IMAGE_FILE_MACHINE_ARM64 ' } else { 'IMAGE_FILE_MACHINE_AMD64 ' }
-        if (!(llvm-readobj --file-headers $Path | Select-String -SimpleMatch $machine)) {
+        if (!(& $llvmReadobj --file-headers $Path | Select-String -SimpleMatch $machine)) {
             throw "Wrong architecture on $Path"
         }
     }
@@ -247,7 +261,7 @@ if ($Arch -eq 'amd64') {
 }
 cmake "-DEXECUTABLE=$exe" "-DEXPECTED_VERSION=$Tag" -P cmake/scripts/VerifyReleaseVersion.cmake
 & $exe --help | Out-Null
-$audit = (Get-Command llvm-readobj).Source.Replace('\','/')
+$audit = $llvmReadobj.Replace('\','/')
 bash cmake/utils/check_static_linking.sh ($exe.Replace('\','/')) windows $audit
 bash cmake/utils/check_static_linking.sh ($dll.Replace('\','/')) windows $audit
 if (!(Test-Path "$sdk/lib/libasciichat.a")) { throw "Missing static library lib/libasciichat.a in SDK ZIP" }
@@ -256,6 +270,10 @@ if (!(Test-Path "$sdk/lib/asciichat.lib")) { throw "Missing import library lib/a
 __declspec(dllimport) int get_ip_version(const char *);
 int main(void) { return get_ip_version("127.0.0.1") != 4; }
 "@ | Set-Content "$work/consumer.c"
-clang "$work/consumer.c" "$sdk/lib/asciichat.lib" -o "$sdk/bin/consumer.exe"
+if (Get-Command clang -ErrorAction SilentlyContinue) {
+    clang "$work/consumer.c" "$sdk/lib/asciichat.lib" -o "$sdk/bin/consumer.exe"
+} else {
+    cl.exe /nologo "$work/consumer.c" "/Fo$work/consumer.obj" "/Fe$sdk/bin/consumer.exe" /link "$sdk/lib/asciichat.lib"
+}
 & "$sdk/bin/consumer.exe"
 Write-Host "SDK_CONSUMER arch=$Arch exit=$LASTEXITCODE"

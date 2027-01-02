@@ -225,6 +225,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def check_origin(state, data):
     origin = data["origin"]
+    print("SIGNPATH_ORIGIN:", json.dumps(origin, sort_keys=True))
     repo = origin["repositoryData"]
     run = f"{URL}/actions/runs/{state['run']}"
     require(
@@ -328,7 +329,10 @@ def watch():
     require(0 <= elapsed < WINDOW, "Unexpected request submission time")
     deadline = anchor + WINDOW - elapsed
     jobs = gh(f"actions/runs/{state['run']}/jobs?per_page=100")["jobs"]
-    job = unique(j for j in jobs if j["name"] == env["GITHUB_JOB"])
+    job_names = {env["GITHUB_JOB"]}
+    if env.get("JOB_NAME"):
+        job_names.add(env["JOB_NAME"])
+    job = unique(j for j in jobs if j["name"] in job_names)
     state.update(
         job=job["id"],
         request=rid,
@@ -577,7 +581,10 @@ def test_watch_retrieve():
     require(0 <= elapsed < WINDOW, "Unexpected request submission time")
     deadline = anchor + WINDOW - elapsed
     jobs = gh(f"actions/runs/{state['run']}/jobs?per_page=100")["jobs"]
-    job = unique(j for j in jobs if j["name"] == env["GITHUB_JOB"])
+    job_names = {env["GITHUB_JOB"]}
+    if env.get("JOB_NAME"):
+        job_names.add(env["JOB_NAME"])
+    job = unique(j for j in jobs if j["name"] in job_names)
     state.update(
         job=job["id"],
         submitted=submitted,

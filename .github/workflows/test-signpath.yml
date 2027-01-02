@@ -155,6 +155,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           $tag = $env:TEST_TAG
           $version = $tag.Substring(1)
@@ -241,6 +242,7 @@ jobs:
           PORTAL: ${{ steps.submit.outputs.signing-request-web-url }}
           ARTIFACT: ${{ steps.bundle.outputs.artifact-id }}
           DIGEST: ${{ steps.bundle.outputs.artifact-digest }}
+          JOB_NAME: Submit test-certificate signing request (no publication)
           GH_TOKEN: ${{ github.token }}
         run: python scripts/signpath/request.py test-watch-retrieve
       - name: Upload signed test artifacts (CI only, never published)
@@ -288,6 +290,10 @@ jobs:
         with:
           name: signpath-test-evidence
           path: evidence
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: ${{ matrix.arch == 'arm64' && 'arm64' || 'x64' }}
       - name: Verify exact signed bytes against SHA256SUMS
         shell: bash
         working-directory: dist

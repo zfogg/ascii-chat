@@ -72,6 +72,10 @@ jobs:
         with:
           name: verified-cert
           path: cert
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: ${{ matrix.arch == 'arm64' && 'arm64' || 'x64' }}
       - name: Verify exact bytes before Windows verification
         shell: bash
         working-directory: dist
