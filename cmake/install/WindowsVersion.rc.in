@@ -2,17 +2,24 @@
 1 VERSIONINFO
  FILEVERSION @file_numbers@,0
  PRODUCTVERSION @product_numbers@,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
  FILEOS VOS_NT_WINDOWS32
  FILETYPE @file_type@
+ FILESUBTYPE 0x0L
 BEGIN
  BLOCK "StringFileInfo"
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "ProductName", "ascii-chat\0"
-   VALUE "OriginalFilename", "@filename@\0"
-   VALUE "ProductVersion", "@PROJECT_VERSION@\0"
+   VALUE "CompanyName", "@PROJECT_AUTHOR_NAME@\0"
+   VALUE "FileDescription", "ascii-chat shared library\0"
    VALUE "FileVersion", "@file_version@\0"
+   VALUE "InternalName", "@PROJECT_NAME_FULL@\0"
+   VALUE "LegalCopyright", "@PROJECT_COPYRIGHT@\0"
+   VALUE "OriginalFilename", "@filename@\0"
+   VALUE "ProductName", "ascii-chat\0"
+   VALUE "ProductVersion", "@PROJECT_VERSION@\0"
   END
  END
  BLOCK "VarFileInfo"

@@ -1,17 +1,37 @@
-name: Windows signing regression tests
+name: Windows signing regression and test-certificate runs
 on:
   pull_request:
     paths:
       - scripts/signpath/**
       - .github/workflows/*release.yml
+      - .github/workflows/deploy-web-www.yml
       - .github/workflows/test-signpath.yml
+  push:
+    branches:
+      - signpath-693
+  workflow_dispatch:
+    inputs:
+      test_tag:
+        description: Synthetic non-release test tag (vMajor.Minor.Patch)
+        required: false
+        default: v0.17.999
+        type: string
+
 permissions:
   contents: read
+  actions: read
+
+env:
+  CC: clang
+  CXX: clang++
+  TEST_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.test_tag || 'v0.17.999' }}
+
 jobs:
   test:
+    name: SignPath unit tests and XML schema validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - run: python -m unittest discover -s scripts/signpath -v
@@ -24,3 +44,256 @@ jobs:
           $doc = [xml](Get-Content scripts/signpath/windows.xml -Raw)
           [void]$doc.Schemas.Add('http://signpath.io/artifact-configuration/v1', $schema)
           $doc.Validate($null)
+
+  test-build-windows:
+    name: Build unsigned Windows test packages (${{ matrix.arch }})
+    needs: test
+    if: >-
+      github.repository == 'zfogg/ascii-chat' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' &&
+        github.ref == 'refs/heads/signpath-693' &&
+        contains(github.event.head_commit.message, '[run-signpath-test]')))
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            arch: amd64
+            vcpkg-triplet: "x64-windows"
+            vcpkg-static-triplet: "x64-windows-static"
+          - runner: windows-11-arm
+            arch: arm64
+            vcpkg-triplet: "arm64-windows"
+            vcpkg-static-triplet: "arm64-windows-static"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ref: ${{ github.sha }}
+
+      - name: Initialize shallow submodules
+        run: git submodule update --init --recursive --depth 1
+
+      - name: Determine library version
+        id: libver
+        shell: bash
+        run: |
+          python -c 'import sys; sys.path.insert(0,"scripts/signpath"); import bundle; bundle.version(sys.argv[1])' "$TEST_TAG"
+          LIBRARY_TAG=$(git tag -l 'lib/v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+          LIBRARY_VERSION="${LIBRARY_TAG#lib/v}"
+          if [[ ! "$LIBRARY_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Could not determine library version from lib/v* tags"
+            exit 1
+          fi
+          echo "library_version=$LIBRARY_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        id: install-deps
+        uses: ./.github/actions/install-deps
+        with:
+          os: windows
+          cache-deps-profile: release
+          auto-save: "false"
+          vcpkg-packages: "zstd portaudio libsodium fftw3 opus"
+          vcpkg-static-packages: "zstd portaudio libsodium fftw3 opus mimalloc"
+          vcpkg-triplet: ${{ matrix.vcpkg-triplet }}
+          vcpkg-static-triplet: ${{ matrix.vcpkg-static-triplet }}
+          windows-libs-mode: static
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install WiX toolset
+        if: matrix.arch != 'arm64'
+        run: choco install wixtoolset --no-progress -y
+
+      - name: Set up MSVC developer environment
+        if: matrix.arch == 'amd64'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: x64
+
+      - name: Configure with CMake
+        shell: pwsh
+        run: |
+          $version = "$env:TEST_TAG".TrimStart("v")
+          $args = @("--preset", "windows-release", "-B", "build_release",
+            "-DPROJECT_VERSION_FROM_GIT=$version",
+            "-DASCIICHAT_LIB_VERSION=${{ steps.libver.outputs.library_version }}",
+            "-DASCIICHAT_ENABLE_ANALYZERS=OFF",
+            "-DASCIICHAT_ENABLE_NSIS=OFF",
+            "-DASCIICHAT_ENFORCE_STATIC_RELEASE=ON",
+            "-DASCIICHAT_TARGET_ARM64=${{ matrix.arch == 'arm64' && 'ON' || 'OFF' }}",
+            "-DASCIICHAT_SKIP_RUNTIME_GENERATED_DOCS=${{ matrix.arch == 'arm64' && 'ON' || 'OFF' }}",
+            "-DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg-static-triplet }}")
+          cmake @args
+
+      - name: Prepare manual for Windows ARM64
+        if: matrix.arch == 'arm64'
+        shell: bash
+        run: |
+          version="${TEST_TAG#v}"
+          mkdir -p build_release/share/man/man1
+          sed -e "s/@PROJECT_VERSION@/${version}/g" \
+              -e "s/@PROJECT_VERSION_DATE@/$(date -u +%Y-%m-%d)/g" \
+              share/man/man1/ascii-chat.1.in > build_release/share/man/man1/ascii-chat.1
+
+      - name: Build and package with CPack
+        shell: pwsh
+        env:
+          RECAST_JOBS: "2"
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cmake --build build_release --target ascii-chat
+          cmake --build build_release --target static-lib
+          cmake --build build_release --target package
+
+      - name: Collect unsigned artifacts and add SDK DLL
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $tag = $env:TEST_TAG
+          $version = $tag.Substring(1)
+          $arch = "${{ matrix.arch }}"
+          foreach ($pattern in @("build_release/*-$version-Windows-$arch.msi", "build_release/*-$version-Windows-$arch.zip")) {
+            foreach ($artifact in Get-ChildItem -Path $pattern -ErrorAction SilentlyContinue) {
+              Copy-Item $artifact.FullName dist/
+            }
+          }
+          cmake --fresh --preset windows-release -B build_shared -DBUILD_SHARED_LIBS=OFF -DASCIICHAT_WINDOWS_SDK_DLL=ON -DASCIICHAT_ENFORCE_STATIC_RELEASE=ON -DASCIICHAT_ENABLE_ANALYZERS=OFF -DASCIICHAT_ENABLE_NSIS=OFF "-DPROJECT_VERSION_FROM_GIT=$version" "-DASCIICHAT_LIB_VERSION=${{ steps.libver.outputs.library_version }}" "-DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg-static-triplet }}" "-DASCIICHAT_TARGET_ARM64=${{ matrix.arch == 'arm64' && 'ON' || 'OFF' }}" -DASCIICHAT_SKIP_RUNTIME_GENERATED_DOCS=ON
+          cmake --build build_shared --target ascii-chat-shared
+          $sdk = "dist/libasciichat-$version-Windows-$arch.zip"
+          $zip = [IO.Compression.ZipFile]::Open((Resolve-Path $sdk), 'Update')
+          try {
+            foreach ($entry in 'bin/asciichat.dll','lib/asciichat.lib') {
+              $source = (Resolve-Path "build_shared/$entry").Path
+              [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $source, $entry)
+            }
+          } finally { $zip.Dispose() }
+          python scripts/signpath/bundle.py dist $tag $arch
+          ./scripts/signpath/verify.ps1 -Tag $tag -Arch $arch -Unsigned
+
+      - name: Upload unsigned Windows test packages
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: test-windows-${{ matrix.arch }}
+          path: dist
+          retention-days: 14
+          if-no-files-found: error
+
+  test-sign-windows:
+    name: Submit test-certificate signing request (no publication)
+    needs: test-build-windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      checksums: ${{ steps.watch.outputs.checksums }}
+      request_id: ${{ steps.watch.outputs.request_id }}
+      portal: ${{ steps.watch.outputs.portal }}
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.test_tag || 'v0.17.999' }}
+      ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+      PROJECT: ${{ vars.SIGNPATH_PROJECT }}
+      CONFIG: windows-release
+      POLICY: test-signing
+      PIN: ${{ vars.SIGNPATH_THUMBPRINT }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: test-windows-*
+          path: inputs
+      - name: Prepare unsigned test signing bundle
+        id: prepare
+        run: python scripts/signpath/request.py test-prepare
+      - id: bundle
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: unsigned-windows-test
+          path: bundle/
+          retention-days: 14
+          if-no-files-found: error
+          compression-level: 0
+      - id: submit
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ env.ORG }}
+          project-slug: ${{ env.PROJECT }}
+          signing-policy-slug: test-signing
+          artifact-configuration-slug: ${{ env.CONFIG }}
+          github-artifact-id: ${{ steps.bundle.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.prepare.outputs.version }}"
+          wait-for-completion: false
+      - id: watch
+        env:
+          API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          PUSHOVER_TOKEN: ${{ secrets.PUSHOVER_TOKEN }}
+          PUSHOVER_USER: ${{ secrets.PUSHOVER_USER }}
+          REQUEST: ${{ steps.submit.outputs.signing-request-id }}
+          PORTAL: ${{ steps.submit.outputs.signing-request-web-url }}
+          ARTIFACT: ${{ steps.bundle.outputs.artifact-id }}
+          DIGEST: ${{ steps.bundle.outputs.artifact-digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/signpath/request.py test-watch-retrieve
+      - name: Upload signed test artifacts (CI only, never published)
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: signed-windows-test
+          path: signed-windows/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Upload verified test certificate and provenance evidence
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: signpath-test-evidence
+          path: |
+            signing-cert.der
+            evidence.json
+          retention-days: 14
+          if-no-files-found: error
+
+  test-verify-windows:
+    name: Verify test-signed Windows packages (${{ matrix.arch }})
+    needs: test-sign-windows
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            arch: amd64
+          - runner: windows-11-arm
+            arch: arm64
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.test_tag || 'v0.17.999' }}
+      POLICY: test-signing
+      PIN: ${{ vars.SIGNPATH_THUMBPRINT }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: signed-windows-test
+          path: dist
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: signpath-test-evidence
+          path: evidence
+      - name: Verify exact signed bytes against SHA256SUMS
+        shell: bash
+        working-directory: dist
+        run: |
+          echo "${{ needs.test-sign-windows.outputs.checksums }}  SHA256SUMS" | sha256sum -c -
+          sha256sum -c SHA256SUMS
+      - name: Verify signatures, MSI, SDK consumer and CLI in isolated test context
+        shell: pwsh
+        run: ./scripts/signpath/verify.ps1 -Tag $env:TAG -Arch ${{ matrix.arch }} -CertPath evidence/signing-cert.der

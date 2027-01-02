@@ -172,10 +172,13 @@ The [README signing keys workflow](.github/workflows/readme-signing-keys.yml) re
 Release packages named `ascii-chat*` or `libasciichat*` and the matching binaries
 and libraries inside the portable archives carry GitHub build provenance. The
 website deployment also attests `install.ps1`. Verify a download or an extracted
-file with the GitHub CLI, using the matching workflow for each file.
+file with the GitHub CLI, using the matching workflow for each file (`release.yml`
+for Linux and macOS, `finish-release.yml` for signed Windows packages and scripts,
+and `deploy-web-www.yml` for the hosted `install.ps1`).
 
 ```powershell
-gh attestation verify ./downloaded-package.zip --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
+gh attestation verify ./ascii-chat-0.17.45-Windows-amd64.zip --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/finish-release.yml
+gh attestation verify ./ascii-chat-0.17.45-Linux-amd64.tar.gz --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
 gh attestation verify ./lib/libasciichat.a --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
 gh attestation verify ./install.ps1 --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/deploy-web-www.yml
 ```

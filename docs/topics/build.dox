@@ -318,18 +318,20 @@
  *
  * @subsection build_package_provenance Release package provenance
  *
- * The Linux, macOS, and Windows release jobs attest files named `ascii-chat*`
- * and `libasciichat*` in the package staging directory and in the portable
- * archives' `bin/` and `lib/` directories. Users can verify a package or the
- * bytes of an extracted executable or library. The website deployment job attests
- * the exact `install.ps1` file before deploying it. These attestations bind the
- * download's digest to the GitHub Actions workflow that produced or deployed it.
- * Tagged releases run the workflow from the default branch and check out the
- * verified release tag for packaging. Use the release run to identify the tag
- * and commit that were packaged.
+ * The Linux and macOS release jobs attest files named `ascii-chat*` and
+ * `libasciichat*` in the package staging directory and in the portable
+ * archives' `bin/` and `lib/` directories (`release.yml`). Windows packages,
+ * installer scripts, checksums, detached OpenPGP signatures, and extracted
+ * executables/libraries are attested only after Authenticode signing completes
+ * (`finish-release.yml`), so provenance always binds the final published bytes.
+ * The website deployment job attests the exact signed `install.ps1` file before
+ * deploying it (`deploy-web-www.yml`). Tagged releases run directly on the
+ * protected annotated tag commit so the verified origin and provenance match
+ * the exact immutable source revision.
  *
  * @code{.sh}
- * gh attestation verify ./downloaded-package.zip --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
+ * gh attestation verify ./ascii-chat-0.17.45-Windows-amd64.zip --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/finish-release.yml
+ * gh attestation verify ./ascii-chat-0.17.45-Linux-amd64.tar.gz --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/release.yml
  * gh attestation verify ./install.ps1 --repo zfogg/ascii-chat --signer-workflow zfogg/ascii-chat/.github/workflows/deploy-web-www.yml
  * @endcode
  *

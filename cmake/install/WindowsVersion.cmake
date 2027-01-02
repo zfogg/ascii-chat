@@ -6,9 +6,7 @@ function(asciichat_version_resource target filename file_type file_version)
   target_sources(${target} PRIVATE "${resource}")
 endfunction()
 
-if(TARGET ascii-chat)
-  asciichat_version_resource(ascii-chat ascii-chat.exe VFT_APP "${PROJECT_VERSION}")
-endif()
+# ascii-chat.exe already embeds its icon and VS_VERSION_INFO from src/ascii-chat.rc.in.
 if(TARGET ascii-chat-shared)
   asciichat_version_resource(ascii-chat-shared asciichat.dll VFT_DLL "${ASCIICHAT_LIB_VERSION}")
 endif()

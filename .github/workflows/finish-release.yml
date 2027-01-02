@@ -24,7 +24,7 @@ jobs:
       object: ${{ steps.get.outputs.object }}
       checksums: ${{ steps.get.outputs.checksums }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -33,11 +33,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
         run: python scripts/signpath/request.py retrieve
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         if: steps.get.outputs.ready == 'true'
         with:
           name: verified-inputs
           path: release-assets/
+          if-no-files-found: error
+          retention-days: 60
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: steps.get.outputs.ready == 'true'
+        with:
+          name: verified-cert
+          path: signing-cert.der
           if-no-files-found: error
           retention-days: 60
 
@@ -48,18 +55,23 @@ jobs:
     strategy:
       matrix:
         include:
-          - runner: windows-2025
+          - runner: windows-latest
             arch: amd64
           - runner: windows-11-arm
             arch: arm64
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          ref: ${{ needs.retrieve.outputs.sha }}
           persist-credentials: false
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           name: verified-inputs
           path: dist
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: verified-cert
+          path: cert
       - name: Verify exact bytes before Windows verification
         shell: bash
         working-directory: dist
@@ -67,7 +79,7 @@ jobs:
           echo "${{ needs.retrieve.outputs.checksums }}  SHA256SUMS" | sha256sum -c -
           sha256sum -c SHA256SUMS
       - shell: pwsh
-        run: ./scripts/signpath/verify.ps1 -Tag $env:TAG -Arch ${{ matrix.arch }}
+        run: ./scripts/signpath/verify.ps1 -Tag $env:TAG -Arch ${{ matrix.arch }} -CertPath cert/signing-cert.der
 
   publish:
     needs: [retrieve, verify]
@@ -79,11 +91,11 @@ jobs:
       id-token: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ needs.retrieve.outputs.sha }}
           fetch-depth: 0
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           name: verified-inputs
           path: release-assets
@@ -93,24 +105,6 @@ jobs:
           echo "${{ needs.retrieve.outputs.checksums }}  SHA256SUMS" | sha256sum -c -
           sha256sum -c SHA256SUMS
           test "$(find . -type f | wc -l)" -eq "$((1 + $(wc -l < SHA256SUMS)))"
-      - name: Extract verified Windows subjects for provenance
-        run: |
-          version="${TAG#v}"
-          for arch in amd64 arm64; do
-            suffix="$version-Windows-$arch.zip"
-            unzip "release-assets/ascii-chat-$suffix" bin/ascii-chat.exe -d "subjects/$arch"
-            unzip "release-assets/libasciichat-$suffix" bin/asciichat.dll -d "subjects/$arch"
-          done
-          unzip "release-assets/ascii-chat-$version-Windows-amd64.zip" doc/completions/ascii-chat.ps1 -d subjects/amd64
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          create-storage-record: false
-          subject-path: |
-            release-assets/*-Windows-*
-            release-assets/*.ps1
-            subjects/*/bin/*.exe
-            subjects/*/bin/*.dll
-            subjects/amd64/doc/completions/*.ps1
 
       - name: Read the OpenPGP signing key
         id: openpgp
@@ -126,7 +120,7 @@ jobs:
           type: x509
           path: deploy/crypto/macos-installer-signing-x509-rsa.pem
 
-      - name: Sign final Windows bytes
+      - name: Sign final Windows bytes and checksums with OpenPGP
         env:
           KEY: ${{ secrets.GPG_PRIVATE_KEY }}
           PASSWORD: ${{ secrets.GPG_KEY_PASSWORD }}
@@ -137,6 +131,33 @@ jobs:
             gpg --detach-sign --armor --batch --pinentry-mode loopback --passphrase-fd 0 --local-user "$FINGERPRINT" "$file" <<< "$PASSWORD"
           done
           test "$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)" = "$(git rev-parse HEAD)"
+
+      - name: Extract verified Windows subjects for provenance
+        run: |
+          version="${TAG#v}"
+          for arch in amd64 arm64; do
+            suffix="$version-Windows-$arch.zip"
+            unzip "release-assets/ascii-chat-$suffix" bin/ascii-chat.exe -d "subjects/$arch"
+            unzip "release-assets/libasciichat-$suffix" bin/asciichat.dll lib/libasciichat.a lib/asciichat.lib -d "subjects/$arch"
+          done
+          unzip "release-assets/ascii-chat-$version-Windows-amd64.zip" doc/completions/ascii-chat.ps1 -d subjects/amd64
+
+      - name: Attest final signed Windows packages, scripts, signatures and extracted binaries
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          create-storage-record: false
+          subject-path: |
+            release-assets/*-Windows-*
+            release-assets/*.ps1
+            release-assets/*.ps1.asc
+            release-assets/SHA256SUMS
+            release-assets/SHA256SUMS.asc
+            subjects/*/bin/*.exe
+            subjects/*/bin/*.dll
+            subjects/*/lib/*.a
+            subjects/*/lib/*.lib
+            subjects/amd64/doc/completions/*.ps1
+
       - name: Create and publish release after every package job passes
         env:
           EXPECTED_OBJECT: ${{ needs.retrieve.outputs.object }}
@@ -185,6 +206,22 @@ jobs:
             printf '%s\n\n' '- **Windows:** choose the `.zip` runtime package for your architecture, or the amd64 `.msi` installer. Windows ARM64 ships as ZIP because WiX v3 cannot produce an ARM64 MSI.'
             printf 'For example, install Debian/Ubuntu with `sudo dpkg -i ascii-chat-%s-amd64.deb`, install macOS with the matching `.pkg`, or extract the archive for your platform and run `ascii-chat --help`. Linux and macOS self-extracting installers accept `--prefix=/usr/local`.\n\n' "${RELEASE_TAG#v}"
             bash scripts/release-signature-notes.sh "$RELEASE_TAG" release-assets "$RELEASE_TAG" --macos-signed
+            cat <<'EOF'
+          ### Verify GitHub build provenance
+
+          GitHub attestations cover these `ascii-chat*` and `libasciichat*` files for the architectures listed under Downloads.
+
+          - **Linux:** `.deb`, `.rpm`, `.tar.gz`, and `.sh` downloads and extracted `bin/` and `lib/` binaries (signer workflow: `release.yml`).
+          - **macOS:** `.pkg`, `.tar.gz`, and `.sh` downloads and extracted `bin/` and `lib/` binaries (signer workflow: `release.yml`).
+          - **Windows:** final Authenticode-signed `.zip`, `.msi`, and `.ps1` downloads, `SHA256SUMS`, accompanying `.asc` files, and extracted `bin/ascii-chat.exe`, `bin/asciichat.dll`, `lib/libasciichat.a`, `lib/asciichat.lib`, and `doc/completions/ascii-chat.ps1` (signer workflow: `finish-release.yml`).
+
+          With the [GitHub CLI](https://cli.github.com/), run the command for the file you downloaded or extracted. Replace the example path with your file's path.
+
+          EOF
+            printf '```bash\ngh attestation verify "./ascii-chat-%s-Windows-amd64.zip" --repo "%s" --signer-workflow "%s/.github/workflows/finish-release.yml"\ngh attestation verify "./ascii-chat-%s-Linux-amd64.tar.gz" --repo "%s" --signer-workflow "%s/.github/workflows/release.yml"\n```\n\n' \
+              "${RELEASE_TAG#v}" "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY" \
+              "${RELEASE_TAG#v}" "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY"
+            printf 'The full source tarball has a SHA-256 checksum in the Source Tarball section below.\n\n'
             printf '## Improvements breakdown: %s -> %s\n\n' "$previous_tag" "$RELEASE_TAG"
             if [[ "$previous_tag" != "initial release" ]]; then
               for section in \
