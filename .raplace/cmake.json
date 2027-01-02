@@ -33,7 +33,7 @@
       "web/packages/shared/src/brand.ts",
       "web/www/index.html",
       "web/www/public/install.sh",
-      "web/www/public/install.ps1",
+      "web/www/install.ps1",
       "web/packages/ascii-chat/src/codecs.ts"
     ],
     "sdk": [
